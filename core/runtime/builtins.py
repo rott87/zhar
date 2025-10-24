@@ -1,3 +1,12 @@
-from .runner import run_file, run_source
-from .builtins import make_builtins  # по желание
-__all__ = ["run_file", "run_source", "make_builtins"]
+from __future__ import annotations
+
+def make_builtins():
+    """
+    Връща речник с базови вградени функции на ЖАР.
+    На този етап – само Печат -> Python print.
+    """
+    return {
+        "Печат": print,
+    }
+
+__all__ = ["make_builtins"]
