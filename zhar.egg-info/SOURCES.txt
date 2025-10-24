@@ -1,3 +1,4 @@
+README.md
 pyproject.toml
 cli/__init__.py
 cli/zhar.py
@@ -6,7 +7,6 @@ core/bytecode.py
 core/compiler.py
 core/gc.py
 core/repl.py
-core/runtime_old.py
 core/vm.py
 core/zhar_ast.py
 core/runtime/__init__.py

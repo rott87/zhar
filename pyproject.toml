@@ -1,6 +1,6 @@
 [project]
 name = "zhar"
-version = "0.1.0"
+version = "0.1.2"
 description = "ЖАР — български програмен език (ядро + CLI)"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -27,3 +27,6 @@ packages = [
 [tool.setuptools.package-data]
 # Данните са в пакета std (не в zhar.std)
 std = ["**/*.zhar"]
+
+[project.scripts]
+zhar = "cli.zhar:main"
