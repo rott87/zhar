@@ -1,0 +1,29 @@
+[project]
+name = "zhar"
+version = "0.1.0"
+description = "ЖАР — български програмен език (ядро + CLI)"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Живко Георгиев" }]
+license = { text = "MIT" }
+
+[project.scripts]
+# ВАЖНО: посочваме реалния модул в плоската структура
+zhar = "cli.zhar:main"
+
+[tool.setuptools]
+include-package-data = true
+# Явно изброяване (работи стабилно при плоски проекти)
+packages = [
+  "cli",
+  "core",
+  "core.runtime",
+  "core.syntax",
+  "objects",
+  "std",
+  "tool",
+]
+
+[tool.setuptools.package-data]
+# Данните са в пакета std (не в zhar.std)
+std = ["**/*.zhar"]

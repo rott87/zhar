@@ -1,0 +1,11 @@
+# std/math/prelude.zhar
+# Expose native trigonometric functions implemented in the Zhar runtime.
+
+extern native sin(x: Float) -> Float
+extern native cos(x: Float) -> Float
+extern native tan(x: Float) -> Float
+
+# Example wrapper that converts degrees to radians
+fn sin_deg(deg: Float) -> Float:
+    let rad = deg * 3.141592653589793 / 180.0
+    return sin(rad)
