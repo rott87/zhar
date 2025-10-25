@@ -8,3 +8,17 @@ build/
 .pytest_cache/
 .venv/
 pyproject.toml.bak
+# Build artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.eggs/
+*.egg-info/
+build/
+dist/
+*.whl
+.pytest_cache/
+.mypy_cache/
+.env
+.venv
