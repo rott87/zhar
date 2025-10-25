@@ -2,6 +2,7 @@ from typing import Any, List, Dict, Optional
 from .bytecode import Code
 import math, time, random
 
+import cmath
 class Frame:
     __slots__=("code","ip","stack","locals","globals")
     def __init__(self, code: Code, globals: Dict[str,Any], locals: Optional[Dict[str,Any]]=None):
@@ -61,6 +62,77 @@ class VM:
         self.builtins.setdefault("_DEG", 3.141592653589793/180.0)
         # формат на време
         self.builtins.setdefault("ФорматирайДата", lambda ms: __import__("time").strftime("%Y-%m-%d %H:%M:%S", __import__("time").localtime(float(ms)/1000.0)))
+
+        # ---- Мост към NumPy (ако е наличен) + разширени мат. примитиви ----
+        have_numpy = False
+        try:
+            import numpy as _np
+            have_numpy = True
+            self.builtins.update({
+                "ИмаNumPy": lambda: True,
+                "Вектор":  lambda *xs: _np.array(xs, dtype=float),
+                "Матрица": lambda rows: _np.array(rows, dtype=float),
+                "Форма":   lambda a: list(_np.shape(a)),
+                "Т":       lambda a: _np.transpose(a),
+                "Транспонирай": lambda a: _np.transpose(a),
+                "Норма":   lambda a: float(_np.linalg.norm(a)),
+                "СкалярноПроизведение": lambda a,b: float(_np.vdot(a,b)) if _np.ndim(a)==_np.ndim(b)==1 else float(_np.sum(_np.multiply(a,b))),
+                "Детерминанта": lambda a: float(_np.linalg.det(a)),
+                "Обърни":  lambda a: _np.linalg.inv(a),
+                "Ранг":    lambda a: int(_np.linalg.matrix_rank(a)),
+                "РешиЛин": lambda A,b: _np.linalg.solve(A,b),
+                "СумаЕл":  lambda a: float(_np.sum(a)),
+                "МаксЕл":  lambda a: float(_np.max(a)),
+                "МинЕл":   lambda a: float(_np.min(a)),
+                "СлучайноНормално": lambda mu=0.0, sigma=1.0: float(_np.random.normal(float(mu), float(sigma))),
+            })
+        except Exception:
+            self.builtins.setdefault("ИмаNumPy", lambda: False)
+            def _transpose(m):
+                return [ [m[j][i] for j in range(len(m))] for i in range(len(m[0])) ] if m and hasattr(m[0],'__len__') else m
+            def _dot(a,b): return sum(a[i]*b[i] for i in range(len(a)))
+            def _norm(a):  return (sum(x*x for x in a))**0.5
+            def _det(m):
+                n=len(m)
+                if n==2: (a,b),(c,d)=m; return a*d-b*c
+                if n==3:
+                    a,b,c=m[0]; d,e,f=m[1]; g,h,i=m[2]
+                    return a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g)
+                raise NotImplementedError("Детерминанта без NumPy: само 2x2/3x3")
+            def _solve_2x2(A,b):
+                if len(A)==2 and len(A[0])==2 and len(b)==2:
+                    (a,b1),(c,d)=A; e,f=b; det=a*d-b1*c
+                    if det==0: raise ZeroDivisionError("Сингулярна матрица")
+                    return [ (e*d-b1*f)/det, (a*f-e*c)/det ]
+                raise NotImplementedError("РешиЛин без NumPy: само 2x2")
+            self.builtins.update({
+                "Вектор":  lambda *xs: [float(x) for x in xs],
+                "Матрица": lambda rows: [[float(x) for x in r] for r in rows],
+                "Форма":   lambda a: [len(a), len(a[0])] if a and hasattr(a[0],'__len__') else [len(a)],
+                "Транспонирай": _transpose, "Т": _transpose,
+                "Норма": _norm, "СкалярноПроизведение": _dot,
+                "Детерминанта": _det, "РешиЛин": _solve_2x2,
+                "СумаЕл": lambda a: (sum(sum(r) for r in a) if a and hasattr(a[0],'__len__') else sum(a)),
+                "МаксЕл": lambda a: (max(max(r) for r in a) if a and hasattr(a[0],'__len__') else max(a)),
+                "МинЕл":  lambda a: (min(min(r) for r in a) if a and hasattr(a[0],'__len__') else min(a)),
+            })
+        self.builtins.update({
+            "Компл": lambda a,b=0.0: complex(a,b),
+            "Ре": lambda z: float((z).real), "Им": lambda z: float((z).imag),
+            "Конюгат": lambda z: (z).conjugate(), "Аргумент": lambda z: float(cmath.phase(z)),
+            "sinh": math.sinh, "cosh": math.cosh, "tanh": math.tanh,
+            "asinh": math.asinh, "acosh": math.acosh, "atanh": math.atanh,
+            "atan2": math.atan2, "hypot": math.hypot,
+            "deg2rad": lambda x: float(x)*(math.pi/180.0),
+            "rad2deg": lambda x: float(x)*(180.0/math.pi),
+            "tau": (math.tau if hasattr(math,"tau") else 2*math.pi),
+            "Inf": float("inf"), "NaN": float("nan"),
+            "Gamma": math.gamma, "Beta": lambda x,y: math.gamma(x)*math.gamma(y)/math.gamma(x+y),
+            "Erf": getattr(math,"erf", lambda _: (_ for _ in ()).throw(RuntimeError("math.erf липсва"))),
+            "Erfc": getattr(math,"erfc", lambda _: (_ for _ in ()).throw(RuntimeError("math.erfc липсва"))),
+            "Комбинации": (lambda n,k: (math.comb(int(n),int(k)) if hasattr(math,"comb") else (math.factorial(int(n))//(math.factorial(int(k))*math.factorial(int(n)-int(k)))))),
+        })
+
 
 
         # ---- stdlib fast-path: низове и списъци ----
