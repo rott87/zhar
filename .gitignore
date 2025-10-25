@@ -22,3 +22,24 @@ dist/
 .mypy_cache/
 .env
 .venv
+# --- Ruby (Bundler)
+Gemfile.lock
+/vendor/bundle/
+
+# --- PHP (Composer)
+composer.lock
+/vendor/
+
+# --- Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+build/
+dist/
+
+# --- Editor/OS
+.DS_Store
+*.swp
+*.swo
