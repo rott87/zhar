@@ -102,8 +102,12 @@ def _inline_eval(prog):
     return last
 
 def cmd_run(args):
-    with open(args.file, "r", encoding="utf-8") as f:
-        src = f.read()
+    import sys
+    if args.file in ("-", "/dev/stdin"):
+        src = sys.stdin.read()
+    else:
+        with open(args.file, "r", encoding="utf-8") as f:
+            src = f.read()
     prog = parse(src)
     _inline_eval(prog)
     return 0
