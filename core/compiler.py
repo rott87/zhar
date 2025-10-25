@@ -5,7 +5,7 @@ from typing import Callable
 PRINT_RE = re.compile(r'Печат\(\s*(?P<q>"|\')(?P<txt>.*?)\1\s*\)\s*', re.S)
 
 def compile_source(src: str, filename: str = "<src>") -> Callable[[], None]:
-    """Минимален компилатор: изпълнява само Печат("...")."""
+    """MVP компилатор: изпълнява само Печат("...")."""
     def program() -> None:
         for m in PRINT_RE.finditer(src):
             print(m.group("txt"))

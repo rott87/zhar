@@ -1,4 +1,3 @@
-# core/runtime/runner.py
 from __future__ import annotations
 from pathlib import Path
 from ..compiler import compile_source

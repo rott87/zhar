@@ -244,3 +244,10 @@ pip list | grep zhar
 ## Лиценз
 Този проект е под лиценз **MIT** (вижте файла `LICENSE`).
 
+## Бърз старт (editable)
+```bash
+pip uninstall -y zhar || true
+pip install -e .
+printf 'Печат("Здравей, ЖАР!")\n' > examples/hello.zhar
+zhar examples/hello.zhar
+```
