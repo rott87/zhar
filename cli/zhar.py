@@ -406,7 +406,7 @@ def run_code(code:str)->int:
 def main()->int:
     try: ver=version(PKG_NAME)
     except PackageNotFoundError: ver="0.0.0"
-    p=argparse.ArgumentParser(proг="zhar", description="ЖАР — CLI")
+    p=argparse.ArgumentParser(prog="zhar", description="ЖАР — CLI")
     p.add_argument("file", nargs="?", help="Път до .zhar файл")
     p.add_argument("-e","--eval", dest="eval_code", help="Изпълни едноредов код")
     p.add_argument("-v","--version", action="store_true", help="Покажи версията")
