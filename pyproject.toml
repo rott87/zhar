@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zhar"
-version = "0.1.5.dev0"
+version = "1.0.0a1"
 description = "ЖАР — български програмен език (ядро + CLI)"
 readme = "README.md"
 requires-python = ">=3.10"
