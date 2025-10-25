@@ -1,3 +1,8 @@
+from core.bridges.php_bridge import get_php_bridge
+from core.bridges.python_bridge import get_python_bridge
+from core.bridges.ruby_bridge import get_ruby_bridge
+from core.syntax.parser import parse
+from core.syntax.ast import *
 import os, sys, argparse, pathlib
 from importlib.metadata import version, PackageNotFoundError
 from core.typecheck import typecheck_quick
@@ -295,10 +300,23 @@ def run_source(code: str, *, engine: str = "vm") -> int:
 
 # ---------- CLI ----------
 def _cmd_run(args):
+    # Parser V1 път (1.0-1α)
+    try:
+        if getattr(args, 'engine', 'vm') == 'ast':
+            with open(args.file, 'r', encoding='utf-8') as f:
+                _src = f.read()
+            _prog = parse(_src)
+            return _eval_ast(_prog)
+    except Exception:
+        raise
     if args.eval is not None: return run_source(args.eval, engine=args.engine)
     if args.file:
         with open(args.file, "r", encoding="utf-8") as f:
-            return run_source(f.read(), engine=args.engine)
+            src = f.read()
+        if getattr(args, 'engine', 'vm') == 'ast':
+            prog = parse(src)
+            return _eval_ast(prog)
+        return run_source(src, engine=args.engine)
     print("Липсва -e/--eval или файл."); return 1
 
 def _cmd_repl(args):
@@ -353,3 +371,128 @@ def main()->int:
 
 if __name__=="__main__":
     raise SystemExit(main())
+
+
+# ====== AST изпълнител (1.0-1α) ======
+def _eval_ast(prog: Program):
+    env = {}
+    # базови оператори като повиквания
+    binops = {
+        "+": lambda a,b: a+b,
+        "-": lambda a,b: a-b,
+        "*": lambda a,b: a*b,
+        "/": lambda a,b: a/b,
+        "%": lambda a,b: a%b,
+        "==": lambda a,b: a==b,
+        "!=": lambda a,b: a!=b,
+        "<": lambda a,b: a<b,
+        ">": lambda a,b: a>b,
+        "<=": lambda a,b: a<=b,
+        ">=": lambda a,b: a>=b,
+    }
+    def eval_expr(e):
+        from core.bridges.ruby_bridge import get_ruby_bridge
+        from core.bridges.python_bridge import get_python_bridge
+        from core.bridges.php_bridge import get_php_bridge
+        if isinstance(e, Number): return e.value
+        if isinstance(e, String): return e.value
+        if isinstance(e, Name):
+            if e.id in env: return env[e.id]
+            # позволяваме директни builtins
+            return e.id
+        if isinstance(e, ListExpr):
+            return [eval_expr(x) for x in e.elements]
+        if isinstance(e, DictExpr):
+            return { eval_expr(k): eval_expr(v) for (k,v) in e.entries }
+        if isinstance(e, Call):
+            # бинарни
+            if e.func.startswith("__binop__"):
+                op = e.func[len("__binop__"):]
+                return binops[op](eval_expr(e.args[0]), eval_expr(e.args[1]))
+            fname = e.func
+            args  = [eval_expr(a) for a in e.args]
+            # builtins: Печат и мостове
+            if fname == "Печат":
+                for a in args: print(a)
+                return None
+            if fname == "RubyВикай":
+                return get_ruby_bridge().call(str(args[0]), list(args[1] if len(args)>1 else []))
+            if fname == "RubyЗареди":
+                return get_ruby_bridge().call("require", [str(args[0])])
+            if fname == "PythonВикай":
+                return get_python_bridge().call(str(args[0]), list(args[1] if len(args)>1 else []))
+            if fname == "PythonЗареди":
+                return get_python_bridge().import_module(str(args[0]))
+            if fname == "PHPВикай":
+                return get_php_bridge().call(str(args[0]), list(args[1] if len(args)>1 else []))
+            if fname == "PHPЗареди":
+                return get_php_bridge().require(str(args[0]))
+            if fname == "PHPСъздай":
+                return get_php_bridge().create(str(args[0]), list(args[1] if len(args)>1 else []))
+            raise RuntimeError(f"Непозната функция: {fname}")
+        raise RuntimeError("Неочакван израз")
+    for st in prog.body:
+        if isinstance(st, Assign):
+            env[st.name] = eval_expr(st.value)
+        elif isinstance(st, ExprStmt):
+            eval_expr(st.expr)
+        else:
+            raise RuntimeError("Неочакван statement")
+    return None
+
+
+# ====== Parser V1 wrapper for _cmd_run (always last) ======
+try:
+    _cmd_run_old
+except NameError:
+    try:
+        _cmd_run_old = _cmd_run
+    except NameError:
+        def _cmd_run_old(args):
+            from sys import stderr
+            print("Грешка: липсва оригинален _cmd_run", file=stderr)
+            return 1
+
+def _cmd_run(args):
+    # прочети engine от Namespace; ако липсва — от CLI/ENV
+    eng = getattr(args, 'engine', None) or _infer_engine_from_cli() or 'vm'
+    if eng == 'ast':
+        with open(args.file, 'r', encoding='utf-8') as f:
+            src = f.read()
+        prog = parse(src)
+        return _eval_ast(prog)
+    return _cmd_run_old(args)
+# ====== Parser V1 wrapper for run_source (always last) ======
+try:
+    _run_source_old
+except NameError:
+    try:
+        _run_source_old = run_source
+    except NameError:
+        def _run_source_old(code, engine='vm'):
+            raise RuntimeError("run_source() не е дефиниран по-рано")
+
+def run_source(code, engine='vm'):
+    # Едно място за решението AST vs VM. CLI/ENV override ако engine е празен/'vm'.
+    import os, sys
+    cli_eng = None
+    argv = sys.argv[1:]
+    for i, a in enumerate(argv):
+        if a in ('-E','--engine'):
+            cli_eng = argv[i+1] if i+1 < len(argv) else None
+            break
+        if a.startswith('--engine='):
+            cli_eng = a.split('=', 1)[1]; break
+    env_eng = os.getenv('ZHAR_ENGINE')
+
+    # Приоритет: ако engine е None/''/'vm' и има CLI/ENV -> вземи тях.
+    if engine in (None, '', 'vm') and (cli_eng or env_eng):
+        eng = cli_eng or env_eng
+    else:
+        eng = engine or cli_eng or env_eng or 'vm'
+
+    if eng == 'ast':
+        from core.syntax.parser import parse
+        prog = parse(code)
+        return _eval_ast(prog)
+    return _run_source_old(code, engine=engine)
