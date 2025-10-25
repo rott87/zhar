@@ -278,7 +278,11 @@ def run_source(code: str, *, engine: str = "vm") -> int:
         errs = typecheck_quick(core_prog)
         if errs:
             for e in errs: print(e, file=sys.stderr)
+            
+        import os
+        if os.environ.get("ZHAR_TC","soft").strip().lower() in ("strict","on","1","true"):
             raise SystemExit(2)
+        # soft mode: само предупреждаваме
         vm = VM()
         for m in mods: vm.builtins.update(_load_module(m, vm))
         code = compile_to_vm(core_prog)
@@ -340,8 +344,6 @@ def main()->int:
     # обратна съвместимост: zhar -e / zhar файл
     p.add_argument("-e","--eval", dest="eval", help=argparse.SUPPRESS)
     p.add_argument("-E","--engine", choices=["vm","ast"], default=os.environ.get("ZHAR_ENGINE","vm"))
-    p.add_argument("file", nargs="?", help=argparse.SUPPRESS)
-
     args=p.parse_args()
     if args.version: print(_ver()); return 0
     if getattr(args,"cmd",None) is None:

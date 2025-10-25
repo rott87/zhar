@@ -28,7 +28,7 @@ class VM:
             "Цяло": lambda x: int(x),
             "Закръгли": lambda x: round(x),
             "Случайно": lambda : random.random(),
-            "Дължина": lambda s: len(str(s)),
+            "Дължина": lambda s: (len(s) if hasattr(s,"__len__") else len(str(s))),
             "Подниз": lambda s,a,b=None: str(s)[int(a): int(a)+int(b) if b is not None else None],
             "Индекс": lambda s,x: (str(s).find(str(x)) if isinstance(x,str) else str(s)[int(x)]),
             "Диапазон": self._range_like,
@@ -36,6 +36,58 @@ class VM:
             "Спи": lambda ms: time.sleep(float(ms)/1000.0),
             "pi": math.pi, "e": math.e,
         }
+
+        # ---- stdlib fast-path: низове и списъци ----
+        self.builtins.update({
+            # Низове
+            "Съедини": lambda xs, sep="": str(sep).join([str(x) for x in (xs if isinstance(xs,(list,tuple)) else [xs])]),
+            "Раздели": lambda s, sep=None: str(s).split(sep),
+            "Замени": lambda s, old, new, count=None: (str(s).replace(str(old), str(new), int(count)) if count is not None else str(s).replace(str(old), str(new))),
+            "КъмНиз": lambda x: str(x),
+            "Подстрижи": lambda s: str(s).strip(),
+            "ЗапочваС": lambda s, pref: str(s).startswith(str(pref)),
+            "СвършваС": lambda s, suf: str(s).endswith(str(suf)),
+
+            # Списъци
+            "Списък": lambda *xs: list(xs),
+            "Елемент": lambda xs, i: xs[int(i)],
+            "Задай": lambda xs, i, v: (xs.__setitem__(int(i), v) or v),
+            "Добави": lambda xs, v: (xs.append(v) or len(xs)),
+            "Премахни": lambda xs, i: xs.pop(int(i)),
+            "Слей": lambda a, b: list(a)+list(b),
+        })
+
+        # помощна константа за градуси→радиани
+        self.builtins.setdefault("_DEG", 3.141592653589793/180.0)
+        # формат на време
+        self.builtins.setdefault("ФорматирайДата", lambda ms: __import__("time").strftime("%Y-%m-%d %H:%M:%S", __import__("time").localtime(float(ms)/1000.0)))
+
+
+        # ---- stdlib fast-path: низове и списъци ----
+        self.builtins.update({
+            # Низове
+            "Съедини": lambda xs, sep="": str(sep).join([str(x) for x in (xs if isinstance(xs,(list,tuple)) else [xs])]),
+            "Раздели": lambda s, sep=None: str(s).split(sep),
+            "Замени": lambda s, old, new, count=None: (str(s).replace(str(old), str(new), int(count)) if count is not None else str(s).replace(str(old), str(new))),
+            "КъмНиз": lambda x: str(x),
+            "Подстрижи": lambda s: str(s).strip(),
+            "ЗапочваС": lambda s, pref: str(s).startswith(str(pref)),
+            "СвършваС": lambda s, suf: str(s).endswith(str(suf)),
+
+            # Списъци
+            "Списък": lambda *xs: list(xs),
+            "Елемент": lambda xs, i: xs[int(i)],
+            "Задай": lambda xs, i, v: (xs.__setitem__(int(i), v) or v),
+            "Добави": lambda xs, v: (xs.append(v) or len(xs)),
+            "Премахни": lambda xs, i: xs.pop(int(i)),
+            "Слей": lambda a, b: list(a)+list(b),
+        })
+
+        # помощна константа за градуси→радиани
+        self.builtins.setdefault("_DEG", 3.141592653589793/180.0)
+        # формат на време
+        self.builtins.setdefault("ФорматирайДата", lambda ms: __import__("time").strftime("%Y-%m-%d %H:%M:%S", __import__("time").localtime(float(ms)/1000.0)))
+
 
     @staticmethod
     def truth(x): return not (x is None or x==0 or x==0.0 or x=="" or x is False)
@@ -62,7 +114,7 @@ class VM:
 
     def run_module(self, code: Code) -> Dict[str,Any]:
         globals: Dict[str,Any] = dict(self.builtins)
-        frame = Frame(code, globals)
+        frame = Frame(code, globals, globals)
         self.frames.append(frame)
         try:
             _ = self._exec_frame(frame)
@@ -114,7 +166,7 @@ class VM:
 
             if op == "MAKE_FUNCTION":
                 fcode: Code = consts[arg]
-                fr.stack.append(Function(fcode, fr.globals.copy()))
+                fr.stack.append(Function(fcode, fr.globals))
                 continue
 
             if op == "CALL":
