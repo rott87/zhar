@@ -1,16 +1,18 @@
 import os, sys, math, argparse
 from importlib.metadata import version, PackageNotFoundError
+from core.typecheck import typecheck_quick  # 0.1.8: статична проверка (MVP)
 
 PKG_NAME="zhar"
 DEBUG = os.environ.get("ZHAR_DEBUG")=="1"
 LOOP_LIMIT = int(os.environ.get("ZHAR_LOOP_LIMIT","0") or 0)
 
+# ---------- Лексер (fallback) ----------
 class _Tok:
     __slots__=("type","value","line","col")
     def __init__(self,t,v=None,line=1,col=1): self.type,self.value,self.line,self.col=t,v,line,col
     def __repr__(self): return f"_Tok({self.type!r},{self.value!r},{self.line},{self.col})"
 
-_KEYWORDS={"дай","променлива","върни","ако","тогава","иначе","край","докато","не","и","или","истина","лъжа","функция","крайфункция"}
+_KEYWORDS={"дай","променлива","върни","ако","тогава","иначе","край","докато","не","и","или","истина","лъжа","функция","крайфункция","нека"}
 
 def _fallback_lex(src:str):
     out=[]; i=0; n=len(src); ln=1; col=1
@@ -64,6 +66,7 @@ def _fallback_lex(src:str):
         raise SyntaxError(f"Непознат символ: {ch!r} @ {ln}:{col}")
     out.append(_Tok("EOF","",ln,col)); return out
 
+# ---------- Парсер (RD) ----------
 class _TS:
     def __init__(self,toks): self.toks=toks; self.i=0
     def cur(self): return self.toks[self.i]
@@ -78,6 +81,25 @@ class _TS:
         if t.type!=kind: return False
         if vals and t.value not in vals: return False
         self.i+=1; return t
+
+def _maybe_type_annot(ts):
+    # след идентификатор: ":" <идент или ключова дума> → връща име на тип, иначе None
+    if ts.cur().type=="PUNCT" and ts.cur().value==":":
+        ts.eat("PUNCT",":")
+        t = ts.eat(ts.cur().type).value  # IDENT или KEYWORD
+        return t
+    return None
+
+def _parse_params(ts):
+    params=[]
+    if not ts.match("PUNCT",")"):
+        while True:
+            n = ts.eat("IDENT").value
+            ann = _maybe_type_annot(ts)
+            params.append((n, ann) if ann else n)
+            if ts.match("PUNCT",")"): break
+            ts.eat("PUNCT",",")
+    return params
 
 def _p_primary(ts:_TS):
     t=ts.cur()
@@ -153,22 +175,6 @@ def _p_expr(ts):
         ts.eat("KEYWORD"); rhs=_p_and(ts); node=("OR", node, rhs)
     return node
 
-def _maybe_type_annot(ts):
-    if ts.cur().type=="PUNCT" and ts.cur().value==":":  # игнорира типа
-        ts.eat("PUNCT",":")
-        if ts.cur().type in ("IDENT","KEYWORD"): ts.eat(ts.cur().type)
-
-def _parse_params(ts):
-    params=[]
-    if not ts.match("PUNCT",")"):
-        while True:
-            n=ts.eat("IDENT").value
-            _maybe_type_annot(ts)
-            params.append(n)
-            if ts.match("PUNCT",")"): break
-            ts.eat("PUNCT",",")
-    return params
-
 def _p_block(ts, stop_words=None):
     stop_words={w.lower() for w in (stop_words or set())}
     stmts=[]
@@ -182,17 +188,29 @@ def _p_block(ts, stop_words=None):
 
 def _p_stmt(ts):
     t=ts.cur()
+    # Функция ... ): <Тип>?  Тяло  КрайФункция
     if t.type=="KEYWORD" and t.value.lower()=="функция":
         ts.eat("KEYWORD")
         name=ts.eat("IDENT").value
         ts.eat("PUNCT","(")
         params=_parse_params(ts)
+        ret_ann=None
+        if ts.cur().type=="PUNCT" and ts.cur().value==")":
+            pass
+        # вече затворено от _parse_params
+        # Допускаме ": Тип" след ')'
+        if ts.cur().type=="PUNCT" and ts.cur().value==":":
+            ret_ann=_maybe_type_annot(ts)
         body=_p_block(ts, {"крайфункция"})
         end_kw=ts.eat("KEYWORD").value
         if end_kw.lower()!="крайфункция": raise SyntaxError("Очаквам 'КрайФункция'")
+        if ret_ann is not None:
+            return ("FUNC_DEF", name, params, body, ret_ann)
         return ("FUNC_DEF", name, params, body)
+
     if t.type=="KEYWORD" and t.value.lower()=="върни":
         ts.eat("KEYWORD"); expr=_p_expr(ts); return ("RETURN", expr)
+
     if t.type=="KEYWORD" and t.value.lower()=="ако":
         ts.eat("KEYWORD"); ts.eat("PUNCT","("); cond=_p_expr(ts); ts.eat("PUNCT",")")
         kw=ts.eat("KEYWORD").value
@@ -203,19 +221,34 @@ def _p_stmt(ts):
         end_kw=ts.eat("KEYWORD").value
         if end_kw.lower()!="край": raise SyntaxError("Очаквам 'Край'")
         return ("IF", cond, then, els)
+
     if t.type=="KEYWORD" and t.value.lower()=="докато":
         ts.eat("KEYWORD"); ts.eat("PUNCT","("); cond=_p_expr(ts); ts.eat("PUNCT",")")
         body=_p_block(ts, {"край"}); end_kw=ts.eat("KEYWORD").value
         if end_kw.lower()!="край": raise SyntaxError("Очаквам 'Край'")
         return ("WHILE", cond, body)
+
+    # Нека x: Тип = expr | Нека x: Тип | Нека x = expr
+    if t.type=="KEYWORD" and t.value.lower()=="нека":
+        ts.eat("KEYWORD")
+        name=ts.eat("IDENT").value
+        ann=_maybe_type_annot(ts)  # може да върне None
+        expr=None
+        if ts.cur().type=="OP" and ts.cur().value=="=":
+            ts.eat("OP","="); expr=_p_expr(ts)
+        return ("VAR_ANN", name, ann, expr)
+
     if t.type=="KEYWORD" and t.value.lower()=="променлива":
         ts.eat("KEYWORD"); name=ts.eat("IDENT").value; ts.eat("OP","="); expr=_p_expr(ts)
         return ("VAR", name, expr)
+
     if t.type=="KEYWORD" and t.value.lower()=="дай":
         ts.eat("KEYWORD"); expr=_p_expr(ts); return ("PRINT", expr)
+
     if t.type=="IDENT" and ts.look().type=="OP" and ts.look().value=="=":
         name=ts.eat("IDENT").value; ts.eat("OP","="); expr=_p_expr(ts)
         return ("ASSIGN", name, expr)
+
     expr=_p_expr(ts); return ("PRINT", expr)
 
 def _quick_parse(code:str):
@@ -226,6 +259,7 @@ def _quick_parse(code:str):
         if ts.cur().type=="SEMI": ts.eat("SEMI")
     return prog
 
+# ---------- Изпълнител ----------
 def _truth(v): return not (v is None or v==0 or v==0.0 or v=="" or v is False)
 
 class _Env:
@@ -247,9 +281,9 @@ class _Return(Exception):
     def __init__(self,value): self.value=value
 
 class _Function:
-    __slots__=("name","params","body","closure")
-    def __init__(self,name,params,body,closure):
-        self.name=name; self.params=params; self.body=body; self.closure=closure
+    __slots__=("name","params","body","closure","ret_type")
+    def __init__(self,name,params,body,closure,ret_type=None):
+        self.name=name; self.params=params; self.body=body; self.closure=closure; self.ret_type=ret_type
 
 def _builtin(name):
     if name=="Диапазон":
@@ -317,6 +351,9 @@ def _exec_stmt(n, env:_Env):
         tag=n[0]
         if tag=="PRINT": print(_eval_expr(n[1],env)); return
         if tag=="VAR":   env.define(n[1], _eval_expr(n[2],env)); return
+        if tag=="VAR_ANN":
+            name,ann,expr = n[1], n[2], n[3]
+            env.define(name, _eval_expr(expr,env) if expr is not None else None); return
         if tag=="ASSIGN": env.set(n[1], _eval_expr(n[2],env)); return
         if tag=="BLOCK":
             env.push()
@@ -327,7 +364,7 @@ def _exec_stmt(n, env:_Env):
             return
         if tag=="IF":
             cond=_truth(_eval_expr(n[1],env)); branch=n[2] if cond else n[3]
-            if branch: _exec_stmt(branch, env)
+            if branch: _exec_stmt(branch, env); return
             return
         if tag=="WHILE":
             iters=0
@@ -337,11 +374,12 @@ def _exec_stmt(n, env:_Env):
             return
         if tag=="FUNC_DEF":
             name, params, body = n[1], n[2], n[3]
-            # --- Рекурсивна самопрепратка: предварително свързване ---
+            ret_ann = n[4] if len(n)>4 else None
+            # normalize param names (може да са ('a','Число') ... )
+            pnames = [p[0] if isinstance(p,tuple) else p for p in params]
             env.define(name, None)
             clos = env.snapshot()
-            fn = _Function(name, params, body, clos)
-            # инжектиране на функцията в closure и в текущата среда
+            fn = _Function(name, pnames, body, clos, ret_ann)
             if clos: clos[-1][name] = fn
             env.set(name, fn)
             return
@@ -349,9 +387,6 @@ def _exec_stmt(n, env:_Env):
             val=_eval_expr(n[1],env); raise _Return(val)
         _ = _eval_expr(n,env); return
     raise RuntimeError(f"Неподдържано изречение: {type(n).__name__}")
-
-class _Return(Exception):
-    def __init__(self,value): self.value=value
 
 def _call_function(fn, argv):
     if len(argv)!=len(fn.params): raise TypeError(f"{fn.name} очаква {len(fn.params)}, получени {len(argv)}")
@@ -364,10 +399,16 @@ def _call_function(fn, argv):
         return r.value
     return None
 
-def _run_quick(program):
+def _run_quick(program, *, source=None):
+    # 0.1.8: типова проверка преди изпълнение
+    errors = typecheck_quick(program)
+    if errors:
+        for e in errors: print(e, file=sys.stderr)
+        raise SystemExit(2)
     env=_Env()
     for s in program: _exec_stmt(s, env)
 
+# ---------- Интеграция с официалния парсер (ако е наличен) ----------
 def _resolve_parse():
     from core.syntax import parser as zparser
     tok_fn=None
@@ -396,12 +437,14 @@ def run_code(code:str)->int:
         if DEBUG:
             try: print("[debug] AST root type:", type(ast).__name__, file=sys.stderr)
             except Exception: pass
+        # Ако е quick (list от tuple-и) → typecheck + изпълнение тук
         if isinstance(ast, list) and (not ast or isinstance(ast[0], tuple)):
-            _run_quick(ast); return 0
+            _run_quick(ast, source=code); return 0
+        # Иначе — официален път (TODO: включване на typecheck върху официалния AST)
         _run_official(ast); return 0
     except Exception as e:
         if DEBUG: print("[fallback-quick] официалният парсер отказа → quick:", e, file=sys.stderr)
-        program=_quick_parse(code); _run_quick(program); return 0
+        program=_quick_parse(code); _run_quick(program, source=code); return 0
 
 def main()->int:
     try: ver=version(PKG_NAME)
