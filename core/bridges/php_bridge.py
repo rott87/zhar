@@ -1,72 +1,85 @@
 from __future__ import annotations
-import json, os, shutil, subprocess, threading
-from typing import Any, List, Optional
+import json, os, subprocess, threading, queue, re, shutil
+from pathlib import Path
+from typing import Any
 
-class PhpBridge:
-    def __init__(self, php_bin: Optional[str] = None, worker_path: Optional[str] = None):
-        self.php_bin = php_bin or os.environ.get("PHP_BIN") or shutil.which("php")
-        if not self.php_bin:
-            raise RuntimeError("PHP не е намерен (инсталирайте php-cli или задайте PHP_BIN).")
-        worker_path = worker_path or os.path.join(os.getcwd(), "tools", "php_worker.php")
-        if not os.path.isfile(worker_path):
-            raise RuntimeError(f"Липсва worker: {worker_path}")
-        # persistent process
-        self.proc = subprocess.Popen(
-            [self.php_bin, worker_path],
-            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-            text=True, bufsize=1  # line-buffered
-        )
+class PHPBridge:
+    def __init__(self):
+        self.proc: subprocess.Popen[str] | None = None
+        self._out_q: queue.Queue[str] = queue.Queue()
+        self._reader = None
         self._lock = threading.Lock()
+        self._start()
 
-    def available() -> bool:  # type: ignore[override]
-        return bool(os.environ.get("PHP_BIN") or shutil.which("php"))
+    def _start(self):
+        server = Path(__file__).with_name("php_server.php")
+        if not server.exists():
+            raise RuntimeError(f"PHP server not found: {server}")
 
-    def request(self, payload: dict) -> Any:
-        if not self.proc or not self.proc.stdin or not self.proc.stdout:
-            raise RuntimeError("PHP процесът не е активен.")
-        line = json.dumps(payload, ensure_ascii=False)
+        root = Path(__file__).resolve().parents[2]  # .../zhar
+        env = os.environ.copy()
+        env["ZHAR_ROOT"] = str(root)
+
+        cmd = ["php", str(server)]
+        self.proc = subprocess.Popen(
+            cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            text=True, bufsize=1, env=env
+        )
+
+        def _reader():
+            assert self.proc and self.proc.stdout
+            for line in self.proc.stdout:
+                self._out_q.put(line)
+
+        self._reader = threading.Thread(target=_reader, daemon=True)
+        self._reader.start()
+
+    def _request(self, payload: dict) -> Any:
+        if not self.proc or self.proc.poll() is not None:
+            raise RuntimeError("PHP процесът не работи.")
+        data = json.dumps(payload, ensure_ascii=False)
         with self._lock:
-            self.proc.stdin.write(line + "\n")
+            assert self.proc.stdin is not None
+            self.proc.stdin.write(data + "\n")
             self.proc.stdin.flush()
-            resp = self.proc.stdout.readline()
-        if not resp:
-            raise RuntimeError("PHP worker: няма отговор.")
-        data = json.loads(resp)
-        if not data.get("ok", False):
-            raise RuntimeError(f"PHP грешка: {data.get('error')}")
-        return data.get("result")
-
-    def autoload(self, path: str) -> bool:
-        try:
-            self.request({"cmd": "autoload", "path": path})
-            return True
-        except Exception:
-            return False
-
-    def call(self, name: str, args: Optional[List[Any]] = None) -> Any:
-        return self.request({"method": name, "args": list(args or [])})
-
-    def stop(self) -> None:
-        try:
-            if self.proc and self.proc.stdin:
-                self.proc.stdin.close()
-        finally:
             try:
-                if self.proc:
-                    self.proc.terminate()
-            except Exception:
-                pass
+                line = self._out_q.get(timeout=10.0)
+            except queue.Empty:
+                raise RuntimeError("PHP timeout")
+        resp = json.loads(line)
+        if resp.get("ok"):
+            return resp.get("result")
+        raise RuntimeError(f"PHP грешка: {resp.get('error')}")
 
-_bridge: Optional[PhpBridge] = None
+    # -------- Public API --------
+    def call(self, name: str, args: list[Any] | None) -> Any:
+        # Поддържаме:
+        #  - 'namespace\\func' (функции)
+        #  - 'Class::method'   (статични методи)
+        #  - 'Class#method'    (инстансни методи; първият аргумент е handle)
+        name = str(name)
+        return self._request({"method": name, "args": list(args or [])})
 
-def get_bridge() -> PhpBridge:
-    global _bridge
-    if _bridge is None:
-        _bridge = PhpBridge()
-    return _bridge
+    def require(self, path: str) -> bool:
+        return bool(self._request({"method": "require", "args": [str(path)]}))
+
+    def create(self, cls: str, args: list[Any] | None = None) -> Any:
+        # нов обект: връща handle { "__php_handle__": id, "class": "..." }
+        return self._request({"method": f"new {cls}", "args": list(args or [])})
+
+_bridge_singleton: PHPBridge | None = None
+
+def get_php_bridge() -> PHPBridge:
+    global _bridge_singleton
+    if _bridge_singleton is None:
+        _bridge_singleton = PHPBridge()
+    return _bridge_singleton
+
+# Съвместимост с vm.py
+def get_bridge() -> PHPBridge:
+    return get_php_bridge()
 
 def available() -> bool:
-    try:
-        return PhpBridge.available()
-    except Exception:
-        return False
+    return shutil.which("php") is not None and Path(__file__).with_name("php_server.php").exists()
+
+__all__ = ["PHPBridge", "get_php_bridge", "get_bridge", "available"]
