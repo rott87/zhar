@@ -1,6 +1,7 @@
 from typing import Any, List, Dict, Optional
 from .bytecode import Code
 import math, time, random
+from .bridges.php_bridge import get_bridge, available as php_available
 
 import cmath
 class Frame:
@@ -62,6 +63,15 @@ class VM:
         self.builtins.setdefault("_DEG", 3.141592653589793/180.0)
         # формат на време
         self.builtins.setdefault("ФорматирайДата", lambda ms: __import__("time").strftime("%Y-%m-%d %H:%M:%S", __import__("time").localtime(float(ms)/1000.0)))
+
+        # ---- PHP bridge builtins ----
+        self.builtins.update({
+            "ИмаPHP": lambda : php_available(),
+            "PHPАвтолоуд": lambda path: get_bridge().autoload(str(path)),
+            "PHPВикай": lambda name, args=None: get_bridge().call(str(name), list(args or [])),
+            "PHPСпри": lambda : get_bridge().stop(),
+        })
+
 
         # ---- Мост към NumPy (ако е наличен) + разширени мат. примитиви ----
         have_numpy = False
