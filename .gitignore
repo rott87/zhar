@@ -1,7 +1,10 @@
 __pycache__/
-*.py[cod]
+*.pyc
+*.pyo
+*.pyd
 *.egg-info/
 dist/
 build/
 .pytest_cache/
 .venv/
+pyproject.toml.bak

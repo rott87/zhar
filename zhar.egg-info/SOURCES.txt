@@ -61,11 +61,6 @@ tool/cli.py
 tool/zhar_packager.py
 zhar.egg-info/PKG-INFO
 zhar.egg-info/SOURCES.txt
-zhar.egg-info/__init__.py
 zhar.egg-info/dependency_links.txt
 zhar.egg-info/entry_points.txt
 zhar.egg-info/top_level.txt
-zhar_pm_starter/__init__.py
-zhar_pm_starter/cli.py
-zhar_pm_starter/zhar_packager.py
-zharlibs/__init__.py

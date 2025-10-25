@@ -1,6 +1,6 @@
 Metadata-Version: 2.4
 Name: zhar
-Version: 0.1.2
+Version: 0.1.3
 Summary: ЖАР — български програмен език (ядро + CLI)
 Author: Живко Георгиев
 License: MIT
@@ -253,3 +253,10 @@ pip list | grep zhar
 ## Лиценз
 Този проект е под лиценз **MIT** (вижте файла `LICENSE`).
 
+## Бърз старт (editable)
+```bash
+pip uninstall -y zhar || true
+pip install -e .
+printf 'Печат("Здравей, ЖАР!")\n' > examples/hello.zhar
+zhar examples/hello.zhar
+```
