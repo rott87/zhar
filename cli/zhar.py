@@ -1,16 +1,17 @@
 import os, sys, math, argparse
 from importlib.metadata import version, PackageNotFoundError
-from core.typecheck import typecheck_quick  # 0.1.8: статична проверка (MVP)
+
+from core.typecheck import typecheck_quick
+from core.compiler import compile_to_vm
+from core.vm import VM
 
 PKG_NAME="zhar"
 DEBUG = os.environ.get("ZHAR_DEBUG")=="1"
-LOOP_LIMIT = int(os.environ.get("ZHAR_LOOP_LIMIT","0") or 0)
 
-# ---------- Лексер (fallback) ----------
+# ---------- Fallback лексер/парсер (tuple AST) (от 0.1.8, съкратена версия) ----------
 class _Tok:
     __slots__=("type","value","line","col")
     def __init__(self,t,v=None,line=1,col=1): self.type,self.value,self.line,self.col=t,v,line,col
-    def __repr__(self): return f"_Tok({self.type!r},{self.value!r},{self.line},{self.col})"
 
 _KEYWORDS={"дай","променлива","върни","ако","тогава","иначе","край","докато","не","и","или","истина","лъжа","функция","крайфункция","нека"}
 
@@ -66,7 +67,6 @@ def _fallback_lex(src:str):
         raise SyntaxError(f"Непознат символ: {ch!r} @ {ln}:{col}")
     out.append(_Tok("EOF","",ln,col)); return out
 
-# ---------- Парсер (RD) ----------
 class _TS:
     def __init__(self,toks): self.toks=toks; self.i=0
     def cur(self): return self.toks[self.i]
@@ -83,11 +83,9 @@ class _TS:
         self.i+=1; return t
 
 def _maybe_type_annot(ts):
-    # след идентификатор: ":" <идент или ключова дума> → връща име на тип, иначе None
     if ts.cur().type=="PUNCT" and ts.cur().value==":":
         ts.eat("PUNCT",":")
-        t = ts.eat(ts.cur().type).value  # IDENT или KEYWORD
-        return t
+        return ts.eat(ts.cur().type).value
     return None
 
 def _parse_params(ts):
@@ -188,25 +186,18 @@ def _p_block(ts, stop_words=None):
 
 def _p_stmt(ts):
     t=ts.cur()
-    # Функция ... ): <Тип>?  Тяло  КрайФункция
     if t.type=="KEYWORD" and t.value.lower()=="функция":
         ts.eat("KEYWORD")
         name=ts.eat("IDENT").value
         ts.eat("PUNCT","(")
         params=_parse_params(ts)
         ret_ann=None
-        if ts.cur().type=="PUNCT" and ts.cur().value==")":
-            pass
-        # вече затворено от _parse_params
-        # Допускаме ": Тип" след ')'
         if ts.cur().type=="PUNCT" and ts.cur().value==":":
             ret_ann=_maybe_type_annot(ts)
         body=_p_block(ts, {"крайфункция"})
         end_kw=ts.eat("KEYWORD").value
         if end_kw.lower()!="крайфункция": raise SyntaxError("Очаквам 'КрайФункция'")
-        if ret_ann is not None:
-            return ("FUNC_DEF", name, params, body, ret_ann)
-        return ("FUNC_DEF", name, params, body)
+        return ("FUNC_DEF", name, params, body) if ret_ann is None else ("FUNC_DEF", name, params, body, ret_ann)
 
     if t.type=="KEYWORD" and t.value.lower()=="върни":
         ts.eat("KEYWORD"); expr=_p_expr(ts); return ("RETURN", expr)
@@ -228,11 +219,10 @@ def _p_stmt(ts):
         if end_kw.lower()!="край": raise SyntaxError("Очаквам 'Край'")
         return ("WHILE", cond, body)
 
-    # Нека x: Тип = expr | Нека x: Тип | Нека x = expr
     if t.type=="KEYWORD" and t.value.lower()=="нека":
-        ts.eat("KEYWORD")
-        name=ts.eat("IDENT").value
-        ann=_maybe_type_annot(ts)  # може да върне None
+        ts.eat("KEYWORD"); name=ts.eat("IDENT").value
+        ann=None
+        if ts.cur().type=="PUNCT" and ts.cur().value==":": ann=_maybe_type_annot(ts)
         expr=None
         if ts.cur().type=="OP" and ts.cur().value=="=":
             ts.eat("OP","="); expr=_p_expr(ts)
@@ -259,192 +249,50 @@ def _quick_parse(code:str):
         if ts.cur().type=="SEMI": ts.eat("SEMI")
     return prog
 
-# ---------- Изпълнител ----------
-def _truth(v): return not (v is None or v==0 or v==0.0 or v=="" or v is False)
-
-class _Env:
-    def __init__(self): self.stack=[{}]
-    def push(self): self.stack.append({})
-    def pop(self):  self.stack.pop()
-    def define(self,name,val): self.stack[-1][name]=val
-    def set(self,name,val):
-        for d in reversed(self.stack):
-            if name in d: d[name]=val; return
-        self.stack[-1][name]=val
-    def get(self,name):
-        for d in reversed(self.stack):
-            if name in d: return d[name]
-        raise NameError(f"Неизвестна променлива: {name}")
-    def snapshot(self): return [d.copy() for d in self.stack]
-
-class _Return(Exception):
-    def __init__(self,value): self.value=value
-
-class _Function:
-    __slots__=("name","params","body","closure","ret_type")
-    def __init__(self,name,params,body,closure,ret_type=None):
-        self.name=name; self.params=params; self.body=body; self.closure=closure; self.ret_type=ret_type
-
-def _builtin(name):
-    if name=="Диапазон":
-        def _rng(a,b,step=1):
-            a=int(a); b=int(b); step=int(step)
-            out=[]; x=a
-            if step==0: raise ValueError("Диапазон: стъпка 0")
-            if step>0:
-                while x<b: out.append(x); x+=step
-            else:
-                while x>b: out.append(x); x+=step
-            return out
-        return _rng
-    table={"sin":math.sin,"cos":math.cos,"tan":math.tan,"sqrt":math.sqrt,"abs":abs,"log":math.log,"ln":math.log,
-           "log10":math.log10,"exp":math.exp,"pow":pow,"корен":math.sqrt}
-    return table.get(name)
-
-def _eval_expr(n, env:_Env):
-    if isinstance(n, tuple):
-        tag=n[0]
-        if tag=="NUM": return n[1]
-        if tag=="STR": return n[1]
-        if tag=="VAR_REF":
-            name=n[1]; low=str(name).lower()
-            if low in ("истина","true","вярно","истинно"): return True
-            if low in ("лъжа","false","невярно"): return False
-            if low=="pi": return math.pi
-            if low=="e":  return math.e
-            return env.get(name)
-        if tag=="UNARY":
-            op,x=n[1],n[2]; v=_eval_expr(x,env); return (+v) if op=="+" else (-v)
-        if tag=="CALL":
-            name,args=n[1],n[2]
-            argv=[_eval_expr(a,env) for a in args]
-            bf=_builtin(name)
-            if bf: return bf(*argv)
-            fn=env.get(name)
-            if isinstance(fn,_Function): return _call_function(fn, argv)
-            if callable(fn): return fn(*argv)
-            raise NameError(f"Неизвестна функция: {name}")
-        if tag=="BIN_OP":
-            op,a,b=n[1],n[2],n[3]; la=_eval_expr(a,env); rb=_eval_expr(b,env)
-            if op in ("^","**"): return la**rb
-            if op=="+": return la+rb
-            if op=="-": return la-rb
-            if op=="*": return la*rb
-            if op=="/": return la/rb
-            if op=="%": return la%rb
-            raise RuntimeError(f"Неподдържан оператор: {op}")
-        if tag=="CMP":
-            op,a,b=n[1],n[2],n[3]; la=_eval_expr(a,env); rb=_eval_expr(b,env)
-            if op=="==": return la==rb
-            if op=="!=": return la!=rb
-            if op=="<":  return la<rb
-            if op=="<=": return la<=rb
-            if op==">":  return la>rb
-            if op==">=": return la>=rb
-        if tag=="NOT": return not _truth(_eval_expr(n[1],env))
-        if tag=="AND": return _truth(_eval_expr(n[1],env)) and _truth(_eval_expr(n[2],env))
-        if tag=="OR":  return _truth(_eval_expr(n[1],env)) or  _truth(_eval_expr(n[2],env))
-    return n
-
-def _exec_stmt(n, env:_Env):
-    if isinstance(n, tuple):
-        tag=n[0]
-        if tag=="PRINT": print(_eval_expr(n[1],env)); return
-        if tag=="VAR":   env.define(n[1], _eval_expr(n[2],env)); return
-        if tag=="VAR_ANN":
-            name,ann,expr = n[1], n[2], n[3]
-            env.define(name, _eval_expr(expr,env) if expr is not None else None); return
-        if tag=="ASSIGN": env.set(n[1], _eval_expr(n[2],env)); return
-        if tag=="BLOCK":
-            env.push()
-            try:
-                for s in n[1]: _exec_stmt(s, env)
-            finally:
-                env.pop()
-            return
-        if tag=="IF":
-            cond=_truth(_eval_expr(n[1],env)); branch=n[2] if cond else n[3]
-            if branch: _exec_stmt(branch, env); return
-            return
-        if tag=="WHILE":
-            iters=0
-            while _truth(_eval_expr(n[1],env)):
-                if LOOP_LIMIT and iters>=LOOP_LIMIT: raise RuntimeError("WHILE: лимит (ZHAR_LOOP_LIMIT)")
-                _exec_stmt(n[2], env); iters+=1
-            return
-        if tag=="FUNC_DEF":
-            name, params, body = n[1], n[2], n[3]
-            ret_ann = n[4] if len(n)>4 else None
-            # normalize param names (може да са ('a','Число') ... )
-            pnames = [p[0] if isinstance(p,tuple) else p for p in params]
-            env.define(name, None)
-            clos = env.snapshot()
-            fn = _Function(name, pnames, body, clos, ret_ann)
-            if clos: clos[-1][name] = fn
-            env.set(name, fn)
-            return
-        if tag=="RETURN":
-            val=_eval_expr(n[1],env); raise _Return(val)
-        _ = _eval_expr(n,env); return
-    raise RuntimeError(f"Неподдържано изречение: {type(n).__name__}")
-
-def _call_function(fn, argv):
-    if len(argv)!=len(fn.params): raise TypeError(f"{fn.name} очаква {len(fn.params)}, получени {len(argv)}")
-    call_env=_Env()
-    call_env.stack=[d.copy() for d in fn.closure]+[{}]
-    for k,v in zip(fn.params, argv): call_env.define(k,v)
-    try:
-        _exec_stmt(fn.body, call_env)
-    except _Return as r:
-        return r.value
-    return None
-
-def _run_quick(program, *, source=None):
-    # 0.1.8: типова проверка преди изпълнение
-    errors = typecheck_quick(program)
-    if errors:
-        for e in errors: print(e, file=sys.stderr)
+# ---------- Изпълнение ----------
+def _run_vm(program):
+    # типова проверка преди компилация
+    errs = typecheck_quick(program)
+    if errs:
+        for e in errs: print(e, file=sys.stderr)
         raise SystemExit(2)
-    env=_Env()
-    for s in program: _exec_stmt(s, env)
+    code = compile_to_vm(program)
+    vm = VM()
+    vm.run(code)
 
-# ---------- Интеграция с официалния парсер (ако е наличен) ----------
-def _resolve_parse():
-    from core.syntax import parser as zparser
-    tok_fn=None
-    try:
-        from core.syntax import lexer as zlexer
-        tok_fn=getattr(zlexer,"tokenize",None) or getattr(zlexer,"lex",None)
-    except Exception:
-        pass
-    def _try_official(src):
-        Parser=getattr(zparser,"Parser")
-        if tok_fn:
-            tokens=list(tok_fn(src)); obj=Parser(tokens=tokens)
-        else:
-            obj=Parser()
-        for m in ("parse","parse_program","run","__call__"):
-            meth=getattr(obj,m,None)
-            if callable(meth): return meth() if m!="__call__" else meth(src)
-        raise RuntimeError("Parser без parse/run.")
-    return _try_official
+def _run_ast_quick(program):
+    # резервен бърз изпълнител (минимален): печат на изрази
+    # тук целта е само да има AST engine за сравнение
+    from math import pi, e
+    env = {"pi":pi, "e":e, "истина":True, "лъжа":False}
+    def truth(x): return not (x is None or x==0 or x==0.0 or x=="" or x is False)
+    def eval_expr(n):
+        if isinstance(n, tuple):
+            tag=n[0]
+            if tag=="NUM": return n[1]
+            if tag=="STR": return n[1]
+            if tag=="VAR_REF": return env.get(n[1], None)
+            if tag=="UNARY": return (+eval_expr(n[2]) if n[1]=="+" else -eval_expr(n[2]))
+            if tag=="BIN_OP":
+                a=eval_expr(n[2]); b=eval_expr(n[3]); op=n[1]
+                return {"^":a**b,"**":a**b,"+":a+b,"-":a-b,"*":a*b,"/":a/b,"%":a%b}[op]
+            if tag=="CMP":
+                a=eval_expr(n[2]); b=eval_expr(n[3]); op=n[1]
+                return {"==":a==b,"!=":a!=b,"<":a<b,"<=":a<=b,">":a>b,">=":a>=b}[op]
+            if tag=="NOT": return not truth(eval_expr(n[1]))
+            if tag=="AND": return truth(eval_expr(n[1])) and truth(eval_expr(n[2]))
+            if tag=="OR":  return truth(eval_expr(n[1])) or  truth(eval_expr(n[2]))
+        return n
+    for st in program:
+        if st[0]=="PRINT": print(eval_expr(st[1]))
+    return 0
 
-def run_code(code:str)->int:
-    from core.runtime.interp import run_program as _run_official
-    parse_fn=_resolve_parse()
-    try:
-        ast=parse_fn(code)
-        if DEBUG:
-            try: print("[debug] AST root type:", type(ast).__name__, file=sys.stderr)
-            except Exception: pass
-        # Ако е quick (list от tuple-и) → typecheck + изпълнение тук
-        if isinstance(ast, list) and (not ast or isinstance(ast[0], tuple)):
-            _run_quick(ast, source=code); return 0
-        # Иначе — официален път (TODO: включване на typecheck върху официалния AST)
-        _run_official(ast); return 0
-    except Exception as e:
-        if DEBUG: print("[fallback-quick] официалният парсер отказа → quick:", e, file=sys.stderr)
-        program=_quick_parse(code); _run_quick(program, source=code); return 0
+def run_code(code: str, *, engine: str = "vm") -> int:
+    program = _quick_parse(code)
+    if engine == "vm":
+        _run_vm(program); return 0
+    else:
+        _run_ast_quick(program); return 0
 
 def main()->int:
     try: ver=version(PKG_NAME)
@@ -452,12 +300,13 @@ def main()->int:
     p=argparse.ArgumentParser(prog="zhar", description="ЖАР — CLI")
     p.add_argument("file", nargs="?", help="Път до .zhar файл")
     p.add_argument("-e","--eval", dest="eval_code", help="Изпълни едноредов код")
+    p.add_argument("-E","--engine", choices=["vm","ast"], default=os.environ.get("ZHAR_ENGINE","vm"), help="Изпълнител: vm (байткод) или ast (бърз)")
     p.add_argument("-v","--version", action="store_true", help="Покажи версията")
     args=p.parse_args()
     if args.version: print(ver); return 0
-    if args.eval_code is not None: return run_code(args.eval_code)
+    if args.eval_code is not None: return run_code(args.eval_code, engine=args.engine)
     if args.file:
-        with open(args.file,"r",encoding="utf-8") as f: return run_code(f.read())
+        with open(args.file,"r",encoding="utf-8") as f: return run_code(f.read(), engine=args.engine)
     p.print_help(); return 0
 
 if __name__=="__main__":
