@@ -1,7 +1,11 @@
+from .bridges.php_bridge import get_bridge as get_php_bridge, available as php_available
+from .bridges.python_bridge import get_bridge as get_python_bridge, available as python_available
+from core.bridges.ruby_bridge import get_ruby_bridge
 from typing import Any, List, Dict, Optional
 from .bytecode import Code
 import math, time, random
 from .bridges.php_bridge import get_bridge, available as php_available
+from .bridges.ruby_bridge import get_bridge as get_ruby_bridge, available as ruby_available
 
 import cmath
 class Frame:
@@ -65,6 +69,19 @@ class VM:
         self.builtins.setdefault("ФорматирайДата", lambda ms: __import__("time").strftime("%Y-%m-%d %H:%M:%S", __import__("time").localtime(float(ms)/1000.0)))
 
         # ---- PHP bridge builtins ----
+
+        # ---- Ruby bridge builtins ----
+        self.builtins.update({
+            "ИмаRuby": lambda: ruby_available(),
+            "RubyИзисквай": lambda path: get_ruby_bridge().require(str(path)),
+            "RubyBundle": lambda *groups: get_ruby_bridge().bundle(list(groups)),
+            "RubyВикай": lambda name, args=None: get_ruby_bridge().call(str(name), list(args or [])),
+        "PythonВикай": lambda name, args=None: get_python_bridge().call(str(name), list(args or [])),
+        "PythonЗареди": lambda модул: get_python_bridge().import_module(str(модул)),
+        "RubyЗареди": lambda lib: get_ruby_bridge().call("require", [str(lib)]),
+            "RubyСпри": lambda: get_ruby_bridge().stop(),
+        })
+
         self.builtins.update({
             "ИмаPHP": lambda : php_available(),
             "PHPАвтолоуд": lambda path: get_bridge().autoload(str(path)),

@@ -1,0 +1,31 @@
+# =========================================
+# Ruby stdlib демо — v1.2
+# - авто-require за Digest, Base64, JSON, YAML и др.
+# - RubyЗареди("име") за явно зареждане
+# =========================================
+
+Печат("== Ruby stdlib демо v1.2 ==")
+
+хеш = RubyВикай("Digest::SHA256.hexdigest", ["ЖАР"])
+Печат("SHA256('ЖАР') => ")
+Печат(хеш)
+
+b64 = RubyВикай("Base64.strict_encode64", ["zhar"])
+Печат("Base64.strict_encode64('zhar') => ")
+Печат(b64)
+
+json_рез = RubyВикай("JSON.parse", ["{\"a\":1,\"b\":[2,3]}"])
+Печат("JSON.parse => ")
+Печат(json_рез)
+
+yaml_текст = "a: 1\nb:\n  - 2\n  - 3\n"
+yaml_рез   = RubyВикай("YAML.safe_load", [yaml_текст])
+Печат("YAML.safe_load => ")
+Печат(yaml_рез)
+
+RubyЗареди("zlib")
+crc = RubyВикай("Zlib.crc32", ["zhar"])
+Печат("Zlib.crc32('zhar') => ")
+Печат(crc)
+
+Печат("Готово. Ruby stdlib работи OK.")
