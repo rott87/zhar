@@ -1,13 +1,20 @@
 # Changelog
 
-## v0.1.4 — 2025-10-25
-- Добавени: лексер, парсър, AST (минимум), интерпретатор върху AST
-- Compiler вече използва pipeline: lex → parse → eval
-- Поддръжка на последователни изречения чрез `;` или нов ред
-- Фикс: игнориране на trailing whitespace/нов ред (lexer)
-
-## v0.1.3 — 2025-10-25
-- CLI: `-e/--eval`, `-v/--version`
-- MVP компилатор за `Печат("...")` (regex)
-- Отделен runtime (`run_file`, `run_source`)
-- Почистване на билд артефакти и минимална документация
+## 2025-10-25 — Bridges & Demos
+- Ruby bridge:
+  - Добавен `core/bridges/ruby_server.rb` с авто-require за stdlib.
+  - Python мост `core/bridges/ruby_bridge.py` + алиаси `get_bridge()`/`available()`.
+  - Вградено `RubyВикай` и `RubyЗареди` във VM.
+  - Демота: `examples/ruby_demo.zhar` (v1.1, fix `String#upcase`), `examples/ruby_stdlib_demo.zhar` (v1.2).
+- Python bridge:
+  - Добавен `core/bridges/python_bridge.py` с авто-импорт на модули.
+  - Вградени `PythonВикай` и `PythonЗареди`; демо `examples/python_stdlib_demo.zhar`.
+- PHP bridge:
+  - Добавен `core/bridges/php_server.php` и `core/bridges/php_bridge.py`.
+  - Вградени `PHPВикай`, `PHPЗареди`, `PHPСъздай` (handle-базиран OOP).
+  - Composer autoload се зарежда автоматично при наличие на `vendor/autoload.php`.
+  - Демота: `examples/php_stdlib_demo.zhar`, `examples/php_oop_demo.zhar`.
+- VM:
+  - Регистрация на новите мостове; съвместимост с предишни импорти.
+- Бележка:
+  - Демотата избягват вложени списъци в аргументи поради ограничение в quick-лексера.
