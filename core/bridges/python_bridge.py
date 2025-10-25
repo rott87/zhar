@@ -1,105 +1,87 @@
 from __future__ import annotations
-import importlib, sys, types, re, builtins
+import importlib, builtins, types, threading, re
 from typing import Any
 
+# Конфигурация през env:
+#  ZHAR_PY_SAFE=1 (default ако не е указан)  -> safe mode
+#  ZHAR_PY_ALLOW="json,math,datetime"        -> допълнително позволени модули
+#  ZHAR_PY_DENY="os,subprocess"              -> допълнително забранени
+
+import os
+
+_DEFAULT_ALLOW = {
+    "math","json","datetime","random","time","statistics",
+    "hashlib","hmac","base64","uuid","re","itertools","functools","operator",
+    "collections","decimal","fractions","typing","dataclasses"
+}
+_DEFAULT_DENY  = {
+    "subprocess","os","sys","pathlib","shutil","socket","ssl","http","urllib",
+    "builtins","importlib","ctypes"
+}
+
+def _parse_csv(env_name:str) -> set[str]:
+    v = os.getenv(env_name,"").strip()
+    if not v: return set()
+    return {x.strip() for x in v.split(",") if x.strip()}
+
+SAFE_MODE = os.getenv("ZHAR_PY_SAFE","1") != "0"
+ALLOW = _DEFAULT_ALLOW | _parse_csv("ZHAR_PY_ALLOW")
+DENY  = _DEFAULT_DENY  | _parse_csv("ZHAR_PY_DENY")
+
 class PythonBridge:
-    """
-    Универсален мост към Python:
-      - PythonВикай("math.sqrt", [9]) -> 3.0
-      - PythonВикай("json.loads", ["{\"a\":1}"]) -> dict
-      - PythonВикай("str#upper", ["zhar"]) -> "ZHAR"   (инстансен метод; първият аргумент е приемник)
-      - PythonЗареди("os") -> импорт на модул
-    Поддържани спецификатори: 'ns.meth', 'ns::meth' (еквивалент), 'recv#meth'
-    """
-    def __init__(self) -> None:
-        # кеш на вече заредени модули (освен sys.modules)
-        self._imported: set[str] = set()
+    def __init__(self, safe: bool | None = None):
+        self.safe = SAFE_MODE if safe is None else safe
 
-    # ---------- публичен API ----------
-    def call(self, name: str, args: list[Any] | None) -> Any:
-        spec = str(name)
-        argv = list(args or [])
+    # --- Guards ---
+    def _assert_allowed_module(self, name: str):
+        mod0 = name.split(".",1)[0]
+        if self.safe:
+            if mod0 in DENY: raise RuntimeError(f"PY safe-mode: забранен модул '{mod0}'")
+            if ALLOW and mod0 not in ALLOW:
+                raise RuntimeError(f"PY safe-mode: модул '{mod0}' не е в allowlist")
+        return mod0
 
-        m = re.match(r'^(?:(?P<ns>[\w\.]+)(?P<sep>::|\.|#))?(?P<meth>\w+)$', spec)
-        if not m:
-            raise RuntimeError(f"Невалидно име за Python повикване: {spec}")
+    def import_module(self, name: str) -> Any:
+        mod0 = self._assert_allowed_module(name)
+        return importlib.import_module(name)
 
-        ns   = m.group('ns')
-        sep  = m.group('sep') or ''
-        meth = m.group('meth')
-
-        # Инстансен метод: recv#method  (първият аргумент е приемник)
-        if sep == '#':
-            if not argv:
-                raise RuntimeError("Липсва приемник за инстансен метод (recv#метод).")
-            recv = argv.pop(0)
-            fn = getattr(recv, meth, None)
-            if fn is None:
-                raise RuntimeError(f"Приемникът няма метод '{meth}': {type(recv).__name__}")
-            return fn(*argv)
-
-        # Модул/клас . метод
-        if ns:
-            obj = self._resolve_ns(ns)
-            attr = getattr(obj, meth, None)
-            if attr is None:
-                raise RuntimeError(f"'{ns}' няма атрибут/метод '{meth}'")
-            return attr(*argv) if callable(attr) else (attr if not argv else self._raise_not_callable(ns, meth))
-        else:
-            # Голо име -> опитай builtins
-            attr = getattr(builtins, meth, None)
-            if attr is None:
-                raise RuntimeError(f"Непознато голо име '{meth}'. Използвай 'модул.функция' или 'recv#метод'.")
-            return attr(*argv)
-
-    def import_module(self, mod: str) -> bool:
-        """Явен импорт: PythonЗареди("име.на.модул")."""
-        mod = str(mod)
-        importlib.import_module(mod)
-        self._imported.add(mod)
-        return True
-
-    # ---------- вътрешно ----------
-    def _raise_not_callable(self, ns: str, meth: str):
-        raise RuntimeError(f"'{ns}.{meth}' не е функция и не приема аргументи.")
-
-    def _resolve_ns(self, ns: str) -> Any:
-        """
-        Зарежда нужните модули и връща namespace обект за 'a.b.c':
-          - опитва import на пълния низ и на префикса (a), (a.b)
-          - след това върви по атрибутната верига
-        """
-        path = str(ns)
-        parts = path.split('.')
-
-        # Опитай да импортнеш прогресивно: a, a.b, a.b.c ...
-        for i in range(1, len(parts)+1):
-            modname = '.'.join(parts[:i])
-            try:
-                importlib.import_module(modname)
-                self._imported.add(modname)
-            except Exception:
-                # може да е клас/атрибут, не модул – игнорирай
-                pass
-
-        # Вземи първия компонент като модул/обект
-        root_name = parts[0]
-        root_obj: Any
-        if root_name in sys.modules:
-            root_obj = sys.modules[root_name]
-        else:
-            # ако е в builtins (напр. 'str', 'dict', 'int')
-            root_obj = getattr(builtins, root_name, None)
-            if root_obj is None:
-                # последен шанс: import на root
-                root_obj = importlib.import_module(root_name)
-
-        # Разгърни останалите компоненти
-        obj = root_obj
-        for comp in parts[1:]:
-            obj = getattr(obj, comp)
+    def _resolve(self, dotted: str):
+        # "pkg.mod.func" или "str#upper" (инстансен метод на стринг)
+        if "#" in dotted:
+            # инстансен метод: първият аргумент е приемник
+            ty, meth = dotted.split("#",1)
+            return (("instance", ty, meth))
+        parts = dotted.split(".")
+        self._assert_allowed_module(parts[0])
+        obj = importlib.import_module(parts[0])
+        for p in parts[1:]:
+            obj = getattr(obj, p)
         return obj
 
+    def _guard_value(self, v: Any) -> Any:
+        if self.safe:
+            # Блокирай опасни типове (модули, код-обекти, file handles)
+            if isinstance(v, (types.ModuleType, types.CodeType)):
+                raise RuntimeError("PY safe-mode: забранен тип резултат")
+        return v
+
+    def call(self, name: str, args: list[Any] | None) -> Any:
+        name = str(name)
+        args = list(args or [])
+        if "#" in name:
+            ty, meth = name.split("#",1)
+            if ty != "str":
+                raise RuntimeError("PY safe-mode: instance calls разрешени само за str#*")
+            recv = args[0] if args else ""
+            fn = getattr(str, meth, None)
+            if not fn: raise RuntimeError(f"PY: методът str#{meth} липсва")
+            res = fn(recv)
+            return self._guard_value(res)
+        target = self._resolve(name)
+        if isinstance(target, tuple) and target[0] == "instance":
+            raise RuntimeError("PY: неправилен спецификатор за instance call")
+        res = target(*args)
+        return self._guard_value(res)
 
 _bridge_singleton: PythonBridge | None = None
 
@@ -109,11 +91,7 @@ def get_python_bridge() -> PythonBridge:
         _bridge_singleton = PythonBridge()
     return _bridge_singleton
 
-# Съвместимост с шаблона от vm.py (както при Ruby):
-def get_bridge() -> PythonBridge:
-    return get_python_bridge()
-
-def available() -> bool:
-    return True  # ЖАР вече работи в Python среда
-
-__all__ = ["PythonBridge", "get_python_bridge", "get_bridge", "available"]
+# съвместимост
+def get_bridge() -> PythonBridge: return get_python_bridge()
+def available() -> bool: return True
+__all__ = ["PythonBridge","get_python_bridge","get_bridge","available"]

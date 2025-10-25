@@ -26,3 +26,9 @@
 - CLI override: при `-E ast` или `ZHAR_ENGINE=ast` се ползва Parser V1.
 - Safety wrappers за `_cmd_run()` и `run_source()` за принудително минаване през Parser V1.
 - Демота и тестове (към момента 10/40 acceptance).
+
+## 1.0-2α — Hardening & CI (2025-10-25)
+- Python bridge: safe-mode (allowlist/denylist) по подразбиране.
+- Ruby/PHP bridges: таймаут, rlimits, stderr логове, опционално понижаване на привилегии.
+- Smoke тестове + pytest/coverage; CI workflow (.github/workflows/ci.yml).
+- Документация: SECURITY.md, BRIDGES.md, RELEASE.md.

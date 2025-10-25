@@ -1,9 +1,25 @@
 from __future__ import annotations
-import json, os, subprocess, threading, queue, re, shutil
+import json, os, subprocess, threading, queue, re, shutil, time
 from pathlib import Path
 from typing import Any
 
 class PHPBridge:
+    def _preexec_limits(self):
+        try:
+            import resource, pwd, os
+            cpu=int(os.getenv('ZHAR_BRIDGE_CPU_SECS','3'))
+            mem=int(os.getenv('ZHAR_BRIDGE_MEM_MB','256'))*1024*1024
+            nof=int(os.getenv('ZHAR_BRIDGE_OPEN_FILES','256'))
+            resource.setrlimit(resource.RLIMIT_CPU,(cpu,cpu))
+            resource.setrlimit(resource.RLIMIT_AS,(mem,mem))
+            resource.setrlimit(resource.RLIMIT_NOFILE,(nof,nof))
+            user=os.getenv('ZHAR_BRIDGE_USER','')
+            if user:
+                import pwd
+                pw=pwd.getpwnam(user); os.setgid(pw.pw_gid); os.setuid(pw.pw_uid)
+        except Exception:
+            pass
+
     def __init__(self):
         self.proc: subprocess.Popen[str] | None = None
         self._out_q: queue.Queue[str] = queue.Queue()
@@ -21,10 +37,8 @@ class PHPBridge:
         env["ZHAR_ROOT"] = str(root)
 
         cmd = ["php", str(server)]
-        self.proc = subprocess.Popen(
-            cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-            text=True, bufsize=1, env=env
-        )
+        self.proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            stderr=open('logs/bridges/php.log','a'), text=True, bufsize=1, env=env, preexec_fn=self._preexec_limits)
 
         def _reader():
             assert self.proc and self.proc.stdout
@@ -43,7 +57,7 @@ class PHPBridge:
             self.proc.stdin.write(data + "\n")
             self.proc.stdin.flush()
             try:
-                line = self._out_q.get(timeout=10.0)
+                line = self._out_q.get(timeout=float(os.getenv('ZHAR_BRIDGE_TIMEOUT_SECS','10')))
             except queue.Empty:
                 raise RuntimeError("PHP timeout")
         resp = json.loads(line)
