@@ -6,11 +6,15 @@ core/__init__.py
 core/bytecode.py
 core/compiler.py
 core/gc.py
+core/interp.py
+core/lexer.py
+core/parser.py
 core/repl.py
 core/vm.py
 core/zhar_ast.py
 core/runtime/__init__.py
 core/runtime/builtins.py
+core/runtime/executor.py
 core/runtime/loader.py
 core/runtime/runner.py
 core/syntax/__init__.py
@@ -55,6 +59,7 @@ std/системни/процеси.zhar
 std/файлове/запиши.zhar
 std/файлове/манипулации.zhar
 std/файлове/чети.zhar
+test/test_014.py
 test/test_vm.py
 tool/__init__.py
 tool/cli.py

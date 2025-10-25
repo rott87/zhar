@@ -1,18 +1,17 @@
 from __future__ import annotations
-import re
-from typing import Callable
+from .lexer import lex
+from .parser import Parser
+from .interp import eval_program
 
-PRINT_RE = re.compile(r'Печат\(\s*(?P<q>"|\')(?P<txt>.*?)\1\s*\)\s*', re.S)
-
-def compile_source(src: str, filename: str = "<src>") -> Callable[[], None]:
-    """MVP компилатор: изпълнява само Печат("...")."""
-    def program() -> None:
-        for m in PRINT_RE.finditer(src):
-            print(m.group("txt"))
+def compile_source(src: str, filename: str = "<src>"):
+    def program():
+        tokens = lex(src)
+        ast = Parser(tokens).parse()
+        eval_program(ast)
     return program
 
 class Compiler:
     def __init__(self, filename: str = "<src>") -> None:
         self.filename = filename
-    def compile(self, src: str) -> Callable[[], None]:
+    def compile(self, src: str):
         return compile_source(src, self.filename)
