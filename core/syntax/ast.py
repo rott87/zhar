@@ -28,7 +28,7 @@ class Name(Expr):
 
 @dataclass
 class Number(Expr):
-    value: float
+    value: object
 
 @dataclass
 class String(Expr):

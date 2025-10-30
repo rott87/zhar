@@ -1,13 +1,3 @@
-# reset_cli_to_min_ast_with_pybridge.sh
-#!/usr/bin/env bash
-set -Eeuo pipefail
-
-FILE="cli/zhar.py"
-[[ -f "$FILE" ]] || { echo "[ERR] Липсва $FILE – стартирай от корена на проекта."; exit 1; }
-
-cp -f "$FILE" "$FILE.bak.$(date +%Y%m%d_%H%M%S)"
-
-cat > "$FILE" <<'PY'
 # Minimal AST CLI с безопасен Python мост
 import sys, argparse, os, importlib
 from core.syntax.parser import parse
@@ -132,19 +122,3 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
-PY
-
-echo "[OK] Записан минимален cli/zhar.py с Python мост."
-python3 -m pip install -e . >/dev/null
-echo "[OK] Editable преинсталирано."
-
-export ZHAR_ENGINE=ast
-export ZHAR_PY_SAFE=1
-
-# Бърз самотест (очаква 4.0):
-echo -e 'Печат( PythonВикай("math.sqrt", [16]) )' > /tmp/zhar_math.zhar
-zhar -E ast run /tmp/zhar_math.zhar
-
-# Smoke тестовете за Python мост:
-pytest -q tests/smoke/test_cli_ast.py::test_python_bridge_safe_allows_math \
-           tests/smoke/test_cli_ast.py::test_python_bridge_safe_blocks_os

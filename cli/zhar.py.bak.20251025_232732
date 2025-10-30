@@ -1,0 +1,108 @@
+import os
+import importlib
+# minimal, stable CLI for AST smoke
+import sys, argparse, os
+from core.syntax.parser import parse
+from core.syntax.ast import Number, String, Name, ListExpr, DictExpr, Call, Assign, ExprStmt
+
+def _inline_eval(prog):
+    env = {}
+
+    def _get(obj, *names):
+        for n in names:
+            if hasattr(obj, n):
+                return getattr(obj, n)
+        return None
+
+    binops = {
+        "+": lambda a,b: a+b, "-": lambda a,b: a-b, "*": lambda a,b: a*b, "/": lambda a,b: a/b,
+        "%": lambda a,b: a%b, "**": lambda a,b: a**b,
+        "<": lambda a,b: a<b, "<=": lambda a,b: a<=b, ">": lambda a,b: a>b, ">=": lambda a,b: a>=b,
+        "==": lambda a,b: a==b, "!=": lambda a,b: a!=b,
+    }
+
+    def _fname(f):
+        if isinstance(f, Name):   return f.id
+        if isinstance(f, String): return f.value
+        return getattr(f, "name", f)
+
+    def ev(e):
+        if isinstance(e, Number):   return getattr(e, "value", e)
+        if isinstance(e, String):   return getattr(e, "value", e)
+        if isinstance(e, Name):     return env.get(getattr(e, "id", None), None)
+
+        if isinstance(e, ListExpr):
+            elems = _get(e, "elements", "items", "elems", "values") or []
+            return [ev(x) for x in elems]
+
+        if isinstance(e, DictExpr):
+            pairs = _get(e, "entries", "items", "pairs") or []
+            out = {}
+            for it in pairs:
+                if isinstance(it, tuple) and len(it) == 2:
+                    k, v = it
+                else:
+                    k = _get(it, "key", "k"); v = _get(it, "value", "v")
+                out[ev(k)] = ev(v)
+            return out
+
+        if isinstance(e, Assign):
+            name = getattr(getattr(e, "name", e), "id", getattr(e, "name", None))
+            val  = ev(getattr(e, "value", None))
+            env[name] = val
+            return val
+
+        if isinstance(e, ExprStmt):
+            sub = _get(e, "value", "expr", "expression", "e")
+            return ev(sub)
+
+        if isinstance(e, Call):
+            fn = _fname(getattr(e, "func", None))
+            if isinstance(fn, str) and fn.startswith("__binop__"):
+                op = fn[len("__binop__"):]
+                a = ev(getattr(e, "args")[0]); b = ev(getattr(e, "args")[1])
+                return binops[op](a, b)
+            args = [ev(a) for a in getattr(e, "args", [])]
+            if fn in ("Печат","Печати","Print"):
+                print(*args); return None
+            return None
+
+        return None
+
+    body = _get(prog, "statements", "stmts", "body")
+    if body is None and isinstance(prog, list):
+        body = prog
+    body = body or []
+
+    last = None
+    for st in body:
+        last = ev(st)
+    return last
+
+def cmd_run(args):
+    try:
+        with open(args.file, "r", encoding="utf-8") as f:
+            src = f.read()
+        # AST engine единствено за този минимален CLI
+        prog = parse(src)
+        _inline_eval(prog)
+        return 0
+    except Exception as e:
+        print(e, file=sys.stderr)
+        return 1
+
+def main():
+    ap = argparse.ArgumentParser(prog="zhar", description="Minimal ZHAR AST CLI")
+    ap.add_argument("-E","--engine", choices=["vm","ast"], default=os.environ.get("ZHAR_ENGINE","ast"))
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    ap_run = sub.add_parser("run")
+    ap_run.add_argument("file")
+    ap_run.set_defaults(func=cmd_run)
+    args = ap.parse_args()
+    if args.engine != "ast":
+        # в този минимален вариант форсираме AST (smoke тества само ast)
+        args.engine = "ast"
+    return args.func(args)
+
+if __name__ == "__main__":
+    sys.exit(main())

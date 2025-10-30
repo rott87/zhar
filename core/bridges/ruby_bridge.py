@@ -1,102 +1,145 @@
 from __future__ import annotations
-import json, os, subprocess, threading, queue, re, shutil, time
-from pathlib import Path
+import os, sys, json, shutil, subprocess, threading, queue, time, pathlib
+
+# Конфигурация през ENV:
+#  ZHAR_BRIDGE_TIMEOUT_SECS   (default 45)
+#  ZHAR_BRIDGE_CPU_SECS       (default 10)
+#  ZHAR_BRIDGE_MEM_MB         (default 512)
+#  ZHAR_BRIDGE_OPEN_FILES     (default 256)
+#  ZHAR_BRIDGE_USER           (по избор: системен потребител)
+
+_THIS_DIR = pathlib.Path(__file__).resolve().parent
+_SERVER   = _THIS_DIR / "ruby_server.rb"
+_LOG_PATH = pathlib.Path.cwd() / "logs" / "bridges" / "ruby.log"
+_LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+def _env_timeout() -> float:
+    try:
+        return float(os.getenv("ZHAR_BRIDGE_TIMEOUT_SECS", "45"))
+    except Exception:
+        return 45.0
 
 class RubyBridge:
+    def __init__(self) -> None:
+        self.proc: subprocess.Popen[str] | None = None
+        self.lock = threading.Lock()
+        self._timeout = _env_timeout()
+        self._retried = False
+
+    # -------- process management --------
     def _preexec_limits(self):
+        # Лимити (Linux) — не фейлваме, ако липсват права
         try:
-            import resource, pwd, os
-            cpu=int(os.getenv('ZHAR_BRIDGE_CPU_SECS','3'))
-            mem=int(os.getenv('ZHAR_BRIDGE_MEM_MB','256'))*1024*1024
-            nof=int(os.getenv('ZHAR_BRIDGE_OPEN_FILES','256'))
-            resource.setrlimit(resource.RLIMIT_CPU,(cpu,cpu))
-            resource.setrlimit(resource.RLIMIT_AS,(mem,mem))
-            resource.setrlimit(resource.RLIMIT_NOFILE,(nof,nof))
-            user=os.getenv('ZHAR_BRIDGE_USER','')
+            import resource, pwd
+            cpu = int(os.getenv("ZHAR_BRIDGE_CPU_SECS", "10"))
+            mem = int(os.getenv("ZHAR_BRIDGE_MEM_MB", "512")) * 1024 * 1024
+            nof = int(os.getenv("ZHAR_BRIDGE_OPEN_FILES", "256"))
+            resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu))
+            resource.setrlimit(resource.RLIMIT_AS, (mem, mem))
+            resource.setrlimit(resource.RLIMIT_NOFILE, (nof, nof))
+            user = os.getenv("ZHAR_BRIDGE_USER", "")
             if user:
-                import pwd
-                pw=pwd.getpwnam(user); os.setgid(pw.pw_gid); os.setuid(pw.pw_uid)
+                pw = pwd.getpwnam(user)
+                os.setgid(pw.pw_gid)
+                os.setuid(pw.pw_uid)
         except Exception:
             pass
 
-    def __init__(self):
-        self.proc = None
-        self._out_q = queue.Queue()
-        self._reader = None
-        self._lock = threading.Lock()
-        self._start()
-
-    def _start(self):
-        # server е в същата папка като този файл
-        server = Path(__file__).with_name("ruby_server.rb")
-        if not server.exists():
-            raise RuntimeError(f"Ruby server not found: {server}")
-
-        # root = .../zhar (…/core/bridges/ -> parents[2])
-        root = Path(__file__).resolve().parents[2]
+    def start(self) -> None:
+        if self.proc and self.proc.poll() is None:
+            return
+        cmd = ["ruby", str(_SERVER)]
         env = os.environ.copy()
+        self.proc = subprocess.Popen(
+            cmd,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=open(_LOG_PATH, "a"),
+            text=True,
+            bufsize=1,
+            env=env,
+            preexec_fn=self._preexec_limits
+        )
 
-        # Позволи vendor/bundle за gems (по избор)
-        vendor_bundle = root / "vendor" / "bundle"
-        if vendor_bundle.exists():
-            env["BUNDLE_PATH"] = str(vendor_bundle)
+    def restart(self) -> None:
+        try:
+            if self.proc and self.proc.poll() is None:
+                self.proc.terminate()
+        except Exception:
+            pass
+        self.proc = None
+        self.start()
 
-        cmd = ["ruby", str(server)]
-        self.proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-            stderr=open('logs/bridges/ruby.log','a'), text=True, bufsize=1, env=env, preexec_fn=self._preexec_limits)
+    # -------- request/response --------
+    def _request(self, payload: dict) -> object:
+        with self.lock:
+            self.start()
+            assert self.proc is not None and self.proc.stdin and self.proc.stdout
 
-        def _reader():
-            for line in self.proc.stdout:
-                self._out_q.put(line)
-
-        self._reader = threading.Thread(target=_reader, daemon=True)
-        self._reader.start()
-
-    def _request(self, payload: dict):
-        if not self.proc or self.proc.poll() is not None:
-            raise RuntimeError("Ruby процесът не работи.")
-        data = json.dumps(payload, ensure_ascii=False)
-        with self._lock:
-            assert self.proc.stdin is not None
-            self.proc.stdin.write(data + "\n")
-            self.proc.stdin.flush()
+            # изпрати заявката като един JSON ред
+            line = json.dumps(payload, ensure_ascii=False) + "\n"
             try:
-                line = self._out_q.get(timeout=float(os.getenv('ZHAR_BRIDGE_TIMEOUT_SECS','10')))
+                self.proc.stdin.write(line)
+                self.proc.stdin.flush()
+            except Exception as e:
+                # процесът е умрял — опитай един рестарт
+                self.restart()
+                self.proc.stdin.write(line)
+                self.proc.stdin.flush()
+
+            # чети отговор с таймаут през нишка
+            q: queue.Queue[str] = queue.Queue(maxsize=1)
+
+            def reader():
+                try:
+                    resp = self.proc.stdout.readline()
+                    q.put(resp)
+                except Exception:
+                    q.put("")
+
+            t = threading.Thread(target=reader, daemon=True)
+            t.start()
+            try:
+                resp = q.get(timeout=self._timeout)
             except queue.Empty:
+                # еднократен retry
+                if not self._retried:
+                    self._retried = True
+                    self.restart()
+                    return self._request(payload)
+                self._retried = False
                 raise RuntimeError("Ruby timeout")
 
-        resp = json.loads(line)
-        if resp.get("ok"):
-            return resp.get("result")
-        raise RuntimeError(f"Ruby грешка: {resp.get('error')}")
+            self._retried = False
+            if not resp:
+                raise RuntimeError("Ruby bridge: empty response")
 
-    def call(self, name: str, args):
-        name = str(name)
-        m = re.match(r'^(?:(?P<ns>[\w:]+)(?P<sep>::|\.|#))?(?P<meth>\w+)$', name)
-        if not m:
-            raise RuntimeError(f"Невалидно име за Ruby повикване: {name}")
-        if m.group('ns') == 'String' and m.group('sep') == '::':
-            raise RuntimeError("В Ruby 'upcase/strip/..' са инстансни. Използвай 'String#метод' + приемник като първи аргумент.")
-        return self._request({"method": name, "args": list(args or [])})
+            try:
+                data = json.loads(resp)
+            except Exception:
+                raise RuntimeError(f"Ruby bridge: invalid JSON: {resp!r}")
 
+            if isinstance(data, dict) and data.get("error"):
+                raise RuntimeError(f"Ruby грешка: {data['error']}")
+            return data.get("result") if isinstance(data, dict) else data
+
+    # -------- public API --------
+    def call(self, name: str, args: list | None = None) -> object:
+        return self._request({"method": str(name), "args": list(args or [])})
+
+# ---- singleton helpers ----
 _bridge_singleton: RubyBridge | None = None
 
 def get_ruby_bridge() -> RubyBridge:
-    """Оригиналната функция (ползва се от нашите вградени)."""
     global _bridge_singleton
     if _bridge_singleton is None:
         _bridge_singleton = RubyBridge()
     return _bridge_singleton
 
-# --- Съвместимост с vm.py ---
 def get_bridge() -> RubyBridge:
-    """Име, което vm.py очаква; алиас към get_ruby_bridge()."""
     return get_ruby_bridge()
 
 def available() -> bool:
-    """Проверка дали имаме ruby и ruby_server.rb."""
-    if shutil.which("ruby") is None:
-        return False
-    return Path(__file__).with_name("ruby_server.rb").exists()
+    return shutil.which("ruby") is not None
 
 __all__ = ["RubyBridge", "get_ruby_bridge", "get_bridge", "available"]

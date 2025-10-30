@@ -63,7 +63,7 @@ class Parser:
         # prefix / primary
         if t.kind=="NUMBER":
             self.i+=1
-            node = Number(t.line, t.col, float(t.value))
+            node = Number(t.line, t.col, (float(t.value) if ('.' in t.value or 'e' in t.value or 'E' in t.value) else int(t.value)))
         elif t.kind=="STRING":
             self.i+=1
             node = String(t.line, t.col, t.value)
