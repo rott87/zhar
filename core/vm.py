@@ -301,8 +301,8 @@ class VM:
 
         # ---- Unified Bridge API (Sprint 4) ----
         self.builtins.update({
-            "БриджВикай": self._unified_bridge_call,
-            "КонфигурирайБридж": self._configure_bridge,
+            "Извикай": self._unified_bridge_call,
+            "Настрой": self._configure_bridge,
         })
 
 

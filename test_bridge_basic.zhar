@@ -5,47 +5,47 @@
 // Python tests
 Печат("Python наличен:", ИмаPython())
 
-корен = БриджВикай("python::math.sqrt", 16) 
+корен = Извикай("python::math.sqrt", 16) 
 Печат("sqrt(16) =", корен)
 
-степен = БриджВикай("python::math.pow", 2, 8)
+степен = Извикай("python::math.pow", 2, 8)
 Печат("pow(2, 8) =", степен)
 
-текст = БриджВикай("python::str.upper", "hello world")
+текст = Извикай("python::str.upper", "hello world")
 Печат("str.upper =", текст)
 
-дължина = БриджВикай("python::len", [1, 2, 3, 4, 5])
+дължина = Извикай("python::len", [1, 2, 3, 4, 5])
 Печат("len([1,2,3,4,5]) =", дължина)
 
 // JSON операции
-json_str = БриджВикай("python::json.dumps", {"key": "value", "number": 42})
+json_str = Извикай("python::json.dumps", {"key": "value", "number": 42})
 Печат("JSON dumps =", json_str)
 
-parsed = БриджВикай("python::json.loads", json_str)
+parsed = Извикай("python::json.loads", json_str)
 Печат("JSON loads =", parsed)
 
 // Time операции  
-сега = БриджВикай("python::time.time")
+сега = Извикай("python::time.time")
 Печат("time.time() =", сега)
 
 // Ruby tests
 Печат("Ruby наличен:", ИмаRuby())
-ruby_text = БриджВикай("ruby::String.upcase", "hello ruby")
+ruby_text = Извикай("ruby::String.upcase", "hello ruby")
 Печат("Ruby upcase =", ruby_text)
 
 // PHP tests  
 Печат("PHP наличен:", ИмаPHP())
-php_text = БриджВикай("php::strtoupper", "hello php")
+php_text = Извикай("php::strtoupper", "hello php")
 Печат("PHP strtoupper =", php_text)
 
 // Timeout конфигурация
-КонфигурирайБридж("python", "timeout", 15)
+Настрой("python", "timeout", 15)
 Печат("Настроих Python timeout на 15s")
 
-КонфигурирайБридж("ruby", "timeout", 5)  
+Настрой("ruby", "timeout", 5)  
 Печат("Настроих Ruby timeout на 5s")
 
-КонфигурирайБридж("php", "timeout", 3)
+Настрой("php", "timeout", 3)
 Печат("Настроих PHP timeout на 3s")
 
 Печат("=== Всички unified bridge тестове завършени ===")

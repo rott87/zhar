@@ -7,5 +7,5 @@
 Печат("PHP strtoupper (стар):", резултат1)
 
 // Новия unified синтаксис
-резултат2 = БриджВикай("php::strtoupper", "hello new")
+резултат2 = Извикай("php::strtoupper", "hello new")
 Печат("PHP strtoupper (нов):", резултат2)

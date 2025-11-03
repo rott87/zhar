@@ -8,13 +8,13 @@ python_available = ИмаPython()
 
 // Ако е наличен, тестваме
 опитай
-    корен = БриджВикай("python::math.sqrt", 16)
+    корен = Извикай("python::math.sqrt", 16)
     Печат("sqrt(16) =", корен)
     
-    текст = БриджВикай("python::str.upper", "hello world") 
+    текст = Извикай("python::str.upper", "hello world") 
     Печат("str.upper('hello world') =", текст)
     
-    json_данни = БриджВикай("python::json.dumps", {"name": "ЖАР"})
+    json_данни = Извикай("python::json.dumps", {"name": "ЖАР"})
     Печат("json.dumps =", json_данни)
     
 хвани грешка
@@ -22,7 +22,7 @@ python_available = ИмаPython()
 end
 
 // Тестваме конфигурация
-КонфигурирайБридж("python", "timeout", 10)
+Настрой("python", "timeout", 10)
 Печат("Настроих Python timeout на 10s")
 
 Печат("=== Тест завършен ===")

@@ -26,22 +26,22 @@
 **Спецификация**:
 ```zhar
 // Модул функции
-резултат = БриджВикай("python::math.sqrt", 16)      // math.sqrt(16)
-текст = БриджВикай("ruby::String.upcase", "hello")   // "hello".upcase
-хаш = БриджВикай("php::hash", "md5", "data")        // hash("md5", "data")
+резултат = Извикай("python::math.sqrt", 16)      // math.sqrt(16)
+текст = Извикай("ruby::String.upcase", "hello")   // "hello".upcase
+хаш = Извикай("php::hash", "md5", "data")        // hash("md5", "data")
 
 // Класови методи (статични)
-обект = БриджВикай("python::datetime.now")          // datetime.now()
-стойност = БриджВикай("ruby::Time.now")             // Time.now
+обект = Извикай("python::datetime.now")          // datetime.now()
+стойност = Извикай("ruby::Time.now")             // Time.now
 
 // Инстанция методи
-обект = БриджВикай("python::datetime.now")
-година = БриджВикай("python::datetime.year", обект)  // obj.year
+обект = Извикай("python::datetime.now")
+година = Извикай("python::datetime.year", обект)  // obj.year
 
 // Нов синтаксис (препоръчан)
-резултат = БриджВикай("python::math::sqrt", 16)     // :: разделител
-клас = БриджВикай("ruby::Time.now")                 // . за класови методи  
-метод = БриджВикай("python::obj#year", обект)       // # за инстанция методи
+резултат = Извикай("python::math::sqrt", 16)     // :: разделител
+клас = Извикай("ruby::Time.now")                 // . за класови методи  
+метод = Извикай("python::obj#year", обект)       // # за инстанция методи
 ```
 
 **Имплементация**:
@@ -56,13 +56,13 @@
 **Спецификация**:
 ```zhar
 // Автоматичен timeout 5s
-резултат = БриджВикай("python::time.sleep", 3)      // ОК, под 5s
-резултат = БриджВикай("python::time.sleep", 10)     // ГрешкаTimeout
+резултат = Извикай("python::time.sleep", 3)      // ОК, под 5s
+резултат = Извикай("python::time.sleep", 10)     // ГрешкаTimeout
 
 // Конфигуриране на timeout
-КонфигурирайБридж("python", "timeout", 10)          // 10s за Python
-КонфигурирайБридж("ruby", "timeout", 2)             // 2s за Ruby
-КонфигурирайБридж("php", "timeout", 1)              // 1s за PHP
+Настрой("python", "timeout", 10)          // 10s за Python
+Настрой("ruby", "timeout", 2)             // 2s за Ruby
+Настрой("php", "timeout", 1)              // 1s за PHP
 ```
 
 **Имплементация**:
@@ -85,9 +85,12 @@ sudo chmod 750 /var/lib/zhar/sandbox
 
 **Bridge изпълнение**:
 ```zhar
+**Спецификация**:
+```zhar
 // Автоматично runas zhar_sandbox
-резултат = БриджВикай("python::os.getcwd")          // /var/lib/zhar/sandbox
-файлове = БриджВикай("python::os.listdir", ".")     // sandbox съдържание
+резултат = Извикай("python::os.getcwd")          // /var/lib/zhar/sandbox
+файлове = Извикай("python::os.listdir", ".")     // sandbox съдържание
+```
 ```
 
 **Имплементация**:
@@ -163,25 +166,25 @@ ALLOWED_PATHS = [
 ```zhar
 // test_bridge_python_smoke.zhar
 // Тест 1: Основни математически операции
-резултат = БриджВикай("python::math::sqrt", 16)
+резултат = Извикай("python::math::sqrt", 16)
 Очаквай(резултат, 4.0)
 
 // Тест 2: String операции  
-текст = БриджВикай("python::str::upper", "hello")
+текст = Извикай("python::str::upper", "hello")
 Очаквай(текст, "HELLO")
 
 // Тест 3: List операции
-дължина = БриджВикай("python::len", [1, 2, 3])
+дължина = Извикай("python::len", [1, 2, 3])
 Очаквай(дължина, 3)
 
 // Тест 4: DateTime
-сега = БриджВикай("python::datetime::now")
-година = БриджВикай("python::datetime#year", сега)
+сега = Извикай("python::datetime::now")
+година = Извикай("python::datetime#year", сега)
 Очаквай(година >= 2025, истина)
 
 // Тест 5: JSON операции
-json = БриджВикай("python::json::dumps", {"key": "value"})
-обратно = БриджВикай("python::json::loads", json)
+json = Извикай("python::json::dumps", {"key": "value"})
+обратно = Извикай("python::json::loads", json)
 Очаквай(обратно["key"], "value")
 ```
 
@@ -204,7 +207,7 @@ json = БриджВикай("python::json::dumps", {"key": "value"})
 ```zhar
 // test_bridge_timeout.zhar
 опитай {
-    резултат = БриджВикай("python::time.sleep", 10)  // > 5s timeout
+    резултат = Извикай("python::time.sleep", 10)  // > 5s timeout
     Печат("ГРЕШКА: timeout не работи!")
 } хвани ГрешкаTimeout като е {
     Печат("ОК: timeout хванат правилно")
@@ -216,14 +219,14 @@ json = БриджВикай("python::json::dumps", {"key": "value"})
 ```zhar
 // test_bridge_security.zhar  
 опитай {
-    резултат = БриджВикай("python::subprocess.run", ["ls", "/"])
+    резултат = Извикай("python::subprocess.run", ["ls", "/"])
     Печат("ГРЕШКА: subprocess не е блокиран!")
 } хвани ГрешкаБезопасност като е {
     Печат("ОК: subprocess блокиран правилно")
 }
 
 опитай {
-    файл = БриджВикай("python::open", "/etc/passwd", "r")
+    файл = Извикай("python::open", "/etc/passwd", "r")
     Печат("ГРЕШКА: системен файл достъпен!")  
 } хвани ГрешкаФайл като е {
     Печат("ОК: системен файл блокиран")
