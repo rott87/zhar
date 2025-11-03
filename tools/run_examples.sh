@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "$0")/../examples"
+cd "$(dirname "$0")/../examples/basic"
 
 fail=0
 total=0

@@ -28,7 +28,7 @@
 - 🔐 **Crypto/JSON** — SHA256, Base64, JSON parsing/serialization
 - ❌ **Exception система** — Автоматично хвърляне на 6 типа грешки
 
-**Статистики**: 154 файла, 10,394+ нови реда код, 15+ test файлове
+**Статистики**: 154 файла, 10,394+ нови реда код, 15+ test файлове в `examples/`
 **Документация**: [docs/SPRINT3.md](docs/SPRINT3.md)
 
 ---
@@ -158,7 +158,7 @@ zhar --help
 ```
 
 ```bash
-zhar hello.zhar
+zhar examples/basic/hello.zhar
 ```
 
 ### Променливи и операции
@@ -387,8 +387,11 @@ zhar/
 │   ├── errors/             # Грешки
 │   └── bridges/            # FFI модули
 ├── tests/                  # Автоматизирани тестове
-├── examples/               # Примерни програми
-├── test_*.zhar             # Sprint 3 тестове (15+ файлове)
+├── examples/               # Примерни програми и тестове
+│   ├── basic/              # Основни примери и Hello World
+│   ├── bridges/            # Bridge примери и Sprint 4 тестове
+│   ├── tests/              # Функционални тестове
+│   └── advanced/           # Напреднали примери
 ├── docs/                   # Документация
 │   ├── SPEC.md             # Езикова спецификация
 │   ├── SPRINT3.md          # Sprint 3 документация (NEW!)
@@ -586,20 +589,20 @@ pip install -e "git+https://<вашия-репо-URL>#egg=zhar"
 
 ## Бърз тест (Hello, ЖАР!)
 
-Създайте файл `hello.zhar`:
+Използвайте готовия пример:
+```bash
+zhar examples/basic/hello.zhar
+```
+Очаквано: `Здравей, ЖАР!` в конзолата.
+
+Или създайте нов файл:
 ```zhar
 Печат("Здравей, ЖАР!")
 ```
 
-Стартирайте:
-```bash
-zhar hello.zhar
-```
-Очаквано: `Здравей, ЖАР!` в конзолата.
-
 Алтернатива без инсталиран скрипт:
 ```bash
-python -m cli.zhar hello.zhar
+python -m cli.zhar examples/basic/hello.zhar
 ```
 
 ---
@@ -749,6 +752,5 @@ pip list | grep zhar
 ```bash
 pip uninstall -y zhar || true
 pip install -e .
-printf 'Печат("Здравей, ЖАР!")\n' > examples/hello.zhar
-zhar examples/hello.zhar
+zhar examples/basic/hello.zhar
 ```
