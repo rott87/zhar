@@ -285,6 +285,7 @@ class VM:
             "RubyИзисквай": lambda path: get_ruby_bridge().require(str(path)),
             "RubyBundle": lambda *groups: get_ruby_bridge().bundle(list(groups)),
             "RubyВикай": lambda name, args=None: get_ruby_bridge().call(str(name), list(args or [])),
+        "ИмаPython": lambda: python_available(),
         "PythonВикай": lambda name, args=None: get_python_bridge().call(str(name), list(args or [])),
         "PythonЗареди": lambda модул: get_python_bridge().import_module(str(модул)),
         "RubyЗареди": lambda lib: get_ruby_bridge().call("require", [str(lib)]),
@@ -296,6 +297,12 @@ class VM:
             "PHPАвтолоуд": lambda path: get_bridge().autoload(str(path)),
             "PHPВикай": lambda name, args=None: get_bridge().call(str(name), list(args or [])),
             "PHPСпри": lambda : get_bridge().stop(),
+        })
+
+        # ---- Unified Bridge API (Sprint 4) ----
+        self.builtins.update({
+            "БриджВикай": self._unified_bridge_call,
+            "КонфигурирайБридж": self._configure_bridge,
         })
 
 
@@ -648,3 +655,164 @@ class VM:
             if op == "RETURN": return fr.stack.pop() if fr.stack else None
             raise RuntimeError(f"Неизвестна инструкция: {op}")
         return None
+
+    # ---- Sprint 4: Unified Bridge API ----
+    
+    def _parse_bridge_specifier(self, spec: str) -> tuple[str, str, str]:
+        """
+        Парсва bridge спецификатор във формат:
+        - "python::math.sqrt" -> ("python", "function", "math.sqrt")
+        - "ruby::String.upcase" -> ("ruby", "class_method", "String.upcase") 
+        - "php::hash" -> ("php", "function", "hash")
+        - "python::str.upper" -> ("python", "builtin_method", "str#upper") (special case за builtins)
+        
+        Връща (bridge_type, call_type, target)
+        """
+        if "::" not in spec:
+            raise RuntimeError(f"Невалиден bridge спецификатор: '{spec}'. Очакван формат: 'bridge::target'")
+        
+        bridge_type, target = spec.split("::", 1)
+        bridge_type = bridge_type.lower()
+        
+        if bridge_type not in ["python", "ruby", "php"]:
+            raise RuntimeError(f"Неподдържан bridge тип: '{bridge_type}'. Поддържани: python, ruby, php")
+        
+        # Специални случаи за Python builtins
+        if bridge_type == "python":
+            # Builtin функции
+            builtin_functions = ["len", "abs", "min", "max", "sum", "sorted", "reversed", "enumerate", "zip", "range", "type", "isinstance", "hasattr", "getattr", "setattr"]
+            if target in builtin_functions:
+                return bridge_type, "builtin_function", target
+                
+            # Builtin типове с методи  
+            builtin_types = ["str", "int", "float", "list", "dict", "set", "tuple", "bool"]
+            for bt in builtin_types:
+                if target.startswith(f"{bt}."):
+                    # Конвертираме str.upper -> str#upper за builtin методи
+                    method = target[len(bt)+1:]
+                    return bridge_type, "builtin_method", f"{bt}#{method}"
+        
+        # Определяме типа на извикването
+        if "#" in target:
+            call_type = "instance_method"
+        elif "." in target and target[0].isupper():
+            call_type = "class_method"
+        else:
+            call_type = "function"
+        
+        # Специални корекции за Ruby
+        if bridge_type == "ruby":
+            # За Ruby, String.upcase трябва да стане String#upcase с args[0] като receiver
+            ruby_builtin_types = ["String", "Array", "Hash", "Integer", "Float"]
+            for rt in ruby_builtin_types:
+                if target.startswith(f"{rt}."):
+                    method = target[len(rt)+1:]
+                    call_type = "ruby_instance_method"
+                    target = f"{rt}#{method}"
+                    break
+            
+        return bridge_type, call_type, target
+
+    def _unified_bridge_call(self, spec: str, *args):
+        """
+        Единен bridge call използвайки спецификатор.
+        
+        Примери:
+        БриджВикай("python::math.sqrt", 16)
+        БриджВикай("ruby::Time.now")  
+        БриджВикай("php::strtoupper", "hello")
+        """
+        bridge_type, call_type, target = self._parse_bridge_specifier(str(spec))
+        
+        # Получаваме правилния bridge
+        if bridge_type == "python":
+            if not python_available():
+                raise RuntimeError("Python bridge не е наличен")
+            bridge = get_python_bridge()
+        elif bridge_type == "ruby":
+            if not ruby_available():
+                raise RuntimeError("Ruby bridge не е наличен")
+            bridge = get_ruby_bridge()
+        elif bridge_type == "php":
+            if not php_available():
+                raise RuntimeError("PHP bridge не е наличен")
+            bridge = get_bridge()  # PHP bridge
+        else:
+            raise RuntimeError(f"Неизвестен bridge тип: {bridge_type}")
+        
+        # Извикваме с timeout (5s по подразбиране)
+        import threading
+        import time
+        
+        timeout = getattr(self, '_bridge_timeout', {}).get(bridge_type, 5.0)
+        result = [None]
+        error = [None]
+        
+        def call_with_timeout():
+            try:
+                # Специално обработване за различни типове извиквания
+                if bridge_type == "python" and call_type == "builtin_function":
+                    # Директно извикване на builtin функции
+                    import builtins
+                    builtin_func = getattr(builtins, target)
+                    result[0] = builtin_func(*args)
+                elif bridge_type == "ruby" and call_type == "ruby_instance_method":
+                    # Ruby instance методи - първият аргумент е receiver
+                    if not args:
+                        raise RuntimeError(f"Ruby instance метод {target} изисква поне 1 аргумент (receiver)")
+                    result[0] = bridge.call(target, list(args))
+                else:
+                    result[0] = bridge.call(target, list(args))
+            except Exception as e:
+                error[0] = e
+        
+        thread = threading.Thread(target=call_with_timeout, daemon=True)
+        thread.start()
+        thread.join(timeout)
+        
+        if thread.is_alive():
+            # Timeout - хвърляме грешка
+            timeout_error = {
+                "type": "ГрешкаTimeout", 
+                "съобщение": f"Bridge извикването изтече ({timeout}s)",
+                "bridge": bridge_type,
+                "target": target,
+                "timeout": timeout
+            }
+            raise RuntimeError(f"Bridge timeout: {spec}")
+        
+        if error[0]:
+            raise error[0]
+            
+        return result[0]
+
+    def _configure_bridge(self, bridge_type: str, setting: str, value):
+        """
+        Конфигурира bridge параметри.
+        
+        КонфигурирайБридж("python", "timeout", 10)
+        """
+        bridge_type = str(bridge_type).lower()
+        setting = str(setting).lower()
+        
+        if not hasattr(self, '_bridge_config'):
+            self._bridge_config = {}
+        if not hasattr(self, '_bridge_timeout'):
+            self._bridge_timeout = {}
+            
+        if bridge_type not in ["python", "ruby", "php"]:
+            raise RuntimeError(f"Неизвестен bridge тип: {bridge_type}")
+        
+        if setting == "timeout":
+            try:
+                timeout_val = float(value)
+                if timeout_val <= 0:
+                    raise ValueError("Timeout трябва да е положително число")
+                self._bridge_timeout[bridge_type] = timeout_val
+            except ValueError as e:
+                raise RuntimeError(f"Невалиден timeout: {value}") from e
+        else:
+            # Общи настройки
+            if bridge_type not in self._bridge_config:
+                self._bridge_config[bridge_type] = {}
+            self._bridge_config[bridge_type][setting] = value

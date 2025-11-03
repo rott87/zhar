@@ -1,0 +1,74 @@
+// test_bridge_unified.zhar - Тест за новия unified bridge синтаксис
+
+// Тестваме новия БриджВикай синтаксис
+Печат("=== Тестване на unified bridge синтаксис ===")
+
+// Python bridge тестове
+ако ИмаPython()
+    Печат("Python bridge наличен - тестваме...")
+    
+    // Математически функции
+    корен = БриджВикай("python::math.sqrt", 16)
+    Печат("sqrt(16) =", корен)
+    
+    // String операции  
+    текст = БриджВикай("python::str.upper", "hello world")
+    Печат("str.upper('hello world') =", текст)
+    
+    // JSON операции
+    json_данни = БриджВикай("python::json.dumps", {"name": "ЖАР", "version": "0.3.0"})
+    Печат("json.dumps =", json_данни)
+    
+    обратно = БриджВикай("python::json.loads", json_данни)
+    Печат("json.loads =", обратно)
+    
+    // DateTime операции
+    сега = БриджВикай("python::datetime.datetime.now")
+    Печат("datetime.now() =", сега)
+иначе
+    Печат("Python bridge не е наличен")
+end
+
+// Ruby bridge тестове  
+ако ИмаRuby()
+    Печат("Ruby bridge наличен - тестваме...")
+    
+    // String операции
+    текст = БриджВикай("ruby::String.upcase", "hello")
+    Печат("'hello'.upcase =", текст)
+    
+    // Time операции
+    време = БриджВикай("ruby::Time.now")
+    Печат("Time.now =", време)
+иначе
+    Печат("Ruby bridge не е наличен")
+end
+
+// PHP bridge тестове
+ако ИмаPHP()
+    Печат("PHP bridge наличен - тестваме...")
+    
+    // String операции
+    текст = БриджВикай("php::strtoupper", "hello")
+    Печат("strtoupper('hello') =", текст)
+    
+    // Hash операции
+    хаш = БриджВикай("php::md5", "test data")
+    Печат("md5('test data') =", хаш)
+иначе
+    Печат("PHP bridge не е наличен")
+end
+
+// Тестваме конфигурация
+Печат("=== Тестване на bridge конфигурация ===")
+
+КонфигурирайБридж("python", "timeout", 10)
+Печат("Настроих Python timeout на 10s")
+
+КонфигурирайБридж("ruby", "timeout", 2) 
+Печат("Настроих Ruby timeout на 2s")
+
+КонфигурирайБридж("php", "timeout", 1)
+Печат("Настроих PHP timeout на 1s")
+
+Печат("=== Unified bridge тестове завършени ===")

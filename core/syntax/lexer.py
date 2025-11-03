@@ -46,17 +46,35 @@ def tokenize(src: str):
             adv(); newline(); continue
         if ch in WHITESPACE:
             adv(); continue
-        # коментари: #... или //...
+        # коментари: #... (само ако не е в контекст на bridge call) или //...
         if ch == "#":
-            while i<n and peek() != "\n": adv()
-            continue
+            # Проверяваме дали е коментар (# в началото на ред или след space) 
+            # или bridge operator (след идентификатор)
+            start_col = col
+            if col == 1 or (col > 1 and src[i-1] in " \t"):
+                # Коментар - четем до край на реда
+                while i<n and peek() != "\n": adv()
+                continue
+            else:
+                # Bridge instance method separator
+                adv()
+                yield Tok("HASH", "#", line, start_col)
+                continue
         if ch == "/" and (i+1<n) and src[i+1] == "/":
             while i<n and peek() != "\n": adv()
             continue
-        # разделители
+        # разделители и специални оператори
         if ch in "()[]{}:,;":
-            adv()
-            yield Tok(ch, ch, line, col-1); continue
+            start_col = col
+            op = adv()
+            # Проверяваме за :: (bridge namespace separator)
+            if op == ":" and peek() == ":":
+                op += adv()
+                yield Tok("DOUBLE_COLON", op, line, start_col)
+            else:
+                yield Tok(ch, ch, line, start_col)
+            continue
+
         # оператори
         if ch in "+-*/%<>=!":
             start_col = col
