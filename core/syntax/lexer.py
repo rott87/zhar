@@ -100,6 +100,18 @@ def tokenize(src: str):
             ident = [adv()]
             while i<n and (peek().isalpha() or peek() in IDENT_CONT_EXTRA):
                 ident.append(adv())
-            yield Tok("IDENT", "".join(ident), line, start_col); continue
+            ident_str = "".join(ident)
+            # Ключови думи
+            keywords = {
+                "ако": "IF", "иначе": "ELSE", "докато": "WHILE",
+                "за": "FOR", "в": "IN", "функция": "FUNC",
+                "връщай": "RETURN", "опитай": "TRY", "хвани": "CATCH", "накрая": "FINALLY",
+                "хвърли": "THROW", "и": "AND", "или": "OR", "не": "NOT"
+            }
+            if ident_str in keywords:
+                yield Tok(keywords[ident_str], ident_str, line, start_col)
+            else:
+                yield Tok("IDENT", ident_str, line, start_col)
+            continue
         raise LexError(f"Непознат символ: {ch!r} @ {line}:{col}")
     yield Tok("EOF","", line, col)

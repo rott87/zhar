@@ -73,6 +73,20 @@ def emit_stmt(em: Emitter, s):
         emit_block(em, s[2])
         em.emit("JUMP", loop_start)
         em.patch(jexit, len(em.code)); return
+    if tag=="FOR":
+        var, iterable, body = s[1], s[2], s[3]
+        emit_expr(em, iterable)  # Стекът: iterable
+        em.emit("GET_ITER")      # Стекът: iterator
+        loop_start = len(em.code)
+        em.emit("FOR_ITER", None)  # Стекът: iterator, next_item (или iterator се премахва при jump)
+        jdone = len(em.code) - 1   # Индексът на FOR_ITER инструкцията за patching
+        # След FOR_ITER: iterator, next_item на стека
+        em.emit("STORE_NAME", em.add_name(var))  # Стекът: iterator (запаметява next_item)
+        emit_block(em, body)     # Стекът: iterator
+        em.emit("JUMP", loop_start)
+        # Адресът където FOR_ITER да скочи при край
+        em.patch(jdone, len(em.code))
+        return
     if tag=="FUNC_DEF":
         name, params, body = s[1], s[2], s[3]
         argnames = [p[0] if isinstance(p,tuple) else p for p in params]
@@ -155,4 +169,41 @@ def emit_expr(em: Emitter, e):
         emit_expr(em, e[2])
         em.patch(jend, len(em.code))
         return
-    raise RuntimeError(f"Неочакван израз {tag}")
+    if tag=="INDEX":
+        obj, index = e[1], e[2]
+        emit_expr(em, obj)
+        emit_expr(em, index)
+        em.emit("BINARY_SUBSCR")
+        return
+    if tag=="SLICE":
+        obj, start, end, step = e[1], e[2], e[3], e[4]
+        emit_expr(em, obj)
+        # Опростяваме: слагаме стойностите директно (None означава липсва)
+        if start is not None:
+            emit_expr(em, start)
+        else:
+            em.emit("LOAD_CONST", em.add_const(None))
+        if end is not None:
+            emit_expr(em, end)
+        else:
+            em.emit("LOAD_CONST", em.add_const(None))
+        if step is not None:
+            emit_expr(em, step)
+        else:
+            em.emit("LOAD_CONST", em.add_const(None))
+        em.emit("SLICE_SUBSCR")
+        return
+    if tag=="LIST":
+        elements = e[1]
+        for elem in elements:
+            emit_expr(em, elem)
+        em.emit("BUILD_LIST", len(elements))
+        return
+    if tag=="DICT":
+        pairs = e[1]
+        for key, value in pairs:
+            emit_expr(em, key)
+            emit_expr(em, value)
+        em.emit("BUILD_DICT", len(pairs))
+        return
+    raise RuntimeError(f"Неподдържан израз {tag}")

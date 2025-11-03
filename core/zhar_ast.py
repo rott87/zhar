@@ -76,3 +76,17 @@ class Return(Statement):
 class Call(Expression):
     name: str
     args: List[Expression]
+
+@dataclass
+class Index(Expression):
+    """Индексация: obj[index]"""
+    obj: Expression
+    index: Expression
+
+@dataclass
+class Slice(Expression):
+    """Срез: obj[start:end:step]"""
+    obj: Expression
+    start: Optional[Expression] = None
+    end: Optional[Expression] = None
+    step: Optional[Expression] = None

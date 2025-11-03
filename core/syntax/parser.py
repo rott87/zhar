@@ -65,6 +65,20 @@ class Parser:
                 if self.accept(";", None): pass
             self.expect("IDENT", "end")
             return While(wt.line, wt.col, cond, body)
+        # for цикъл: за variable в iterable end
+        if self.cur().kind=="FOR":
+            ft = self.expect("FOR")
+            variable = self.expect("IDENT").value
+            self.expect("IN")
+            iterable = self.expr_bp(0)
+            body = []
+            while self.cur().kind != "IDENT" or self.cur().value != "end":
+                if self.cur().kind == "EOF":
+                    raise ParseError("Незавършен for цикъл (липсва 'end')")
+                body.append(self.statement())
+                if self.accept(";", None): pass
+            self.expect("IDENT", "end")
+            return For(ft.line, ft.col, variable, iterable, body)
         # присвояване: Име = expr
         if self.cur().kind=="IDENT" and self.peek().kind=="OP" and self.peek().value=="=":
             name = self.expect("IDENT").value
@@ -105,6 +119,11 @@ class Parser:
             node = self.list_lit()
         elif t.kind=="{":
             node = self.dict_lit()
+        elif t.kind=="OP" and t.value == "-":
+            # Префиксен минус
+            self.i += 1
+            operand = self.expr_bp(40)  # Висок приоритет за унарни оператори
+            node = Call(t.line, t.col, "__unary__-", [operand])
         else:
             src_line = self.src.split('\n')[t.line-1]
             pointer = ' ' * (t.col-1) + '^'
@@ -126,6 +145,47 @@ class Parser:
                         if not self.accept(",", None): break
                 self.expect(")", None)
                 node = Call(lpar.line, lpar.col, node.id, args)
+                continue
+            # индексация: obj[index] или obj[start:end:step]  
+            if t.kind=="[":
+                lbr = self.expect("[", None)
+                if self.accept(":", None):
+                    # [:end] или [:end:step]
+                    start = None
+                    if self.cur().kind not in [":", "]"]:
+                        end = self.expr_bp(0)
+                    else:
+                        end = None
+                    
+                    step = None
+                    if self.accept(":", None):
+                        if self.cur().kind != "]":
+                            step = self.expr_bp(0)
+                    
+                    self.expect("]", None)
+                    node = Slice(lbr.line, lbr.col, node, start, end, step)
+                else:
+                    # [index] или [start:end] или [start:end:step]
+                    first = self.expr_bp(0)
+                    if self.accept(":", None):
+                        # Срез
+                        start = first
+                        if self.cur().kind not in [":", "]"]:
+                            end = self.expr_bp(0)
+                        else:
+                            end = None
+                        
+                        step = None
+                        if self.accept(":", None):
+                            if self.cur().kind != "]":
+                                step = self.expr_bp(0)
+                        
+                        self.expect("]", None)
+                        node = Slice(lbr.line, lbr.col, node, start, end, step)
+                    else:
+                        # Индекс
+                        self.expect("]", None)
+                        node = Index(lbr.line, lbr.col, node, first)
                 continue
             if t.kind!="OP": break
             lbp = self.lbp(t)

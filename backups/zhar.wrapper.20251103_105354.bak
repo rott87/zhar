@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# >>> Автоматично генериран wrapper за ЖАР CLI (v3 минимално стабилно ядро)
+REAL='/home/Ghost/Z/zhar/cli/zhar.py'   # ще бъде заменен при инсталация с абсолютен път
+
+# Върни версия, дори без подкоманда
+show_version() {
+  python3 - <<'PY'
+import re, os, sys, pathlib
+# 1) ако пакетът е инсталиран (pip/инсталатор)
+try:
+    import importlib.metadata as im
+    print(im.version("zhar"))
+    sys.exit(0)
+except Exception:
+    pass
+# 2) прочитай локален pyproject.toml (сканирай няколко кандидата)
+cands = []
+# dirname(dirname(REAL)) ~ корен на репото, ако REAL е cli/zhar.py
+real = os.environ.get("ZHAR_REAL_PATH","")
+if real:
+    p = pathlib.Path(real).resolve()
+    cands += [p.parent.parent]
+# текуща и родителски директории
+cands += [pathlib.Path.cwd()]
+cands += [pathlib.Path.cwd().parent]
+seen=set()
+for root in cands:
+    try:
+        root = root.resolve()
+    except Exception:
+        continue
+    if root in seen: 
+        continue
+    seen.add(root)
+    pyp = root / "pyproject.toml"
+    if pyp.is_file():
+        txt = pyp.read_text(encoding="utf-8", errors="ignore")
+        m = re.search(r'(?m)^\s*version\s*=\s*"([^"]+)"', txt)
+        if m:
+            print(m.group(1))
+            sys.exit(0)
+print("0.0.0-dev")
+PY
+}
+
+show_help() {
+  cat <<'HLP'
+ЖАР CLI (минимално стабилно ядро)
+Използване: zhar [ГЛОБАЛНИ ОПЦИИ] <cmd> [аргументи]
+
+Глобални опции (работят и без подкоманда):
+  -h, --help        обща помощ
+  -v, -V, --version версия на ЖАР
+
+Команди:
+  run <файл|'-'>     изпълнение на файл или stdin
+  eval <израз>       еднократно изпълнение на израз
+  repl               интерактивна конзола
+  ast <файл>         печат на AST като JSON/текст
+  tokens <файл>      лексеми/токени от входа
+  check <файл>       само синтактична проверка
+  fmt <файл>         мини форматиране
+  py-bridge          настройка/инфо за Python моста
+  about              инфо за CLI
+
+За подробности: zhar <cmd> -h
+HLP
+}
+
+# 1) -v/-V/--version без подкоманда
+if [[ "${#}" -eq 1 ]]; then
+  case "${1:-}" in
+    -v|-V|--version)
+      export ZHAR_REAL_PATH="${REAL}"
+      show_version
+      exit 0
+      ;;
+    -h|--help)
+      show_help
+      exit 0
+      ;;
+  esac
+fi
+
+# 2) При други случаи — предай към реалния CLI
+if [[ ! -e "${REAL}" ]]; then
+  echo "[x] Реалният CLI липсва: ${REAL}" >&2
+  exit 127
+fi
+
+# Ако REAL е python скрипт — извикай python3; иначе – директно
+head="$(head -c 2 "${REAL}" || true)"
+if [[ "${head}" == "#!"* || "${REAL}" == *.py ]]; then
+  exec python3 "${REAL}" "$@"
+else
+  exec "${REAL}" "$@"
+fi

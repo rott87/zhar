@@ -178,6 +178,56 @@ class Parser:
         return self.primary()
 
     def primary(self):
+        expr = self._base_primary()
+        
+        # Обработка на индексация/срезове
+        while self._at('SYM') and self._peek().value == '[':
+            self._sym('[')
+            if self._at('SYM') and self._peek().value == ':':
+                # [:end] или [:end:step]
+                start = None
+                self._sym(':')
+                if self._at('SYM') and self._peek().value in [':', ']']:
+                    end = None
+                else:
+                    end = self.expr()
+                
+                step = None
+                if self._at('SYM') and self._peek().value == ':':
+                    self._sym(':')
+                    if not (self._at('SYM') and self._peek().value == ']'):
+                        step = self.expr()
+                
+                self._sym(']')
+                expr = Slice(expr, start, end, step)
+            else:
+                # [index] или [start:end] или [start:end:step]
+                first = self.expr()
+                if self._at('SYM') and self._peek().value == ':':
+                    # Срез
+                    start = first
+                    self._sym(':')
+                    if self._at('SYM') and self._peek().value in [':', ']']:
+                        end = None
+                    else:
+                        end = self.expr()
+                    
+                    step = None
+                    if self._at('SYM') and self._peek().value == ':':
+                        self._sym(':')
+                        if not (self._at('SYM') and self._peek().value == ']'):
+                            step = self.expr()
+                    
+                    self._sym(']')
+                    expr = Slice(expr, start, end, step)
+                else:
+                    # Индекс
+                    self._sym(']')
+                    expr = Index(expr, first)
+        
+        return expr
+
+    def _base_primary(self):
         if self._at('STR'):
             t = self._take('STR')
             return String(t.value[1:-1])

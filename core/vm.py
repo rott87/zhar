@@ -25,9 +25,22 @@ class Function:
         self.globals = globals
     def __repr__(self): return f"<Function {self.code.name}({','.join(self.code.argnames or [])})>"
 
+def create_zhar_exception(exc_type, message="", **kwargs):
+    """Създава exception като речник за лесен достъп в Zhar"""
+    exc = {
+        "type": exc_type,
+        "message": str(message),
+        "stack_trace": [],
+        "__str__": lambda: f"{exc_type}: {message}",
+        "__repr__": lambda: f"{exc_type}('{message}')"
+    }
+    exc.update(kwargs)
+    return exc
+
 class VM:
     def __init__(self):
         self.frames: List[Frame] = []
+        self.iterators: List = []  # Stack за итератори
         self.builtins = {
             "sin": math.sin, "cos": math.cos, "tan": math.tan,
             "sqrt": math.sqrt, "abs": abs, "log": math.log, "ln": math.log,
@@ -113,9 +126,155 @@ class VM:
                 f.write(data)
             return len(data)
 
+        def _file_exists(path: str) -> bool:
+            p = _assert_in_root(path)
+            return os.path.exists(p)
+
+        def _list_directory(path: str = ".") -> list:
+            p = _assert_in_root(path)
+            if not os.path.isdir(p):
+                raise RuntimeError(f"Пътят '{path}' не е директория")
+            return sorted(os.listdir(p))
+
+        def _create_directory(path: str) -> bool:
+            p = _assert_in_root(path)
+            try:
+                os.makedirs(p, exist_ok=True)
+                return True
+            except OSError as e:
+                raise RuntimeError(f"Не може да се създаде директория: {e}")
+
+        def _delete_file(path: str) -> bool:
+            p = _assert_in_root(path)
+            try:
+                if os.path.isfile(p):
+                    os.remove(p)
+                elif os.path.isdir(p):
+                    os.rmdir(p)  # Само празни директории
+                else:
+                    return False
+                return True
+            except OSError as e:
+                raise RuntimeError(f"Не може да се изтрие файл/директория: {e}")
+
+        def _get_file_info(path: str) -> dict:
+            p = _assert_in_root(path)
+            if not os.path.exists(p):
+                raise RuntimeError(f"Файлът '{path}' не съществува")
+            stat = os.stat(p)
+            return {
+                "размер": stat.st_size,
+                "модифициран": int(stat.st_mtime * 1000),
+                "създаден": int(stat.st_ctime * 1000),
+                "тип": ("директория" if os.path.isdir(p) else "файл")
+            }
+
         self.builtins.update({
+            # Основни файлови операции
             "ПрочетиТекст": _read_text,
             "ЗапишиТекст": _write_text,
+            "СъществуваФайл": _file_exists,
+            "СписъкДиректория": _list_directory,
+            "СъздайДиректория": _create_directory,
+            "ИзтрийФайл": _delete_file,
+            "ИнформацияФайл": _get_file_info,
+            
+            # Псевдоними с по-къси имена
+            "ПрочетиФайл": _read_text,
+            "ЗапишиФайл": _write_text,
+        })
+
+        # ---- std/time/ модул ----
+        import time as time_module
+        import datetime
+        
+        self.builtins.update({
+            # Основни time функции
+            "СегаТочно": lambda: int(time_module.time() * 1000),  # милисекунди от epoch
+            "УниксВреме": lambda: int(time_module.time()),        # секунди от epoch
+            "ФорматирайВреме": lambda timestamp, fmt="%Y-%m-%d %H:%M:%S": (
+                datetime.datetime.fromtimestamp(float(timestamp)/1000 if timestamp > 1e10 else float(timestamp))
+                .strftime(str(fmt))
+            ),
+            "ПарсирайВреме": lambda time_str, fmt="%Y-%m-%d %H:%M:%S": (
+                int(datetime.datetime.strptime(str(time_str), str(fmt)).timestamp() * 1000)
+            ),
+            "СпиМилисекунди": lambda ms: time_module.sleep(float(ms) / 1000.0),
+            "СпиСекунди": lambda s: time_module.sleep(float(s)),
+            
+            # Помощни функции 
+            "МилисекундиВСекунди": lambda ms: float(ms) / 1000.0,
+            "СекундиВМилисекунди": lambda s: int(float(s) * 1000),
+            
+            # Хронометър функции
+            "НовХронометър": lambda: {"начало": int(time_module.time() * 1000)},
+            "ИзмериХронометър": lambda хр: int(time_module.time() * 1000) - хр["начало"],
+            "РестартирайХронометър": lambda хр: (хр.update({"начало": int(time_module.time() * 1000)}) or хр),
+        })
+
+        # ---- std/crypto/ модул ----
+        import hashlib
+        import base64
+        
+        def _sha256(data):
+            if isinstance(data, str):
+                data = data.encode('utf-8')
+            elif isinstance(data, (list, tuple)):
+                data = str(data).encode('utf-8')
+            else:
+                data = str(data).encode('utf-8')
+            return hashlib.sha256(data).hexdigest()
+        
+        def _base64_encode(data):
+            if isinstance(data, str):
+                data = data.encode('utf-8')
+            else:
+                data = str(data).encode('utf-8')
+            return base64.b64encode(data).decode('ascii')
+        
+        def _base64_decode(data):
+            try:
+                return base64.b64decode(str(data)).decode('utf-8')
+            except Exception as e:
+                raise RuntimeError(f"Грешка при Base64 декодиране: {e}")
+        
+        self.builtins.update({
+            "SHA256": _sha256,
+            "Base64Кодирай": _base64_encode,
+            "Base64Декодирай": _base64_decode,
+        })
+
+        # ---- std/formats/ модул (JSON) ----
+        import json
+        
+        def _json_parse(text):
+            try:
+                return json.loads(str(text))
+            except json.JSONDecodeError as e:
+                raise RuntimeError(f"Грешка при парсиране на JSON: {e}")
+        
+        def _json_stringify(obj):
+            try:
+                return json.dumps(obj, ensure_ascii=False, separators=(',', ':'))
+            except TypeError as e:
+                raise RuntimeError(f"Грешка при сериализиране на JSON: {e}")
+        
+        self.builtins.update({
+            "JSONПарсирай": _json_parse,
+            "JSONСериализирай": _json_stringify,
+        })
+
+        # ---- std/errors/ модул - Exception класове ----
+        import traceback
+
+        # Exception constructors като builtin функции
+        self.builtins.update({
+            "Грешка": lambda msg="": create_zhar_exception("Грешка", str(msg)),
+            "ГрешкаТип": lambda msg="", expected="", got="": create_zhar_exception("ГрешкаТип", str(msg), expected_type=str(expected), got_type=str(got)),
+            "ГрешкаСтойност": lambda msg="", value=None: create_zhar_exception("ГрешкаСтойност", str(msg), value=value),
+            "ГрешкаИндекс": lambda msg="", index=None, bounds=None: create_zhar_exception("ГрешкаИндекс", str(msg), index=index, bounds=bounds),
+            "ГрешкаКлюч": lambda msg="", key=None: create_zhar_exception("ГрешкаКлюч", str(msg), key=key),
+            "ГрешкаФайл": lambda msg="", path="", op="": create_zhar_exception("ГрешкаФайл", str(msg), path=str(path), operation=str(op)),
         })
 
         # ---- PHP bridge builtins ----
@@ -363,6 +522,129 @@ class VM:
                 else:
                     raise TypeError(f"Обектът не е функция: {fn}")
                 continue
+
+            if op == "BINARY_SUBSCR":
+                index = fr.stack.pop()
+                obj = fr.stack.pop()
+                try:
+                    if isinstance(obj, (list, tuple, str)):
+                        idx = int(index)
+                        if idx < 0:
+                            idx += len(obj)
+                        if idx < 0 or idx >= len(obj):
+                            exc = create_zhar_exception("ГрешкаИндекс", 
+                                f"Индексът {index} извън границите на {type(obj).__name__} с дължина {len(obj)}", 
+                                index=index, bounds=len(obj))
+                            raise RuntimeError(f"ZharException:{exc}")
+                        fr.stack.append(obj[idx])
+                    elif isinstance(obj, dict):
+                        if index not in obj:
+                            exc = create_zhar_exception("ГрешкаКлюч",
+                                f"Ключът '{index}' не е намерен в речника",
+                                key=index)
+                            raise RuntimeError(f"ZharException:{exc}")
+                        fr.stack.append(obj[index])
+                    else:
+                        exc = create_zhar_exception("ГрешкаТип",
+                            f"Обектът от тип {type(obj).__name__} не поддържа индексация",
+                            expected_type="list/dict/str", got_type=type(obj).__name__)
+                        raise RuntimeError(f"ZharException:{exc}")
+                except (IndexError, KeyError, TypeError) as e:
+                    raise RuntimeError(str(e)) from e
+                continue
+
+            if op == "SLICE_SUBSCR":
+                # Стекът: obj start end step
+                step = fr.stack.pop()
+                end = fr.stack.pop()
+                start = fr.stack.pop()
+                obj = fr.stack.pop()
+                
+
+                
+                try:
+                    if isinstance(obj, (list, tuple, str)):
+                        # Конвертираме в int където е необходимо
+                        s = int(start) if start is not None else None
+                        e = int(end) if end is not None else None  
+                        st = int(step) if step is not None else 1
+                        
+                        if st == 0:
+                            raise ValueError("Стъпката за срез не може да бъде нула")
+                        
+                        result = obj[s:e:st]
+                        fr.stack.append(result)
+                    else:
+                        raise TypeError(f"Обектът от тип {type(obj).__name__} не поддържа срезове")
+                except (ValueError, TypeError) as e:
+                    raise RuntimeError(str(e)) from e
+                continue
+
+            if op == "BUILD_LIST":
+                count = int(arg)
+                elements = []
+                for _ in range(count):
+                    elements.append(fr.stack.pop())
+                elements.reverse()  # Поправяме реда
+                fr.stack.append(elements)
+                continue
+
+            if op == "BUILD_DICT":
+                count = int(arg)
+                pairs = {}
+                for _ in range(count):
+                    value = fr.stack.pop()
+                    key = fr.stack.pop()
+                    pairs[key] = value
+                fr.stack.append(pairs)
+                continue
+
+            if op == "GET_ITER":
+                obj = fr.stack.pop()
+                try:
+                    if isinstance(obj, (list, tuple, str)):
+                        # За списъци/низове използваме прост индексен iterator
+                        iterator = {'obj': obj, 'index': 0, 'type': 'sequence'}
+                    elif isinstance(obj, dict):
+                        # За речници итерираме ключовете
+                        iterator = {'obj': list(obj.keys()), 'index': 0, 'type': 'sequence'}
+                    else:
+                        raise TypeError(f"Обектът от тип {type(obj).__name__} не поддържа итерация")
+                    self.iterators.append(iterator)
+                except TypeError as e:
+                    raise RuntimeError(str(e)) from e
+                continue
+
+            if op == "FOR_ITER":
+                if not self.iterators:
+                    raise RuntimeError("Няма iterator за FOR_ITER")
+                iterator = self.iterators[-1]  # Последният iterator
+                try:
+                    obj = iterator['obj']
+                    index = iterator['index']
+                    if index < len(obj):
+                        # Има още елементи
+                        next_item = obj[index]
+                        iterator['index'] = index + 1
+                        fr.stack.append(next_item)
+                    else:
+                        # Няма повече елементи - скачаме
+                        self.iterators.pop()  # Махаме iterator-а
+                        fr.ip = int(arg)
+                except (KeyError, IndexError) as e:
+                    raise RuntimeError(f"Грешка в итератора: {e}") from e
+                continue
+
+            if op == "DUP_TOP":
+                if fr.stack:
+                    fr.stack.append(fr.stack[-1])
+                continue
+
+            if op == "POP_TOP":
+                if fr.stack:
+                    fr.stack.pop()
+                continue
+
             if op == "RETURN": return fr.stack.pop() if fr.stack else None
             raise RuntimeError(f"Неизвестна инструкция: {op}")
         return None

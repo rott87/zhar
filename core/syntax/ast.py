@@ -51,3 +51,24 @@ class Call(Expr):
 class While(Stmt):
     cond: Expr
     body: List[Stmt]
+
+@dataclass
+class Index(Expr):
+    """Индексация: obj[index]"""
+    obj: Expr
+    index: Expr
+
+@dataclass
+class Slice(Expr):
+    """Срез: obj[start:end:step]"""
+    obj: Expr
+    start: Optional[Expr] = None
+    end: Optional[Expr] = None
+    step: Optional[Expr] = None
+
+@dataclass
+class For(Stmt):
+    """За цикъл: за variable в iterable { body }"""
+    variable: str
+    iterable: Expr
+    body: List[Stmt]

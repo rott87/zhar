@@ -15,6 +15,14 @@ from typing import Any, List, Optional
 #  - RETURN
 #  - PRINT
 #  - MAKE_FUNCTION code_index, nargs
+#  - BINARY_SUBSCR  (stack: obj index -> obj[index])
+#  - SLICE_SUBSCR   (stack: obj start end step -> obj[start:end:step])
+#  - BUILD_LIST count (stack: item1 item2 ... itemN -> [item1, item2, ..., itemN])
+#  - BUILD_DICT count (stack: key1 val1 key2 val2 ... -> {key1: val1, key2: val2, ...})
+#  - GET_ITER (stack: iterable -> iterator)
+#  - FOR_ITER jump_target (stack: iterator -> iterator, next_value OR jump if done)
+#  - DUP_TOP (stack: x -> x, x)
+#  - POP_TOP (stack: x -> )
 
 @dataclass
 class Instruction:

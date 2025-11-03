@@ -1,0 +1,4 @@
+# Компилиран байткод от hello.zhar
+# Създаден на: 2025-11-03 14:17:50.380356
+
+Code(consts=['Здравей, ЖАР!'], names=['Печат'], instrs=[Instruction(op='LOAD_NAME', arg=0), Instruction(op='LOAD_CONST', arg=0), Instruction(op='CALL', arg=1), Instruction(op='PRINT', arg=None), Instruction(op='RETURN', arg=None)], argnames=None, name='<module>')
