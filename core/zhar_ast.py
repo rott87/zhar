@@ -1,7 +1,8 @@
-class Node: ...
 from __future__ import annotations
 from dataclasses import dataclass
 from typing import List, Optional, Union
+
+class Node: ...
 
 @dataclass
 class Node:

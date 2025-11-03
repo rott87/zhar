@@ -308,6 +308,7 @@ class VM:
 
         # ---- Мост към NumPy (ако е наличен) + разширени мат. примитиви ----
         have_numpy = False
+        _np = None
         try:
             import numpy as _np
             have_numpy = True
@@ -375,33 +376,6 @@ class VM:
             "Erfc": getattr(math,"erfc", lambda _: (_ for _ in ()).throw(RuntimeError("math.erfc липсва"))),
             "Комбинации": (lambda n,k: (math.comb(int(n),int(k)) if hasattr(math,"comb") else (math.factorial(int(n))//(math.factorial(int(k))*math.factorial(int(n)-int(k)))))),
         })
-
-
-
-        # ---- stdlib fast-path: низове и списъци ----
-        self.builtins.update({
-            # Низове
-            "Съедини": lambda xs, sep="": str(sep).join([str(x) for x in (xs if isinstance(xs,(list,tuple)) else [xs])]),
-            "Раздели": lambda s, sep=None: str(s).split(sep),
-            "Замени": lambda s, old, new, count=None: (str(s).replace(str(old), str(new), int(count)) if count is not None else str(s).replace(str(old), str(new))),
-            "КъмНиз": lambda x: str(x),
-            "Подстрижи": lambda s: str(s).strip(),
-            "ЗапочваС": lambda s, pref: str(s).startswith(str(pref)),
-            "СвършваС": lambda s, suf: str(s).endswith(str(suf)),
-
-            # Списъци
-            "Списък": lambda *xs: list(xs),
-            "Елемент": lambda xs, i: xs[int(i)],
-            "Задай": lambda xs, i, v: (xs.__setitem__(int(i), v) or v),
-            "Добави": lambda xs, v: (xs.append(v) or len(xs)),
-            "Премахни": lambda xs, i: xs.pop(int(i)),
-            "Слей": lambda a, b: list(a)+list(b),
-        })
-
-        # помощна константа за градуси→радиани
-        self.builtins.setdefault("_DEG", 3.141592653589793/180.0)
-        # формат на време
-        self.builtins.setdefault("ФорматирайДата", lambda ms: __import__("time").strftime("%Y-%m-%d %H:%M:%S", __import__("time").localtime(float(ms)/1000.0)))
 
 
     @staticmethod

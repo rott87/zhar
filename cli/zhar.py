@@ -317,7 +317,7 @@ def main()->int:
 """,
         formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    p.add_argument("--version", action="store_true", help="Покажи версията и излез")
+    p.add_argument("-v", "--version", action="store_true", help="Покажи версията и излез")
     p.add_argument("--verbose", action="store_true", help="Покажи допълнителна информация при изпълнение")
     p.add_argument("--strict-types", action="store_true", help="Грешките от семантика/типове спират изпълнението (еквивалент на ZHAR_TC=strict)")
     # Глобален флаг за избор на изпълнителен механизъм (може да се подаде преди командата)
