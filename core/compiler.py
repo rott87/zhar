@@ -1,18 +1,28 @@
-from __future__ import annotations
-import re
-from typing import Callable
+from typing import List, Tuple
+from .bytecode import Code
+from .compiler_bc import compile_program
 
-PRINT_RE = re.compile(r'Печат\(\s*(?P<q>"|\')(?P<txt>.*?)\1\s*\)\s*', re.S)
+def compile_to_vm(prog: List[Tuple]) -> Code:
+    return compile_program(prog)
 
-def compile_source(src: str, filename: str = "<src>") -> Callable[[], None]:
-    """MVP компилатор: изпълнява само Печат("...")."""
-    def program() -> None:
-        for m in PRINT_RE.finditer(src):
-            print(m.group("txt"))
-    return program
+# ---- Legacy shims (за старите импорти) ----
+def compile_source(src: str, *, engine: str = "vm"):
+    raise NotImplementedError(
+        "compile_source() е премахнато в 1.0; използвай CLI (zhar run -e) "
+        "или parse→compile_to_vm върху tuple-AST."
+    )
+
+def compile_file(path: str, *, engine: str = "vm"):
+    with open(path, "r", encoding="utf-8") as f:
+        return compile_source(f.read(), engine=engine)
 
 class Compiler:
-    def __init__(self, filename: str = "<src>") -> None:
-        self.filename = filename
-    def compile(self, src: str) -> Callable[[], None]:
-        return compile_source(src, self.filename)
+    """Shim клас за съвместимост; не се използва от новия VM път."""
+    def __init__(self, *a, **kw): pass
+    def compile(self, *a, **kw):
+        raise NotImplementedError("Compiler.compile() е премахнато; ползвай compile_to_vm(...)")
+    def compile_source(self, src: str, *a, **kw):
+        raise NotImplementedError("Compiler.compile_source() е премахнато; ползвай CLI (zhar run -e)")
+    def compile_file(self, path: str, *a, **kw):
+        with open(path, "r", encoding="utf-8") as f:
+            return self.compile_source(f.read(), *a, **kw)

@@ -1,0 +1,40 @@
+from .syntax.ast import Number, String, Name, Call, ListExpr, DictExpr, ExprStmt, Assign, Program, While
+
+def convert_to_vm_tuple(ast):
+    """Конвертира AST обект към tuple формат за VM компилатора."""
+    if isinstance(ast, Program):
+        return [convert_stmt(stmt) for stmt in ast.body]
+    if hasattr(ast, 'body'):
+        return [convert_stmt(stmt) for stmt in ast.body]
+    return [convert_stmt(ast)]
+
+def convert_stmt(stmt):
+    """Конвертира statement към tuple формат."""
+    if isinstance(stmt, ExprStmt):
+        expr = convert_expr(stmt.expr)
+        return expr
+    if isinstance(stmt, Assign):
+        return ('ASSIGN', stmt.name, convert_expr(stmt.value))
+    if isinstance(stmt, While):
+        return ('WHILE', convert_expr(stmt.cond), ('BLOCK', [convert_stmt(s) for s in stmt.body]))
+    raise ValueError(f"Неподдържан statement тип: {type(stmt)}")
+
+def convert_expr(expr):
+    """Конвертира expression към tuple формат."""
+    if isinstance(expr, Number):
+        return ('NUM', expr.value)
+    if isinstance(expr, String):
+        return ('STR', expr.value)
+    if isinstance(expr, Name):
+        return ('VAR_REF', expr.id)
+    if isinstance(expr, Call):
+        # Специална обработка за __binop__
+        if hasattr(expr, 'func') and isinstance(expr.func, str) and expr.func.startswith('__binop__'):
+            op = expr.func[len('__binop__'):]
+            return ('BIN_OP', op, convert_expr(expr.args[0]), convert_expr(expr.args[1]))
+        return ('CALL', expr.func, [convert_expr(arg) for arg in expr.args])
+    if isinstance(expr, ListExpr):
+        return ('LIST', [convert_expr(e) for e in expr.elements])
+    if isinstance(expr, DictExpr):
+        return ('DICT', [(convert_expr(k), convert_expr(v)) for k, v in expr.entries])
+    raise ValueError(f"Неподдържан expression тип: {type(expr)}")

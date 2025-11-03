@@ -1,392 +1,368 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""
-vm.py — Стекова виртуална машина за байткода на ЖАР.
+from .bridges.php_bridge import get_bridge as get_php_bridge, available as php_available
+from .bridges.python_bridge import get_bridge as get_python_bridge, available as python_available
+from core.bridges.ruby_bridge import get_ruby_bridge
+from typing import Any, List, Dict, Optional
+from .bytecode import Code
+import math, time, random
+import os, pathlib
+from .bridges.php_bridge import get_bridge, available as php_available
+from .bridges.ruby_bridge import get_bridge as get_ruby_bridge, available as ruby_available
 
-Съвместимо с:
- - bytecode.py (Opcode, Instruction, CodeObject, encode_compare)
- - compiler.py (генерира CodeObject-и и CALL инструкции)
-Версия: v0.1 (минимална, разширяема)
-
-Ограничения:
- - Няма пълна поддръжка на try/except/ finally (SETUP_EXCEPT/END_FINALLY са TODO).
- - CALL: позиционни аргументи; именованите се подават като един dict (ако има).
- - Няма генератори/async.
-"""
-
-from __future__ import annotations
-
-from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Tuple, Callable
-
-from bytecode import CodeObject, Instruction, Opcode
-
-# ============== Помощни структури ==============
-
-@dataclass
+import cmath
 class Frame:
-    code: CodeObject
-    globals: Dict[str, Any]
-    locals: List[Any]             # индексируемо по varnames
-    stack: List[Any] = field(default_factory=list)
-    pc: int = 0                   # program counter
-
-    def __repr__(self) -> str:
-        return f"<Frame {self.code.name} pc={self.pc} stack={self.stack} locals={self.locals}>"
-
+    __slots__=("code","ip","stack","locals","globals")
+    def __init__(self, code: Code, globals: Dict[str,Any], locals: Optional[Dict[str,Any]]=None):
+        self.code = code
+        self.ip = 0
+        self.stack: List[Any] = []
+        self.globals = globals
+        self.locals = locals if locals is not None else {}
 
 class Function:
-    """
-    Изпълним обект на ЖАР функция: държи CodeObject + глобален обхват (closure-машап за v0.1).
-    В този минимален вариант броим, че първите N имена във varnames са параметрите.
-    """
-    def __init__(self, code: CodeObject, globals: Dict[str, Any]):
+    __slots__=("code","globals")
+    def __init__(self, code: Code, globals: Dict[str,Any]):
         self.code = code
         self.globals = globals
-        # Евристика: приемаме, че броят параметри е броят varnames при дефиниция на функцията
-        # В компилатора първо се добавят имената на параметрите, след което евентуално локали.
-        # Тъй като нямаме метаданни, ще приемем че позиционните аргументи запълват първите k varnames.
-        self.param_index_map = {name: i for i, name in enumerate(self.code.varnames)}
-
-    def __call__(self, *args, **kwargs):
-        # позволява извикване от Python при нужда
-        vm = VM()
-        return vm.call_function(self, list(args), kwargs)
-
-    def __repr__(self) -> str:
-        return f"<Function {self.code.name}({', '.join(self.code.varnames)})>"
-
-
-# ============== Декодиране на сравнения ==============
-
-COMPARE_DECODE = {
-    0: "LT", 1: "LE", 2: "GT", 3: "GE", 4: "EQ",
-    5: "NE", 6: "IN", 7: "NOT_IN", 8: "IS", 9: "IS_NOT",
-}
-
-def apply_compare(opcode_arg: int, a: Any, b: Any) -> bool:
-    kind = COMPARE_DECODE.get(opcode_arg)
-    if kind is None:
-        raise RuntimeError(f"Непознат COMPARE_OP код: {opcode_arg}")
-    if kind == "LT": return a < b
-    if kind == "LE": return a <= b
-    if kind == "GT": return a > b
-    if kind == "GE": return a >= b
-    if kind == "EQ": return a == b
-    if kind == "NE": return a != b
-    if kind == "IN": return a in b
-    if kind == "NOT_IN": return a not in b
-    if kind == "IS": return a is b
-    if kind == "IS_NOT": return a is not b
-    raise RuntimeError(f"Неподдържан COMPARE_OP: {kind}")
-
-
-# ============== Виртуална машина ==============
+    def __repr__(self): return f"<Function {self.code.name}({','.join(self.code.argnames or [])})>"
 
 class VM:
     def __init__(self):
         self.frames: List[Frame] = []
-        self.return_value: Any = None
+        self.builtins = {
+            "sin": math.sin, "cos": math.cos, "tan": math.tan,
+            "sqrt": math.sqrt, "abs": abs, "log": math.log, "ln": math.log,
+            "log10": math.log10, "exp": math.exp, "pow": pow, "корен": math.sqrt,
+            "Print": print, "Печат": print, "Печати": print,
+            "Цяло": lambda x: int(x),
+            "Закръгли": lambda x: round(x),
+            "Случайно": lambda : random.random(),
+            "СлучайноЦяло": lambda a,b: int(random.randint(int(a), int(b))),
+            "Дължина": lambda s: (len(s) if hasattr(s,"__len__") else len(str(s))),
+            "Подниз": lambda s,a,b=None: str(s)[int(a): int(a)+int(b) if b is not None else None],
+            "Индекс": lambda s,x: (str(s).find(str(x)) if isinstance(x,str) else str(s)[int(x)]),
+            "Диапазон": self._range_like,
+            "Сега": lambda : int(time.time()*1000),
+            "Спи": lambda ms: time.sleep(float(ms)/1000.0),
+            "pi": math.pi, "e": math.e,
+        }
 
-    # ---------- Публичен API ----------
+        # ---- stdlib fast-path: низове и списъци ----
+        self.builtins.update({
+            # Низове
+            "Съедини": lambda xs, sep="": str(sep).join([str(x) for x in (xs if isinstance(xs,(list,tuple)) else [xs])]),
+            "Раздели": lambda s, sep=None: str(s).split(sep),
+            "Замени": lambda s, old, new, count=None: (str(s).replace(str(old), str(new), int(count)) if count is not None else str(s).replace(str(old), str(new))),
+            "КъмНиз": lambda x: str(x),
+            "Подстрижи": lambda s: str(s).strip(),
+            "ЗапочваС": lambda s, pref: str(s).startswith(str(pref)),
+            "СвършваС": lambda s, suf: str(s).endswith(str(suf)),
+            "ГорниБукви": lambda s: str(s).upper(),
+            "ДолниБукви": lambda s: str(s).lower(),
+            "Заглавни": lambda s: str(s).title(),
+            "Брой": lambda s, sub: str(s).count(str(sub)),
+            "Обръщане": lambda s: (str(s)[::-1] if isinstance(s,str) else list(reversed(list(s)))) ,
 
-    def run_code(self, code: CodeObject, globals: Optional[Dict[str, Any]] = None) -> Any:
-        """
-        Стартира CodeObject като модул (<module>).
-        """
-        g = globals if globals is not None else {}
-        # в globals слагаме вградените неща ако желаем (напр. len, print) — тук ще ползваме само вътрешен PRINT
-        frame = Frame(code=code, globals=g, locals=[None] * len(code.varnames))
+            # Списъци
+            "Списък": lambda *xs: list(xs),
+            "Елемент": lambda xs, i: xs[int(i)],
+            "Задай": lambda xs, i, v: (xs.__setitem__(int(i), v) or v),
+            "Добави": lambda xs, v: (xs.append(v) or len(xs)),
+            "Премахни": lambda xs, i: xs.pop(int(i)),
+            "Слей": lambda a, b: list(a)+list(b),
+            "Клонирай": lambda xs: list(xs),
+            "Сортирай": lambda xs: sorted(list(xs)),
+            "Уникални": lambda xs: list(dict.fromkeys(list(xs))),
+            "Реверсирай": lambda xs: list(reversed(list(xs))) if not isinstance(xs,str) else str(xs)[::-1],
+            "Сума": lambda xs: (sum(xs) if not any(isinstance(x,(str,bytes)) for x in xs) else 0),
+            "Средно": lambda xs: ( (sum(xs)/len(xs)) if (len(xs)>0 and not any(isinstance(x,(str,bytes)) for x in xs)) else 0 ),
+        })
+
+        # помощна константа за градуси→радиани
+        self.builtins.setdefault("_DEG", 3.141592653589793/180.0)
+        # формат на време
+        self.builtins.setdefault("ФорматирайДата", lambda ms: __import__("time").strftime("%Y-%m-%d %H:%M:%S", __import__("time").localtime(float(ms)/1000.0)))
+
+        # ---- Файлова система (sandbox) ----
+        def _fs_root() -> str:
+            return os.path.abspath(os.getenv('ZHAR_FS_ROOT', os.getcwd()))
+
+        def _assert_in_root(path: str) -> str:
+            root = _fs_root()
+            p = os.path.abspath(path)
+            # Защита срещу излизане извън root
+            if os.path.commonpath([p, root]) != root:
+                raise RuntimeError(f"FS sandbox: излизане извън разрешения корен {root}")
+            return p
+
+        def _read_text(path: str, max_kb: int = 256) -> str:
+            p = _assert_in_root(path)
+            max_bytes = int(max_kb)*1024
+            size = os.path.getsize(p) if os.path.exists(p) else 0
+            if size > max_bytes:
+                raise RuntimeError("FS sandbox: файлът е твърде голям")
+            with open(p, 'r', encoding='utf-8') as f:
+                return f.read()
+
+        def _write_text(path: str, text: Any, max_kb: int = 256) -> int:
+            p = _assert_in_root(path)
+            data = str(text)
+            if len(data.encode('utf-8')) > int(max_kb)*1024:
+                raise RuntimeError("FS sandbox: твърде голям запис")
+            os.makedirs(os.path.dirname(p) or '.', exist_ok=True)
+            with open(p, 'w', encoding='utf-8') as f:
+                f.write(data)
+            return len(data)
+
+        self.builtins.update({
+            "ПрочетиТекст": _read_text,
+            "ЗапишиТекст": _write_text,
+        })
+
+        # ---- PHP bridge builtins ----
+
+        # ---- Ruby bridge builtins ----
+        self.builtins.update({
+            "ИмаRuby": lambda: ruby_available(),
+            "RubyИзисквай": lambda path: get_ruby_bridge().require(str(path)),
+            "RubyBundle": lambda *groups: get_ruby_bridge().bundle(list(groups)),
+            "RubyВикай": lambda name, args=None: get_ruby_bridge().call(str(name), list(args or [])),
+        "PythonВикай": lambda name, args=None: get_python_bridge().call(str(name), list(args or [])),
+        "PythonЗареди": lambda модул: get_python_bridge().import_module(str(модул)),
+        "RubyЗареди": lambda lib: get_ruby_bridge().call("require", [str(lib)]),
+            "RubyСпри": lambda: get_ruby_bridge().stop(),
+        })
+
+        self.builtins.update({
+            "ИмаPHP": lambda : php_available(),
+            "PHPАвтолоуд": lambda path: get_bridge().autoload(str(path)),
+            "PHPВикай": lambda name, args=None: get_bridge().call(str(name), list(args or [])),
+            "PHPСпри": lambda : get_bridge().stop(),
+        })
+
+
+        # ---- Мост към NumPy (ако е наличен) + разширени мат. примитиви ----
+        have_numpy = False
+        try:
+            import numpy as _np
+            have_numpy = True
+            self.builtins.update({
+                "ИмаNumPy": lambda: True,
+                "Вектор":  lambda *xs: _np.array(xs, dtype=float),
+                "Матрица": lambda rows: _np.array(rows, dtype=float),
+                "Форма":   lambda a: list(_np.shape(a)),
+                "Т":       lambda a: _np.transpose(a),
+                "Транспонирай": lambda a: _np.transpose(a),
+                "Норма":   lambda a: float(_np.linalg.norm(a)),
+                "СкалярноПроизведение": lambda a,b: float(_np.vdot(a,b)) if _np.ndim(a)==_np.ndim(b)==1 else float(_np.sum(_np.multiply(a,b))),
+                "Детерминанта": lambda a: float(_np.linalg.det(a)),
+                "Обърни":  lambda a: _np.linalg.inv(a),
+                "Ранг":    lambda a: int(_np.linalg.matrix_rank(a)),
+                "РешиЛин": lambda A,b: _np.linalg.solve(A,b),
+                "СумаЕл":  lambda a: float(_np.sum(a)),
+                "МаксЕл":  lambda a: float(_np.max(a)),
+                "МинЕл":   lambda a: float(_np.min(a)),
+                "СлучайноНормално": lambda mu=0.0, sigma=1.0: float(_np.random.normal(float(mu), float(sigma))),
+            })
+        except Exception:
+            self.builtins.setdefault("ИмаNumPy", lambda: False)
+            def _transpose(m):
+                return [ [m[j][i] for j in range(len(m))] for i in range(len(m[0])) ] if m and hasattr(m[0],'__len__') else m
+            def _dot(a,b): return sum(a[i]*b[i] for i in range(len(a)))
+            def _norm(a):  return (sum(x*x for x in a))**0.5
+            def _det(m):
+                n=len(m)
+                if n==2: (a,b),(c,d)=m; return a*d-b*c
+                if n==3:
+                    a,b,c=m[0]; d,e,f=m[1]; g,h,i=m[2]
+                    return a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g)
+                raise NotImplementedError("Детерминанта без NumPy: само 2x2/3x3")
+            def _solve_2x2(A,b):
+                if len(A)==2 and len(A[0])==2 and len(b)==2:
+                    (a,b1),(c,d)=A; e,f=b; det=a*d-b1*c
+                    if det==0: raise ZeroDivisionError("Сингулярна матрица")
+                    return [ (e*d-b1*f)/det, (a*f-e*c)/det ]
+                raise NotImplementedError("РешиЛин без NumPy: само 2x2")
+            self.builtins.update({
+                "Вектор":  lambda *xs: [float(x) for x in xs],
+                "Матрица": lambda rows: [[float(x) for x in r] for r in rows],
+                "Форма":   lambda a: [len(a), len(a[0])] if a and hasattr(a[0],'__len__') else [len(a)],
+                "Транспонирай": _transpose, "Т": _transpose,
+                "Норма": _norm, "СкалярноПроизведение": _dot,
+                "Детерминанта": _det, "РешиЛин": _solve_2x2,
+                "СумаЕл": lambda a: (sum(sum(r) for r in a) if a and hasattr(a[0],'__len__') else sum(a)),
+                "МаксЕл": lambda a: (max(max(r) for r in a) if a and hasattr(a[0],'__len__') else max(a)),
+                "МинЕл":  lambda a: (min(min(r) for r in a) if a and hasattr(a[0],'__len__') else min(a)),
+            })
+        self.builtins.update({
+            "Компл": lambda a,b=0.0: complex(a,b),
+            "Ре": lambda z: float((z).real), "Им": lambda z: float((z).imag),
+            "Конюгат": lambda z: (z).conjugate(), "Аргумент": lambda z: float(cmath.phase(z)),
+            "sinh": math.sinh, "cosh": math.cosh, "tanh": math.tanh,
+            "asinh": math.asinh, "acosh": math.acosh, "atanh": math.atanh,
+            "atan2": math.atan2, "hypot": math.hypot,
+            "deg2rad": lambda x: float(x)*(math.pi/180.0),
+            "rad2deg": lambda x: float(x)*(180.0/math.pi),
+            "tau": (math.tau if hasattr(math,"tau") else 2*math.pi),
+            "Inf": float("inf"), "NaN": float("nan"),
+            "Gamma": math.gamma, "Beta": lambda x,y: math.gamma(x)*math.gamma(y)/math.gamma(x+y),
+            "Erf": getattr(math,"erf", lambda _: (_ for _ in ()).throw(RuntimeError("math.erf липсва"))),
+            "Erfc": getattr(math,"erfc", lambda _: (_ for _ in ()).throw(RuntimeError("math.erfc липсва"))),
+            "Комбинации": (lambda n,k: (math.comb(int(n),int(k)) if hasattr(math,"comb") else (math.factorial(int(n))//(math.factorial(int(k))*math.factorial(int(n)-int(k)))))),
+        })
+
+
+
+        # ---- stdlib fast-path: низове и списъци ----
+        self.builtins.update({
+            # Низове
+            "Съедини": lambda xs, sep="": str(sep).join([str(x) for x in (xs if isinstance(xs,(list,tuple)) else [xs])]),
+            "Раздели": lambda s, sep=None: str(s).split(sep),
+            "Замени": lambda s, old, new, count=None: (str(s).replace(str(old), str(new), int(count)) if count is not None else str(s).replace(str(old), str(new))),
+            "КъмНиз": lambda x: str(x),
+            "Подстрижи": lambda s: str(s).strip(),
+            "ЗапочваС": lambda s, pref: str(s).startswith(str(pref)),
+            "СвършваС": lambda s, suf: str(s).endswith(str(suf)),
+
+            # Списъци
+            "Списък": lambda *xs: list(xs),
+            "Елемент": lambda xs, i: xs[int(i)],
+            "Задай": lambda xs, i, v: (xs.__setitem__(int(i), v) or v),
+            "Добави": lambda xs, v: (xs.append(v) or len(xs)),
+            "Премахни": lambda xs, i: xs.pop(int(i)),
+            "Слей": lambda a, b: list(a)+list(b),
+        })
+
+        # помощна константа за градуси→радиани
+        self.builtins.setdefault("_DEG", 3.141592653589793/180.0)
+        # формат на време
+        self.builtins.setdefault("ФорматирайДата", lambda ms: __import__("time").strftime("%Y-%m-%d %H:%M:%S", __import__("time").localtime(float(ms)/1000.0)))
+
+
+    @staticmethod
+    def truth(x): return not (x is None or x==0 or x==0.0 or x=="" or x is False)
+
+    @staticmethod
+    def _range_like(a,b,step=1):
+        a=int(a); b=int(b); step=int(step)
+        out=[]; x=a
+        if step==0: raise ValueError("Диапазон: стъпка 0")
+        if step>0:
+            while x<b: out.append(x); x+=step
+        else:
+            while x>b: out.append(x); x+=step
+        return out
+
+    def run(self, code: Code) -> Any:
+        globals: Dict[str,Any] = dict(self.builtins)
+        frame = Frame(code, globals)
         self.frames.append(frame)
         try:
-            self.execute_frame(frame)
+            return self._exec_frame(frame)
         finally:
             self.frames.pop()
-        return self.return_value
 
-    def call_function(self, func: Function, args: List[Any], kwargs: Dict[str, Any]) -> Any:
-        """
-        Извиква ЖАР функция от Python (или вътрешно от VM).
-        """
-        callee_co = func.code
-        locals_size = max(1, len(callee_co.varnames))
-        new_frame = Frame(code=callee_co, globals=func.globals, locals=[None] * locals_size)
-        # позиционни: запълват първите позиции
-        for i, v in enumerate(args):
-            if i < len(new_frame.locals):
-                new_frame.locals[i] = v
-        # именовани: ако името съществува във varnames, запиши
-        for k, v in kwargs.items():
-            try:
-                idx = callee_co.varnames.index(k)
-                if idx < len(new_frame.locals):
-                    new_frame.locals[idx] = v
-            except ValueError:
-                # непознато име — игнор или грешка; засега игнорираме за v0.1
-                pass
-
-        self.frames.append(new_frame)
+    def run_module(self, code: Code) -> Dict[str,Any]:
+        globals: Dict[str,Any] = dict(self.builtins)
+        frame = Frame(code, globals, globals)
+        self.frames.append(frame)
         try:
-            self.execute_frame(new_frame)
-            return self.return_value
+            _ = self._exec_frame(frame)
+            return frame.locals.copy()
         finally:
             self.frames.pop()
 
-    # ---------- Вътрешно изпълнение ----------
+    def _exec_frame(self, fr: Frame) -> Any:
+        instrs = fr.code.instrs; consts = fr.code.consts; names = fr.code.names
+        while fr.ip < len(instrs):
+            ins = instrs[fr.ip]; fr.ip += 1
+            op, arg = ins.op, ins.arg
 
-    @property
-    def frame(self) -> Frame:
-        return self.frames[-1]
+            if op == "LOAD_CONST": fr.stack.append(consts[arg]); continue
+            if op == "LOAD_NAME":
+                name = names[arg]
+                if name in fr.locals: fr.stack.append(fr.locals[name]); continue
+                if name in fr.globals: fr.stack.append(fr.globals[name]); continue
+                raise NameError(f"Неизвестно име: {name}")
 
-    def execute_frame(self, frame: Frame) -> None:
-        code = frame.code
-        bc = code.bytecode
-        st = frame.stack
+            if op == "STORE_NAME":
+                name = names[arg]; val = fr.stack.pop(); fr.locals[name] = val; continue
 
-        while frame.pc < len(bc):
-            ins = bc[frame.pc]
-            frame.pc += 1
-            op = ins.op
-            arg = ins.arg
+            if op == "BINARY_ADD": b=fr.stack.pop(); a=fr.stack.pop(); fr.stack.append(a+b); continue
+            if op == "BINARY_SUB": b=fr.stack.pop(); a=fr.stack.pop(); fr.stack.append(a-b); continue
+            if op == "BINARY_MUL": b=fr.stack.pop(); a=fr.stack.pop(); fr.stack.append(a*b); continue
+            if op == "BINARY_DIV": b=fr.stack.pop(); a=fr.stack.pop(); fr.stack.append(a/b); continue
+            if op == "BINARY_MOD": b=fr.stack.pop(); a=fr.stack.pop(); fr.stack.append(a%b); continue
+            if op == "BINARY_POW": b=fr.stack.pop(); a=fr.stack.pop(); fr.stack.append(a**b); continue
 
-            # ---- Стекови операции ----
-            if op is Opcode.NOP:
+            if op == "COMPARE_OP":
+                b=fr.stack.pop(); a=fr.stack.pop()
+                if   arg=="==": fr.stack.append(a==b)
+                elif arg=="!=": fr.stack.append(a!=b)
+                elif arg=="<":  fr.stack.append(a<b)
+                elif arg=="<=": fr.stack.append(a<=b)
+                elif arg==">":  fr.stack.append(a>b)
+                elif arg==">=": fr.stack.append(a>=b)
+                else: raise RuntimeError(f"неподдържан CMP {arg}")
                 continue
-            elif op is Opcode.POP:
-                st.pop()
-            elif op is Opcode.DUP:
-                st.append(st[-1])
-            elif op is Opcode.SWAP:
-                a = st.pop(); b = st.pop(); st.append(a); st.append(b)
 
-            # ---- Константи и имена ----
-            elif op is Opcode.LOAD_CONST:
-                st.append(code.consts[arg])
-            elif op is Opcode.LOAD_NAME:
-                name = code.names[arg]
-                st.append(frame.globals.get(name))
-            elif op is Opcode.STORE_NAME:
-                name = code.names[arg]
-                frame.globals[name] = st.pop()
-            elif op is Opcode.LOAD_FAST:
-                st.append(frame.locals[arg])
-            elif op is Opcode.STORE_FAST:
-                frame.locals[arg] = st.pop()
-            elif op is Opcode.LOAD_GLOBAL:
-                name = code.names[arg]
-                st.append(frame.globals.get(name))
-            elif op is Opcode.STORE_GLOBAL:
-                name = code.names[arg]
-                frame.globals[name] = st.pop()
+            if op == "UNARY_NOT": a = fr.stack.pop(); fr.stack.append(not self.truth(a)); continue
 
-            # ---- Атрибути и индекси ----
-            elif op is Opcode.LOAD_ATTR:
-                obj = st.pop()
-                name = code.names[arg]
-                # опит за атрибут, fallback към dict достъп
-                if hasattr(obj, name):
-                    st.append(getattr(obj, name))
-                elif isinstance(obj, dict):
-                    st.append(obj[name])
-                else:
-                    # ще опитаме __getitem__ с име
+            if op == "JUMP": fr.ip = int(arg); continue
+            if op == "JUMP_IF_FALSE":
+                a = fr.stack.pop()
+                if not self.truth(a): fr.ip = int(arg)
+                continue
+
+            if op == "MAKE_FUNCTION":
+                fcode: Code = consts[arg]
+                fr.stack.append(Function(fcode, fr.globals))
+                continue
+
+            if op == "CALL":
+                nargs = int(arg); args = [fr.stack.pop() for _ in range(nargs)][::-1]
+                fn = fr.stack.pop()
+                if isinstance(fn, Function):
+                    lcls = {}
+                    for i, name in enumerate(fn.code.argnames or []):
+                        if i < len(args): lcls[name] = args[i]
+                    nfr = Frame(fn.code, fn.globals, lcls)
+                    self.frames.append(nfr)
                     try:
-                        st.append(obj[name])  # type: ignore
-                    except Exception as e:
-                        raise RuntimeError(f"Невалиден достъп до атрибут {name!r} за {obj!r}: {e}")
-            elif op is Opcode.STORE_ATTR:
-                val = st.pop()
-                obj = st.pop()
-                name = code.names[arg]
-                if hasattr(obj, name):
-                    setattr(obj, name, val)
-                elif isinstance(obj, dict):
-                    obj[name] = val
+                        retval = self._exec_frame(nfr)
+                    finally:
+                        self.frames.pop()
+                    fr.stack.append(retval)
+                elif callable(fn):
+                    fr.stack.append(fn(*args))
                 else:
+                    raise TypeError(f"Обектът не е функция: {fn}")
+                continue
+
+            if op == "PRINT": v = fr.stack.pop(); print(v); continue
+
+            if op == "CALL":
+                nargs = int(arg); args = [fr.stack.pop() for _ in range(nargs)][::-1]
+                fn = fr.stack.pop()
+                if isinstance(fn, Function):
+                    lcls = {}
+                    for i, name in enumerate(fn.code.argnames or []):
+                        if i < len(args): lcls[name] = args[i]
+                    nfr = Frame(fn.code, fn.globals, lcls)
+                    self.frames.append(nfr)
                     try:
-                        obj[name] = val  # type: ignore
-                    except Exception as e:
-                        raise RuntimeError(f"Невалиден запис в атрибут {name!r}: {e}")
-            elif op is Opcode.LOAD_INDEX:
-                idx = st.pop()
-                obj = st.pop()
-                st.append(obj[idx])
-            elif op is Opcode.STORE_INDEX:
-                val = st.pop()
-                idx = st.pop()
-                obj = st.pop()
-                obj[idx] = val
-
-            # ---- Колекции ----
-            elif op is Opcode.BUILD_LIST:
-                n = arg
-                items = st[-n:] if n else []
-                del st[-n:]
-                st.append(list(items))
-            elif op is Opcode.BUILD_TUPLE:
-                n = arg
-                items = st[-n:] if n else []
-                del st[-n:]
-                st.append(tuple(items))
-            elif op is Opcode.BUILD_DICT:
-                n = arg
-                d = {}
-                # на стека са (k1, v1, k2, v2, ...); събрани преди това
-                items = st[-(2 * n):] if n else []
-                del st[-(2 * n):]
-                for i in range(0, len(items), 2):
-                    k = items[i]; v = items[i + 1]
-                    d[k] = v
-                st.append(d)
-
-            # ---- Унарни ----
-            elif op is Opcode.UNARY_POS:
-                st.append(+st.pop())
-            elif op is Opcode.UNARY_NEG:
-                st.append(-st.pop())
-            elif op is Opcode.UNARY_NOT:
-                st.append(not st.pop())
-            elif op is Opcode.UNARY_INV:
-                st.append(~st.pop())
-
-            # ---- Бинарни ----
-            elif op is Opcode.BINARY_ADD:
-                b = st.pop(); a = st.pop(); st.append(a + b)
-            elif op is Opcode.BINARY_SUB:
-                b = st.pop(); a = st.pop(); st.append(a - b)
-            elif op is Opcode.BINARY_MUL:
-                b = st.pop(); a = st.pop(); st.append(a * b)
-            elif op is Opcode.BINARY_DIV:
-                b = st.pop(); a = st.pop(); st.append(a / b)
-            elif op is Opcode.BINARY_FLOORDIV:
-                b = st.pop(); a = st.pop(); st.append(a // b)
-            elif op is Opcode.BINARY_MOD:
-                b = st.pop(); a = st.pop(); st.append(a % b)
-            elif op is Opcode.BINARY_POW:
-                b = st.pop(); a = st.pop(); st.append(a ** b)
-            elif op is Opcode.BINARY_AND:
-                b = st.pop(); a = st.pop(); st.append(a & b if _is_bitwise(a, b) else (a and b))
-            elif op is Opcode.BINARY_OR:
-                b = st.pop(); a = st.pop(); st.append(a | b if _is_bitwise(a, b) else (a or b))
-            elif op is Opcode.BINARY_XOR:
-                b = st.pop(); a = st.pop(); st.append(a ^ b)
-            elif op is Opcode.BINARY_SHL:
-                b = st.pop(); a = st.pop(); st.append(a << b)
-            elif op is Opcode.BINARY_SHR:
-                b = st.pop(); a = st.pop(); st.append(a >> b)
-
-            # ---- Сравнения ----
-            elif op is Opcode.COMPARE_OP:
-                b = st.pop(); a = st.pop()
-                st.append(apply_compare(arg, a, b))
-
-            # ---- Поток ----
-            elif op is Opcode.JUMP:
-                frame.pc = arg
-            elif op is Opcode.JUMP_IF_TRUE:
-                cond = st.pop()
-                if bool(cond):
-                    frame.pc = arg
-            elif op is Opcode.JUMP_IF_FALSE:
-                cond = st.pop()
-                if not bool(cond):
-                    frame.pc = arg
-
-            # ---- Функции/викане ----
-            elif op is Opcode.MAKE_FUNC:
-                # consts[arg] трябва да е CodeObject
-                co_obj = code.consts[arg]
-                if not isinstance(co_obj, CodeObject):
-                    raise RuntimeError("MAKE_FUNC очаква CodeObject в пул от константи")
-                fn = Function(co_obj, frame.globals)
-                st.append(fn)
-            elif op is Opcode.CALL:
-                # arg: (argc<<16) | kwargc
-                argc = (arg >> 16) & 0xFFFF
-                kwargc = arg & 0xFFFF
-                # Приемаме: ако kwargc > 0, на върха има 1 dict с именованите (вж. бележката в началото).
-                kwargs = {}
-                if kwargc > 0:
-                    kwargs = st.pop()
-                    if not isinstance(kwargs, dict):
-                        raise RuntimeError("CALL очаква dict за именовани аргументи на върха на стека")
-                # позиционни аргументи (последни върху стека)
-                args_values = st[-argc:] if argc else []
-                del st[-argc:]
-                # функция
-                func_obj = st.pop()
-                # Викаме
-                result = self._call_object(func_obj, args_values, kwargs)
-                st.append(result)
-            elif op is Opcode.RETURN:
-                self.return_value = st.pop() if st else None
-                return
-            elif op is Opcode.POP_BLOCK:
-                # структурни блокове за бъдеща обработка на изключения/цикли — игнорираме в v0.1
-                pass
-
-            # ---- Изключения (TODO) ----
-            elif op is Opcode.RAISE:
-                exc = st.pop()
-                raise _wrap_exception(exc)
-            elif op is Opcode.SETUP_EXCEPT:
-                # TODO: нужна е таблица от блокове; за v0.1 не се поддържа
-                raise NotImplementedError("SETUP_EXCEPT не е имплементиран в v0.1")
-            elif op is Opcode.END_FINALLY:
-                # TODO
-                raise NotImplementedError("END_FINALLY не е имплементиран в v0.1")
-
-            # ---- Разни ----
-            elif op is Opcode.PRINT:
-                val = st.pop()
-                print(val)
-            else:
-                raise RuntimeError(f"Неподдържан опкод: {op}")
-
-    # ---- Вътрешни помощници ----
-
-    def _call_object(self, func_obj: Any, args: List[Any], kwargs: Dict[str, Any]) -> Any:
-        # ЖАР функция
-        if isinstance(func_obj, Function):
-            return self.call_function(func_obj, args, kwargs)
-        # Python callable — позволяваме директно извикване (полезно за вградени)
-        if callable(func_obj):
-            return func_obj(*args, **kwargs)
-        raise RuntimeError(f"Обектът не е извикваем: {func_obj!r}")
-
-
-# ============== Помощни функции ==============
-
-def _is_bitwise(a: Any, b: Any) -> bool:
-    # ако и двата са цели числа -> битова операция
-    return isinstance(a, int) and isinstance(b, int)
-
-
-def _wrap_exception(exc: Any) -> Exception:
-    if isinstance(exc, Exception):
-        return exc
-    return RuntimeError(f"Raising non-exception: {exc!r}")
-
-
-# ============== Локален тест ==============
-
-if __name__ == "__main__":
-    # Малка проверка: 40+2, print, return
-    from bytecode import CodeObject, Opcode
-    co = CodeObject(name="<demo>", filename="demo.zhar")
-    co.emit_load_const(40, lineno=1)
-    co.emit_load_const(2, lineno=1)
-    co.emit(Opcode.BINARY_ADD, lineno=1)
-    co.emit_store_fast("a", lineno=1)
-
-    co.emit_load_fast("a", lineno=2)
-    co.emit(Opcode.PRINT, lineno=2)
-
-    co.emit_load_fast("a", lineno=3)
-    co.emit_return(lineno=3)
-
-    co.verify_stack()
-
-    vm = VM()
-    result = vm.run_code(co)
-    print("VM return:", result)
+                        retval = self._exec_frame(nfr)
+                    finally:
+                        self.frames.pop()
+                    fr.stack.append(retval)
+                elif callable(fn):
+                    result = fn(*args)
+                    if fn in (print, self.builtins['Печат'], self.builtins['Печати']):
+                        fr.stack.append(None)  # Изчистваме None резултата от print
+                    else:
+                        fr.stack.append(result)
+                else:
+                    raise TypeError(f"Обектът не е функция: {fn}")
+                continue
+            if op == "RETURN": return fr.stack.pop() if fr.stack else None
+            raise RuntimeError(f"Неизвестна инструкция: {op}")
+        return None

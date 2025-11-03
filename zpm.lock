@@ -1,0 +1,6 @@
+# zpm.lock — auto-generated
+[[deps]]
+name = "demo"
+source = "examples/ex01_hello.zhar"
+checksum = "sha256:4a6f41882d1868775fe60258d5cc7ca9cacceb6049d1fff75539c1969a92c1df"
+

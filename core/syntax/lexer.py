@@ -1,54 +1,105 @@
-import re
+from __future__ import annotations
+from dataclasses import dataclass
+from typing import Optional
 
-# === Описание на токени ===
-TOKEN_TYPES = [
-    ("KEYWORD", r"\b(начало|край|дай|ако|иначе|върни)\b"),
-    ("NUMBER", r"\b\d+(\.\d+)?\b"),
-    ("STRING", r"\".*?\""),
-    ("IDENTIFIER", r"\b[а-яА-Я_][а-яА-Я0-9_]*\b"),
-    ("OPERATOR", r"[+\-*/=<>!]+"),
-    ("LPAREN", r"\("),
-    ("RPAREN", r"\)"),
-    ("NEWLINE", r"\n"),
-    ("WHITESPACE", r"[ \t]+"),
-    ("UNKNOWN", r".")
-]
+@dataclass
+class Tok:
+    kind: str
+    value: str
+    line: int
+    col: int
 
-# === Генериране на обща regex формула ===
-TOKEN_REGEX = "|".join(f"(?P<{name}>{pattern})" for name, pattern in TOKEN_TYPES)
+class LexError(SyntaxError): pass
 
-# === Функция за токенизация с детайлна информация ===
-def tokenize(code):
-    tokens = []
-    line_num = 1
-    line_start = 0
-    for match in re.finditer(TOKEN_REGEX, code):
-        kind = match.lastgroup
-        value = match.group()
-        start = match.start()
-        end = match.end()
-        column = start - line_start
-        if value == "\n":
-            line_num += 1
-            line_start = end
-        elif kind not in ["WHITESPACE", "NEWLINE"]:
-            tokens.append({
-                "Тип": kind,
-                "Стойност": value,
-                "Ред": line_num,
-                "Колона": column,
-                "Позиция": (start, end)
-            })
-    return tokens
+WHITESPACE = " \t\r"
+DIGITS = "0123456789"
+IDENT_START_EXTRA = "_"
+IDENT_CONT_EXTRA = "_0123456789"
+# Python re \w покрива Unicode букви, но тук ще работим ръчно през .isalpha()
+# позволяваме кирилица/латиница: str.isalpha() == True
 
-# === Примерен ЖАР код ===
-if __name__ == "__main__":
-    code = '''
-начало
-    дай "Здравей, свят!"
-    върни 42
-край
-'''
-    result = tokenize(code)
-    for token in result:
-        print(token)
+def tokenize(src: str):
+    i = 0; line = 1; col = 1
+    n = len(src)
+    lines = src.split('\n')
+    
+    def get_line_context(line_no, col_no):
+        if 1 <= line_no <= len(lines):
+            src_line = lines[line_no-1]
+            pointer = ' ' * (col_no-1) + '^'
+            return f"{src_line}\n{pointer}"
+        return ""
+
+    def peek(k=0): 
+        j=i+k
+        return src[j] if j<n else ""
+    def adv():
+        nonlocal i, col
+        ch = src[i]; i+=1; col+=1
+        return ch
+    def newline():
+        nonlocal line, col
+        line += 1; col = 1
+    while i < n:
+        ch = peek()
+        if ch == "\n":
+            adv(); newline(); continue
+        if ch in WHITESPACE:
+            adv(); continue
+        # коментари: #... или //...
+        if ch == "#":
+            while i<n and peek() != "\n": adv()
+            continue
+        if ch == "/" and (i+1<n) and src[i+1] == "/":
+            while i<n and peek() != "\n": adv()
+            continue
+        # разделители
+        if ch in "()[]{}:,;":
+            adv()
+            yield Tok(ch, ch, line, col-1); continue
+        # оператори
+        if ch in "+-*/%<>=!":
+            start_col = col
+            op = adv()
+            if peek() == "=" and op in "<>!=":
+                op += adv()
+            elif peek() == "=" and op in "+-*/%=":
+                # позволяваме +=, -= и т.н. (зарезервирано)
+                op += adv()
+            yield Tok("OP", op, line, start_col); continue
+        # низове
+        if ch in "\"'":
+            quote = adv()
+            start_col = col-1
+            buf = []
+            while True:
+                if i>=n: raise LexError(f"Незатворен низ @ {line}:{start_col}")
+                c = adv()
+                if c == quote:
+                    break
+                if c == "\\":
+                    if i>=n: raise LexError(f"Незаконен escape @ {line}:{col}")
+                    e = adv()
+                    buf.append({"n":"\n","t":"\t","r":"\r","\"":"\"","'":"'","\\":"\\"}.get(e, e))
+                else:
+                    buf.append(c)
+            yield Tok("STRING", "".join(buf), line, start_col); continue
+        # числа
+        if ch.isdigit():
+            start_col = col
+            num = []
+            dot_seen = False
+            while i<n and (peek().isdigit() or (peek()=="." and not dot_seen)):
+                if peek()==".":
+                    dot_seen=True
+                num.append(adv())
+            yield Tok("NUMBER", "".join(num), line, start_col); continue
+        # идентификатор (Unicode букви/подчертаване; не започва с цифра)
+        if ch.isalpha() or ch in IDENT_START_EXTRA:
+            start_col = col
+            ident = [adv()]
+            while i<n and (peek().isalpha() or peek() in IDENT_CONT_EXTRA):
+                ident.append(adv())
+            yield Tok("IDENT", "".join(ident), line, start_col); continue
+        raise LexError(f"Непознат символ: {ch!r} @ {line}:{col}")
+    yield Tok("EOF","", line, col)

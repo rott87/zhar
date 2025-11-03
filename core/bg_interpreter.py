@@ -1,0 +1,299 @@
+from __future__ import annotations
+from dataclasses import dataclass
+from typing import List, Optional, Union
+
+# AST Класове
+@dataclass
+class Node:
+    line: int
+    col: int
+
+@dataclass
+class Expr(Node):
+    pass
+
+@dataclass
+class Stmt(Node):
+    pass
+
+@dataclass
+class Program(Node):
+    statements: List[Stmt]
+
+@dataclass
+class Number(Expr):
+    value: float
+
+@dataclass
+class String(Expr):
+    value: str
+
+@dataclass
+class Name(Expr):
+    value: str
+
+@dataclass
+class BinaryOp(Expr):
+    left: Expr
+    op: str
+    right: Expr
+
+@dataclass
+class UnaryOp(Expr):
+    op: str
+    expr: Expr
+
+@dataclass
+class Assignment(Stmt):
+    name: str
+    value: Expr
+
+@dataclass
+class Print(Stmt):
+    args: List[Expr]
+
+@dataclass
+class If(Stmt):
+    condition: Expr
+    then_body: List[Stmt]
+    else_body: Optional[List[Stmt]] = None
+
+@dataclass
+class While(Stmt):
+    condition: Expr
+    body: List[Stmt]
+
+@dataclass
+class Function(Stmt):
+    name: str
+    params: List[str]
+    body: List[Stmt]
+
+@dataclass
+class Return(Stmt):
+    value: Optional[Expr] = None
+
+@dataclass
+class Call(Expr):
+    name: str
+    args: List[Expr]
+
+# Лексически анализатор
+@dataclass
+class Token:
+    type: str
+    value: str
+    line: int
+    col: int
+
+class Lexer:
+    KEYWORDS = {
+        "Печат": "PRINT",
+        "Функция": "FUNCTION",
+        "Край": "END",
+        "Ако": "IF",
+        "Иначе": "ELSE",
+        "Докато": "WHILE",
+        "Върни": "RETURN",
+        "И": "AND",
+        "ИЛИ": "OR",
+        "НЕ": "NOT"
+    }
+
+    def __init__(self, text: str):
+        self.text = text
+        self.pos = 0
+        self.line = 1
+        self.col = 1
+        self.current_char = self.text[0] if text else None
+
+    def error(self):
+        raise Exception(f'Невалиден символ на ред {self.line}, колона {self.col}: {self.current_char}')
+
+    def advance(self):
+        self.pos += 1
+        if self.pos >= len(self.text):
+            self.current_char = None
+        else:
+            if self.current_char == '\n':
+                self.line += 1
+                self.col = 1
+            else:
+                self.col += 1
+            self.current_char = self.text[self.pos]
+
+    def skip_whitespace(self):
+        while self.current_char and self.current_char.isspace():
+            self.advance()
+
+    def skip_comment(self):
+        while self.current_char and self.current_char != '\n':
+            self.advance()
+
+    def number(self):
+        result = ''
+        while self.current_char and (self.current_char.isdigit() or self.current_char == '.'):
+            result += self.current_char
+            self.advance()
+        return float(result)
+
+    def identifier(self):
+        result = ''
+        while self.current_char and (self.current_char.isalnum() or self.current_char == '_'):
+            result += self.current_char
+            self.advance()
+        return self.KEYWORDS.get(result, result)
+
+    def get_next_token(self):
+        while self.current_char:
+            if self.current_char.isspace():
+                self.skip_whitespace()
+                continue
+
+            if self.current_char == '#':
+                self.skip_comment()
+                continue
+
+            if self.current_char.isdigit():
+                return Token('NUMBER', str(self.number()), self.line, self.col)
+
+            if self.current_char.isalpha() or self.current_char == '_':
+                value = self.identifier()
+                if value in self.KEYWORDS.values():
+                    return Token(value, value, self.line, self.col)
+                return Token('IDENT', value, self.line, self.col)
+
+            if self.current_char in '+-*/%':
+                op = self.current_char
+                self.advance()
+                return Token('OP', op, self.line, self.col)
+
+            if self.current_char in '<>=!':
+                op = self.current_char
+                self.advance()
+                if self.current_char == '=':
+                    op += self.current_char
+                    self.advance()
+                return Token('OP', op, self.line, self.col)
+
+            if self.current_char in '()':
+                tok = Token('PAREN', self.current_char, self.line, self.col)
+                self.advance()
+                return tok
+
+            self.error()
+
+        return Token('EOF', '', self.line, self.col)
+
+# Парсер
+class Parser:
+    def __init__(self, lexer: Lexer):
+        self.lexer = lexer
+        self.current_token = self.lexer.get_next_token()
+
+    def error(self):
+        raise Exception(f'Синтаксична грешка на ред {self.current_token.line}, колона {self.current_token.col}')
+
+    def eat(self, token_type: str):
+        if self.current_token.type == token_type:
+            self.current_token = self.lexer.get_next_token()
+        else:
+            self.error()
+
+    def program(self) -> Program:
+        statements = []
+        while self.current_token.type != 'EOF':
+            statements.append(self.statement())
+        return Program(1, 1, statements)
+
+    def statement(self) -> Stmt:
+        token = self.current_token
+        
+        if token.type == 'PRINT':
+            return self.print_statement()
+        elif token.type == 'IF':
+            return self.if_statement()
+        elif token.type == 'WHILE':
+            return self.while_statement()
+        elif token.type == 'FUNCTION':
+            return self.function_declaration()
+        elif token.type == 'RETURN':
+            return self.return_statement()
+        elif token.type == 'IDENT':
+            return self.assignment_or_call()
+        else:
+            self.error()
+
+    # Имплементация на останалите методи за парсване...
+
+# Интерпретатор
+class Interpreter:
+    def __init__(self):
+        self.variables = {}
+
+    def visit(self, node):
+        method_name = f'visit_{type(node).__name__.lower()}'
+        visitor = getattr(self, method_name, self.generic_visit)
+        return visitor(node)
+
+    def generic_visit(self, node):
+        raise Exception(f'Няма visitor метод за {type(node).__name__}')
+
+    def visit_number(self, node: Number):
+        return node.value
+
+    def visit_string(self, node: String):
+        return node.value
+
+    def visit_name(self, node: Name):
+        return self.variables.get(node.value)
+
+    def visit_binaryop(self, node: BinaryOp):
+        left = self.visit(node.left)
+        right = self.visit(node.right)
+        
+        if node.op == '+':
+            return left + right
+        elif node.op == '-':
+            return left - right
+        elif node.op == '*':
+            return left * right
+        elif node.op == '/':
+            return left / right
+        elif node.op == '%':
+            return left % right
+        elif node.op == '==':
+            return left == right
+        elif node.op == '!=':
+            return left != right
+        elif node.op == '<':
+            return left < right
+        elif node.op == '>':
+            return left > right
+        elif node.op == '<=':
+            return left <= right
+        elif node.op == '>=':
+            return left >= right
+
+    def visit_assignment(self, node: Assignment):
+        self.variables[node.name] = self.visit(node.value)
+
+    def visit_print(self, node: Print):
+        values = [self.visit(arg) for arg in node.args]
+        print(*values)
+
+    def visit_if(self, node: If):
+        if self.visit(node.condition):
+            for stmt in node.then_body:
+                self.visit(stmt)
+        elif node.else_body:
+            for stmt in node.else_body:
+                self.visit(stmt)
+
+    def visit_while(self, node: While):
+        while self.visit(node.condition):
+            for stmt in node.body:
+                self.visit(stmt)
+
+    def interpret(self, tree):
+        return self.visit(tree)
