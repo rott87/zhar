@@ -1,3 +1,4 @@
+# GitHub Actions CI/CD Pipeline for ЖАР 2.0
 name: "ЖАР 2.0 - CI/CD Pipeline"
 
 on:
