@@ -1,12 +1,17 @@
 # ЖАР 2.0 Wiki
 
-Добре дошли в официалната документация на **ЖАР 2.0** - първият български програмен език с машинно обучение и native ускорение!
+# ЖАР 2.0 Wiki Documentation
+
+**Welcome to the ЖАР wiki!**
+*The wiki lets you write and share documentation with collaborators.*
+
+**Добре дошли в документацията на ЖАР - първия български програмен език с machine learning възможности!**
 
 ## 📖 Съдържание
 
 ### 🚀 Начинаещи
 - [Инсталация и Setup](installation.md)
-- [Първи стъпки](getting-started.md) 
+- [Първи стъпки](getting-started.md)
 - [Основен синтаксис](basic-syntax.md)
 - [Примери за начинаещи](examples-basic.md)
 
@@ -18,7 +23,7 @@
 
 ### ⚡ Разширени функции
 - [Native C++/Go Backends](native-backends.md)
-- [Машинно обучение (ML)](machine-learning.md) 
+- [Машинно обучение (ML)](machine-learning.md)
 - [Performance Optimization](performance.md)
 - [Unicode математика](unicode-math.md)
 
@@ -54,7 +59,7 @@ zhar run hello.zhar
 ## 🇧🇬 Защо ЖАР?
 
 - **100% български синтаксис** - пиши код на родния си език
-- **Native performance** - C++ и Go kernels за критични операции  
+- **Native performance** - C++ и Go kernels за критични операции
 - **ML интеграция** - вградено машинно обучение
 - **Modern архитектура** - VM, JIT compilation, bytecode
 - **Production ready** - пълна CI/CD, testing, deployment
@@ -71,7 +76,7 @@ zhar run hello.zhar
 ## 🏆 Постижения
 
 - 🥇 **Първи български програмен език с ML**
-- ⚡ **Sub-millisecond matrix operations** 
+- ⚡ **Sub-millisecond matrix operations**
 - 🚀 **Production deployment ready**
 - 🧪 **100% test coverage за core**
 - 📦 **PyPI published package**
@@ -79,7 +84,7 @@ zhar run hello.zhar
 ## 💬 Комуната
 
 - **GitHub**: [https://github.com/orion/zhar](https://github.com/orion/zhar)
-- **Gitea**: [https://git.vi-lab.eu/orion/zhar](https://git.vi-lab.eu/orion/zhar)  
+- **Gitea**: [https://git.vi-lab.eu/orion/zhar](https://git.vi-lab.eu/orion/zhar)
 - **Issues**: [Repo Issues](https://github.com/orion/zhar/issues)
 - **Discussions**: [GitHub Discussions](https://github.com/orion/zhar/discussions)
 
