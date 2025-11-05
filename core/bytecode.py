@@ -24,15 +24,17 @@ from typing import Any, List, Optional
 #  - DUP_TOP (stack: x -> x, x)
 #  - POP_TOP (stack: x -> )
 
+
 @dataclass
 class Instruction:
     op: str
     arg: Optional[Any] = None
+
 
 @dataclass
 class Code:
     consts: List[Any]
     names: List[str]
     instrs: List[Instruction]
-    argnames: Optional[List[str]] = None   # само за функции
+    argnames: Optional[List[str]] = None  # само за функции
     name: str = "<module>"

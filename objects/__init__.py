@@ -1,9 +1,9 @@
 # Инициализация на вградените типове на ЖАР
-from .int import ZInt
-from .str import ZStr
-from .list import ZList
 from .dict import ZDict
-from .function import ZFunction
 from .exception import ZException
+from .function import ZFunction
+from .int import ZInt
+from .list import ZList
+from .str import ZStr
 
 __all__ = ["ZInt", "ZStr", "ZList", "ZDict", "ZFunction", "ZException"]

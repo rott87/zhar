@@ -15,9 +15,8 @@ objects/int.py — Управляемо целочислено число за �
 
 from __future__ import annotations
 
-from typing import Iterable, Any
-
 from gc import GCObject, default_heap
+from typing import Any, Iterable
 
 
 def _as_int(value: Any) -> int:
@@ -134,10 +133,12 @@ class Int(GCObject):
 
     # --- Обратни операции (за смесване с Python int) ---
     __radd__ = __add__
+
     def __rsub__(self, other: "Int|int") -> "Int":
         return Int(_as_int(other) - self.value)
 
     __rmul__ = __mul__
+
     def __rfloordiv__(self, other: "Int|int") -> "Int":
         if self.value == 0:
             raise ZeroDivisionError("целочислено деление на нула")
@@ -177,6 +178,7 @@ Int.ONE = Int(1)
 def box(value: "Int|int") -> Int:
     """Унифицирай към Int: Int -> Int, int -> Int."""
     return value if isinstance(value, Int) else Int(int(value))
+
 
 def unbox(value: "Int|int") -> int:
     """Вземи голото int: Int -> int, int -> int."""

@@ -3,22 +3,24 @@
 Оптимизации като constant folding, dead code elimination, и instruction combining
 """
 
-from typing import List, Dict, Any, Optional, Tuple, Set
-from .bytecode import Code, Instruction
 import math
+from typing import Any, Dict, List, Optional, Set, Tuple
+
+from .bytecode import Code, Instruction
+
 
 class BytecodeOptimizer:
     """Оптимизатор за Zhar байткод"""
-    
+
     def __init__(self):
         self.optimizations_enabled = {
-            'constant_folding': True,
-            'dead_code_elimination': True,
-            'instruction_combining': True,
-            'jump_optimization': True,
-            'peephole': True
+            "constant_folding": True,
+            "dead_code_elimination": True,
+            "instruction_combining": True,
+            "jump_optimization": True,
+            "peephole": True,
         }
-    
+
     def optimize(self, code: Code) -> Code:
         """Прилага всички оптимизации върху байткод"""
         optimized_code = Code(
@@ -26,45 +28,46 @@ class BytecodeOptimizer:
             names=code.names.copy(),
             instrs=code.instrs.copy(),
             argnames=code.argnames,
-            name=code.name
+            name=code.name,
         )
-        
+
         # Поредица от оптимизации
-        if self.optimizations_enabled['constant_folding']:
+        if self.optimizations_enabled["constant_folding"]:
             optimized_code = self._constant_folding(optimized_code)
-        
-        if self.optimizations_enabled['peephole']:
+
+        if self.optimizations_enabled["peephole"]:
             optimized_code = self._peephole_optimizations(optimized_code)
-        
-        if self.optimizations_enabled['instruction_combining']:
+
+        if self.optimizations_enabled["instruction_combining"]:
             optimized_code = self._combine_instructions(optimized_code)
-        
-        if self.optimizations_enabled['jump_optimization']:
+
+        if self.optimizations_enabled["jump_optimization"]:
             optimized_code = self._optimize_jumps(optimized_code)
-        
-        if self.optimizations_enabled['dead_code_elimination']:
+
+        if self.optimizations_enabled["dead_code_elimination"]:
             optimized_code = self._eliminate_dead_code(optimized_code)
-        
+
         return optimized_code
-    
+
     def _constant_folding(self, code: Code) -> Code:
         """Constant folding - изчислява константни изрази по време на компилация"""
         new_instrs = []
         i = 0
-        
+
         while i < len(code.instrs):
             instr = code.instrs[i]
-            
+
             # Търси pattern: LOAD_CONST, LOAD_CONST, BINARY_OP
-            if (i + 2 < len(code.instrs) and
-                instr.op == "LOAD_CONST" and
-                code.instrs[i+1].op == "LOAD_CONST" and
-                code.instrs[i+2].op.startswith("BINARY_")):
-                
+            if (
+                i + 2 < len(code.instrs)
+                and instr.op == "LOAD_CONST"
+                and code.instrs[i + 1].op == "LOAD_CONST"
+                and code.instrs[i + 2].op.startswith("BINARY_")
+            ):
                 const1 = code.consts[instr.arg]
-                const2 = code.consts[code.instrs[i+1].arg]
-                op = code.instrs[i+2].op
-                
+                const2 = code.consts[code.instrs[i + 1].arg]
+                op = code.instrs[i + 2].op
+
                 # Опит за изчисляване
                 try:
                     result = self._evaluate_binary_op(const1, const2, op)
@@ -73,20 +76,20 @@ class BytecodeOptimizer:
                         if result not in code.consts:
                             code.consts.append(result)
                         const_idx = code.consts.index(result)
-                        
+
                         # Замени с една LOAD_CONST инструкция
                         new_instrs.append(Instruction("LOAD_CONST", const_idx))
                         i += 3  # Пропусни трите инструкции
                         continue
                 except:
                     pass
-            
+
             new_instrs.append(instr)
             i += 1
-        
+
         code.instrs = new_instrs
         return code
-    
+
     def _evaluate_binary_op(self, a: Any, b: Any, op: str) -> Any:
         """Изчислява бинарна операция между константи"""
         try:
@@ -102,83 +105,92 @@ class BytecodeOptimizer:
                 return a % b if b != 0 else None
             elif op == "BINARY_POW":
                 # Ограничи степенуването за да избегнем много големи числа
-                if isinstance(a, (int, float)) and isinstance(b, (int, float)) and abs(b) <= 100:
-                    return a ** b
+                if (
+                    isinstance(a, (int, float))
+                    and isinstance(b, (int, float))
+                    and abs(b) <= 100
+                ):
+                    return a**b
         except:
             pass
         return None
-    
+
     def _peephole_optimizations(self, code: Code) -> Code:
         """Peephole оптимизации - малки локални подобрения"""
         new_instrs = []
         i = 0
-        
+
         while i < len(code.instrs):
             instr = code.instrs[i]
-            
+
             # LOAD_CONST 0, BINARY_ADD -> NOP (добавяне на 0)
-            if (i + 2 < len(code.instrs) and
-                instr.op == "LOAD_CONST" and
-                code.consts[instr.arg] == 0 and
-                code.instrs[i+1].op.startswith("LOAD_") and
-                code.instrs[i+2].op == "BINARY_ADD"):
-                
+            if (
+                i + 2 < len(code.instrs)
+                and instr.op == "LOAD_CONST"
+                and code.consts[instr.arg] == 0
+                and code.instrs[i + 1].op.startswith("LOAD_")
+                and code.instrs[i + 2].op == "BINARY_ADD"
+            ):
                 # Запази само втората стойност
-                new_instrs.append(code.instrs[i+1])
+                new_instrs.append(code.instrs[i + 1])
                 i += 3
                 continue
-            
-            # LOAD_CONST 1, BINARY_MUL -> NOP (умножение по 1)  
-            if (i + 2 < len(code.instrs) and
-                instr.op == "LOAD_CONST" and
-                code.consts[instr.arg] == 1 and
-                code.instrs[i+1].op.startswith("LOAD_") and
-                code.instrs[i+2].op == "BINARY_MUL"):
-                
+
+            # LOAD_CONST 1, BINARY_MUL -> NOP (умножение по 1)
+            if (
+                i + 2 < len(code.instrs)
+                and instr.op == "LOAD_CONST"
+                and code.consts[instr.arg] == 1
+                and code.instrs[i + 1].op.startswith("LOAD_")
+                and code.instrs[i + 2].op == "BINARY_MUL"
+            ):
                 # Запази само втората стойност
-                new_instrs.append(code.instrs[i+1])
+                new_instrs.append(code.instrs[i + 1])
                 i += 3
                 continue
-            
+
             # DUP_TOP, POP_TOP -> NOP
-            if (i + 1 < len(code.instrs) and
-                instr.op == "DUP_TOP" and
-                code.instrs[i+1].op == "POP_TOP"):
+            if (
+                i + 1 < len(code.instrs)
+                and instr.op == "DUP_TOP"
+                and code.instrs[i + 1].op == "POP_TOP"
+            ):
                 i += 2
                 continue
-            
+
             new_instrs.append(instr)
             i += 1
-        
+
         code.instrs = new_instrs
         return code
-    
+
     def _combine_instructions(self, code: Code) -> Code:
         """Комбинира чести patterns от инструкции"""
         new_instrs = []
         i = 0
-        
+
         while i < len(code.instrs):
             instr = code.instrs[i]
-            
+
             # LOAD_CONST, STORE_NAME -> STORE_CONST_NAME (custom optimization)
-            if (i + 1 < len(code.instrs) and
-                instr.op == "LOAD_CONST" and
-                code.instrs[i+1].op == "STORE_NAME"):
-                
+            if (
+                i + 1 < len(code.instrs)
+                and instr.op == "LOAD_CONST"
+                and code.instrs[i + 1].op == "STORE_NAME"
+            ):
                 # За простота, запазваме оригиналните инструкции
                 # В по-сложен VM бихме създали нови combined инструкции
                 new_instrs.append(instr)
-                new_instrs.append(code.instrs[i+1])
+                new_instrs.append(code.instrs[i + 1])
                 i += 2
                 continue
-            
+
             new_instrs.append(instr)
             i += 1
-        
+
         code.instrs = new_instrs
         return code
-    
+
     def _optimize_jumps(self, code: Code) -> Code:
         """Оптимизира jump инструкции"""
         # Намери всички jump targets
@@ -186,49 +198,49 @@ class BytecodeOptimizer:
         for instr in code.instrs:
             if instr.op in ("JUMP", "JUMP_IF_FALSE") and instr.arg is not None:
                 jump_targets.add(instr.arg)
-        
+
         # Премахни инструкции които са недостижими след unconditional jump
         new_instrs = []
         i = 0
-        
+
         while i < len(code.instrs):
             instr = code.instrs[i]
             new_instrs.append(instr)
-            
+
             # Ако е unconditional jump и следващата инструкция не е jump target
-            if (instr.op == "JUMP" and 
-                i + 1 < len(code.instrs) and
-                (i + 1) not in jump_targets):
-                
+            if (
+                instr.op == "JUMP"
+                and i + 1 < len(code.instrs)
+                and (i + 1) not in jump_targets
+            ):
                 # Пропусни инструкции до следващия jump target
                 i += 1
-                while (i < len(code.instrs) and 
-                       i not in jump_targets):
+                while i < len(code.instrs) and i not in jump_targets:
                     i += 1
                 i -= 1  # Ще се увеличи в края на loop-а
-            
+
             i += 1
-        
+
         # Обнови jump addresses ако са се променили
         code.instrs = new_instrs
         return code
-    
+
     def _eliminate_dead_code(self, code: Code) -> Code:
         """Премахва недостижим код"""
         # За простота, само премахваме очевидно мъртъв код
         # В пълна имплементация би трябвало да правим data flow анализ
-        
+
         reachable = set()
         to_visit = [0]  # Започваме от първата инструкция
-        
+
         while to_visit:
             pos = to_visit.pop()
             if pos in reachable or pos >= len(code.instrs):
                 continue
-                
+
             reachable.add(pos)
             instr = code.instrs[pos]
-            
+
             # Добави следващите позиции
             if instr.op == "JUMP":
                 if instr.arg is not None:
@@ -239,34 +251,35 @@ class BytecodeOptimizer:
                     to_visit.append(instr.arg)
             elif instr.op != "RETURN":
                 to_visit.append(pos + 1)  # Обикновена инструкция
-        
+
         # Създай нов списък само с достижимите инструкции
         new_instrs = []
         old_to_new = {}
-        
+
         for i, instr in enumerate(code.instrs):
             if i in reachable:
                 old_to_new[i] = len(new_instrs)
                 new_instrs.append(instr)
-        
+
         # Обнови jump адресите
         for instr in new_instrs:
             if instr.op in ("JUMP", "JUMP_IF_FALSE") and instr.arg is not None:
                 if instr.arg in old_to_new:
                     instr.arg = old_to_new[instr.arg]
-        
+
         code.instrs = new_instrs
         return code
 
+
 class InstructionCache:
     """Кеш за често използвани инструкции"""
-    
+
     def __init__(self, max_size: int = 1000):
         self.cache: Dict[str, Any] = {}
         self.max_size = max_size
         self.hit_count = 0
         self.miss_count = 0
-    
+
     def get(self, key: str) -> Optional[Any]:
         """Търси в кеша"""
         if key in self.cache:
@@ -275,78 +288,86 @@ class InstructionCache:
         else:
             self.miss_count += 1
             return None
-    
+
     def put(self, key: str, value: Any):
         """Добавя в кеша"""
         if len(self.cache) >= self.max_size:
             # LRU eviction (опростено)
             oldest_key = next(iter(self.cache))
             del self.cache[oldest_key]
-        
+
         self.cache[key] = value
-    
+
     def clear(self):
         """Изчиства кеша"""
         self.cache.clear()
         self.hit_count = 0
         self.miss_count = 0
-    
+
     def get_stats(self) -> Dict[str, Any]:
         """Статистики на кеша"""
         total = self.hit_count + self.miss_count
         hit_rate = self.hit_count / total if total > 0 else 0
         return {
-            'size': len(self.cache),
-            'hit_count': self.hit_count,
-            'miss_count': self.miss_count,
-            'hit_rate': hit_rate
+            "size": len(self.cache),
+            "hit_count": self.hit_count,
+            "miss_count": self.miss_count,
+            "hit_rate": hit_rate,
         }
+
 
 class ProfileData:
     """Събира профилиращи данни за изпълнението"""
-    
+
     def __init__(self):
         self.instruction_counts: Dict[str, int] = {}
         self.function_calls: Dict[str, int] = {}
         self.execution_time: float = 0.0
         self.total_instructions: int = 0
-    
+
     def record_instruction(self, op: str):
         """Записва изпълнена инструкция"""
         self.instruction_counts[op] = self.instruction_counts.get(op, 0) + 1
         self.total_instructions += 1
-    
+
     def record_function_call(self, name: str):
         """Записва извикване на функция"""
         self.function_calls[name] = self.function_calls.get(name, 0) + 1
-    
+
     def get_hottest_instructions(self, limit: int = 10) -> List[Tuple[str, int]]:
         """Връща най-често използваните инструкции"""
-        return sorted(self.instruction_counts.items(), 
-                     key=lambda x: x[1], reverse=True)[:limit]
-    
+        return sorted(
+            self.instruction_counts.items(), key=lambda x: x[1], reverse=True
+        )[:limit]
+
     def get_report(self) -> str:
         """Генерира профилиращ доклад"""
         lines = [
             f"=== Профилиращ доклад ===",
             f"Общо инструкции: {self.total_instructions}",
             f"Време за изпълнение: {self.execution_time:.3f}s",
-            f"Инструкции/секунда: {self.total_instructions/self.execution_time:.0f}" if self.execution_time > 0 else "Инструкции/секунда: N/A",
+            (
+                f"Инструкции/секунда: {self.total_instructions/self.execution_time:.0f}"
+                if self.execution_time > 0
+                else "Инструкции/секунда: N/A"
+            ),
             "",
-            "Най-чести инструкции:"
+            "Най-чести инструкции:",
         ]
-        
+
         for op, count in self.get_hottest_instructions():
             percentage = (count / self.total_instructions) * 100
             lines.append(f"  {op:<20} {count:>8} ({percentage:>5.1f}%)")
-        
+
         if self.function_calls:
             lines.extend(["", "Извиквания на функции:"])
-            for name, count in sorted(self.function_calls.items(), 
-                                    key=lambda x: x[1], reverse=True)[:10]:
+            for name, count in sorted(
+                self.function_calls.items(), key=lambda x: x[1], reverse=True
+            )[:10]:
                 lines.append(f"  {name:<20} {count:>8}")
-        
+
         return "\n".join(lines)
+
 
 # Глобални инстанции
 bytecode_optimizer = BytecodeOptimizer()

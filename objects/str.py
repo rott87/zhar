@@ -11,9 +11,8 @@ objects/str.py — Управляем низ за ЖАР.
 
 from __future__ import annotations
 
-from typing import Iterable, Iterator, Any, List
-
 from gc import GCObject, default_heap
+from typing import Any, Iterable, Iterator, List
 
 
 def _as_str(value: Any) -> str:
@@ -83,10 +82,17 @@ class Str(GCObject):
         except TypeError:
             return False
 
-    def __lt__(self, other: "Str|str") -> bool:  return self.value < _as_str(other)
-    def __le__(self, other: "Str|str") -> bool:  return self.value <= _as_str(other)
-    def __gt__(self, other: "Str|str") -> bool:  return self.value > _as_str(other)
-    def __ge__(self, other: "Str|str") -> bool:  return self.value >= _as_str(other)
+    def __lt__(self, other: "Str|str") -> bool:
+        return self.value < _as_str(other)
+
+    def __le__(self, other: "Str|str") -> bool:
+        return self.value <= _as_str(other)
+
+    def __gt__(self, other: "Str|str") -> bool:
+        return self.value > _as_str(other)
+
+    def __ge__(self, other: "Str|str") -> bool:
+        return self.value >= _as_str(other)
 
     # --- Конкатенация и повторение ---
     def __add__(self, other: "Str|str") -> "Str":
@@ -104,14 +110,20 @@ class Str(GCObject):
         return self.__mul__(n)
 
     # --- Основни методи върху низове (върнатите стойности са Str където е уместно) ---
-    def upper(self) -> "Str": return Str(self.value.upper())
-    def lower(self) -> "Str": return Str(self.value.lower())
+    def upper(self) -> "Str":
+        return Str(self.value.upper())
+
+    def lower(self) -> "Str":
+        return Str(self.value.lower())
+
     def strip(self, chars: "Str|str|None" = None) -> "Str":
         c = None if chars is None else _as_str(chars)
         return Str(self.value.strip(c))
+
     def lstrip(self, chars: "Str|str|None" = None) -> "Str":
         c = None if chars is None else _as_str(chars)
         return Str(self.value.lstrip(c))
+
     def rstrip(self, chars: "Str|str|None" = None) -> "Str":
         c = None if chars is None else _as_str(chars)
         return Str(self.value.rstrip(c))
@@ -123,7 +135,9 @@ class Str(GCObject):
         return self.value.endswith(_as_str(suffix))
 
     def find(self, sub: "Str|str", start: int = 0, end: "int|None" = None) -> int:
-        return self.value.find(_as_str(sub), start, len(self.value) if end is None else end)
+        return self.value.find(
+            _as_str(sub), start, len(self.value) if end is None else end
+        )
 
     def replace(self, old: "Str|str", new: "Str|str", count: int = -1) -> "Str":
         return Str(self.value.replace(_as_str(old), _as_str(new), count))
@@ -151,6 +165,7 @@ Str.EMPTY = Str("")
 def box(value: "Str|str") -> Str:
     """Унифицирай към Str: Str -> Str, str -> Str."""
     return value if isinstance(value, Str) else Str(str(value))
+
 
 def unbox(value: "Str|str") -> str:
     """Вземи голия низ: Str -> str, str -> str."""

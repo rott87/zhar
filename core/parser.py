@@ -1,24 +1,30 @@
 from __future__ import annotations
+
 from .lexer import Tok, lex
 from .zhar_ast import *
+
 
 class Parser:
     def __init__(self, tokens: list[Tok]):
         self.toks = tokens
         self.i = 0
 
-    def _at(self, k): 
+    def _at(self, k):
         return self.i < len(self.toks) and self.toks[self.i].kind == k
 
     def _sym(self, ch: str):
-        if not (self._at('SYM') and self.toks[self.i].value == ch):
+        if not (self._at("SYM") and self.toks[self.i].value == ch):
             raise SyntaxError(f"Очаквах символ {ch!r} при токен {self.i}")
-        t = self.toks[self.i]; self.i += 1; return t
+        t = self.toks[self.i]
+        self.i += 1
+        return t
 
     def _take(self, k):
         if not self._at(k):
             raise SyntaxError(f"Очаквах {k} при токен {self.i}")
-        t = self.toks[self.i]; self.i += 1; return t
+        t = self.toks[self.i]
+        self.i += 1
+        return t
 
     def _peek(self):
         return self.toks[self.i] if self.i < len(self.toks) else None
@@ -27,91 +33,91 @@ class Parser:
         stmts = []
         while self.i < len(self.toks):
             stmts.append(self.statement())
-            if self._at('SYM') and self.toks[self.i].value == ';':
+            if self._at("SYM") and self.toks[self.i].value == ";":
                 self.i += 1
         return Program(stmts)
 
     def statement(self) -> Statement:
-        if self._at('KW_PRINT'):
+        if self._at("KW_PRINT"):
             return self.print_stmt()
-        elif self._at('KW_IF'):
+        elif self._at("KW_IF"):
             return self.if_stmt()
-        elif self._at('KW_WHILE'):
+        elif self._at("KW_WHILE"):
             return self.while_stmt()
-        elif self._at('KW_FUNC'):
+        elif self._at("KW_FUNC"):
             return self.function_def()
-        elif self._at('KW_RETURN'):
+        elif self._at("KW_RETURN"):
             return self.return_stmt()
-        elif self._at('ID'):
+        elif self._at("ID"):
             return self.assignment_or_call()
         raise SyntaxError("Очаквах израз")
 
     def print_stmt(self) -> Print:
-        self._take('KW_PRINT')
-        self._sym('(')
+        self._take("KW_PRINT")
+        self._sym("(")
         expr = self.expr()
-        self._sym(')')
+        self._sym(")")
         return Print(expr)
 
     def if_stmt(self) -> If:
-        self._take('KW_IF')
+        self._take("KW_IF")
         condition = self.expr()
         then_body = []
-        while not self._at('KW_END') and not self._at('KW_ELSE'):
+        while not self._at("KW_END") and not self._at("KW_ELSE"):
             then_body.append(self.statement())
         else_body = []
-        if self._at('KW_ELSE'):
-            self._take('KW_ELSE')
-            while not self._at('KW_END'):
+        if self._at("KW_ELSE"):
+            self._take("KW_ELSE")
+            while not self._at("KW_END"):
                 else_body.append(self.statement())
-        self._take('KW_END')
+        self._take("KW_END")
         return If(condition, then_body, else_body if else_body else None)
 
     def while_stmt(self) -> While:
-        self._take('KW_WHILE')
+        self._take("KW_WHILE")
         condition = self.expr()
         body = []
-        while not self._at('KW_END'):
+        while not self._at("KW_END"):
             body.append(self.statement())
-        self._take('KW_END')
+        self._take("KW_END")
         return While(condition, body)
 
     def function_def(self) -> Function:
-        self._take('KW_FUNC')
-        name = self._take('ID').value
-        self._sym('(')
+        self._take("KW_FUNC")
+        name = self._take("ID").value
+        self._sym("(")
         params = []
-        if self._at('ID'):
-            params.append(self._take('ID').value)
-            while self._at('SYM') and self._peek().value == ',':
-                self._sym(',')
-                params.append(self._take('ID').value)
-        self._sym(')')
+        if self._at("ID"):
+            params.append(self._take("ID").value)
+            while self._at("SYM") and self._peek().value == ",":
+                self._sym(",")
+                params.append(self._take("ID").value)
+        self._sym(")")
         body = []
-        while not self._at('KW_END'):
+        while not self._at("KW_END"):
             body.append(self.statement())
-        self._take('KW_END')
+        self._take("KW_END")
         return Function(name, params, body)
 
     def return_stmt(self) -> Return:
-        self._take('KW_RETURN')
-        value = self.expr() if not self._at('KW_END') else None
+        self._take("KW_RETURN")
+        value = self.expr() if not self._at("KW_END") else None
         return Return(value)
 
     def assignment_or_call(self) -> Union[Assignment, Call]:
-        name = self._take('ID').value
-        if self._at('OP') and self._peek().value == '=':
-            self._take('OP')
+        name = self._take("ID").value
+        if self._at("OP") and self._peek().value == "=":
+            self._take("OP")
             return Assignment(name, self.expr())
-        elif self._at('SYM') and self._peek().value == '(':
-            self._sym('(')
+        elif self._at("SYM") and self._peek().value == "(":
+            self._sym("(")
             args = []
-            if not self._at('SYM') or self._peek().value != ')':
+            if not self._at("SYM") or self._peek().value != ")":
                 args.append(self.expr())
-                while self._at('SYM') and self._peek().value == ',':
-                    self._sym(',')
+                while self._at("SYM") and self._peek().value == ",":
+                    self._sym(",")
                     args.append(self.expr())
-            self._sym(')')
+            self._sym(")")
             return Call(name, args)
         raise SyntaxError("Очаквах = или (")
 
@@ -120,136 +126,136 @@ class Parser:
 
     def logic_or(self):
         left = self.logic_and()
-        while self._at('KW_OR'):
-            op = self._take('KW_OR').value
+        while self._at("KW_OR"):
+            op = self._take("KW_OR").value
             right = self.logic_and()
             left = BinaryOp(left, op, right)
         return left
 
     def logic_and(self):
         left = self.equality()
-        while self._at('KW_AND'):
-            op = self._take('KW_AND').value
+        while self._at("KW_AND"):
+            op = self._take("KW_AND").value
             right = self.equality()
             left = BinaryOp(left, op, right)
         return left
 
     def equality(self):
         left = self.comparison()
-        while self._at('OP') and self._peek().value in ['==', '!=']:
-            op = self._take('OP').value
+        while self._at("OP") and self._peek().value in ["==", "!="]:
+            op = self._take("OP").value
             right = self.comparison()
             left = BinaryOp(left, op, right)
         return left
 
     def comparison(self):
         left = self.term()
-        while self._at('OP') and self._peek().value in ['<', '<=', '>', '>=']:
-            op = self._take('OP').value
+        while self._at("OP") and self._peek().value in ["<", "<=", ">", ">="]:
+            op = self._take("OP").value
             right = self.term()
             left = BinaryOp(left, op, right)
         return left
 
     def term(self):
         left = self.factor()
-        while self._at('OP') and self._peek().value in ['+', '-']:
-            op = self._take('OP').value
+        while self._at("OP") and self._peek().value in ["+", "-"]:
+            op = self._take("OP").value
             right = self.factor()
             left = BinaryOp(left, op, right)
         return left
 
     def factor(self):
         left = self.unary()
-        while self._at('OP') and self._peek().value in ['*', '/', '%']:
-            op = self._take('OP').value
+        while self._at("OP") and self._peek().value in ["*", "/", "%"]:
+            op = self._take("OP").value
             right = self.unary()
             left = BinaryOp(left, op, right)
         return left
 
     def unary(self):
-        if self._at('OP') and self._peek().value == '-':
-            op = self._take('OP').value
+        if self._at("OP") and self._peek().value == "-":
+            op = self._take("OP").value
             expr = self.unary()
             return UnaryOp(op, expr)
-        elif self._at('KW_NOT'):
-            op = self._take('KW_NOT').value
+        elif self._at("KW_NOT"):
+            op = self._take("KW_NOT").value
             expr = self.unary()
             return UnaryOp(op, expr)
         return self.primary()
 
     def primary(self):
         expr = self._base_primary()
-        
+
         # Обработка на индексация/срезове
-        while self._at('SYM') and self._peek().value == '[':
-            self._sym('[')
-            if self._at('SYM') and self._peek().value == ':':
+        while self._at("SYM") and self._peek().value == "[":
+            self._sym("[")
+            if self._at("SYM") and self._peek().value == ":":
                 # [:end] или [:end:step]
                 start = None
-                self._sym(':')
-                if self._at('SYM') and self._peek().value in [':', ']']:
+                self._sym(":")
+                if self._at("SYM") and self._peek().value in [":", "]"]:
                     end = None
                 else:
                     end = self.expr()
-                
+
                 step = None
-                if self._at('SYM') and self._peek().value == ':':
-                    self._sym(':')
-                    if not (self._at('SYM') and self._peek().value == ']'):
+                if self._at("SYM") and self._peek().value == ":":
+                    self._sym(":")
+                    if not (self._at("SYM") and self._peek().value == "]"):
                         step = self.expr()
-                
-                self._sym(']')
+
+                self._sym("]")
                 expr = Slice(expr, start, end, step)
             else:
                 # [index] или [start:end] или [start:end:step]
                 first = self.expr()
-                if self._at('SYM') and self._peek().value == ':':
+                if self._at("SYM") and self._peek().value == ":":
                     # Срез
                     start = first
-                    self._sym(':')
-                    if self._at('SYM') and self._peek().value in [':', ']']:
+                    self._sym(":")
+                    if self._at("SYM") and self._peek().value in [":", "]"]:
                         end = None
                     else:
                         end = self.expr()
-                    
+
                     step = None
-                    if self._at('SYM') and self._peek().value == ':':
-                        self._sym(':')
-                        if not (self._at('SYM') and self._peek().value == ']'):
+                    if self._at("SYM") and self._peek().value == ":":
+                        self._sym(":")
+                        if not (self._at("SYM") and self._peek().value == "]"):
                             step = self.expr()
-                    
-                    self._sym(']')
+
+                    self._sym("]")
                     expr = Slice(expr, start, end, step)
                 else:
                     # Индекс
-                    self._sym(']')
+                    self._sym("]")
                     expr = Index(expr, first)
-        
+
         return expr
 
     def _base_primary(self):
-        if self._at('STR'):
-            t = self._take('STR')
+        if self._at("STR"):
+            t = self._take("STR")
             return String(t.value[1:-1])
-        if self._at('NUM'):
-            t = self._take('NUM')
+        if self._at("NUM"):
+            t = self._take("NUM")
             return Number(float(t.value))
-        if self._at('ID'):
-            name = self._take('ID').value
-            if self._at('SYM') and self._peek().value == '(':
-                self._sym('(')
+        if self._at("ID"):
+            name = self._take("ID").value
+            if self._at("SYM") and self._peek().value == "(":
+                self._sym("(")
                 args = []
-                if not self._at('SYM') or self._peek().value != ')':
+                if not self._at("SYM") or self._peek().value != ")":
                     args.append(self.expr())
-                    while self._at('SYM') and self._peek().value == ',':
-                        self._sym(',')
+                    while self._at("SYM") and self._peek().value == ",":
+                        self._sym(",")
                         args.append(self.expr())
-                self._sym(')')
+                self._sym(")")
                 return Call(name, args)
             return Name(name)
-        if self._at('SYM') and self._peek().value == '(':
-            self._sym('(')
+        if self._at("SYM") and self._peek().value == "(":
+            self._sym("(")
             expr = self.expr()
-            self._sym(')')
+            self._sym(")")
             return expr
         raise SyntaxError("Очаквах израз")

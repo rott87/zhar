@@ -1,5 +1,11 @@
 from __future__ import annotations
-import importlib, builtins, types, threading, re
+
+import builtins
+import importlib
+import os
+import re
+import threading
+import types
 from typing import Any
 
 # Конфигурация през env:
@@ -7,26 +13,55 @@ from typing import Any
 #  ZHAR_PY_ALLOW="json,math,datetime"        -> допълнително позволени модули
 #  ZHAR_PY_DENY="os,subprocess"              -> допълнително забранени
 
-import os
 
 _DEFAULT_ALLOW = {
-    "math","json","datetime","random","time","statistics",
-    "hashlib","hmac","base64","uuid","re","itertools","functools","operator",
-    "collections","decimal","fractions","typing","dataclasses"
+    "math",
+    "json",
+    "datetime",
+    "random",
+    "time",
+    "statistics",
+    "hashlib",
+    "hmac",
+    "base64",
+    "uuid",
+    "re",
+    "itertools",
+    "functools",
+    "operator",
+    "collections",
+    "decimal",
+    "fractions",
+    "typing",
+    "dataclasses",
 }
-_DEFAULT_DENY  = {
-    "subprocess","os","sys","pathlib","shutil","socket","ssl","http","urllib",
-    "builtins","importlib","ctypes"
+_DEFAULT_DENY = {
+    "subprocess",
+    "os",
+    "sys",
+    "pathlib",
+    "shutil",
+    "socket",
+    "ssl",
+    "http",
+    "urllib",
+    "builtins",
+    "importlib",
+    "ctypes",
 }
 
-def _parse_csv(env_name:str) -> set[str]:
-    v = os.getenv(env_name,"").strip()
-    if not v: return set()
+
+def _parse_csv(env_name: str) -> set[str]:
+    v = os.getenv(env_name, "").strip()
+    if not v:
+        return set()
     return {x.strip() for x in v.split(",") if x.strip()}
 
-SAFE_MODE = os.getenv("ZHAR_PY_SAFE","1") != "0"
+
+SAFE_MODE = os.getenv("ZHAR_PY_SAFE", "1") != "0"
 ALLOW = _DEFAULT_ALLOW | _parse_csv("ZHAR_PY_ALLOW")
-DENY  = _DEFAULT_DENY  | _parse_csv("ZHAR_PY_DENY")
+DENY = _DEFAULT_DENY | _parse_csv("ZHAR_PY_DENY")
+
 
 class PythonBridge:
     def __init__(self, safe: bool | None = None):
@@ -34,9 +69,10 @@ class PythonBridge:
 
     # --- Guards ---
     def _assert_allowed_module(self, name: str):
-        mod0 = name.split(".",1)[0]
+        mod0 = name.split(".", 1)[0]
         if self.safe:
-            if mod0 in DENY: raise RuntimeError(f"PY safe-mode: забранен модул '{mod0}'")
+            if mod0 in DENY:
+                raise RuntimeError(f"PY safe-mode: забранен модул '{mod0}'")
             if ALLOW and mod0 not in ALLOW:
                 raise RuntimeError(f"PY safe-mode: модул '{mod0}' не е в allowlist")
         return mod0
@@ -49,8 +85,8 @@ class PythonBridge:
         # "pkg.mod.func" или "str#upper" (инстансен метод на стринг)
         if "#" in dotted:
             # инстансен метод: първият аргумент е приемник
-            ty, meth = dotted.split("#",1)
-            return (("instance", ty, meth))
+            ty, meth = dotted.split("#", 1)
+            return ("instance", ty, meth)
         parts = dotted.split(".")
         self._assert_allowed_module(parts[0])
         obj = importlib.import_module(parts[0])
@@ -69,12 +105,15 @@ class PythonBridge:
         name = str(name)
         args = list(args or [])
         if "#" in name:
-            ty, meth = name.split("#",1)
+            ty, meth = name.split("#", 1)
             if ty != "str":
-                raise RuntimeError("PY safe-mode: instance calls разрешени само за str#*")
+                raise RuntimeError(
+                    "PY safe-mode: instance calls разрешени само за str#*"
+                )
             recv = args[0] if args else ""
             fn = getattr(str, meth, None)
-            if not fn: raise RuntimeError(f"PY: методът str#{meth} липсва")
+            if not fn:
+                raise RuntimeError(f"PY: методът str#{meth} липсва")
             res = fn(recv)
             return self._guard_value(res)
         target = self._resolve(name)
@@ -83,7 +122,9 @@ class PythonBridge:
         res = target(*args)
         return self._guard_value(res)
 
+
 _bridge_singleton: PythonBridge | None = None
+
 
 def get_python_bridge() -> PythonBridge:
     global _bridge_singleton
@@ -91,7 +132,14 @@ def get_python_bridge() -> PythonBridge:
         _bridge_singleton = PythonBridge()
     return _bridge_singleton
 
+
 # съвместимост
-def get_bridge() -> PythonBridge: return get_python_bridge()
-def available() -> bool: return True
-__all__ = ["PythonBridge","get_python_bridge","get_bridge","available"]
+def get_bridge() -> PythonBridge:
+    return get_python_bridge()
+
+
+def available() -> bool:
+    return True
+
+
+__all__ = ["PythonBridge", "get_python_bridge", "get_bridge", "available"]

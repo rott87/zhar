@@ -12,9 +12,8 @@ objects/dict.py — Управляем речник за ЖАР.
 
 from __future__ import annotations
 
-from typing import Any, Iterable, Iterator, Mapping, MutableMapping, Tuple
-
 from gc import GCObject, default_heap
+from typing import Any, Iterable, Iterator, Mapping, MutableMapping, Tuple
 
 
 def _maybe_barrier(owner: GCObject, *objs: Any) -> None:
@@ -26,7 +25,9 @@ def _maybe_barrier(owner: GCObject, *objs: Any) -> None:
 class Dict(GCObject, MutableMapping):
     __slots__ = ("_map",)
 
-    def __init__(self, items: Iterable[Tuple[Any, Any]] | Mapping[Any, Any] | None = None) -> None:
+    def __init__(
+        self, items: Iterable[Tuple[Any, Any]] | Mapping[Any, Any] | None = None
+    ) -> None:
         super().__init__()
         self._map: dict[Any, Any] = {}
         if items is not None:
@@ -83,7 +84,9 @@ class Dict(GCObject, MutableMapping):
         _maybe_barrier(self, key, default)
         return default
 
-    def update(self, other: Mapping[Any, Any] | Iterable[Tuple[Any, Any]] = (), **kwargs: Any) -> None:
+    def update(
+        self, other: Mapping[Any, Any] | Iterable[Tuple[Any, Any]] = (), **kwargs: Any
+    ) -> None:
         if isinstance(other, Mapping):
             it = other.items()
         else:

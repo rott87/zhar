@@ -1,22 +1,37 @@
 from __future__ import annotations
-import json, os, subprocess, threading, queue, re, shutil, time
+
+import json
+import os
+import queue
+import re
+import shutil
+import subprocess
+import threading
+import time
 from pathlib import Path
 from typing import Any
+
 
 class PHPBridge:
     def _preexec_limits(self):
         try:
-            import resource, pwd, os
-            cpu=int(os.getenv('ZHAR_BRIDGE_CPU_SECS','3'))
-            mem=int(os.getenv('ZHAR_BRIDGE_MEM_MB','256'))*1024*1024
-            nof=int(os.getenv('ZHAR_BRIDGE_OPEN_FILES','256'))
-            resource.setrlimit(resource.RLIMIT_CPU,(cpu,cpu))
-            resource.setrlimit(resource.RLIMIT_AS,(mem,mem))
-            resource.setrlimit(resource.RLIMIT_NOFILE,(nof,nof))
-            user=os.getenv('ZHAR_BRIDGE_USER','')
+            import os
+            import pwd
+            import resource
+
+            cpu = int(os.getenv("ZHAR_BRIDGE_CPU_SECS", "3"))
+            mem = int(os.getenv("ZHAR_BRIDGE_MEM_MB", "256")) * 1024 * 1024
+            nof = int(os.getenv("ZHAR_BRIDGE_OPEN_FILES", "256"))
+            resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu))
+            resource.setrlimit(resource.RLIMIT_AS, (mem, mem))
+            resource.setrlimit(resource.RLIMIT_NOFILE, (nof, nof))
+            user = os.getenv("ZHAR_BRIDGE_USER", "")
             if user:
                 import pwd
-                pw=pwd.getpwnam(user); os.setgid(pw.pw_gid); os.setuid(pw.pw_uid)
+
+                pw = pwd.getpwnam(user)
+                os.setgid(pw.pw_gid)
+                os.setuid(pw.pw_uid)
         except Exception:
             pass
 
@@ -37,8 +52,16 @@ class PHPBridge:
         env["ZHAR_ROOT"] = str(root)
 
         cmd = ["php", str(server)]
-        self.proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-            stderr=open('logs/bridges/php.log','a'), text=True, bufsize=1, env=env, preexec_fn=self._preexec_limits)
+        self.proc = subprocess.Popen(
+            cmd,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=open("logs/bridges/php.log", "a"),
+            text=True,
+            bufsize=1,
+            env=env,
+            preexec_fn=self._preexec_limits,
+        )
 
         def _reader():
             assert self.proc and self.proc.stdout
@@ -57,7 +80,9 @@ class PHPBridge:
             self.proc.stdin.write(data + "\n")
             self.proc.stdin.flush()
             try:
-                line = self._out_q.get(timeout=float(os.getenv('ZHAR_BRIDGE_TIMEOUT_SECS','10')))
+                line = self._out_q.get(
+                    timeout=float(os.getenv("ZHAR_BRIDGE_TIMEOUT_SECS", "10"))
+                )
             except queue.Empty:
                 raise RuntimeError("PHP timeout")
         resp = json.loads(line)
@@ -81,7 +106,9 @@ class PHPBridge:
         # нов обект: връща handle { "__php_handle__": id, "class": "..." }
         return self._request({"method": f"new {cls}", "args": list(args or [])})
 
+
 _bridge_singleton: PHPBridge | None = None
+
 
 def get_php_bridge() -> PHPBridge:
     global _bridge_singleton
@@ -89,11 +116,17 @@ def get_php_bridge() -> PHPBridge:
         _bridge_singleton = PHPBridge()
     return _bridge_singleton
 
+
 # Съвместимост с vm.py
 def get_bridge() -> PHPBridge:
     return get_php_bridge()
 
+
 def available() -> bool:
-    return shutil.which("php") is not None and Path(__file__).with_name("php_server.php").exists()
+    return (
+        shutil.which("php") is not None
+        and Path(__file__).with_name("php_server.php").exists()
+    )
+
 
 __all__ = ["PHPBridge", "get_php_bridge", "get_bridge", "available"]

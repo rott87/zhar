@@ -1,5 +1,14 @@
 from __future__ import annotations
-import os, sys, json, shutil, subprocess, threading, queue, time, pathlib
+
+import json
+import os
+import pathlib
+import queue
+import shutil
+import subprocess
+import sys
+import threading
+import time
 
 # Конфигурация през ENV:
 #  ZHAR_BRIDGE_TIMEOUT_SECS   (default 45)
@@ -9,15 +18,17 @@ import os, sys, json, shutil, subprocess, threading, queue, time, pathlib
 #  ZHAR_BRIDGE_USER           (по избор: системен потребител)
 
 _THIS_DIR = pathlib.Path(__file__).resolve().parent
-_SERVER   = _THIS_DIR / "ruby_server.rb"
+_SERVER = _THIS_DIR / "ruby_server.rb"
 _LOG_PATH = pathlib.Path.cwd() / "logs" / "bridges" / "ruby.log"
 _LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+
 
 def _env_timeout() -> float:
     try:
         return float(os.getenv("ZHAR_BRIDGE_TIMEOUT_SECS", "45"))
     except Exception:
         return 45.0
+
 
 class RubyBridge:
     def __init__(self) -> None:
@@ -30,7 +41,9 @@ class RubyBridge:
     def _preexec_limits(self):
         # Лимити (Linux) — не фейлваме, ако липсват права
         try:
-            import resource, pwd
+            import pwd
+            import resource
+
             cpu = int(os.getenv("ZHAR_BRIDGE_CPU_SECS", "10"))
             mem = int(os.getenv("ZHAR_BRIDGE_MEM_MB", "512")) * 1024 * 1024
             nof = int(os.getenv("ZHAR_BRIDGE_OPEN_FILES", "256"))
@@ -58,7 +71,7 @@ class RubyBridge:
             text=True,
             bufsize=1,
             env=env,
-            preexec_fn=self._preexec_limits
+            preexec_fn=self._preexec_limits,
         )
 
     def restart(self) -> None:
@@ -127,8 +140,10 @@ class RubyBridge:
     def call(self, name: str, args: list | None = None) -> object:
         return self._request({"method": str(name), "args": list(args or [])})
 
+
 # ---- singleton helpers ----
 _bridge_singleton: RubyBridge | None = None
+
 
 def get_ruby_bridge() -> RubyBridge:
     global _bridge_singleton
@@ -136,10 +151,13 @@ def get_ruby_bridge() -> RubyBridge:
         _bridge_singleton = RubyBridge()
     return _bridge_singleton
 
+
 def get_bridge() -> RubyBridge:
     return get_ruby_bridge()
 
+
 def available() -> bool:
     return shutil.which("ruby") is not None
+
 
 __all__ = ["RubyBridge", "get_ruby_bridge", "get_bridge", "available"]

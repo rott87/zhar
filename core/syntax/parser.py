@@ -1,33 +1,43 @@
 from __future__ import annotations
-from typing import List
-from .lexer import tokenize, Tok, LexError
-from .ast import *
 
-class ParseError(SyntaxError): pass
+from typing import List
+
+from .ast import *
+from .lexer import LexError, Tok, tokenize
+
+
+class ParseError(SyntaxError):
+    pass
+
 
 class Parser:
-    def __init__(self, src:str):
+    def __init__(self, src: str):
         self.src = src
         self.toks = list(tokenize(src))
         self.i = 0
 
-    def cur(self) -> Tok: return self.toks[self.i]
+    def cur(self) -> Tok:
+        return self.toks[self.i]
+
     def peek(self, k=1) -> Tok:
-        j = self.i+k
+        j = self.i + k
         return self.toks[j] if j < len(self.toks) else self.toks[-1]
-    def accept(self, kind:str, val:str|None=None) -> bool:
+
+    def accept(self, kind: str, val: str | None = None) -> bool:
         t = self.cur()
-        if t.kind==kind and (val is None or t.value==val):
-            self.i+=1
+        if t.kind == kind and (val is None or t.value == val):
+            self.i += 1
             return True
         return False
-    def expect(self, kind:str, val:str|None=None) -> Tok:
+
+    def expect(self, kind: str, val: str | None = None) -> Tok:
         t = self.cur()
-        if t.kind==kind and (val is None or t.value==val):
-            self.i+=1; return t
+        if t.kind == kind and (val is None or t.value == val):
+            self.i += 1
+            return t
         exp = val if val is not None else kind
-        src_line = self.src.split('\n')[t.line-1]
-        pointer = ' ' * (t.col-1) + '^'
+        src_line = self.src.split("\n")[t.line - 1]
+        pointer = " " * (t.col - 1) + "^"
         raise ParseError(
             f"Синтактична грешка на ред {t.line}, колона {t.col}:\n"
             f"{src_line}\n{pointer}\n"
@@ -36,25 +46,26 @@ class Parser:
 
     def parse(self) -> Program:
         body: List[Stmt] = []
-        while self.cur().kind!="EOF":
+        while self.cur().kind != "EOF":
             body.append(self.statement())
             # опционална точка и запетая или нов ред (вече е погълнат)
-            if self.accept(";", None): pass
-        if self.cur().kind!="EOF":
-            t=self.cur()
-            src_line = self.src.split('\n')[t.line-1]
-            pointer = ' ' * (t.col-1) + '^'
+            if self.accept(";", None):
+                pass
+        if self.cur().kind != "EOF":
+            t = self.cur()
+            src_line = self.src.split("\n")[t.line - 1]
+            pointer = " " * (t.col - 1) + "^"
             raise ParseError(
                 f"Синтактична грешка на ред {t.line}, колона {t.col}:\n"
                 f"{src_line}\n{pointer}\n"
                 f"Лишен текст след края на израза"
             )
         # line/col = 1:1 за Program
-        return Program(1,1, body)
+        return Program(1, 1, body)
 
     def statement(self) -> Stmt:
         # while цикъл
-        if self.cur().kind=="IDENT" and self.cur().value=="while":
+        if self.cur().kind == "IDENT" and self.cur().value == "while":
             wt = self.expect("IDENT")
             cond = self.expr_bp(0)
             body = []
@@ -62,11 +73,12 @@ class Parser:
                 if self.cur().kind == "EOF":
                     raise ParseError("Незавършен while цикъл (липсва 'end')")
                 body.append(self.statement())
-                if self.accept(";", None): pass
+                if self.accept(";", None):
+                    pass
             self.expect("IDENT", "end")
             return While(wt.line, wt.col, cond, body)
         # for цикъл: за variable в iterable end
-        if self.cur().kind=="FOR":
+        if self.cur().kind == "FOR":
             ft = self.expect("FOR")
             variable = self.expect("IDENT").value
             self.expect("IN")
@@ -76,13 +88,18 @@ class Parser:
                 if self.cur().kind == "EOF":
                     raise ParseError("Незавършен for цикъл (липсва 'end')")
                 body.append(self.statement())
-                if self.accept(";", None): pass
+                if self.accept(";", None):
+                    pass
             self.expect("IDENT", "end")
             return For(ft.line, ft.col, variable, iterable, body)
         # присвояване: Име = expr
-        if self.cur().kind=="IDENT" and self.peek().kind=="OP" and self.peek().value=="=":
+        if (
+            self.cur().kind == "IDENT"
+            and self.peek().kind == "OP"
+            and self.peek().value == "="
+        ):
             name = self.expect("IDENT").value
-            eq = self.expect("OP","=")
+            eq = self.expect("OP", "=")
             expr = self.expr_bp(0)
             return Assign(eq.line, eq.col, name, expr)
         # иначе – израз
@@ -90,45 +107,64 @@ class Parser:
         return ExprStmt(e.line, e.col, e)
 
     # Pratt parser
-    def lbp(self, tok:Tok) -> int:
-        if tok.kind=="OP":
-            return { "==":10,"!=":10,"<":10,">":10,"<=":10,">=":10,
-                     "+":20,"-":20,"*":30,"/":30,"%":30 }.get(tok.value, 0)
-        if tok.kind=="(":
+    def lbp(self, tok: Tok) -> int:
+        if tok.kind == "OP":
+            return {
+                "==": 10,
+                "!=": 10,
+                "<": 10,
+                ">": 10,
+                "<=": 10,
+                ">=": 10,
+                "+": 20,
+                "-": 20,
+                "*": 30,
+                "/": 30,
+                "%": 30,
+            }.get(tok.value, 0)
+        if tok.kind == "(":
             return 40  # повикване
-        if tok.kind==".":
+        if tok.kind == ".":
             return 45  # достъп до атрибут/метод
         return 0
 
-    def expr_bp(self, min_bp:int) -> Expr:
+    def expr_bp(self, min_bp: int) -> Expr:
         t = self.cur()
         # prefix / primary
-        if t.kind=="NUMBER":
-            self.i+=1
-            node = Number(t.line, t.col, (float(t.value) if ('.' in t.value or 'e' in t.value or 'E' in t.value) else int(t.value)))
-        elif t.kind=="STRING":
-            self.i+=1
+        if t.kind == "NUMBER":
+            self.i += 1
+            node = Number(
+                t.line,
+                t.col,
+                (
+                    float(t.value)
+                    if ("." in t.value or "e" in t.value or "E" in t.value)
+                    else int(t.value)
+                ),
+            )
+        elif t.kind == "STRING":
+            self.i += 1
             node = String(t.line, t.col, t.value)
-        elif t.kind=="IDENT":
-            self.i+=1
+        elif t.kind == "IDENT":
+            self.i += 1
             # позволяваме директни повиквания на функции с Unicode име
             node = Name(t.line, t.col, t.value)
-        elif t.kind=="(":
-            self.i+=1
+        elif t.kind == "(":
+            self.i += 1
             node = self.expr_bp(0)
             self.expect(")", None)
-        elif t.kind=="[":
+        elif t.kind == "[":
             node = self.list_lit()
-        elif t.kind=="{":
+        elif t.kind == "{":
             node = self.dict_lit()
-        elif t.kind=="OP" and t.value == "-":
+        elif t.kind == "OP" and t.value == "-":
             # Префиксен минус
             self.i += 1
             operand = self.expr_bp(40)  # Висок приоритет за унарни оператори
             node = Call(t.line, t.col, "__unary__-", [operand])
         else:
-            src_line = self.src.split('\n')[t.line-1]
-            pointer = ' ' * (t.col-1) + '^'
+            src_line = self.src.split("\n")[t.line - 1]
+            pointer = " " * (t.col - 1) + "^"
             raise ParseError(
                 f"Синтактична грешка на ред {t.line}, колона {t.col}:\n"
                 f"{src_line}\n{pointer}\n"
@@ -138,18 +174,19 @@ class Parser:
         while True:
             t = self.cur()
             # повикване: Име( args )
-            if t.kind=="(" and isinstance(node, Name):
+            if t.kind == "(" and isinstance(node, Name):
                 lpar = self.expect("(", None)
                 args: List[Expr] = []
                 if self.cur().kind != ")":
                     while True:
                         args.append(self.expr_bp(0))
-                        if not self.accept(",", None): break
+                        if not self.accept(",", None):
+                            break
                 self.expect(")", None)
                 node = Call(lpar.line, lpar.col, node.id, args)
                 continue
-            # индексация: obj[index] или obj[start:end:step]  
-            if t.kind=="[":
+            # индексация: obj[index] или obj[start:end:step]
+            if t.kind == "[":
                 lbr = self.expect("[", None)
                 if self.accept(":", None):
                     # [:end] или [:end:step]
@@ -158,12 +195,12 @@ class Parser:
                         end = self.expr_bp(0)
                     else:
                         end = None
-                    
+
                     step = None
                     if self.accept(":", None):
                         if self.cur().kind != "]":
                             step = self.expr_bp(0)
-                    
+
                     self.expect("]", None)
                     node = Slice(lbr.line, lbr.col, node, start, end, step)
                 else:
@@ -176,12 +213,12 @@ class Parser:
                             end = self.expr_bp(0)
                         else:
                             end = None
-                        
+
                         step = None
                         if self.accept(":", None):
                             if self.cur().kind != "]":
                                 step = self.expr_bp(0)
-                        
+
                         self.expect("]", None)
                         node = Slice(lbr.line, lbr.col, node, start, end, step)
                     else:
@@ -189,18 +226,22 @@ class Parser:
                         self.expect("]", None)
                         node = Index(lbr.line, lbr.col, node, first)
                 continue
-            if t.kind=="DOT":
+            if t.kind == "DOT":
                 lbp = self.lbp(t)
-                if lbp < min_bp: break
-                self.i+=1
+                if lbp < min_bp:
+                    break
+                self.i += 1
                 attr = self.expect("IDENT", None)
                 node = AttributeAccess(t.line, t.col, obj=node, attr=attr.value)
                 continue
-            if t.kind!="OP": break
+            if t.kind != "OP":
+                break
             lbp = self.lbp(t)
-            if lbp < min_bp: break
-            op = t.value; self.i+=1
-            rhs = self.expr_bp(lbp+1)
+            if lbp < min_bp:
+                break
+            op = t.value
+            self.i += 1
+            rhs = self.expr_bp(lbp + 1)
             # за 1.0-1α не строим бинарни възли; ще изпълним „на място“
             # чрез Call към специални имена, за да поддържаме простота в executor-а
             node = Call(t.line, t.col, f"__binop__{op}", [node, rhs])
@@ -212,24 +253,27 @@ class Parser:
         if self.cur().kind != "]":
             while True:
                 els.append(self.expr_bp(0))
-                if not self.accept(",", None): break
+                if not self.accept(",", None):
+                    break
         self.expect("]", None)
         return ListExpr(lbr.line, lbr.col, els)
 
     def dict_lit(self) -> DictExpr:
         lcb = self.expect("{", None)
-        entries: List[tuple[Expr,Expr]] = []
+        entries: List[tuple[Expr, Expr]] = []
         if self.cur().kind != "}":
             while True:
                 key = self.expr_bp(0)
                 self.expect(":", None)
                 val = self.expr_bp(0)
                 entries.append((key, val))
-                if not self.accept(",", None): break
+                if not self.accept(",", None):
+                    break
         self.expect("}", None)
         return DictExpr(lcb.line, lcb.col, entries)
 
-def parse(src:str) -> Program:
+
+def parse(src: str) -> Program:
     try:
         return Parser(src).parse()
     except (LexError, ParseError) as e:

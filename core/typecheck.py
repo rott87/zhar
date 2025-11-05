@@ -1,20 +1,25 @@
 import os
 from typing import List, Tuple
 
+
 def _strict_available():
     try:
         from .typecheck_strict import typecheck as _  # noqa: F401
+
         return True
     except Exception:
         return False
 
+
 def _run_strict(program: List[Tuple]) -> list[str]:
     try:
         from .typecheck_strict import typecheck
+
         return list(typecheck(program))  # очакваме list[str]
     except Exception:
         # ако няма strict имплементация – не блокираме
         return []
+
 
 def typecheck_quick(program: List[Tuple], *, mode: str | None = None) -> list[str]:
     """

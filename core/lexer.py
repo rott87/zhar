@@ -1,12 +1,15 @@
 from __future__ import annotations
-from dataclasses import dataclass
+
 import re
+from dataclasses import dataclass
+
 
 @dataclass
 class Tok:
     kind: str
     value: str
     pos: int
+
 
 TOKEN_RE = re.compile(
     r'\s+|(?P<STR>"[^"\n]*"|\'[^\'\n]*\')|(?P<NUM>\d+(\.\d+)?)|(?P<ID>[_A-Za-zА-Яа-я][\wА-Яа-я_]*)|(?P<OP>[+\-*/%=<>!]=?|&&|\|\|)|(?P<SYM>[(),;{}])',
@@ -23,8 +26,9 @@ KEYWORDS = {
     "Върни": "KW_RETURN",
     "И": "KW_AND",
     "ИЛИ": "KW_OR",
-    "НЕ": "KW_NOT"
+    "НЕ": "KW_NOT",
 }
+
 
 def lex(src: str) -> list[Tok]:
     out: list[Tok] = []

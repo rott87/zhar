@@ -9,21 +9,31 @@ from pathlib import Path
 
 PKG_DIR = Path(__file__).parent
 
+
 def cmd_build(args):
     import zhar_packager
+
     # Reconstruct argument list for packager
     packager_args = [
-        "--src", args.src,
-        "--name", args.name or "",
-        "--version", args.version,
-        "--compat", args.compat,
-        "--entry", args.entry,
-        "--description", args.description,
-        "--dest", args.dest,
+        "--src",
+        args.src,
+        "--name",
+        args.name or "",
+        "--version",
+        args.version,
+        "--compat",
+        args.compat,
+        "--entry",
+        args.entry,
+        "--description",
+        args.description,
+        "--dest",
+        args.dest,
     ]
     if args.install:
         packager_args.append("--install")
     zhar_packager.main(cli_args=packager_args)
+
 
 def cmd_install(args):
     store_dir = Path.home() / ".zhar" / "packages"
@@ -32,8 +42,11 @@ def cmd_install(args):
     dest.write_bytes(Path(args.archive).read_bytes())
     print(f"[ok] Installed {dest}")
 
+
 def main():
-    parser = argparse.ArgumentParser(prog="zhar pkg", description="Zhar package manager")
+    parser = argparse.ArgumentParser(
+        prog="zhar pkg", description="Zhar package manager"
+    )
     sub = parser.add_subparsers(dest="command")
 
     pbuild = sub.add_parser("build", help="Build a .zharc package")
@@ -56,6 +69,7 @@ def main():
         parser.print_help()
         sys.exit(1)
     args.func(args)
+
 
 if __name__ == "__main__":
     main()

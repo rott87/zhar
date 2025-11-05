@@ -9,30 +9,52 @@ _PRIMS = {
     "нищо": "Nothing",
     "nothing": "Nothing",
 }
+
+
 def canonical(name: str) -> str:
-    if not name: return "Unknown"
+    if not name:
+        return "Unknown"
     return _PRIMS.get(str(name).strip().lower(), "Unknown")
 
-def is_numeric(t): return t == "Number"
-def is_string(t):  return t == "String"
-def is_bool(t):    return t == "Bool"
-def is_nothing(t): return t == "Nothing"
-def is_unknown(t): return t == "Unknown"
+
+def is_numeric(t):
+    return t == "Number"
+
+
+def is_string(t):
+    return t == "String"
+
+
+def is_bool(t):
+    return t == "Bool"
+
+
+def is_nothing(t):
+    return t == "Nothing"
+
+
+def is_unknown(t):
+    return t == "Unknown"
+
 
 def join_add(a, b):
     # + : Number+Number -> Number; String+String -> String; иначе грешка (None)
-    if a=="Number" and b=="Number": return "Number"
-    if a=="String" and b=="String": return "String"
+    if a == "Number" and b == "Number":
+        return "Number"
+    if a == "String" and b == "String":
+        return "String"
     return None
+
 
 def join_arith(a, b, op):
     # -,*,/,%,^ : само Number
-    return "Number" if a=="Number" and b=="Number" else None
+    return "Number" if a == "Number" and b == "Number" else None
+
 
 def join_cmp(a, b, op):
     # ==, != : позволяваме сравнение само при еднакви типове
     # <, <=, >, >= : само Number
-    if op in ("==","!="):
-        return "Bool" if a==b and a!="Unknown" else None
+    if op in ("==", "!="):
+        return "Bool" if a == b and a != "Unknown" else None
     else:
-        return "Bool" if a=="Number" and b=="Number" else None
+        return "Bool" if a == "Number" and b == "Number" else None

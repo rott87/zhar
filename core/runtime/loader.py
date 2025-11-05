@@ -1,8 +1,11 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
-import sys, json
+
+import json
+import sys
 from pathlib import Path
-from typing import Dict, Any
+from typing import Any, Dict
+
 
 class StdLoader:
     """
@@ -10,6 +13,7 @@ class StdLoader:
     Зарежда .zhar файлове като текстови модули и ги подава на компилатора.
     Имена на модули са на кирилица и съвпадат с имена на директории/файлове.
     """
+
     def __init__(self, std_path: Path):
         self.std_path = Path(std_path).resolve()
         self.cache: Dict[str, Any] = {}

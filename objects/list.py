@@ -11,9 +11,10 @@ objects/list.py — Управляем списък за ЖАР (динамич�
 
 from __future__ import annotations
 
-from typing import Any, Iterable, Iterator, List as _PyList, Sequence, overload
-
 from gc import GCObject, default_heap
+from typing import Any, Iterable, Iterator
+from typing import List as _PyList
+from typing import Sequence, overload
 
 
 class List(GCObject):
@@ -58,9 +59,12 @@ class List(GCObject):
         return item in self._items
 
     @overload
-    def __getitem__(self, idx: int) -> Any: ...
+    def __getitem__(self, idx: int) -> Any:
+        ...
+
     @overload
-    def __getitem__(self, idx: slice) -> "List": ...
+    def __getitem__(self, idx: slice) -> "List":
+        ...
 
     def __getitem__(self, idx):
         if isinstance(idx, slice):
@@ -68,9 +72,12 @@ class List(GCObject):
         return self._items[idx]
 
     @overload
-    def __setitem__(self, idx: int, value: Any) -> None: ...
+    def __setitem__(self, idx: int, value: Any) -> None:
+        ...
+
     @overload
-    def __setitem__(self, idx: slice, value: Iterable[Any]) -> None: ...
+    def __setitem__(self, idx: slice, value: Iterable[Any]) -> None:
+        ...
 
     def __setitem__(self, idx, value) -> None:
         if isinstance(idx, slice):

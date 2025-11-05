@@ -1,8 +1,11 @@
 from __future__ import annotations
+
 from dataclasses import dataclass
 from typing import List, Optional, Union
+
+from .objects import BUILTIN_CLASSES, ZharClass, ZharObject
 from .syntax.ast import AttributeAccess
-from .objects import ZharObject, ZharClass, BUILTIN_CLASSES
+
 
 # AST Класове
 @dataclass
@@ -10,29 +13,36 @@ class Node:
     line: int
     col: int
 
+
 @dataclass
 class Expr(Node):
     pass
+
 
 @dataclass
 class Stmt(Node):
     pass
 
+
 @dataclass
 class Program(Node):
     statements: List[Stmt]
+
 
 @dataclass
 class Number(Expr):
     value: float
 
+
 @dataclass
 class String(Expr):
     value: str
 
+
 @dataclass
 class Name(Expr):
     value: str
+
 
 @dataclass
 class BinaryOp(Expr):
@@ -40,19 +50,23 @@ class BinaryOp(Expr):
     op: str
     right: Expr
 
+
 @dataclass
 class UnaryOp(Expr):
     op: str
     expr: Expr
+
 
 @dataclass
 class Assignment(Stmt):
     name: str
     value: Expr
 
+
 @dataclass
 class Print(Stmt):
     args: List[Expr]
+
 
 @dataclass
 class If(Stmt):
@@ -60,10 +74,12 @@ class If(Stmt):
     then_body: List[Stmt]
     else_body: Optional[List[Stmt]] = None
 
+
 @dataclass
 class While(Stmt):
     condition: Expr
     body: List[Stmt]
+
 
 @dataclass
 class Function(Stmt):
@@ -71,14 +87,17 @@ class Function(Stmt):
     params: List[str]
     body: List[Stmt]
 
+
 @dataclass
 class Return(Stmt):
     value: Optional[Expr] = None
+
 
 @dataclass
 class Call(Expr):
     name: str
     args: List[Expr]
+
 
 # Лексически анализатор
 @dataclass
@@ -87,6 +106,7 @@ class Token:
     value: str
     line: int
     col: int
+
 
 class Lexer:
     KEYWORDS = {
@@ -99,7 +119,7 @@ class Lexer:
         "Върни": "RETURN",
         "И": "AND",
         "ИЛИ": "OR",
-        "НЕ": "NOT"
+        "НЕ": "NOT",
     }
 
     def __init__(self, text: str):
@@ -110,14 +130,16 @@ class Lexer:
         self.current_char = self.text[0] if text else None
 
     def error(self):
-        raise Exception(f'Невалиден символ на ред {self.line}, колона {self.col}: {self.current_char}')
+        raise Exception(
+            f"Невалиден символ на ред {self.line}, колона {self.col}: {self.current_char}"
+        )
 
     def advance(self):
         self.pos += 1
         if self.pos >= len(self.text):
             self.current_char = None
         else:
-            if self.current_char == '\n':
+            if self.current_char == "\n":
                 self.line += 1
                 self.col = 1
             else:
@@ -129,19 +151,23 @@ class Lexer:
             self.advance()
 
     def skip_comment(self):
-        while self.current_char and self.current_char != '\n':
+        while self.current_char and self.current_char != "\n":
             self.advance()
 
     def number(self):
-        result = ''
-        while self.current_char and (self.current_char.isdigit() or self.current_char == '.'):
+        result = ""
+        while self.current_char and (
+            self.current_char.isdigit() or self.current_char == "."
+        ):
             result += self.current_char
             self.advance()
         return float(result)
 
     def identifier(self):
-        result = ''
-        while self.current_char and (self.current_char.isalnum() or self.current_char == '_'):
+        result = ""
+        while self.current_char and (
+            self.current_char.isalnum() or self.current_char == "_"
+        ):
             result += self.current_char
             self.advance()
         return self.KEYWORDS.get(result, result)
@@ -152,40 +178,41 @@ class Lexer:
                 self.skip_whitespace()
                 continue
 
-            if self.current_char == '#':
+            if self.current_char == "#":
                 self.skip_comment()
                 continue
 
             if self.current_char.isdigit():
-                return Token('NUMBER', str(self.number()), self.line, self.col)
+                return Token("NUMBER", str(self.number()), self.line, self.col)
 
-            if self.current_char.isalpha() or self.current_char == '_':
+            if self.current_char.isalpha() or self.current_char == "_":
                 value = self.identifier()
                 if value in self.KEYWORDS.values():
                     return Token(value, value, self.line, self.col)
-                return Token('IDENT', value, self.line, self.col)
+                return Token("IDENT", value, self.line, self.col)
 
-            if self.current_char in '+-*/%':
+            if self.current_char in "+-*/%":
                 op = self.current_char
                 self.advance()
-                return Token('OP', op, self.line, self.col)
+                return Token("OP", op, self.line, self.col)
 
-            if self.current_char in '<>=!':
+            if self.current_char in "<>=!":
                 op = self.current_char
                 self.advance()
-                if self.current_char == '=':
+                if self.current_char == "=":
                     op += self.current_char
                     self.advance()
-                return Token('OP', op, self.line, self.col)
+                return Token("OP", op, self.line, self.col)
 
-            if self.current_char in '()':
-                tok = Token('PAREN', self.current_char, self.line, self.col)
+            if self.current_char in "()":
+                tok = Token("PAREN", self.current_char, self.line, self.col)
                 self.advance()
                 return tok
 
             self.error()
 
-        return Token('EOF', '', self.line, self.col)
+        return Token("EOF", "", self.line, self.col)
+
 
 # Парсер
 class Parser:
@@ -194,7 +221,9 @@ class Parser:
         self.current_token = self.lexer.get_next_token()
 
     def error(self):
-        raise Exception(f'Синтаксична грешка на ред {self.current_token.line}, колона {self.current_token.col}')
+        raise Exception(
+            f"Синтаксична грешка на ред {self.current_token.line}, колона {self.current_token.col}"
+        )
 
     def eat(self, token_type: str):
         if self.current_token.type == token_type:
@@ -204,29 +233,30 @@ class Parser:
 
     def program(self) -> Program:
         statements = []
-        while self.current_token.type != 'EOF':
+        while self.current_token.type != "EOF":
             statements.append(self.statement())
         return Program(1, 1, statements)
 
     def statement(self) -> Stmt:
         token = self.current_token
-        
-        if token.type == 'PRINT':
+
+        if token.type == "PRINT":
             return self.print_statement()
-        elif token.type == 'IF':
+        elif token.type == "IF":
             return self.if_statement()
-        elif token.type == 'WHILE':
+        elif token.type == "WHILE":
             return self.while_statement()
-        elif token.type == 'FUNCTION':
+        elif token.type == "FUNCTION":
             return self.function_declaration()
-        elif token.type == 'RETURN':
+        elif token.type == "RETURN":
             return self.return_statement()
-        elif token.type == 'IDENT':
+        elif token.type == "IDENT":
             return self.assignment_or_call()
         else:
             self.error()
 
     # Имплементация на останалите методи за парсване...
+
 
 # Интерпретатор
 class Interpreter:
@@ -236,15 +266,15 @@ class Interpreter:
         for class_name, cls in BUILTIN_CLASSES.items():
             self.variables[class_name] = cls
         # Добавяме вградени функции
-        self.variables['печат'] = print
+        self.variables["печат"] = print
 
     def visit(self, node):
-        method_name = f'visit_{type(node).__name__.lower()}'
+        method_name = f"visit_{type(node).__name__.lower()}"
         visitor = getattr(self, method_name, self.generic_visit)
         return visitor(node)
 
     def generic_visit(self, node):
-        raise Exception(f'Няма visitor метод за {type(node).__name__}')
+        raise Exception(f"Няма visitor метод за {type(node).__name__}")
 
     def visit_number(self, node: Number):
         return node.value
@@ -254,7 +284,7 @@ class Interpreter:
 
     def visit_name(self, node):
         # Проверяваме и двата типа Name структури
-        name = getattr(node, 'id', None) or getattr(node, 'value', None)
+        name = getattr(node, "id", None) or getattr(node, "value", None)
         if name in self.variables:
             return self.variables[name]
         else:
@@ -263,7 +293,7 @@ class Interpreter:
     def visit_attributeaccess(self, node):
         # Получаваме обекта
         obj = self.visit(node.obj)
-        
+
         # Проверяваме дали е ZharObject
         if isinstance(obj, ZharObject):
             return obj.get_attr(node.attr)
@@ -276,41 +306,41 @@ class Interpreter:
     def visit_binaryop(self, node: BinaryOp):
         left = self.visit(node.left)
         right = self.visit(node.right)
-        
-        if node.op == '+':
+
+        if node.op == "+":
             return left + right
-        elif node.op == '-':
+        elif node.op == "-":
             return left - right
-        elif node.op == '*':
+        elif node.op == "*":
             return left * right
-        elif node.op == '/':
+        elif node.op == "/":
             return left / right
-        elif node.op == '%':
+        elif node.op == "%":
             return left % right
-        elif node.op == '==':
+        elif node.op == "==":
             return left == right
-        elif node.op == '!=':
+        elif node.op == "!=":
             return left != right
-        elif node.op == '<':
+        elif node.op == "<":
             return left < right
-        elif node.op == '>':
+        elif node.op == ">":
             return left > right
-        elif node.op == '<=':
+        elif node.op == "<=":
             return left <= right
-        elif node.op == '>=':
+        elif node.op == ">=":
             return left >= right
 
     def visit_assign(self, node):
         self.variables[node.name] = self.visit(node.value)
-    
+
     def visit_assignment(self, node: Assignment):
         self.variables[node.name] = self.visit(node.value)
 
     def visit_call(self, node):
         func_name = node.func
         args = [self.visit(arg) for arg in node.args]
-        
-        if func_name == 'печат':
+
+        if func_name == "печат":
             print(*args)
         elif func_name in self.variables:
             # Функция/клас от променливите
@@ -352,27 +382,32 @@ class Interpreter:
             func = self.variables.get(node.func)
         else:
             func = self.visit(node.func)
-        
-        # Обработваме аргументите  
+
+        # Обработваме аргументите
         kwargs = {}
         args = []
-        
+
         for arg in node.args:
             # Проверяваме дали е keyword argument (= операция)
-            if (hasattr(arg, 'func') and arg.func == '__binop__=' and 
-                len(arg.args) == 2 and hasattr(arg.args[0], 'id')):
+            if (
+                hasattr(arg, "func")
+                and arg.func == "__binop__="
+                and len(arg.args) == 2
+                and hasattr(arg.args[0], "id")
+            ):
                 # Извличаме името на параметъра и стойността
                 param_name = arg.args[0].id
                 param_value = self.visit(arg.args[1])
                 kwargs[param_name] = param_value
             else:
                 args.append(self.visit(arg))
-        
+
         # Ако е ZharClass, създаваме инстанция
         from .objects import ZharClass
+
         if isinstance(func, ZharClass):
             return func(**kwargs) if kwargs else func(*args)
-        
+
         # Ако е обикновена функция
         elif callable(func):
             return func(*args, **kwargs) if kwargs else func(*args)
@@ -382,7 +417,7 @@ class Interpreter:
     def visit_program(self, node):
         result = None
         # Проверяваме и двата типа Program структури
-        statements = getattr(node, 'statements', None) or getattr(node, 'body', [])
+        statements = getattr(node, "statements", None) or getattr(node, "body", [])
         for stmt in statements:
             result = self.visit(stmt)
         return result

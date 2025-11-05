@@ -1,9 +1,11 @@
-from typing import Any, List, Tuple, Optional
-from .bytecode import Instruction, Code
+from typing import Any, List, Optional, Tuple
+
+from .bytecode import Code, Instruction
 
 # Очаква tuple-AST:
 # NUM, STR, VAR_REF, UNARY, BIN_OP, CMP, NOT, AND, OR, CALL
 # VAR, VAR_ANN, ASSIGN, PRINT, IF, WHILE, BLOCK, FUNC_DEF, RETURN
+
 
 class Emitter:
     def __init__(self, name="<module>"):
@@ -14,144 +16,210 @@ class Emitter:
         self.argnames: Optional[List[str]] = None
 
     def add_const(self, val) -> int:
-        try: i = self.consts.index(val)
+        try:
+            i = self.consts.index(val)
         except ValueError:
-            self.consts.append(val); i = len(self.consts)-1
+            self.consts.append(val)
+            i = len(self.consts) - 1
         return i
+
     def add_name(self, name) -> int:
-        try: i = self.names.index(name)
+        try:
+            i = self.names.index(name)
         except ValueError:
-            self.names.append(name); i = len(self.names)-1
+            self.names.append(name)
+            i = len(self.names) - 1
         return i
+
     def emit(self, op, arg=None):
-        self.code.append(Instruction(op, arg)); return len(self.code)-1
+        self.code.append(Instruction(op, arg))
+        return len(self.code) - 1
+
     def patch(self, pos, arg):
         self.code[pos].arg = arg
 
+
 def compile_program(prog: List[Tuple]) -> Code:
     em = Emitter("<module>")
-    for st in prog: emit_stmt(em, st)
+    for st in prog:
+        emit_stmt(em, st)
     em.emit("RETURN")
     return Code(em.consts, em.names, em.code, name="<module>")
 
+
 def emit_block(em: Emitter, block):
-    assert block[0]=="BLOCK"
-    for st in block[1]: emit_stmt(em, st)
+    assert block[0] == "BLOCK"
+    for st in block[1]:
+        emit_stmt(em, st)
+
 
 def emit_stmt(em: Emitter, s):
     tag = s[0]
-    if tag=="PRINT":
-        emit_expr(em, s[1]); em.emit("PRINT"); return
+    if tag == "PRINT":
+        emit_expr(em, s[1])
+        em.emit("PRINT")
+        return
     # Не дублираме печат за изрази от вида Печат(...)/Print(...)
-    if tag=="CALL" and str(s[1]) in ("Печат","Print","Печати"):
+    if tag == "CALL" and str(s[1]) in ("Печат", "Print", "Печати"):
         emit_expr(em, s)
         return
-    if tag=="VAR":
+    if tag == "VAR":
         name, expr = s[1], s[2]
-        emit_expr(em, expr); em.emit("STORE_NAME", em.add_name(name)); return
-    if tag=="VAR_ANN":
+        emit_expr(em, expr)
+        em.emit("STORE_NAME", em.add_name(name))
+        return
+    if tag == "VAR_ANN":
         name, ann, expr = s[1], s[2], s[3]
         if expr is not None:
-            emit_expr(em, expr); em.emit("STORE_NAME", em.add_name(name))
+            emit_expr(em, expr)
+            em.emit("STORE_NAME", em.add_name(name))
         return
-    if tag=="ASSIGN":
+    if tag == "ASSIGN":
         name, expr = s[1], s[2]
-        emit_expr(em, expr); em.emit("STORE_NAME", em.add_name(name)); return
-    if tag=="IF":
+        emit_expr(em, expr)
+        em.emit("STORE_NAME", em.add_name(name))
+        return
+    if tag == "IF":
         cond, then_blk, else_blk = s[1], s[2], s[3]
         emit_expr(em, cond)
         jfalse = em.emit("JUMP_IF_FALSE", None)
         emit_block(em, then_blk)
         jend = em.emit("JUMP", None)
         em.patch(jfalse, len(em.code))
-        if else_blk: emit_block(em, else_blk)
-        em.patch(jend, len(em.code)); return
-    if tag=="WHILE":
+        if else_blk:
+            emit_block(em, else_blk)
+        em.patch(jend, len(em.code))
+        return
+    if tag == "WHILE":
         loop_start = len(em.code)
         emit_expr(em, s[1])
         jexit = em.emit("JUMP_IF_FALSE", None)
         emit_block(em, s[2])
         em.emit("JUMP", loop_start)
-        em.patch(jexit, len(em.code)); return
-    if tag=="FOR":
+        em.patch(jexit, len(em.code))
+        return
+    if tag == "FOR":
         var, iterable, body = s[1], s[2], s[3]
         emit_expr(em, iterable)  # Стекът: iterable
-        em.emit("GET_ITER")      # Стекът: iterator
+        em.emit("GET_ITER")  # Стекът: iterator
         loop_start = len(em.code)
-        em.emit("FOR_ITER", None)  # Стекът: iterator, next_item (или iterator се премахва при jump)
-        jdone = len(em.code) - 1   # Индексът на FOR_ITER инструкцията за patching
+        em.emit(
+            "FOR_ITER", None
+        )  # Стекът: iterator, next_item (или iterator се премахва при jump)
+        jdone = len(em.code) - 1  # Индексът на FOR_ITER инструкцията за patching
         # След FOR_ITER: iterator, next_item на стека
-        em.emit("STORE_NAME", em.add_name(var))  # Стекът: iterator (запаметява next_item)
-        emit_block(em, body)     # Стекът: iterator
+        em.emit(
+            "STORE_NAME", em.add_name(var)
+        )  # Стекът: iterator (запаметява next_item)
+        emit_block(em, body)  # Стекът: iterator
         em.emit("JUMP", loop_start)
         # Адресът където FOR_ITER да скочи при край
         em.patch(jdone, len(em.code))
         return
-    if tag=="FUNC_DEF":
+    if tag == "FUNC_DEF":
         name, params, body = s[1], s[2], s[3]
-        argnames = [p[0] if isinstance(p,tuple) else p for p in params]
-        fem = Emitter(name); fem.argnames = argnames
-        emit_block(fem, body); fem.emit("RETURN")
+        argnames = [p[0] if isinstance(p, tuple) else p for p in params]
+        fem = Emitter(name)
+        fem.argnames = argnames
+        emit_block(fem, body)
+        fem.emit("RETURN")
         fcode = Code(fem.consts, fem.names, fem.code, argnames=argnames, name=name)
         cidx = em.add_const(fcode)
         em.emit("MAKE_FUNCTION", cidx)
         em.emit("STORE_NAME", em.add_name(name))
         return
-    if tag=="RETURN":
-        emit_expr(em, s[1]); em.emit("RETURN"); return
-    if tag=="BLOCK":
-        emit_block(em, s); return
-    emit_expr(em, s); em.emit("PRINT")
+    if tag == "RETURN":
+        emit_expr(em, s[1])
+        em.emit("RETURN")
+        return
+    if tag == "BLOCK":
+        emit_block(em, s)
+        return
+    emit_expr(em, s)
+    em.emit("PRINT")
+
 
 def emit_expr(em: Emitter, e):
     tag = e[0]
-    if tag=="NUM":
-        em.emit("LOAD_CONST", em.add_const(e[1])); return
-    if tag=="STR":
-        em.emit("LOAD_CONST", em.add_const(e[1])); return
-    if tag=="VAR_REF":
-        name = e[1]; low = str(name).lower()
-        if low in ("истина","true","вярно","истинно"): em.emit("LOAD_CONST", em.add_const(True)); return
-        if low in ("лъжа","false","невярно"): em.emit("LOAD_CONST", em.add_const(False)); return
-        if low == "pi": em.emit("LOAD_CONST", em.add_const(3.141592653589793)); return
-        if low == "e":  em.emit("LOAD_CONST", em.add_const(2.718281828459045)); return
-        em.emit("LOAD_NAME", em.add_name(name)); return
-    if tag=="UNARY":
+    if tag == "NUM":
+        em.emit("LOAD_CONST", em.add_const(e[1]))
+        return
+    if tag == "STR":
+        em.emit("LOAD_CONST", em.add_const(e[1]))
+        return
+    if tag == "VAR_REF":
+        name = e[1]
+        low = str(name).lower()
+        if low in ("истина", "true", "вярно", "истинно"):
+            em.emit("LOAD_CONST", em.add_const(True))
+            return
+        if low in ("лъжа", "false", "невярно"):
+            em.emit("LOAD_CONST", em.add_const(False))
+            return
+        if low == "pi":
+            em.emit("LOAD_CONST", em.add_const(3.141592653589793))
+            return
+        if low == "e":
+            em.emit("LOAD_CONST", em.add_const(2.718281828459045))
+            return
+        em.emit("LOAD_NAME", em.add_name(name))
+        return
+    if tag == "UNARY":
         op, x = e[1], e[2]
         emit_expr(em, x)
         if op == "-":
             em.emit("LOAD_CONST", em.add_const(-1))
             em.emit("BINARY_MUL")
         return
-    if tag=="CALL":
+    if tag == "CALL":
         name, args = e[1], e[2]
         em.emit("LOAD_NAME", em.add_name(name))
-        for a in args: emit_expr(em, a)
-        em.emit("CALL", len(args)); return
-    if tag=="BIN_OP":
-        op,a,b = e[1], e[2], e[3]
-        emit_expr(em, a); emit_expr(em, b)
-        if   op in ("^","**"): em.emit("BINARY_POW")
-        elif op=="+": em.emit("BINARY_ADD")
-        elif op=="-": em.emit("BINARY_SUB")
-        elif op=="*": em.emit("BINARY_MUL")
-        elif op=="/": em.emit("BINARY_DIV")
-        elif op=="%": em.emit("BINARY_MOD")
-        elif op==">": em.emit("COMPARE_OP", ">")
-        elif op=="<": em.emit("COMPARE_OP", "<")
-        elif op==">=": em.emit("COMPARE_OP", ">=")
-        elif op=="<=": em.emit("COMPARE_OP", "<=")
-        elif op=="==": em.emit("COMPARE_OP", "==")
-        elif op=="!=": em.emit("COMPARE_OP", "!=")
-        else: raise RuntimeError(f"Неподдържан оператор {op}")
+        for a in args:
+            emit_expr(em, a)
+        em.emit("CALL", len(args))
         return
-    if tag=="CMP":
-        op,a,b = e[1], e[2], e[3]
-        emit_expr(em, a); emit_expr(em, b)
-        em.emit("COMPARE_OP", op); return
-    if tag=="NOT":
-        emit_expr(em, e[1]); em.emit("UNARY_NOT"); return
-    if tag=="AND":
+    if tag == "BIN_OP":
+        op, a, b = e[1], e[2], e[3]
+        emit_expr(em, a)
+        emit_expr(em, b)
+        if op in ("^", "**"):
+            em.emit("BINARY_POW")
+        elif op == "+":
+            em.emit("BINARY_ADD")
+        elif op == "-":
+            em.emit("BINARY_SUB")
+        elif op == "*":
+            em.emit("BINARY_MUL")
+        elif op == "/":
+            em.emit("BINARY_DIV")
+        elif op == "%":
+            em.emit("BINARY_MOD")
+        elif op == ">":
+            em.emit("COMPARE_OP", ">")
+        elif op == "<":
+            em.emit("COMPARE_OP", "<")
+        elif op == ">=":
+            em.emit("COMPARE_OP", ">=")
+        elif op == "<=":
+            em.emit("COMPARE_OP", "<=")
+        elif op == "==":
+            em.emit("COMPARE_OP", "==")
+        elif op == "!=":
+            em.emit("COMPARE_OP", "!=")
+        else:
+            raise RuntimeError(f"Неподдържан оператор {op}")
+        return
+    if tag == "CMP":
+        op, a, b = e[1], e[2], e[3]
+        emit_expr(em, a)
+        emit_expr(em, b)
+        em.emit("COMPARE_OP", op)
+        return
+    if tag == "NOT":
+        emit_expr(em, e[1])
+        em.emit("UNARY_NOT")
+        return
+    if tag == "AND":
         emit_expr(em, e[1])
         jfalse = em.emit("JUMP_IF_FALSE", None)
         emit_expr(em, e[2])
@@ -160,7 +228,7 @@ def emit_expr(em: Emitter, e):
         em.emit("LOAD_CONST", em.add_const(False))
         em.patch(jend, len(em.code))
         return
-    if tag=="OR":
+    if tag == "OR":
         emit_expr(em, e[1])
         jfalse = em.emit("JUMP_IF_FALSE", None)
         em.emit("LOAD_CONST", em.add_const(True))
@@ -169,13 +237,13 @@ def emit_expr(em: Emitter, e):
         emit_expr(em, e[2])
         em.patch(jend, len(em.code))
         return
-    if tag=="INDEX":
+    if tag == "INDEX":
         obj, index = e[1], e[2]
         emit_expr(em, obj)
         emit_expr(em, index)
         em.emit("BINARY_SUBSCR")
         return
-    if tag=="SLICE":
+    if tag == "SLICE":
         obj, start, end, step = e[1], e[2], e[3], e[4]
         emit_expr(em, obj)
         # Опростяваме: слагаме стойностите директно (None означава липсва)
@@ -193,13 +261,13 @@ def emit_expr(em: Emitter, e):
             em.emit("LOAD_CONST", em.add_const(None))
         em.emit("SLICE_SUBSCR")
         return
-    if tag=="LIST":
+    if tag == "LIST":
         elements = e[1]
         for elem in elements:
             emit_expr(em, elem)
         em.emit("BUILD_LIST", len(elements))
         return
-    if tag=="DICT":
+    if tag == "DICT":
         pairs = e[1]
         for key, value in pairs:
             emit_expr(em, key)

@@ -6,6 +6,7 @@
 
 from typing import Any, Iterable
 
+
 def _get(obj: Any, *names: str, default=None):
     """Опитва да вземе атрибут/ключ с едно от имената."""
     for n in names:
@@ -17,6 +18,7 @@ def _get(obj: Any, *names: str, default=None):
             return obj[n]
     return default
 
+
 def _is_string_node(arg: Any) -> bool:
     typ = _get(arg, "type", "kind", "node_type", default=None)
     if isinstance(arg, dict) and ("value" in arg and isinstance(arg["value"], str)):
@@ -25,11 +27,13 @@ def _is_string_node(arg: Any) -> bool:
         return True
     return typ in {"String", "Str", "STRING"}
 
+
 def _string_value(arg: Any) -> str:
     if isinstance(arg, str):
         return arg
     v = _get(arg, "value", "val", "literal", default=None)
     return v if isinstance(v, str) else str(v)
+
 
 def run_ast(ast_root: Any) -> int:
     """
@@ -60,7 +64,9 @@ def run_ast(ast_root: Any) -> int:
         if kind in {"call", "call_expr", "callexpression"}:
             name = _get(node, "name", "func", "callee", default=None)
             # name може да е низ или възел с .name/.id
-            func_name = name if isinstance(name, str) else _get(name, "name", "id", default="")
+            func_name = (
+                name if isinstance(name, str) else _get(name, "name", "id", default="")
+            )
             if str(func_name) == "Печат":
                 args = _get(node, "args", "arguments", default=[]) or []
                 if len(args) == 1 and _is_string_node(args[0]):

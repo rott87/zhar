@@ -19,15 +19,16 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Iterable, List, Optional
 
-
 # =========================
 # Местоположение в сорс
 # =========================
+
 
 @dataclass(frozen=True)
 class SourcePos:
     line: int
     col: int
+
 
 @dataclass(frozen=True)
 class SourceSpan:
@@ -45,11 +46,13 @@ class SourceSpan:
 # Трасе (облегчено)
 # =========================
 
+
 @dataclass
 class ZharTracebackFrame:
     filename: str
     funcname: str
     lineno: int
+
 
 def format_traceback(frames: Iterable[ZharTracebackFrame]) -> str:
     lines = ["Traceback (most recent call last):"]
@@ -62,9 +65,16 @@ def format_traceback(frames: Iterable[ZharTracebackFrame]) -> str:
 # Йерархия от изключения
 # =========================
 
+
 class ZharError(Exception):
     """Корен на всички изключения в ЖАР."""
-    def __init__(self, message: str = "", span: Optional[SourceSpan] = None, frames: Optional[List[ZharTracebackFrame]] = None):
+
+    def __init__(
+        self,
+        message: str = "",
+        span: Optional[SourceSpan] = None,
+        frames: Optional[List[ZharTracebackFrame]] = None,
+    ):
         super().__init__(message)
         self.message = message
         self.span = span
@@ -76,31 +86,74 @@ class ZharError(Exception):
             return f"{format_traceback(self.frames)}\n{self.__class__.__name__}: {self.message}{loc}"
         return f"{self.__class__.__name__}: {self.message}{loc}"
 
+
 # Синтактични/фронтенд
-class SyntaxErrorZ(ZharError): pass
-class LexErrorZ(ZharError): pass
+class SyntaxErrorZ(ZharError):
+    pass
+
+
+class LexErrorZ(ZharError):
+    pass
+
 
 # Компилация
-class CompileErrorZ(ZharError): pass
-class TypeCheckErrorZ(CompileErrorZ): pass
+class CompileErrorZ(ZharError):
+    pass
+
+
+class TypeCheckErrorZ(CompileErrorZ):
+    pass
+
 
 # Рънтайм
-class RuntimeErrorZ(ZharError): pass
-class NameErrorZ(RuntimeErrorZ): pass
-class AttrErrorZ(RuntimeErrorZ): pass
-class IndexErrorZ(RuntimeErrorZ): pass
-class KeyErrorZ(RuntimeErrorZ): pass
-class DivisionByZeroZ(RuntimeErrorZ): pass
-class TypeErrorZ(RuntimeErrorZ): pass
-class ValueErrorZ(RuntimeErrorZ): pass
-class ImportErrorZ(RuntimeErrorZ): pass
-class AssertionErrorZ(RuntimeErrorZ): pass
-class NotImplementedZ(RuntimeErrorZ): pass
+class RuntimeErrorZ(ZharError):
+    pass
+
+
+class NameErrorZ(RuntimeErrorZ):
+    pass
+
+
+class AttrErrorZ(RuntimeErrorZ):
+    pass
+
+
+class IndexErrorZ(RuntimeErrorZ):
+    pass
+
+
+class KeyErrorZ(RuntimeErrorZ):
+    pass
+
+
+class DivisionByZeroZ(RuntimeErrorZ):
+    pass
+
+
+class TypeErrorZ(RuntimeErrorZ):
+    pass
+
+
+class ValueErrorZ(RuntimeErrorZ):
+    pass
+
+
+class ImportErrorZ(RuntimeErrorZ):
+    pass
+
+
+class AssertionErrorZ(RuntimeErrorZ):
+    pass
+
+
+class NotImplementedZ(RuntimeErrorZ):
+    pass
 
 
 # =========================
 # Помощници
 # =========================
+
 
 def make_traceback(vm: Any) -> List[ZharTracebackFrame]:
     """
@@ -121,18 +174,22 @@ def make_traceback(vm: Any) -> List[ZharTracebackFrame]:
                 lineno = getattr(insn, "lineno", 0)
             except Exception:
                 pass
-            frames.append(ZharTracebackFrame(
-                filename=getattr(code, "filename", "<unknown>"),
-                funcname=getattr(code, "name", "<module>"),
-                lineno=lineno,
-            ))
+            frames.append(
+                ZharTracebackFrame(
+                    filename=getattr(code, "filename", "<unknown>"),
+                    funcname=getattr(code, "name", "<module>"),
+                    lineno=lineno,
+                )
+            )
     except Exception:
         # Не допускаме проблем в диагностика да скрие оригиналната грешка.
         return []
     return frames
 
 
-def wrap_exception(exc: Any, *, vm: Any = None, span: Optional[SourceSpan] = None) -> ZharError:
+def wrap_exception(
+    exc: Any, *, vm: Any = None, span: Optional[SourceSpan] = None
+) -> ZharError:
     """
     Превръща произволен обект/изключение в ZharError, добавяйки трасето от VM (ако е подаден).
     - Ако е вече ZharError → добавя кадри (ако липсват) и връща.
@@ -152,17 +209,17 @@ def wrap_exception(exc: Any, *, vm: Any = None, span: Optional[SourceSpan] = Non
     # Мапинг от стандартни Python изключения
     mapping = [
         (ZeroDivisionError, DivisionByZeroZ),
-        (KeyError,          KeyErrorZ),
-        (IndexError,        IndexErrorZ),
-        (AttributeError,    AttrErrorZ),
-        (NameError,         NameErrorZ),
-        (TypeError,         TypeErrorZ),
-        (ValueError,        ValueErrorZ),
-        (ImportError,       ImportErrorZ),
-        (AssertionError,    AssertionErrorZ),
+        (KeyError, KeyErrorZ),
+        (IndexError, IndexErrorZ),
+        (AttributeError, AttrErrorZ),
+        (NameError, NameErrorZ),
+        (TypeError, TypeErrorZ),
+        (ValueError, ValueErrorZ),
+        (ImportError, ImportErrorZ),
+        (AssertionError, AssertionErrorZ),
         (NotImplementedError, NotImplementedZ),
-        (Exception,         RuntimeErrorZ),
-        (BaseException,     RuntimeErrorZ),
+        (Exception, RuntimeErrorZ),
+        (BaseException, RuntimeErrorZ),
     ]
     for py_type, z_type in mapping:
         if isinstance(exc, py_type):

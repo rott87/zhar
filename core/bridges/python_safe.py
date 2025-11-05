@@ -4,8 +4,11 @@
 - Четене на конфигурация от TOML и env overrides.
 - В този минимален вариант без твърди таймаути.
 """
+
 from __future__ import annotations
-import importlib, os
+
+import importlib
+import os
 from dataclasses import dataclass
 from typing import Any, List
 
@@ -16,7 +19,9 @@ except Exception:
 
 CONFIG_PATHS = [
     os.path.expanduser("~/.config/zhar/bridge.toml"),
-    os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "config", "bridge.toml")),
+    os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "..", "..", "config", "bridge.toml")
+    ),
 ]
 
 
@@ -26,7 +31,7 @@ def _load_toml(path: str):
     if tomllib is None:
         return {}
     try:
-        with open(path, 'rb') as f:
+        with open(path, "rb") as f:
             return tomllib.load(f)
     except Exception:
         return {}
@@ -39,7 +44,7 @@ def _load_cfg():
             data |= _load_toml(p)
         except Exception:
             pass
-    return data.get('py_bridge', {}) if isinstance(data, dict) else {}
+    return data.get("py_bridge", {}) if isinstance(data, dict) else {}
 
 
 @dataclass
@@ -53,7 +58,7 @@ class SafeCfg:
         safe_env = os.environ.get("ZHAR_PY_SAFE", str(f.get("safe", "1")))
         allow_env = os.environ.get("ZHAR_PY_ALLOW", f.get("allow", "math"))
         safe = str(safe_env).lower() not in ("", "0", "false", "no")
-        allow = [x.strip() for x in str(allow_env).split(',') if x.strip()]
+        allow = [x.strip() for x in str(allow_env).split(",") if x.strip()]
         if not allow:
             allow = ["math"]
         return SafeCfg(safe=safe, allow=allow)
@@ -66,12 +71,14 @@ class SafePythonBridge:
     def call(self, spec: str, args: list[Any] | None = None) -> Any:
         if not isinstance(args, list):
             args = [args] if args is not None else []
-        parts = str(spec).split('.') if spec else []
+        parts = str(spec).split(".") if spec else []
         if not parts:
             raise RuntimeError("Празно име за повикване")
         mod_name = parts[0]
         if self.cfg.safe and mod_name not in set(self.cfg.allow):
-            raise RuntimeError(f"Забранен модул: {mod_name}. Разрешени: {','.join(self.cfg.allow)}")
+            raise RuntimeError(
+                f"Забранен модул: {mod_name}. Разрешени: {','.join(self.cfg.allow)}"
+            )
         mod: Any = importlib.import_module(mod_name)
         obj: Any = mod
         for p in parts[1:]:
@@ -79,7 +86,7 @@ class SafePythonBridge:
         return obj(*args)
 
     def import_module(self, name: str) -> Any:
-        if self.cfg.safe and name.split('.')[0] not in set(self.cfg.allow):
+        if self.cfg.safe and name.split(".")[0] not in set(self.cfg.allow):
             raise RuntimeError(f"Забранен модул: {name}")
         return importlib.import_module(name)
 

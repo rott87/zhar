@@ -1,7 +1,10 @@
-import pathlib, subprocess
+import pathlib
+import subprocess
+
 
 def run(cmd):
     return subprocess.run(cmd, capture_output=True, text=True, check=True)
+
 
 def test_hello():
     root = pathlib.Path(__file__).resolve().parents[1]
