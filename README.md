@@ -512,7 +512,7 @@ in the Software without restriction...
 
 - **Gitea**: [git.vi-lab.eu/orion/zhar](https://git.vi-lab.eu/orion/zhar)
 - **Email**: rott@mail.bg
-- **Discord**: [ЖАР Community](#) (в процес)
+- **Discord**: [ЖАР Community](#) https://discord.gg/Y4k4BdDu
 - **Twitter**: [@zhar_lang](#)  (в процес)
 
 ---
