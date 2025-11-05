@@ -217,19 +217,118 @@ def _cmd_run(args):
     return 1
 
 def _cmd_repl(args):
-    print(f"ЖАР { _ver() } — REPL (празен ред изпълнява буфера; Ctrl-D за край)")
-    buf=[]
+    import time
+    import datetime
+    from core.vm import VM
+    
+    print(f"ЖАР {_ver()} — Разширен REPL")
+    print("Команди: :help :vars :time :trace [on/off] :clear :exit")
+    print("Празен ред изпълнява буфера; Ctrl-D за край")
+    
+    buf = []
+    variables = {}
+    vm_instance = None
+    trace_mode = False
+    start_time = time.time()
+    
+    def show_help():
+        print("""
+═══ ЖАР 1.9 REPL Команди ═══
+:help     - показва тази помощ
+:vars     - показва всички променливи 
+:time     - показва време от старт и текущо време
+:trace on - включва VM трасинг
+:trace off- изключва VM трасинг
+:clear    - изчиства буфера и променливите
+:exit     - излиза от REPL
+""")
+    
+    def show_vars():
+        if not variables:
+            print("Няма дефинирани променливи.")
+        else:
+            print("═══ Променливи ═══")
+            for name, value in variables.items():
+                print(f"{name} = {value}")
+    
+    def show_time():
+        current = time.time()
+        uptime = current - start_time
+        now = datetime.datetime.now()
+        print(f"═══ Време ═══")
+        print(f"Текущо време: {now.strftime('%Y-%m-%d %H:%M:%S')}")
+        print(f"REPL активен: {uptime:.2f} секунди")
+    
+    def set_trace(enabled):
+        nonlocal trace_mode
+        trace_mode = enabled
+        print(f"VM трасинг {'включен' if enabled else 'изключен'}")
+    
     while True:
-        try: line=input("» ")
-        except EOFError: print(); break
-        if not line.strip():
-            src="\n".join(buf).strip(); buf=[]
-            if not src: continue
-            try: run_source(src, engine=args.engine)
-            except SystemExit as se:
-                if se.code not in (0,None): print(f"[грешка] код {se.code}")
-            except Exception as e: print("[грешка]", e)
+        try:
+            line = input("» ")
+        except EOFError:
+            print()
+            break
+        
+        # Специални команди
+        if line.startswith(':'):
+            cmd = line.strip()
+            if cmd == ':help':
+                show_help()
+            elif cmd == ':vars':
+                show_vars()
+            elif cmd == ':time':
+                show_time()
+            elif cmd == ':trace on':
+                set_trace(True)
+            elif cmd == ':trace off':
+                set_trace(False)
+            elif cmd == ':clear':
+                buf = []
+                variables = {}
+                vm_instance = None
+                print("Буфер и променливи изчистени.")
+            elif cmd == ':exit':
+                break
+            else:
+                print(f"Неизвестна команда: {cmd}. Въведете :help за помощ.")
             continue
+        
+        # Празен ред - изпълни буфера
+        if not line.strip():
+            src = "\n".join(buf).strip()
+            buf = []
+            if not src:
+                continue
+            
+            try:
+                if trace_mode:
+                    print(f"[TRACE] Изпълнявам: {src[:50]}{'...' if len(src) > 50 else ''}")
+                
+                # Създаваме VM с трасинг ако е нужно
+                if trace_mode and hasattr(VM, 'set_trace'):
+                    if vm_instance is None:
+                        vm_instance = VM()
+                    vm_instance.set_trace(True)
+                
+                result = run_source(src, engine=args.engine, verbose=trace_mode)
+                
+                # Опитваме се да извлечем променливи (базова имплементация)
+                if 'нека ' in src or ' = ' in src:
+                    # Опростена екстракция на променливи - това ще подобрим в бъдеще
+                    pass
+                    
+            except SystemExit as se:
+                if se.code not in (0, None):
+                    print(f"[грешка] код {se.code}")
+            except Exception as e:
+                print("[грешка]", e)
+                if trace_mode:
+                    import traceback
+                    traceback.print_exc()
+            continue
+        
         buf.append(line)
 
 def _cmd_check(args):

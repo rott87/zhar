@@ -96,6 +96,8 @@ class Parser:
                      "+":20,"-":20,"*":30,"/":30,"%":30 }.get(tok.value, 0)
         if tok.kind=="(":
             return 40  # повикване
+        if tok.kind==".":
+            return 45  # достъп до атрибут/метод
         return 0
 
     def expr_bp(self, min_bp:int) -> Expr:
@@ -186,6 +188,13 @@ class Parser:
                         # Индекс
                         self.expect("]", None)
                         node = Index(lbr.line, lbr.col, node, first)
+                continue
+            if t.kind==".":
+                lbp = self.lbp(t)
+                if lbp < min_bp: break
+                self.i+=1
+                attr = self.expect("IDENT", None)
+                node = Call(t.line, t.col, f"__getattr__", [node, String(attr.line, attr.col, attr.value)])
                 continue
             if t.kind!="OP": break
             lbp = self.lbp(t)

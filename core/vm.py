@@ -79,6 +79,8 @@ class VM:
         self.optimization_enabled = True
         self.profiling_enabled = False
         self.profile_data: Optional[ProfileData] = None
+        self.trace_enabled = False  # Ново за 1.9
+        self.trace_instructions = 0  # Брояч на изпълнени инструкции
         self.builtins = {
             "sin": math.sin, "cos": math.cos, "tan": math.tan,
             "sqrt": math.sqrt, "abs": abs, "log": math.log, "ln": math.log,
@@ -469,8 +471,27 @@ class VM:
         else:
             while x>b: out.append(x); x+=step
         return out
+    
+    def set_trace(self, enabled: bool):
+        """Включва/изключва VM трасинг (ЖАР 1.9)"""
+        self.trace_enabled = enabled
+        if enabled:
+            self.trace_instructions = 0
+            print("[TRACE] VM трасинг включен")
+        else:
+            print("[TRACE] VM трасинг изключен")
+    
+    def trace(self, message: str):
+        """Принтира трасинг съобщение ако е включен"""
+        if self.trace_enabled:
+            self.trace_instructions += 1
+            print(f"[TRACE #{self.trace_instructions:04d}] {message}")
 
     def run(self, code: Code) -> Any:
+        # Трасинг започва (ЖАР 1.9)
+        if self.trace_enabled:
+            self.trace(f"Започвам изпълнение на код с {len(code.instrs)} инструкции")
+        
         # Оптимизирай кода ако е разрешено
         if self.optimization_enabled:
             code = bytecode_optimizer.optimize(code)
@@ -536,6 +557,10 @@ class VM:
         while fr.ip < len(instrs):
             ins = instrs[fr.ip]; fr.ip += 1
             op, arg = ins.op, ins.arg
+            
+            # Трасинг (ЖАР 1.9)
+            if self.trace_enabled:
+                self.trace(f"{op} {arg if arg is not None else ''} | stack:{len(fr.stack)}")
             
             # Профилиране
             if self.profiling_enabled and self.profile_data:
