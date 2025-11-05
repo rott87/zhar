@@ -7,17 +7,17 @@ def run(cmd):
 
 
 def test_print_basic():
-    out = run(["zhar", "-e", 'Печат("X")'])
+    out = run(["zhar", "run", "-e", 'Печат("X")'])
     assert "X" in out.stdout
 
 
 def test_multi_statements_tmpfile(tmp_path: pathlib.Path):
     f = tmp_path / "m.zhar"
     f.write_text('Печат("A"); Печат("B")\n', encoding="utf-8")
-    out = run(["zhar", str(f)])
+    out = run(["zhar", "run", str(f)])
     assert "A" in out.stdout and "B" in out.stdout
 
 
 def test_syntax_error():
-    r = run(["zhar", "-e", 'Печат("X"'])  # липсва ')'
+    r = run(["zhar", "run", "-e", 'Печат("X"'])  # липсва ')'
     assert r.returncode != 0

@@ -31,16 +31,16 @@ class Tensor:
 class Layer:
     """Абстрактен базов клас за слоеве"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.params = []
 
-    def forward(self, x):
+    def forward(self, x: np.ndarray) -> np.ndarray:
         raise NotImplementedError
 
-    def backward(self, grad):
+    def backward(self, grad: np.ndarray) -> np.ndarray:
         raise NotImplementedError
 
-    def zero_grad(self):
+    def zero_grad(self) -> None:
         for p in self.params:
             if hasattr(p, "grad"):
                 p.grad = None
@@ -49,7 +49,7 @@ class Layer:
 class Dense(Layer):
     """Плътен (fully connected) слой"""
 
-    def __init__(self, input_size, output_size):
+    def __init__(self, input_size: int, output_size: int) -> None:
         super().__init__()
         self.input_size = input_size
         self.output_size = output_size
@@ -60,7 +60,7 @@ class Dense(Layer):
         self.bias = np.zeros(output_size)
         self.last_input = None
 
-    def forward(self, x):
+    def forward(self, x: np.ndarray) -> np.ndarray:
         self.last_input = x
         # Опит за използване на native kernels за ускорение
         try:

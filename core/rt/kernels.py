@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import os
+from typing import Dict, Any, Union, Optional
 
 import numpy as np
 
@@ -19,11 +20,11 @@ except Exception as e:
 class Kernels:
     """ЖАР Native Kernels - ускорени математически операции"""
 
-    def __init__(self, workers=None):
+    def __init__(self, workers: Optional[int] = None):
         self.workers = workers
         self.backend = BACKEND
 
-    def matmul(self, A, B):
+    def matmul(self, A: np.ndarray, B: np.ndarray) -> np.ndarray:
         """Матрично умножение с native ускорение"""
         if _HAVE_NATIVE:
             return _native_matmul(A, B)
@@ -32,7 +33,7 @@ class Kernels:
         B = np.asarray(B, dtype=np.float32)
         return A @ B
 
-    def relu(self, X):
+    def relu(self, X: np.ndarray) -> np.ndarray:
         """ReLU активация с native ускорение"""
         if _HAVE_NATIVE:
             return _native_relu(np.asarray(X, dtype=np.float32))
@@ -41,7 +42,7 @@ class Kernels:
         X[X < 0] = 0
         return X
 
-    def info(self):
+    def info(self) -> Dict[str, Any]:
         """Информация за текущия backend"""
         return {
             "backend": self.backend,

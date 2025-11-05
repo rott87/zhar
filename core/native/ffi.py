@@ -2,6 +2,7 @@
 import ctypes
 import os
 from ctypes import POINTER, c_float, c_int
+from typing import Optional, Tuple
 
 import numpy as np
 
@@ -9,7 +10,7 @@ BASE_CPP = os.path.join(os.path.dirname(__file__), "cpp", "libzhar_cpp_kernels.s
 BASE_GO = os.path.join(os.path.dirname(__file__), "go", "libzhar_go_kernels.so")
 
 
-def _load_backend():
+def _load_backend() -> Tuple[Optional[str], Optional[ctypes.CDLL]]:
     pref = os.getenv("ZHAR_NATIVE", "auto")  # auto|cpp|go|off
     order = []
     if pref == "cpp":
@@ -53,7 +54,7 @@ if LIB:
         pass
 
 
-def matmul_f32(A, B):
+def matmul_f32(A: np.ndarray, B: np.ndarray) -> np.ndarray:
     A = np.ascontiguousarray(A, dtype=np.float32)
     B = np.ascontiguousarray(B, dtype=np.float32)
     M, K = A.shape
@@ -74,7 +75,7 @@ def matmul_f32(A, B):
     return A @ B
 
 
-def relu_inplace_f32(X):
+def relu_inplace_f32(X: np.ndarray) -> np.ndarray:
     X = np.ascontiguousarray(X, dtype=np.float32)
     if LIB:
         LIB.ZharReluInplaceF32(X.ctypes.data_as(POINTER(c_float)), X.size)

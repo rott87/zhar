@@ -22,3 +22,7 @@ archive/*.tmp
 # IDE файлове
 .vscode/settings.json
 .idea/
+# Compiled libraries
+core/native/cpp/*.so
+core/native/go/*.so
+*.so
