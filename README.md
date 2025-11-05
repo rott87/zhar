@@ -19,6 +19,18 @@
   <img src="https://img.shields.io/badge/Performance-FFC107?style=flat-square&logoColor=white" alt="Performance"/>
   <img src="https://img.shields.io/badge/Type_Safe-607D8B?style=flat-square&logoColor=white" alt="Type Safe"/>
   <img src="https://img.shields.io/badge/Auto_Checks-E91E63?style=flat-square&logoColor=white" alt="Auto Checks"/>
+</p>
+
+---
+
+## 📚 **[Пълна документация → Wiki](docs/wiki/README.md)**
+
+**Бързо навигиране:**
+- 🚀 [Инсталация](docs/wiki/installation.md) | 📖 [Езиков справочник](docs/wiki/language-reference.md)
+- ⚡ [Native Backends](docs/wiki/native-backends.md) | 🧠 [Machine Learning](docs/wiki/machine-learning.md) 
+- 🏗️ [Архитектура](docs/wiki/architecture.md) | ❓ [FAQ](docs/wiki/faq.md)
+
+---
   <img src="https://img.shields.io/badge/Quality_Gates-673AB7?style=flat-square&logoColor=white" alt="Quality"/>
 </p>
 
