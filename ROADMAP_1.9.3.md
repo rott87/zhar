@@ -6,12 +6,12 @@
 
 ### 1. 🔧 Подобрения на ДОНО системата
 - [ ] **Паралелизация на обучението** - multi-threading за аксиоми
-- [ ] **Cached compilation** - pre-compiled аксиоми за по-бърза производительност  
+- [ ] **Cached compilation** - pre-compiled аксиоми за по-бърза производительност
 - [ ] **Advanced axiom syntax** - по-лесен DSL за създаване на аксиоми на ЖАР
 - [ ] **Proof visualization** - графично представяне на доказателствените стъпки
 - [ ] **Axiom debugging** - step-by-step debugging на аксиоми
 
-### 2. 📊 Разширения на ML възможностите  
+### 2. 📊 Разширения на ML възможностите
 - [ ] **Convolutional layers** - CNN поддръжка за обработка на изображения
 - [ ] **LSTM/GRU layers** - RNN за работа с последователности
 - [ ] **Attention mechanism** - Transformer-style attention слоеве
@@ -34,7 +34,7 @@
 
 ### 5. 📚 Стандартна библиотека
 - [ ] **std/ml/** - стандартни ML функции
-- [ ] **std/data/** - работа с CSV, JSON, XML данни  
+- [ ] **std/data/** - работа с CSV, JSON, XML данни
 - [ ] **std/viz/** - графики и визуализации
 - [ ] **std/stats/** - статистически анализи
 - [ ] **std/image/** - обработка на изображения
@@ -46,7 +46,7 @@
 - [ ] **Package manager** - `zhar pkg install numpy_bg`
 - [ ] **Documentation generator** - автоматична документация
 
-### 7. 🚀 Производительност  
+### 7. 🚀 Производительност
 - [ ] **JIT compilation** - just-in-time компилация на hot paths
 - [ ] **Memory optimization** - по-ефективно управление на паметта
 - [ ] **Bytecode caching** - кеширане на компилиран код
@@ -76,7 +76,7 @@
 ## 📅 Timeline за 1.9.3
 
 - **Фаза 1** (Седмици 1-2): Синтаксис подобрения и AttributeAccess
-- **Фаза 2** (Седмици 3-4): ML разширения и производителност  
+- **Фаза 2** (Седмици 3-4): ML разширения и производителност
 - **Фаза 3** (Седмици 5-6): Интеграции и стандартна библиотека
 - **Фаза 4** (Седмици 7-8): Developer tools и документация
 - **Фаза 5** (Седмици 9-10): Тестване, оптимизации и release
@@ -85,7 +85,7 @@
 
 **High Priority:**
 1. AttributeAccess поправка за пълна ML поддръжка
-2. Convolutional и LSTM слоеве 
+2. Convolutional и LSTM слоеве
 3. VS Code extension за по-добър developer experience
 
 **Medium Priority:**
@@ -93,8 +93,8 @@
 5. Package manager система
 6. JIT compilation за производителност
 
-**Low Priority:** 
-7. Formal verification 
+**Low Priority:**
+7. Formal verification
 8. Интернационализация
 9. GPU acceleration
 

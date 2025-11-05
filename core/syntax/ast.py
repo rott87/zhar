@@ -80,6 +80,15 @@ class While(Stmt):
 
 
 @dataclass
+class If(Stmt):
+    """IF условие: когато condition тогава ... [иначе ...] край"""
+
+    condition: Expr
+    then_body: List[Stmt]
+    else_body: List[Stmt]
+
+
+@dataclass
 class Index(Expr):
     """Индексация: obj[index]"""
 

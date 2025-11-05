@@ -4,6 +4,7 @@ from .syntax.ast import (
     DictExpr,
     ExprStmt,
     For,
+    If,
     Index,
     ListExpr,
     Name,
@@ -43,6 +44,19 @@ def convert_stmt(stmt):
             stmt.variable,
             convert_expr(stmt.iterable),
             ("BLOCK", [convert_stmt(s) for s in stmt.body]),
+        )
+    if isinstance(stmt, If):
+        then_block = ("BLOCK", [convert_stmt(s) for s in stmt.then_body])
+        else_block = (
+            ("BLOCK", [convert_stmt(s) for s in stmt.else_body])
+            if stmt.else_body
+            else None
+        )
+        return (
+            "IF",
+            convert_expr(stmt.condition),
+            then_block,
+            else_block,
         )
     raise ValueError(f"Неподдържан statement тип: {type(stmt)}")
 

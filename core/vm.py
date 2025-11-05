@@ -131,6 +131,9 @@ class VM:
             "Print": print,
             "Печат": print,
             "Печати": print,
+            "покажи": print,
+            "истина": True,
+            "лъжа": False,
             "Цяло": lambda x: int(x),
             "Закръгли": lambda x: round(x),
             "Случайно": lambda: random.random(),
@@ -147,6 +150,8 @@ class VM:
             "Спи": lambda ms: time.sleep(float(ms) / 1000.0),
             "pi": math.pi,
             "e": math.e,
+            "π": math.pi,
+            "ℯ": math.e,
         }
 
         # ---- stdlib fast-path: низове и списъци ----
@@ -474,14 +479,12 @@ class VM:
 
         # ---- ML и MLX модули (ДОНО система) ----
         try:
-            from .ml import (
-                Tensor as MLTensor,
-                Dense as MLDense,
-                Activation as MLActivation,
-                Sequential as MLSequential,
-                MSELoss as MLMSELoss,
-                SGD as MLSGD,
-            )
+            from .ml import SGD as MLSGD
+            from .ml import Activation as MLActivation
+            from .ml import Dense as MLDense
+            from .ml import MSELoss as MLMSELoss
+            from .ml import Sequential as MLSequential
+            from .ml import Tensor as MLTensor
 
             self.builtins.update(
                 {
@@ -492,23 +495,27 @@ class VM:
                         "Последователен": MLSequential,
                         "МСЕЗагуба": MLMSELoss,
                         "СГД": MLSGD,
-                        "покажи": lambda tensor: __import__("core.ml", fromlist=["покажи"]).покажи(tensor),
-                        "прогноза": lambda model, inputs: __import__("core.ml", fromlist=["прогноза"]).прогноза(model, inputs),
+                        "покажи": lambda tensor: __import__(
+                            "core.ml", fromlist=["покажи"]
+                        ).покажи(tensor),
+                        "прогноза": lambda model, inputs: __import__(
+                            "core.ml", fromlist=["прогноза"]
+                        ).прогноза(model, inputs),
                     }
                 }
             )
 
             # MLX модул само ако ML е достъпен
+            from .mlx import Axiom as MLXAxiom
+            from .mlx import ProofSketch as MLXProofSketch
+            from .mlx import SemanticLoss as MLXSemanticLoss
+            from .mlx import TrainerWithAxioms as MLXTrainer
             from .mlx import (
-                Axiom as MLXAxiom,
-                ProofSketch as MLXProofSketch,
-                SemanticLoss as MLXSemanticLoss,
-                TrainerWithAxioms as MLXTrainer,
-                Аксиома_Паритет,
-                Аксиома_Монотонност,
                 Аксиома_Линейност,
-                Аксиома_Положителност,
+                Аксиома_Монотонност,
                 Аксиома_Ограниченост,
+                Аксиома_Паритет,
+                Аксиома_Положителност,
             )
 
             self.builtins.update(
@@ -1006,8 +1013,14 @@ class VM:
                     fr.stack.append(retval)
                 elif callable(fn):
                     result = fn(*args)
-                    if fn in (print, self.builtins["Печат"], self.builtins["Печати"]):
-                        fr.stack.append(None)  # Изчистваме None резултата от print
+                    if fn in (
+                        print,
+                        self.builtins["Печат"],
+                        self.builtins["Печати"],
+                        self.builtins["покажи"],
+                    ):
+                        # Print функциите не връщат стойност която трябва да се използва
+                        fr.stack.append(None)
                     else:
                         fr.stack.append(result)
                 else:

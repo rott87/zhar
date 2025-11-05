@@ -64,6 +64,30 @@ class Parser:
         return Program(1, 1, body)
 
     def statement(self) -> Stmt:
+        # IF условие: когато condition тогава ... [иначе ...] край
+        if self.cur().kind == "IF":
+            it = self.expect("IF")
+            condition = self.expr_bp(0)
+            self.expect("THEN")
+            then_body = []
+            else_body = []
+
+            # Четем then тялото
+            while self.cur().kind not in ("ELSE", "END") and self.cur().kind != "EOF":
+                then_body.append(self.statement())
+                if self.accept(";", None):
+                    pass
+
+            # Проверяваме за else клауза
+            if self.accept("ELSE"):
+                while self.cur().kind != "END" and self.cur().kind != "EOF":
+                    else_body.append(self.statement())
+                    if self.accept(";", None):
+                        pass
+
+            self.expect("END")
+            return If(it.line, it.col, condition, then_body, else_body)
+
         # while цикъл
         if self.cur().kind == "IDENT" and self.cur().value == "while":
             wt = self.expect("IDENT")
@@ -92,6 +116,20 @@ class Parser:
                     pass
             self.expect("IDENT", "end")
             return For(ft.line, ft.col, variable, iterable, body)
+        # LET присвояване: нека име = expr
+        if self.cur().kind == "LET":
+            lt = self.expect("LET")
+            name = self.expect("IDENT").value
+            self.expect("OP", "=")
+            expr = self.expr_bp(0)
+            return Assign(lt.line, lt.col, name, expr)
+
+        # SHOW команда: покажи expr
+        if self.cur().kind == "SHOW":
+            st = self.expect("SHOW")
+            expr = self.expr_bp(0)
+            return ExprStmt(st.line, st.col, Call(st.line, st.col, "покажи", [expr]))
+
         # присвояване: Име = expr
         if (
             self.cur().kind == "IDENT"
@@ -111,16 +149,46 @@ class Parser:
         if tok.kind == "OP":
             return {
                 "==": 10,
+                "≡": 10,
                 "!=": 10,
+                "≠": 10,
                 "<": 10,
+                "по_малко_от": 10,
                 ">": 10,
+                "по_голямо_от": 10,
                 "<=": 10,
+                "≤": 10,
+                "по_малко_или_равно_на": 10,
                 ">=": 10,
+                "≥": 10,
+                "по_голямо_или_равно_на": 10,
                 "+": 20,
+                "плюс": 20,
                 "-": 20,
+                "минус": 20,
                 "*": 30,
+                "по": 30,
+                "умножено_по": 30,
                 "/": 30,
+                "деление_на": 30,
+                "разделено_на": 30,
                 "%": 30,
+            }.get(tok.value, 0)
+        if tok.kind == "WORD_OP":
+            # Word operators have same precedence as their symbolic equivalents
+            return {
+                "плюс": 20,
+                "минус": 20,
+                "по": 30,
+                "умножено_по": 30,
+                "деление_на": 30,
+                "разделено_на": 30,
+                "по_малко_от": 10,
+                "по_голямо_от": 10,
+                "по_малко_или_равно_на": 10,
+                "по_голямо_или_равно_на": 10,
+                "равно_на": 10,
+                "различно_от": 10,
             }.get(tok.value, 0)
         if tok.kind == "(":
             return 40  # повикване
@@ -145,6 +213,14 @@ class Parser:
         elif t.kind == "STRING":
             self.i += 1
             node = String(t.line, t.col, t.value)
+        elif t.kind == "TRUE":
+            self.i += 1
+            node = Name(
+                t.line, t.col, "истина"
+            )  # Третираме като име за булева стойност
+        elif t.kind == "FALSE":
+            self.i += 1
+            node = Name(t.line, t.col, "лъжа")  # Третираме като име за булева стойност
         elif t.kind == "IDENT":
             self.i += 1
             # позволяваме директни повиквания на функции с Unicode име
@@ -234,7 +310,7 @@ class Parser:
                 attr = self.expect("IDENT", None)
                 node = AttributeAccess(t.line, t.col, obj=node, attr=attr.value)
                 continue
-            if t.kind != "OP":
+            if t.kind not in ("OP", "WORD_OP"):
                 break
             lbp = self.lbp(t)
             if lbp < min_bp:
@@ -242,7 +318,7 @@ class Parser:
             op = t.value
             self.i += 1
             rhs = self.expr_bp(lbp + 1)
-            # за 1.0-1α не строим бинарни възли; ще изпълним „на място“
+            # за 1.0-1α не строим бинарни възли; ще изпълним „на място"
             # чрез Call към специални имена, за да поддържаме простота в executor-а
             node = Call(t.line, t.col, f"__binop__{op}", [node, rhs])
         return node

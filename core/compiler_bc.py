@@ -59,9 +59,10 @@ def emit_stmt(em: Emitter, s):
         emit_expr(em, s[1])
         em.emit("PRINT")
         return
-    # Не дублираме печат за изрази от вида Печат(...)/Print(...)
-    if tag == "CALL" and str(s[1]) in ("Печат", "Print", "Печати"):
+    # Не дублираме печат за изрази от вида Печат(...)/Print(...)/покажи(...)
+    if tag == "CALL" and str(s[1]) in ("Печат", "Print", "Печати", "покажи"):
         emit_expr(em, s)
+        em.emit("POP_TOP")  # Премахваме None резултата от стека
         return
     if tag == "VAR":
         name, expr = s[1], s[2]
