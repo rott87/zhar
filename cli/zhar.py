@@ -304,6 +304,76 @@ def _cmd_test(args):
     if not shutil.which("pytest"): print("pytest не е инсталиран."); return 2
     return subprocess.call(["pytest","-q"])
 
+def _cmd_debug(args):
+    """Дебъгване на файл с интерактивен дебъгер."""
+    if not args.file:
+        print("Необходим е път до файл за дебъгване.")
+        return 1
+    
+    try:
+        from core.debugger import debugger, performance_profiler, memory_profiler
+        from core.vm import VM
+        
+        # Включи debug режима
+        vm = VM()
+        vm.enable_debug()
+        
+        # Добави breakpoints ако има такива
+        if args.breakpoint:
+            for bp_spec in args.breakpoint:
+                if ":" in bp_spec:
+                    file_part, line_part = bp_spec.split(":", 1)
+                    debugger.add_breakpoint(file_part, int(line_part))
+                    print(f"Breakpoint добавен: {file_part}:{line_part}")
+                else:
+                    # Само ред номер - използвай текущия файл
+                    debugger.add_breakpoint(args.file, int(bp_spec))
+                    print(f"Breakpoint добавен: {args.file}:{bp_spec}")
+        
+        # Включи профилиране ако е поискано
+        if args.profile:
+            performance_profiler.enable()
+            print("Профилиране на производителността е включено")
+        
+        if args.memory:
+            memory_profiler.enable()
+            memory_profiler.take_snapshot("start")
+            print("Профилиране на паметта е включено")
+        
+        # Стартирай в debug режим
+        debugger.is_debugging = True
+        print(f"Стартиране на '{args.file}' в debug режим...")
+        print("Използвайте 'help' за списък с команди")
+        
+        # Изчисли и изпълни
+        with open(args.file, "r", encoding="utf-8") as f:
+            src = f.read()
+        
+        prog = parse(src)
+        tuple_ast = convert_to_vm_tuple(prog)
+        bytecode = compile_to_vm(tuple_ast)
+        bytecode.filename = args.file
+        bytecode.source_lines = src.splitlines()
+        
+        result = vm.run(bytecode)
+        
+        # Покажи профилиращи доклади
+        if args.profile:
+            print("\n" + performance_profiler.get_report())
+        
+        if args.memory:
+            memory_profiler.take_snapshot("end") 
+            print("\n" + memory_profiler.get_report())
+        
+        return 0
+        
+    except FileNotFoundError:
+        print(f"Грешка: файлът '{args.file}' не е намерен")
+        return 1
+    except Exception as e:
+        print(f"Грешка при дебъгване: {e}")
+        return 1
+
 def main()->int:
     p=argparse.ArgumentParser(
         prog="zhar",
@@ -388,6 +458,26 @@ def main()->int:
   zhar compile -o output.bc prog.zhar # Запазва в избран файл
 """,
                      formatter_class=argparse.RawDescriptionHelpFormatter)
+    
+    # Команда debug
+    sp=sub.add_parser("debug", 
+                     help="Стартирай в debug режим",
+                     description="""
+Стартира ЖАР програма в интерактивен debug режим.
+
+Примери:
+  zhar debug program.zhar          # Дебъгва файл
+  zhar debug -b main.zhar:10 prog.zhar  # Добавя breakpoint на ред 10
+""",
+                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    sp.add_argument("file", help="Път до .zhar файл за дебъгване")
+    sp.add_argument("-b", "--breakpoint", action="append", 
+                   help="Добави breakpoint (формат: file:line или line)")
+    sp.add_argument("-p", "--profile", action="store_true",
+                   help="Включи профилиране на производителността")
+    sp.add_argument("-m", "--memory", action="store_true",
+                   help="Включи профилиране на паметта")
+    sp.set_defaults(func=_cmd_debug)
     sp.add_argument("file", help="Път до .zhar файл за компилация")
     sp.add_argument("-o", "--output", help="Изходен файл (по подразбиране: input.bytecode)")
     sp.set_defaults(func=_cmd_compile)

@@ -3,6 +3,12 @@ from .bridges.python_bridge import get_bridge as get_python_bridge, available as
 from core.bridges.ruby_bridge import get_ruby_bridge
 from typing import Any, List, Dict, Optional
 from .bytecode import Code
+from .exceptions import (
+    ZharException, ZharNameError, ZharTypeError, ZharIndexError, ZharKeyError,
+    ZharRuntimeError, ZharSourceLocation, ZharStackFrame, error_handler,
+    create_name_error, create_type_error
+)
+from .optimizer import bytecode_optimizer, instruction_cache, ProfileData
 import math, time, random
 import os, pathlib
 from .bridges.php_bridge import get_bridge, available as php_available
@@ -10,13 +16,41 @@ from .bridges.ruby_bridge import get_bridge as get_ruby_bridge, available as rub
 
 import cmath
 class Frame:
-    __slots__=("code","ip","stack","locals","globals")
+    __slots__=("code","ip","stack","locals","globals","source_file","current_line")
     def __init__(self, code: Code, globals: Dict[str,Any], locals: Optional[Dict[str,Any]]=None):
         self.code = code
         self.ip = 0
         self.stack: List[Any] = []
         self.globals = globals
         self.locals = locals if locals is not None else {}
+        self.source_file = getattr(code, 'filename', '<unknown>')
+        self.current_line = 1
+        
+    def get_location(self) -> ZharSourceLocation:
+        """Връща текущата позиция в кода"""
+        function_name = getattr(self.code, 'name', '<module>')
+        return ZharSourceLocation(
+            file=self.source_file,
+            line=self.current_line,
+            column=0,
+            function=function_name
+        )
+        
+    def create_stack_frame(self) -> ZharStackFrame:
+        """Създава stack frame за error reporting"""
+        location = self.get_location()
+        # Опит за извличане на код
+        code_snippet = ""
+        if hasattr(self.code, 'source_lines') and self.current_line > 0:
+            lines = getattr(self.code, 'source_lines', [])
+            if 0 <= self.current_line - 1 < len(lines):
+                code_snippet = lines[self.current_line - 1].strip()
+        
+        return ZharStackFrame(
+            location=location,
+            locals=dict(self.locals),
+            code_snippet=code_snippet
+        )
 
 class Function:
     __slots__=("code","globals")
@@ -41,6 +75,10 @@ class VM:
     def __init__(self):
         self.frames: List[Frame] = []
         self.iterators: List = []  # Stack за итератори
+        self.debug_mode = False
+        self.optimization_enabled = True
+        self.profiling_enabled = False
+        self.profile_data: Optional[ProfileData] = None
         self.builtins = {
             "sin": math.sin, "cos": math.cos, "tan": math.tan,
             "sqrt": math.sqrt, "abs": abs, "log": math.log, "ln": math.log,
@@ -299,6 +337,26 @@ class VM:
             "PHPСпри": lambda : get_bridge().stop(),
         })
 
+        # ---- Модулна система (1.8) ----
+        from .modules import импортирай, презареди, модули, инфо_модул
+        self.builtins.update({
+            "импортирай": lambda name: импортирай(name, self),
+            "презареди": lambda name: презареди(name, self),
+            "модули": модули,
+            "инфо_модул": инфо_модул,
+        })
+
+        # ---- Профилиране и оптимизации (1.8) ----
+        self.builtins.update({
+            "ВключиОптимизации": self.enable_optimization,
+            "ИзключиОптимизации": self.disable_optimization,
+            "ВключиПрофилиране": self.enable_profiling,
+            "ИзключиПрофилиране": self.disable_profiling,
+            "ПрофилиращДоклад": self.get_profile_report,
+            "СтатистикиКеш": self.get_cache_stats,
+            "ИзчистиКешове": self.clear_caches,
+        })
+
         # ---- Unified Bridge API (Sprint 4) ----
         self.builtins.update({
             "Извикай": self._unified_bridge_call,
@@ -377,6 +435,26 @@ class VM:
             "Комбинации": (lambda n,k: (math.comb(int(n),int(k)) if hasattr(math,"comb") else (math.factorial(int(n))//(math.factorial(int(k))*math.factorial(int(n)-int(k)))))),
         })
 
+    def _add_stack_trace(self, error: ZharException):
+        """Добавя stack trace към грешката"""
+        for frame in self.frames:
+            error.add_frame(frame.create_stack_frame())
+    
+    def _create_runtime_error(self, message: str, error_type: str = "runtime") -> ZharException:
+        """Създава runtime грешка с пълен context"""
+        if error_type == "type":
+            error = ZharTypeError(message)
+        elif error_type == "index":
+            error = ZharIndexError(message)  
+        elif error_type == "key":
+            error = ZharKeyError(message)
+        else:
+            error = ZharRuntimeError(message)
+        
+        if self.frames:
+            error.location = self.frames[-1].get_location()
+        self._add_stack_trace(error)
+        return error
 
     @staticmethod
     def truth(x): return not (x is None or x==0 or x==0.0 or x=="" or x is False)
@@ -393,11 +471,40 @@ class VM:
         return out
 
     def run(self, code: Code) -> Any:
+        # Оптимизирай кода ако е разрешено
+        if self.optimization_enabled:
+            code = bytecode_optimizer.optimize(code)
+        
+        # Започни профилиране ако е разрешено
+        if self.profiling_enabled:
+            self.profile_data = ProfileData()
+            import time
+            start_time = time.time()
+        
         globals: Dict[str,Any] = dict(self.builtins)
         frame = Frame(code, globals)
         self.frames.append(frame)
         try:
-            return self._exec_frame(frame)
+            result = self._exec_frame(frame)
+            
+            # Завърши профилирането
+            if self.profiling_enabled and self.profile_data:
+                self.profile_data.execution_time = time.time() - start_time
+            
+            return result
+        except ZharException as e:
+            if self.debug_mode:
+                error_handler.handle_error(e, fatal=False)
+            raise
+        except Exception as e:
+            # Конвертирай неочаквани грешки в Zhar грешки
+            error = ZharRuntimeError(f"Неочаквана грешка: {e}", cause=e)
+            if self.frames:
+                error.location = self.frames[-1].get_location()
+            self._add_stack_trace(error)
+            if self.debug_mode:
+                error_handler.handle_error(error, fatal=False)
+            raise error
         finally:
             self.frames.pop()
 
@@ -408,6 +515,19 @@ class VM:
         try:
             _ = self._exec_frame(frame)
             return frame.locals.copy()
+        except ZharException as e:
+            if self.debug_mode:
+                error_handler.handle_error(e, fatal=False)
+            raise
+        except Exception as e:
+            # Конвертирай неочаквани грешки в Zhar грешки
+            error = ZharRuntimeError(f"Неочаквана грешка: {e}", cause=e)
+            if self.frames:
+                error.location = self.frames[-1].get_location()
+            self._add_stack_trace(error)
+            if self.debug_mode:
+                error_handler.handle_error(error, fatal=False)
+            raise error
         finally:
             self.frames.pop()
 
@@ -416,13 +536,22 @@ class VM:
         while fr.ip < len(instrs):
             ins = instrs[fr.ip]; fr.ip += 1
             op, arg = ins.op, ins.arg
+            
+            # Профилиране
+            if self.profiling_enabled and self.profile_data:
+                self.profile_data.record_instruction(op)
 
             if op == "LOAD_CONST": fr.stack.append(consts[arg]); continue
             if op == "LOAD_NAME":
                 name = names[arg]
                 if name in fr.locals: fr.stack.append(fr.locals[name]); continue
                 if name in fr.globals: fr.stack.append(fr.globals[name]); continue
-                raise NameError(f"Неизвестно име: {name}")
+                # Създай професионална грешка с context
+                available_names = list(fr.locals.keys()) + list(fr.globals.keys())
+                error = create_name_error(name, available_names)
+                error.location = fr.get_location()
+                self._add_stack_trace(error)
+                raise error
 
             if op == "STORE_NAME":
                 name = names[arg]; val = fr.stack.pop(); fr.locals[name] = val; continue
@@ -475,7 +604,12 @@ class VM:
                 elif callable(fn):
                     fr.stack.append(fn(*args))
                 else:
-                    raise TypeError(f"Обектът не е функция: {fn}")
+                    error = create_type_error("function", type(fn).__name__, fn)
+                    error.message = f"Обектът не е функция: {fn}"
+                    error.location = fr.get_location()
+                    self._add_stack_trace(error)
+                    error.add_hint("Проверете дали обектът е функция преди да го извикате")
+                    raise error
                 continue
 
             if op == "PRINT": v = fr.stack.pop(); print(v); continue
@@ -501,7 +635,12 @@ class VM:
                     else:
                         fr.stack.append(result)
                 else:
-                    raise TypeError(f"Обектът не е функция: {fn}")
+                    error = create_type_error("function", type(fn).__name__, fn)
+                    error.message = f"Обектът не е функция: {fn}"
+                    error.location = fr.get_location()
+                    self._add_stack_trace(error)
+                    error.add_hint("Проверете дали обектът е функция преди да го извикате")
+                    raise error
                 continue
 
             if op == "BINARY_SUBSCR":
@@ -513,25 +652,37 @@ class VM:
                         if idx < 0:
                             idx += len(obj)
                         if idx < 0 or idx >= len(obj):
-                            exc = create_zhar_exception("ГрешкаИндекс", 
+                            error = ZharIndexError(
                                 f"Индексът {index} извън границите на {type(obj).__name__} с дължина {len(obj)}", 
-                                index=index, bounds=len(obj))
-                            raise RuntimeError(f"ZharException:{exc}")
+                                index=index, bounds=len(obj)
+                            )
+                            error.location = fr.get_location()
+                            self._add_stack_trace(error)
+                            error.add_hint("Проверете дали индексът е в границите на обекта")
+                            error.add_hint(f"Валидни индекси: 0 до {len(obj)-1}")
+                            raise error
                         fr.stack.append(obj[idx])
                     elif isinstance(obj, dict):
                         if index not in obj:
-                            exc = create_zhar_exception("ГрешкаКлюч",
-                                f"Ключът '{index}' не е намерен в речника",
-                                key=index)
-                            raise RuntimeError(f"ZharException:{exc}")
+                            error = ZharKeyError(f"Ключът '{index}' не е намерен в речника", key=index)
+                            error.location = fr.get_location()
+                            error.context['available_keys'] = list(obj.keys())[:10]  # Показваме първите 10 ключа
+                            self._add_stack_trace(error)
+                            error.add_hint("Проверете правописа на ключа")
+                            if obj:
+                                error.add_hint(f"Налични ключове: {list(obj.keys())[:5]}")
+                            raise error
                         fr.stack.append(obj[index])
                     else:
-                        exc = create_zhar_exception("ГрешкаТип",
-                            f"Обектът от тип {type(obj).__name__} не поддържа индексация",
-                            expected_type="list/dict/str", got_type=type(obj).__name__)
-                        raise RuntimeError(f"ZharException:{exc}")
-                except (IndexError, KeyError, TypeError) as e:
-                    raise RuntimeError(str(e)) from e
+                        error = create_type_error("list/dict/str", type(obj).__name__, obj)
+                        error.message = f"Обектът от тип {type(obj).__name__} не поддържа индексация"
+                        error.location = fr.get_location()
+                        self._add_stack_trace(error)
+                        error.add_hint("Използвайте списък, речник или низ за индексация")
+                        raise error
+                except (ValueError, TypeError) as e:
+                    error = self._create_runtime_error(f"Грешка при индексация: {e}")
+                    raise error
                 continue
 
             if op == "SLICE_SUBSCR":
@@ -790,3 +941,50 @@ class VM:
             if bridge_type not in self._bridge_config:
                 self._bridge_config[bridge_type] = {}
             self._bridge_config[bridge_type][setting] = value
+
+    def enable_debug(self):
+        """Включва debug режим с подробни грешки"""
+        self.debug_mode = True
+        error_handler.enable_debug()
+    
+    def disable_debug(self):
+        """Изключва debug режим"""
+        self.debug_mode = False
+    
+    def get_error_history(self, count: int = 5) -> List[ZharException]:
+        """Връща последните грешки"""
+        return error_handler.get_last_errors(count)
+    
+    def enable_optimization(self):
+        """Включва байткод оптимизации"""
+        self.optimization_enabled = True
+    
+    def disable_optimization(self):
+        """Изключва байткод оптимизации"""
+        self.optimization_enabled = False
+    
+    def enable_profiling(self):
+        """Включва профилиране на изпълнението"""
+        self.profiling_enabled = True
+    
+    def disable_profiling(self):
+        """Изключва профилирането"""
+        self.profiling_enabled = False
+        self.profile_data = None
+    
+    def get_profile_report(self) -> Optional[str]:
+        """Връща профилиращ доклад"""
+        if self.profile_data:
+            return self.profile_data.get_report()
+        return None
+    
+    def get_cache_stats(self) -> Dict[str, Any]:
+        """Връща статистики на кеша"""
+        return instruction_cache.get_stats()
+    
+    def clear_caches(self):
+        """Изчиства всички кешове"""
+        instruction_cache.clear()
+        bytecode_optimizer = self.__class__.__module__.bytecode_optimizer
+        if hasattr(bytecode_optimizer, 'clear_cache'):
+            bytecode_optimizer.clear_cache()
