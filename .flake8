@@ -1,13 +1,7 @@
 # ЖАР 1.9.2 - Flake8 configuration
 [flake8]
 max-line-length = 88
-extend-ignore = 
-    # Black compatibility
-    E203,  # whitespace before ':'
-    W503,  # line break before binary operator  
-    # Relaxed for ЖАР project
-    E501,  # line too long (handled by black)
-    F401,  # imported but unused (handled by isort)
+extend-ignore = E203,W503,E501,F401
 
 exclude = 
     .git,

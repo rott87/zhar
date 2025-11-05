@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🔥 ЖАР (Zhar)
+# ЖАР (Zhar)
 ### Модерен програмен език на български
 
 <p align="center">
@@ -14,15 +14,15 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/🇧🇬_Български-FF5722?style=flat-square&logoColor=white" alt="Bulgarian"/>
-  <img src="https://img.shields.io/badge/🎯_Object_Oriented-9C27B0?style=flat-square&logoColor=white" alt="OOP"/>
-  <img src="https://img.shields.io/badge/⚡_Performance-FFC107?style=flat-square&logoColor=white" alt="Performance"/>
-  <img src="https://img.shields.io/badge/🔒_Type_Safe-607D8B?style=flat-square&logoColor=white" alt="Type Safe"/>
-  <img src="https://img.shields.io/badge/🤖_Auto_Checks-E91E63?style=flat-square&logoColor=white" alt="Auto Checks"/>
-  <img src="https://img.shields.io/badge/📊_Quality_Gates-673AB7?style=flat-square&logoColor=white" alt="Quality"/>
+  <img src="https://img.shields.io/badge/Български-FF5722?style=flat-square&logoColor=white" alt="Bulgarian"/>
+  <img src="https://img.shields.io/badge/Object_Oriented-9C27B0?style=flat-square&logoColor=white" alt="OOP"/>
+  <img src="https://img.shields.io/badge/Performance-FFC107?style=flat-square&logoColor=white" alt="Performance"/>
+  <img src="https://img.shields.io/badge/Type_Safe-607D8B?style=flat-square&logoColor=white" alt="Type Safe"/>
+  <img src="https://img.shields.io/badge/Auto_Checks-E91E63?style=flat-square&logoColor=white" alt="Auto Checks"/>
+  <img src="https://img.shields.io/badge/Quality_Gates-673AB7?style=flat-square&logoColor=white" alt="Quality"/>
 </p>
 
-**[🚀 Бърз старт](#-бърз-старт) • [📦 Инсталация](#-инсталация) • [📖 Документация](#-документация) • [🎯 Примери](#-примери) • [🤝 Принос](#-принос)**
+**[Бърз старт](#бърз-старт) • [Инсталация](#инсталация) • [Документация](#документация) • [Примери](#примери) • [Принос](#принос)**
 
 </div>
 
@@ -30,7 +30,7 @@
 
 <div align="center">
 
-## 🎉 ЖАР 1.9.2 - С автоматични проверки и CI/CD!
+## ЖАР 1.9.2 - С автоматични проверки и CI/CD
 *Ноември 2025*
 
 </div>
@@ -39,7 +39,7 @@
 <tr>
 <td align="center" width="33%">
 
-### 🎯 **Достъп до атрибути**
+### **Достъп до атрибути**
 ```zhar
 човек.име
 обект.подобект.стойност
@@ -49,7 +49,7 @@
 </td>
 <td align="center" width="33%">
 
-### 🏗️ **Вградени класове**
+### **Вградени класове**
 ```zhar
 Човек(име="Георги", години=30)
 Точка(x=100, y=200)
@@ -59,7 +59,7 @@
 </td>
 <td align="center" width="33%">
 
-### 🔗 **Верижен достъп**
+### **Верижен достъп**
 ```zhar
 човек.адрес.град.код
 точка.координати.x
@@ -72,13 +72,13 @@
 
 <div align="center">
 
-### 📊 **Статистики за 1.9.1**
+### **Статистики за 1.9.1**
 ![Files](https://img.shields.io/badge/Файлове-19_нови-brightgreen?style=flat-square)
 ![Lines](https://img.shields.io/badge/Код-1,200+_реда-blue?style=flat-square)
 ![Tests](https://img.shields.io/badge/Тестове-25+_нови-orange?style=flat-square)
 ![Ready](https://img.shields.io/badge/Статус-Готов-success?style=flat-square)
 
-**📚 Документация**: [Обектно програмиране](README_1_9_1.md) | [Changelog](CHANGELOG.md)
+**Документация**: [Обектно програмиране](README_1_9_1.md) | [Changelog](CHANGELOG.md)
 
 </div>
 
@@ -86,7 +86,7 @@
 
 <div align="center">
 
-## 📖 За проекта
+## За проекта
 
 </div>
 
@@ -94,7 +94,7 @@
 
 <div align="center">
 
-### 🎯 Основни принципи
+### Основни принципи
 
 </div>
 
@@ -102,7 +102,7 @@
 <tr>
 <td align="center" width="50%">
 
-#### 🇧🇬 **Роден език първи**
+#### **Роден език първи**
 Програмирай на български без компромиси
 ```zhar
 нека име = "Георги"
@@ -111,14 +111,14 @@
 край
 ```
 
-#### ⚡ **Производителност** 
+#### **Производителност** 
 Байткод VM с оптимизации
 ```bash
 $ zhar compile програма.zhar
 $ zhar run програма.zbc  # Бързо изпълнение
 ```
 
-#### 📦 **Пакетен мениджър**
+#### **Пакетен мениджър**
 Вграден `zpm` за зависимости
 ```bash
 zhar pkg add математика@latest
@@ -128,7 +128,7 @@ zhar pkg install
 </td>
 <td align="center" width="50%">
 
-#### 🔒 **Типова безопасност**
+#### **Типова безопасност**
 Опционална строга проверка на типовете
 ```zhar
 функция сбор(а: число, б: число) -> число
@@ -136,14 +136,14 @@ zhar pkg install
 край
 ```
 
-#### 🌉 **Съвместимост**
+#### **Съвместимост**
 FFI мостове към Python, Ruby, PHP
 ```zhar
 резултат = PythonВикай("math.sqrt", 16)
 текст = RubyВикай("'hello'.upcase")
 ```
 
-#### 📚 **Богата stdlib**
+#### **Богата stdlib**
 Унифицирана стандартна библиотека
 ```zhar
 импортирай математика
@@ -158,7 +158,7 @@ FFI мостове към Python, Ruby, PHP
 
 <div align="center">
 
-## 🤖 Автоматични проверки и качество
+## Автоматични проверки и качество
 
 </div>
 
@@ -166,7 +166,7 @@ FFI мостове към Python, Ruby, PHP
 
 <div align="center">
 
-| 🔧 **Инструмент** | 📋 **Функция** | ⚡ **Статус** |
+| **Инструмент** | **Функция** | **Статус** |
 |:--:|:--:|:--:|
 | **Pre-commit hooks** | Автоматични проверки при commit | ![Active](https://img.shields.io/badge/Active-success?style=flat) |
 | **GitHub Actions** | CI/CD pipeline с тестове | ![Active](https://img.shields.io/badge/Active-success?style=flat) |
@@ -179,7 +179,7 @@ FFI мостове към Python, Ruby, PHP
 
 </div>
 
-### 🏃‍♂️ Как да активираш автоматичните проверки:
+### Как да активираш автоматичните проверки:
 
 ```bash
 # Инсталирай development dependencies  
@@ -195,7 +195,7 @@ pre-commit run --all-files
 pytest tests/ -v --cov=core
 ```
 
-### 📊 Quality gates:
+### Quality gates:
 
 - ✅ **Всички тестове** трябва да минават
 - ✅ **Code coverage** минимум 85%  
@@ -208,13 +208,13 @@ pytest tests/ -v --cov=core
 
 <div align="center">
 
-## ✨ Ключови особености
+## Ключови особености
 
 </div>
 
 <div align="center">
 
-### 🚀 Компилатор и Runtime
+### Компилатор и Runtime
 
 </div>
 
@@ -222,17 +222,17 @@ pytest tests/ -v --cov=core
 <tr>
 <td width="50%">
 
-#### 🎯 **Двоен режим**
+#### **Двоен режим**
 - AST интерпретатор за прототипиране  
 - Байткод VM за продукция
 - Автоматично превключване
 
-#### 📝 **Pratt Parser**
+#### **Pratt Parser**
 - Елегантна граматика
 - Интуитивен приоритет на операторите
 - Разширяема синтаксична структура
 
-#### 🧠 **Оптимизиран VM**
+#### **Оптимизиран VM**
 - Стеков компилатор  
 - 8 нови opcodes за Sprint 3
 - Референтно броене с детекция на цикли
@@ -240,7 +240,7 @@ pytest tests/ -v --cov=core
 </td>
 <td width="50%">
 
-#### 🔍 **Индексация и срезове**
+#### **Индексация и срезове**
 ```zhar
 масив[0]           # Индекс
 масив[1:5]         # Срез  
@@ -248,14 +248,14 @@ pytest tests/ -v --cov=core
 масив[::2]         # Стъпка
 ```
 
-#### 🔄 **Итерация**
+#### **Итерация**
 ```zhar
 за елемент в масив
     печат елемент
 край
 ```
 
-#### 📚 **Стандартна библиотека**
+#### **Стандартна библиотека**
 25+ функции в модули `time/`, `io/files/`, `crypto/`, `formats/`
 
 </td>
@@ -264,7 +264,7 @@ pytest tests/ -v --cov=core
 
 <div align="center">
 
-### 🌐 FFI мостове
+### FFI мостове
 
 </div>
 
@@ -272,7 +272,7 @@ pytest tests/ -v --cov=core
 <tr>
 <td align="center" width="33%">
 
-#### 🐍 **Python**
+#### **Python**
 ```zhar
 // Математика
 резултат = PythonВикай("math.sqrt", 16)
@@ -285,7 +285,7 @@ pytest tests/ -v --cov=core
 </td>
 <td align="center" width="33%">
 
-#### 💎 **Ruby**
+#### **Ruby**
 ```zhar
 // Стрингове
 текст = RubyВикай("'hello'.upcase")  
@@ -298,7 +298,7 @@ pytest tests/ -v --cov=core
 </td>
 <td align="center" width="33%">
 
-#### 🔷 **PHP**
+#### **PHP**
 ```zhar
 // Функции
 обработен = PHPВикай("strtoupper", "жар")
@@ -312,7 +312,7 @@ pytest tests/ -v --cov=core
 </tr>
 </table>
 
-### 📦 Пакетен мениджър (zpm)
+### Пакетен мениджър (zpm)
 
 ```bash
 # Инициализация на проект
@@ -328,7 +328,7 @@ zhar pkg lock
 zhar pkg vendor
 ```
 
-### 🔍 Типова система (v3)
+### Типова система (v3)
 
 ```zhar
 // Опционална типова проверка
@@ -338,7 +338,7 @@ zhar check --strict-types мойфайл.zhar
 zhar check --warnings мойфайл.zhar
 ```
 
-### 🛠️ CLI инструменти
+### CLI инструменти
 
 ```bash
 zhar run програма.zhar          # Изпълнение
@@ -361,7 +361,7 @@ zhar doc std/math                # Документация
 <tr>
 <td align="center" width="50%">
 
-### 📋 **Системни изисквания**
+### **Системни изисквания**
 
 ![Python](https://img.shields.io/badge/Python-≥3.10-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Pip](https://img.shields.io/badge/pip-≥22.0-FF6B6B?style=for-the-badge&logo=pypi&logoColor=white)
@@ -370,7 +370,7 @@ zhar doc std/math                # Документация
 </td>
 <td align="center" width="50%">
 
-### ⚡ **Статус поддръжка**
+### **Статус поддръжка**
 
 ![Linux](https://img.shields.io/badge/Linux-✓-FCC624?style=for-the-badge&logo=linux&logoColor=black)
 ![Windows](https://img.shields.io/badge/Windows-✓-0078D4?style=for-the-badge&logo=windows&logoColor=white)  
@@ -382,7 +382,7 @@ zhar doc std/math                # Документация
 
 <div align="center">
 
-### 🚀 Бърза инсталация
+### Бърза инсталация
 
 </div>
 
@@ -422,7 +422,7 @@ zhar --help
 
 <div align="center">
 
-## 🚀 Бърз старт
+## Бърз старт
 
 </div>
 
@@ -441,7 +441,7 @@ $ python cli/zhar.py hello.zhar
 Здравей, свят! 
 ```
 
-### 🎯 **Обектно програмиране (1.9.1)**
+### **Обектно програмиране (1.9.1)**
 
 ```zhar
 # Създаване на човек
@@ -480,7 +480,7 @@ y = 20
 печат "Първи:", числа[0]
 ```
 
-### ⚡ **Интерактивен режим**
+### **Интерактивен режим**
 
 ```bash
 $ python cli/zhar.py repl
@@ -600,7 +600,7 @@ $ python cli/zhar.py repl
 
 <div align="center">
 
-## 🎯 Примери
+## Примери
 
 </div>
 
@@ -661,7 +661,7 @@ $ python cli/zhar.py repl
 
 <div align="center">
 
-### 🚀 Изпълнение на примери
+### Изпълнение на примери
 
 ```bash
 # Основни примери
@@ -713,7 +713,7 @@ zhar/
 
 <div align="center">
 
-## 📚 Документация
+## Документация
 
 </div>
 
@@ -725,38 +725,38 @@ zhar/
 
 ![Language](https://img.shields.io/badge/Язиков_справочник-blue?style=for-the-badge)
 
-- 📋 **[SPEC.md](docs/SPEC.md)** — Граматика, типове, області
+- **[SPEC.md](docs/SPEC.md)** — Граматика, типове, області
 - � **[Обектно програмиране](README_1_9_1.md)** — ЖАР 1.9.1 нови възможности  
-- ⚙️ **[VM Инструкции](docs/vm/INSTR.md)** — Байткод спецификация
-- 📚 **[Стандартна библиотека](std/README.md)** — Пълен обзор на std/
+- **[VM Инструкции](docs/vm/INSTR.md)** — Байткод спецификация
+- **[Стандартна библиотека](std/README.md)** — Пълен обзор на std/
 
-### 🌉 **Интеграция**
+### **Интеграция**
 
 ![Integration](https://img.shields.io/badge/Интеграция-orange?style=for-the-badge)
 
-- 🐍 **[FFI мостове](docs/BRIDGES.md)** — Python/Ruby/PHP 
-- 📦 **[ZPM Ръководство](docs/zpm/README.md)** — Пакетен мениджър
-- ⚡ **[Performance](docs/PERFORMANCE.md)** — Оптимизация
+- **[FFI мостове](docs/BRIDGES.md)** — Python/Ruby/PHP 
+- **[ZPM Ръководство](docs/zpm/README.md)** — Пакетен мениджър
+- **[Performance](docs/PERFORMANCE.md)** — Оптимизация
 
 </td>
 <td align="center" width="50%">
 
-### 🛠️ **За разработчици**
+### **За разработчици**
 
 ![Developer](https://img.shields.io/badge/Разработчици-green?style=for-the-badge)
 
 - 🔧 **[CONTRIBUTING.md](CONTRIBUTING.md)** — Как да допринесеш
-- 🏗️ **[Архитектура](docs/ARCH.md)** — Вътрешна структура
+- **[Архитектура](docs/ARCH.md)** — Вътрешна структура
 - 🧪 **[Testing Guide](docs/TESTING.md)** — Тестове и QA
-- 📝 **[CHANGELOG.md](CHANGELOG.md)** — Промени във версиите
+- **[CHANGELOG.md](CHANGELOG.md)** — Промени във версиите
 
 ### 📈 **Roadmap**
 
 ![Roadmap](https://img.shields.io/badge/Бъдещи_версии-purple?style=for-the-badge)
 
-- 🚀 **[Roadmap 2025](docs/ROADMAP.md)** — Планирани функции
-- 💡 **[Идеи](docs/IDEAS.md)** — Предложения от общността
-- 🎯 **[Milestone](docs/MILESTONES.md)** — Целенасочено развитие
+- **[Roadmap 2025](docs/ROADMAP.md)** — Планирани функции
+- **[Идеи](docs/IDEAS.md)** — Предложения от общността
+- **[Milestone](docs/MILESTONES.md)** — Целенасочено развитие
 
 </td>
 </tr>
@@ -769,7 +769,7 @@ zhar/
 
 ---
 
-## 🗺️ Roadmap
+## Roadmap
 
 ### ✅ v1.8 (Завършен — Професионална версия)
 
@@ -826,7 +826,7 @@ zhar/
 - [ ] **Оптимизации на VM**: Inline caching, type speculation
 - [ ] **Profiler**: CPU/memory профилиране
 
-### 🌟 v2.1.0 (Q3 2026 — Ecosystem & Tooling)
+### v2.1.0 (Q3 2026 — Ecosystem & Tooling)
 
 - [ ] **ZPM регистър**: Централизиран пакетен индекс (self-hosted)
 - [ ] **Web playground**: Browser-based IDE за ЖАР
@@ -834,7 +834,7 @@ zhar/
 - [ ] **Документация**: Интерактивен учебник, API референции
 - [ ] **Общност**: Форуми, Discord, примерни проекти
 
-### 📊 v3.0.0 (Q4 2026 — Enterprise Ready)
+### v3.0.0 (Q4 2026 — Enterprise Ready)
 
 - [ ] **Стабилна спецификация**: Замразена граматика и типова система
 - [ ] **100% test coverage**: Пълно покритие на критични пътища
@@ -844,7 +844,7 @@ zhar/
 
 ---
 
-## 🏗️ Структура на проекта
+## Структура на проекта
 
 ```
 zhar/
@@ -919,7 +919,7 @@ python cli/zhar.py examples/performance_demo.zhar # Performance
 
 <div align="center">
 
-## 🤝 Принос
+## Принос
 
 *Заедно строим бъдещето на българското програмиране!*
 
@@ -933,23 +933,23 @@ python cli/zhar.py examples/performance_demo.zhar # Performance
 ![Bug](https://img.shields.io/badge/Докладвай-bug-red?style=for-the-badge&logo=github)
 
 Открили сте проблем?
-- 📝 Опишете детайлно  
-- 🔄 Стъпки за възпроизвеждане
+- Опишете детайлно  
+- Стъпки за възпроизвеждане
 - 💻 Среда (OS, Python)
-- 🎯 Очаквано поведение
+- Очаквано поведение
 
 [Докладвай бъг →](https://git.vi-lab.eu/orion/zhar/issues)
 
 </td>
 <td align="center" width="25%">
 
-### 💡 **Идеи**
+### **Идеи**
 ![Feature](https://img.shields.io/badge/Предложи-функция-blue?style=for-the-badge&logo=lightbulb)
 
 Имате нова идея?
-- 🎯 Мотивация и цел
-- 📝 Предложен синтаксис
-- 🔍 Алтернативи
+- Мотивация и цел
+- Предложен синтаксис
+- Алтернативи
 - 👥 Ползи за общността
 
 [Предложи функция →](https://git.vi-lab.eu/orion/zhar/issues/new)
@@ -957,26 +957,26 @@ python cli/zhar.py examples/performance_demo.zhar # Performance
 </td>
 <td align="center" width="25%">
 
-### 👩‍💻 **Код**
+### **Код**
 ![Code](https://img.shields.io/badge/Пиши-код-green?style=for-the-badge&logo=git)
 
 Искате да кодирате?
 - 🍴 Fork репозиторията
 - 🌿 Нов клон за функцията
 - ✅ Тестове и документация
-- 🚀 Pull request
+- Pull request
 
 [Contribution Guide →](CONTRIBUTING.md)
 
 </td>
 <td align="center" width="25%">
 
-### 📚 **Документация**
+### **Документация**
 ![Docs](https://img.shields.io/badge/Пиши-документация-orange?style=for-the-badge&logo=markdown)
 
 Подобрете документацията:
-- 📖 Ръководства в `docs/`
-- 🎯 Примери в `examples/`  
+- Ръководства в `docs/`
+- Примери в `examples/`  
 - 💬 Коментари в кода
 - 🌍 Превод на български
 
@@ -988,7 +988,7 @@ python cli/zhar.py examples/performance_demo.zhar # Performance
 
 <div align="center">
 
-### 🛠️ **Workflow за разработчици**
+### **Workflow за разработчици**
 
 ```bash
 # 🍴 Fork и клониране  
@@ -1034,7 +1034,7 @@ git push origin feature/amazing-feature
 <tr>
 <td align="center" width="25%">
 
-#### 💡 **Вдъхновение**
+#### **Вдъхновение**
 ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
 ![Ruby](https://img.shields.io/badge/Ruby-CC342D?style=flat-square&logo=ruby&logoColor=white)
 ![Lua](https://img.shields.io/badge/Lua-2C2D72?style=flat-square&logo=lua&logoColor=white)
@@ -1043,7 +1043,7 @@ git push origin feature/amazing-feature
 </td>
 <td align="center" width="25%">
 
-#### 📚 **Теория**
+#### **Теория**
 - **Vaughan Pratt** - Parser алгоритми
 - **Robert Nystrom** - VM архитектура  
 - **Dragon Book** - Компилатори
@@ -1059,7 +1059,7 @@ git push origin feature/amazing-feature
 </td>
 <td align="center" width="25%">
 
-#### 🛠️ **Инструменти**
+#### **Инструменти**
 ![Git](https://img.shields.io/badge/Git-F05032?style=flat-square&logo=git&logoColor=white)
 ![VS Code](https://img.shields.io/badge/VS%20Code-007ACC?style=flat-square&logo=visualstudiocode&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux-FCC624?style=flat-square&logo=linux&logoColor=black)
@@ -1102,7 +1102,7 @@ git push origin feature/amazing-feature
 
 ---
 
-## 🌟 Подкрепете проекта
+## Подкрепете проекта
 
 <table align="center">
 <tr>
@@ -1124,7 +1124,7 @@ git push origin feature/amazing-feature
 </td>
 <td align="center" width="33%">
 
-### 🤝 **Станете част от екипа**
+### **Станете част от екипа**
 Помогнете в развитието на проекта
 
 [![Contribute](https://img.shields.io/badge/🚀-Допринесете-green?style=for-the-badge)](#-принос)
@@ -1137,16 +1137,16 @@ git push origin feature/amazing-feature
 
 <div align="center">
 
-### 🔥 Благодарим ви, че избрахте ЖАР!
+### Благодарим ви, че избрахте ЖАР!
 
 *"Програмирането на роден език не е мечта - това е реалност!"*
 
 [![Made with ❤️ in Bulgaria](https://img.shields.io/badge/Made%20with%20❤️%20in-Bulgaria-green?style=for-the-badge&labelColor=white&color=green)](https://bg.wikipedia.org/wiki/България)
 
 </div>
-- 📝 Пишете за ЖАР в блогове/статии
-- 💬 Присъединете се към общността
-- 🤝 Станете contributor
+- Пишете за ЖАР в блогове/статии
+- Присъединете се към общността
+- Станете contributor
 
 ---
 

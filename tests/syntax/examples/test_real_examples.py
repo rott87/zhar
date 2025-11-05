@@ -17,7 +17,7 @@ def read_example(name):
 
 
 def test_hello_example():
-    src = read_example("ex01_hello.zhar")
+    src = read_example("basic/ex01_hello.zhar")
     prog = parse(src)
     assert len(prog.body) == 1
     stmt = prog.body[0]
@@ -30,7 +30,7 @@ def test_hello_example():
 
 
 def test_arithmetic_example():
-    src = read_example("ex02_arith_basic.zhar")
+    src = read_example("basic/ex02_arith_basic.zhar")
     prog = parse(src)
     assert len(prog.body) == 1
     stmt = prog.body[0]
@@ -41,7 +41,7 @@ def test_arithmetic_example():
 
 
 def test_vars_example():
-    src = read_example("ex04_vars_sum.zhar")
+    src = read_example("basic/ex04_vars_sum.zhar")
     prog = parse(src)
     for stmt in prog.body:
         if isinstance(stmt, Assign):
@@ -52,7 +52,7 @@ def test_vars_example():
 
 
 def test_string_concat_example():
-    src = read_example("ex05_strings_concat.zhar")
+    src = read_example("basic/ex05_strings_concat.zhar")
     prog = parse(src)
     assert len(prog.body) > 0
     for stmt in prog.body:
@@ -61,7 +61,7 @@ def test_string_concat_example():
 
 
 def test_unicode_example():
-    src = read_example("ex06_unicode.zhar")
+    src = read_example("basic/ex06_unicode.zhar")
     prog = parse(src)
     assert len(prog.body) > 0
     # Проверяваме че всички Unicode идентификатори са запазени правилно
@@ -71,7 +71,7 @@ def test_unicode_example():
 
 
 def test_list_example():
-    src = read_example("ex07_list_len.zhar")
+    src = read_example("basic/ex07_list_len.zhar")
     prog = parse(src)
     assert len(prog.body) > 0
     has_list = False
@@ -85,7 +85,7 @@ def test_list_example():
 
 
 def test_math_example():
-    src = read_example("ex08_math_sqrt.zhar")
+    src = read_example("basic/ex08_math_sqrt.zhar")
     prog = parse(src)
     assert len(prog.body) > 0
     has_math = False
@@ -99,7 +99,7 @@ def test_math_example():
 
 
 def test_comparison_example():
-    src = read_example("ex11_comparisons.zhar")
+    src = read_example("basic/ex11_comparisons.zhar")
     prog = parse(src)
     assert len(prog.body) > 0
     has_comparison = False
