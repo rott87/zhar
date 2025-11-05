@@ -1,5 +1,4 @@
-# ЖАР 1.9.2 - Continuous Integration & Deployment
-name: CI/CD Pipeline
+name: "ЖАР 2.0 - CI/CD Pipeline"
 
 on:
   push:
