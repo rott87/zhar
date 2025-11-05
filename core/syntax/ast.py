@@ -48,6 +48,12 @@ class Call(Expr):
     args: List[Expr]
 
 @dataclass
+class AttributeAccess(Expr):
+    """Достъп до атрибут: obj.attr"""
+    obj: Expr
+    attr: str
+
+@dataclass
 class While(Stmt):
     cond: Expr
     body: List[Stmt]

@@ -4,12 +4,12 @@
 
 ### Модерен програмен език на кирилица
 
-[![Version](https://img.shields.io/badge/version-1.9-blue.svg)](https://git.vi-lab.eu/orion/zhar)
+[![Version](https://img.shields.io/badge/version-1.9.1-blue.svg)](https://git.vi-lab.eu/orion/zhar)
 [![Python](https://img.shields.io/badge/python-3.10+-green.svg)](https://www.python.org/)
 [![License](https://img.shields.io/badge/license-MIT-orange.svg)](LICENSE)
 [![Tests](https://img.shields.io/badge/tests-45+-brightgreen.svg)](tests/)
 [![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-lightgrey.svg)]()
-[![Mathematical](https://img.shields.io/badge/ЖАР%201.9-Mathematical-gold.svg)](README_1_9.md)
+[![ObjectOriented](https://img.shields.io/badge/ЖАР%201.9.1-ObjectOriented-gold.svg)](README_1_9_1.md)
 
 **[Особености](#-особености) • [Инсталация](#-инсталация) • [Бърз старт](#-бърз-старт) • [Документация](#-документация) • [Roadmap](#-roadmap) • [Принос](#-принос)**
 
@@ -17,18 +17,18 @@
 
 ---
 
-## 🎉 ЖАР 1.9 - Математическа версия! (Ноември 2025)
+## 🎉 ЖАР 1.9.1 - Обектно-ориентирана версия! (Ноември 2025)
 
-**ЖАР** достига своята професионална версия с пълна трансформация от минимален прототип към производителен език:
+**ЖАР** достига нова стъпка в развитието си с въвеждането на обектно-ориентирано програмиране:
 
-- � **Професионален Error Handling** — Детайлни грешки, stack traces, интелигентни съвети
-- � **Модулна система** — `импортирай("математика")`, search paths, module caching  
-- ⚡ **VM Оптимизации** — Constant folding, instruction caching, performance profiling
-- � **Debug & Profiling** — Интерактивен debugger, breakpoints, профилиращи доклади
-- 🌉 **Стабилизирани Bridges** — Унифициран интерфейс, rate limiting, security sandbox
-- 📚 **Разширена Standard Library** — 6 модула (математика, низове, структури, тестове, мрежа, regex)
+- 🎯 **Достъп до атрибути** — `обект.атрибут` синтаксис за естествено програмиране
+- 👨‍👩‍👧‍👦 **Вградени класове** — `Човек`, `Точка` с готови методи и функции  
+- 🏗️ **Обектна система** — Създаване на обекти с атрибути и методи
+- 🔗 **Верижен достъп** — `човек.адрес.град` за сложни структури данни
+- � **REPL интеграция** — Пълна поддръжка за обекти в интерактивния режим
+- 🧪 **Тестова покрития** — 25+ нови тестове за обектната функционалност
 
-**Статистики**: 33 нови файла, 6,700+ нови реда код, 45+ тестове, 100% готов за професионално използване
+**Статистики**: 8 нови файла, 1,200+ нови реда код, 25+ тестове, готов за обектно програмиране
 **Документация**: [README_1_8.md](README_1_8.md) | [UPGRADE_1_7_TO_1_8.md](UPGRADE_1_7_TO_1_8.md)
 
 ---

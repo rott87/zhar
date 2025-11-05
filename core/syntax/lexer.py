@@ -64,16 +64,23 @@ def tokenize(src: str):
             while i<n and peek() != "\n": adv()
             continue
         # разделители и специални оператори
-        if ch in "()[]{}:,;.":
-                start_col = col
-                op = adv()
-                # Проверяваме за :: (bridge namespace separator)
-                if op == ":" and peek() == ":":
-                    op += adv()
-                    yield Tok("DOUBLE_COLON", op, line, start_col)
-                else:
-                    yield Tok(ch, ch, line, start_col)
-                continue        # оператори
+        if ch in "()[]{}:,;":
+            start_col = col
+            op = adv()
+            # Проверяваме за :: (bridge namespace separator)
+            if op == ":" and peek() == ":":
+                op += adv()
+                yield Tok("DOUBLE_COLON", op, line, start_col)
+            else:
+                yield Tok(ch, ch, line, start_col)
+            continue
+        # Точка като оператор за достъп до атрибути (не част от число)
+        if ch == "." and (not peek().isdigit()):
+            start_col = col
+            adv()
+            yield Tok("DOT", ".", line, start_col)
+            continue
+        # оператори
         if ch in "+-*/%<>=!":
             start_col = col
             op = adv()

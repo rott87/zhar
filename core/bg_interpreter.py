@@ -1,6 +1,8 @@
 from __future__ import annotations
 from dataclasses import dataclass
 from typing import List, Optional, Union
+from .syntax.ast import AttributeAccess
+from .objects import ZharObject, ZharClass, BUILTIN_CLASSES
 
 # AST Класове
 @dataclass
@@ -230,6 +232,9 @@ class Parser:
 class Interpreter:
     def __init__(self):
         self.variables = {}
+        # Добавяме вградените класове като променливи
+        for class_name, cls in BUILTIN_CLASSES.items():
+            self.variables[class_name] = cls
 
     def visit(self, node):
         method_name = f'visit_{type(node).__name__.lower()}'
@@ -245,8 +250,21 @@ class Interpreter:
     def visit_string(self, node: String):
         return node.value
 
-    def visit_name(self, node: Name):
-        return self.variables.get(node.value)
+    def visit_name(self, node):
+        return self.variables.get(node.id)
+
+    def visit_attributeaccess(self, node):
+        # Получаваме обекта
+        obj = self.visit(node.obj)
+        
+        # Проверяваме дали е ZharObject
+        if isinstance(obj, ZharObject):
+            return obj.get_attr(node.attr)
+        # Ако не е ZharObject, опитваме стандартен Python атрибут
+        elif hasattr(obj, node.attr):
+            return getattr(obj, node.attr)
+        else:
+            raise AttributeError(f"Обектът {obj} няма атрибут '{node.attr}'")
 
     def visit_binaryop(self, node: BinaryOp):
         left = self.visit(node.left)
@@ -294,6 +312,55 @@ class Interpreter:
         while self.visit(node.condition):
             for stmt in node.body:
                 self.visit(stmt)
+
+    def visit_assign(self, node):
+        # Изчисляваме стойността
+        value = self.visit(node.value)
+        # Присвояваме я на променливата
+        self.variables[node.name] = value
+        return value
+
+    def visit_call(self, node):
+        # Получаваме функцията/класа
+        if isinstance(node.func, str):
+            func = self.variables.get(node.func)
+        else:
+            func = self.visit(node.func)
+        
+        # Обработваме аргументите  
+        kwargs = {}
+        args = []
+        
+        for arg in node.args:
+            # Проверяваме дали е keyword argument (= операция)
+            if (hasattr(arg, 'func') and arg.func == '__binop__=' and 
+                len(arg.args) == 2 and hasattr(arg.args[0], 'id')):
+                # Извличаме името на параметъра и стойността
+                param_name = arg.args[0].id
+                param_value = self.visit(arg.args[1])
+                kwargs[param_name] = param_value
+            else:
+                args.append(self.visit(arg))
+        
+        # Ако е ZharClass, създаваме инстанция
+        from .objects import ZharClass
+        if isinstance(func, ZharClass):
+            return func(**kwargs) if kwargs else func(*args)
+        
+        # Ако е обикновена функция
+        elif callable(func):
+            return func(*args, **kwargs) if kwargs else func(*args)
+        else:
+            raise TypeError(f"'{func}' не може да се извиква")
+
+    def visit_program(self, node):
+        result = None
+        for stmt in node.body:
+            result = self.visit(stmt)
+        return result
+
+    def visit_exprstmt(self, node):
+        return self.visit(node.expr)
 
     def interpret(self, tree):
         return self.visit(tree)

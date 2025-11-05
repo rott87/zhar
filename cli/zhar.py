@@ -60,6 +60,12 @@ def run_source(src, engine='vm', verbose=False, strict_types=False):
             if verbose:
                 print_info("Използване на AST интерпретатор...")
             result = __zhar_inline_eval(prog)
+        elif engine == 'bg_interpreter':
+            if verbose:
+                print_info("Използване на БГ интерпретатор...")
+            from core.bg_interpreter import Interpreter
+            interpreter = Interpreter()
+            result = interpreter.visit(prog)
         else:  # 'vm'
             if verbose:
                 print_info("Компилиране до байткод...")
@@ -231,25 +237,39 @@ def _cmd_repl(args):
     trace_mode = False
     start_time = time.time()
     
+    # Създаваме интерпретер за постоянни променливи
+    from core.bg_interpreter import Interpreter
+    bg_interpreter = Interpreter()
+    
     def show_help():
         print("""
-═══ ЖАР 1.9 REPL Команди ═══
+═══ ЖАР 1.9.1 REPL Команди ═══
 :help     - показва тази помощ
-:vars     - показва всички променливи 
+:vars     - показва всички променливи (включително обекти и класове)
 :time     - показва време от старт и текущо време
 :trace on - включва VM трасинг
 :trace off- изключва VM трасинг
 :clear    - изчиства буфера и променливите
 :exit     - излиза от REPL
+
+═══ Нови възможности в 1.9.1 ═══
+• Достъп до атрибути: обект.атрибут
+• Вградени класове: Човек, Точка
+• Методи на обекти: човек.представи_се()
 """)
     
     def show_vars():
-        if not variables:
+        all_vars = {**variables, **bg_interpreter.variables}
+        if not all_vars:
             print("Няма дефинирани променливи.")
         else:
             print("═══ Променливи ═══")
-            for name, value in variables.items():
-                print(f"{name} = {value}")
+            for name, value in all_vars.items():
+                # Показваме типа за класове
+                if hasattr(value, '__class__') and hasattr(value, 'name'):
+                    print(f"{name} = <клас {value.name}>")
+                else:
+                    print(f"{name} = {value}")
     
     def show_time():
         current = time.time()
@@ -288,6 +308,8 @@ def _cmd_repl(args):
                 buf = []
                 variables = {}
                 vm_instance = None
+                # Създаваме нов интерпретер
+                bg_interpreter = Interpreter()
                 print("Буфер и променливи изчистени.")
             elif cmd == ':exit':
                 break
@@ -312,12 +334,15 @@ def _cmd_repl(args):
                         vm_instance = VM()
                     vm_instance.set_trace(True)
                 
-                result = run_source(src, engine=args.engine, verbose=trace_mode)
+                # Използваме bg_interpreter за изпълнение
+                from core.syntax.parser import Parser
+                parser = Parser(src)
+                ast = parser.parse()
+                result = bg_interpreter.visit(ast)
                 
-                # Опитваме се да извлечем променливи (базова имплементация)
-                if 'нека ' in src or ' = ' in src:
-                    # Опростена екстракция на променливи - това ще подобрим в бъдеще
-                    pass
+                # Показваме резултата ако не е None
+                if result is not None:
+                    print(f"→ {result}")
                     
             except SystemExit as se:
                 if se.code not in (0, None):

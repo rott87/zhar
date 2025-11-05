@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zhar"
-version = "1.9"
-description = "ЖАР — български програмен език с REPL и разширени математически модули"
+version = "1.9.1"
+description = "ЖАР — български програмен език с обектно-ориентирани възможности и достъп до атрибути"
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [{ name = "Живко Георгиев" }]

@@ -189,12 +189,12 @@ class Parser:
                         self.expect("]", None)
                         node = Index(lbr.line, lbr.col, node, first)
                 continue
-            if t.kind==".":
+            if t.kind=="DOT":
                 lbp = self.lbp(t)
                 if lbp < min_bp: break
                 self.i+=1
                 attr = self.expect("IDENT", None)
-                node = Call(t.line, t.col, f"__getattr__", [node, String(attr.line, attr.col, attr.value)])
+                node = AttributeAccess(t.line, t.col, obj=node, attr=attr.value)
                 continue
             if t.kind!="OP": break
             lbp = self.lbp(t)
