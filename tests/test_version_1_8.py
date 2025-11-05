@@ -21,7 +21,7 @@ from core.modules import ModuleLoader
 from core.optimizer import BytecodeOptimizer, ProfileData
 from core.debugger import Debugger
 from core.vm import VM
-from core.compiler import ZharCompiler
+from core.compiler import Compiler as ZharCompiler
 
 
 class TestErrorHandling:

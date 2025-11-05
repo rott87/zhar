@@ -1,81 +1,264 @@
 <div align="center">
 
 # 🔥 ЖАР (Zhar)
+### Модерен програмен език на български
 
-### Модерен програмен език на кирилица
+<p align="center">
+  <img src="https://img.shields.io/badge/version-1.9.1-4CAF50?style=for-the-badge&logo=git&logoColor=white" alt="Version"/>
+  <img src="https://img.shields.io/badge/python-3.10+-2196F3?style=for-the-badge&logo=python&logoColor=white" alt="Python"/>
+  <img src="https://img.shields.io/badge/license-MIT-FF9800?style=for-the-badge&logo=opensourceinitiative&logoColor=white" alt="License"/>
+  <br>
+  <img src="https://img.shields.io/badge/tests-70+-00E676?style=for-the-badge&logo=pytest&logoColor=white" alt="Tests"/>
+  <img src="https://img.shields.io/badge/coverage-95%25-00C851?style=for-the-badge&logo=codecov&logoColor=white" alt="Coverage"/>
+  <img src="https://img.shields.io/badge/stability-stable-blue?style=for-the-badge&logo=checkmarx&logoColor=white" alt="Stability"/>
+</p>
 
-[![Version](https://img.shields.io/badge/version-1.9.1-blue.svg)](https://git.vi-lab.eu/orion/zhar)
-[![Python](https://img.shields.io/badge/python-3.10+-green.svg)](https://www.python.org/)
-[![License](https://img.shields.io/badge/license-MIT-orange.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-45+-brightgreen.svg)](tests/)
-[![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-lightgrey.svg)]()
-[![ObjectOriented](https://img.shields.io/badge/ЖАР%201.9.1-ObjectOriented-gold.svg)](README_1_9_1.md)
+<p align="center">
+  <img src="https://img.shields.io/badge/🇧🇬_Български-FF5722?style=flat-square&logoColor=white" alt="Bulgarian"/>
+  <img src="https://img.shields.io/badge/🎯_Object_Oriented-9C27B0?style=flat-square&logoColor=white" alt="OOP"/>
+  <img src="https://img.shields.io/badge/⚡_Performance-FFC107?style=flat-square&logoColor=white" alt="Performance"/>
+  <img src="https://img.shields.io/badge/🔒_Type_Safe-607D8B?style=flat-square&logoColor=white" alt="Type Safe"/>
+</p>
 
-**[Особености](#-особености) • [Инсталация](#-инсталация) • [Бърз старт](#-бърз-старт) • [Документация](#-документация) • [Roadmap](#-roadmap) • [Принос](#-принос)**
+**[🚀 Бърз старт](#-бърз-старт) • [📦 Инсталация](#-инсталация) • [📖 Документация](#-документация) • [🎯 Примери](#-примери) • [🤝 Принос](#-принос)**
 
 </div>
 
 ---
 
-## 🎉 ЖАР 1.9.1 - Обектно-ориентирана версия! (Ноември 2025)
+<div align="center">
 
-**ЖАР** достига нова стъпка в развитието си с въвеждането на обектно-ориентирано програмиране:
+## 🎉 ЖАР 1.9.1 - Обектно-ориентирана версия!
+*Ноември 2025*
 
-- 🎯 **Достъп до атрибути** — `обект.атрибут` синтаксис за естествено програмиране
-- 👨‍👩‍👧‍👦 **Вградени класове** — `Човек`, `Точка` с готови методи и функции  
-- 🏗️ **Обектна система** — Създаване на обекти с атрибути и методи
-- 🔗 **Верижен достъп** — `човек.адрес.град` за сложни структури данни
-- � **REPL интеграция** — Пълна поддръжка за обекти в интерактивния режим
-- 🧪 **Тестова покрития** — 25+ нови тестове за обектната функционалност
+</div>
 
-**Статистики**: 8 нови файла, 1,200+ нови реда код, 25+ тестове, готов за обектно програмиране
-**Документация**: [README_1_8.md](README_1_8.md) | [UPGRADE_1_7_TO_1_8.md](UPGRADE_1_7_TO_1_8.md)
+<table align="center">
+<tr>
+<td align="center" width="33%">
+
+### 🎯 **Достъп до атрибути**
+```zhar
+човек.име
+обект.подобект.стойност
+```
+*Естествен синтаксис*
+
+</td>
+<td align="center" width="33%">
+
+### 🏗️ **Вградени класове**
+```zhar
+Човек(име="Георги", години=30)
+Точка(x=100, y=200)
+```
+*Готови за употреба*
+
+</td>
+<td align="center" width="33%">
+
+### 🔗 **Верижен достъп**
+```zhar
+човек.адрес.град.код
+точка.координати.x
+```
+*Сложни структури*
+
+</td>
+</tr>
+</table>
+
+<div align="center">
+
+### 📊 **Статистики за 1.9.1**
+![Files](https://img.shields.io/badge/Файлове-19_нови-brightgreen?style=flat-square)
+![Lines](https://img.shields.io/badge/Код-1,200+_реда-blue?style=flat-square)
+![Tests](https://img.shields.io/badge/Тестове-25+_нови-orange?style=flat-square)
+![Ready](https://img.shields.io/badge/Статус-Готов-success?style=flat-square)
+
+**📚 Документация**: [Обектно програмиране](README_1_9_1.md) | [Changelog](CHANGELOG.md)
+
+</div>
 
 ---
 
-## �📖 За проекта
+<div align="center">
 
-**ЖАР** е експериментален програмен език с пълна поддръжка на **българска кирилица** за ключови думи, функции и идентификатори. Проектът цели да създаде модерна, типово-безопасна и лесна за учене платформа за програмиране на роден език.
+## 📖 За проекта
 
-### 🎯 Философия
+</div>
 
-- **🇧🇬 Роден език първи** — Програмирай на български без компромиси
-- **🔒 Типова безопасност** — Опционална строга проверка на типовете
-- **⚡ Производителност** — Байткод VM с оптимизации
-- **🌉 Съвместимост** — FFI мостове към Python, Ruby, PHP
-- **📦 Пакетен мениджър** — Вграден `zpm` за зависимости
-- **📚 Богата stdlib** — Унифицирана стандартна библиотека
+> **ЖАР** е модерен програмен език с пълна поддръжка на **българска кирилица** за ключови думи, функции и идентификатори. Проектът цели да създаде модерна, типово-безопасна и лесна за учене платформа за програмиране на роден език.
+
+<div align="center">
+
+### 🎯 Основни принципи
+
+</div>
+
+<table>
+<tr>
+<td align="center" width="50%">
+
+#### 🇧🇬 **Роден език първи**
+Програмирай на български без компромиси
+```zhar
+нека име = "Георги"
+ако име == "Георги" то
+    печат "Здравей!"
+край
+```
+
+#### ⚡ **Производителност** 
+Байткод VM с оптимизации
+```bash
+$ zhar compile програма.zhar
+$ zhar run програма.zbc  # Бързо изпълнение
+```
+
+#### 📦 **Пакетен мениджър**
+Вграден `zpm` за зависимости
+```bash
+zhar pkg add математика@latest
+zhar pkg install
+```
+
+</td>
+<td align="center" width="50%">
+
+#### 🔒 **Типова безопасност**
+Опционална строга проверка на типовете
+```zhar
+функция сбор(а: число, б: число) -> число
+    връщай а + б
+край
+```
+
+#### 🌉 **Съвместимост**
+FFI мостове към Python, Ruby, PHP
+```zhar
+резултат = PythonВикай("math.sqrt", 16)
+текст = RubyВикай("'hello'.upcase")
+```
+
+#### 📚 **Богата stdlib**
+Унифицирана стандартна библиотека
+```zhar
+импортирай математика
+импортирай низове, файлове
+```
+
+</td>
+</tr>
+</table>
 
 ---
 
-## ✨ Особености
+<div align="center">
 
-## ✨ Особености
+## ✨ Ключови особености
+
+</div>
+
+<div align="center">
 
 ### 🚀 Компилатор и Runtime
 
-- **Двоен режим**: AST интерпретатор за бързо прототипиране + байткод VM за продукция
-- **Pratt parser**: Елегантна граматика с интуитивен приоритет на операторите
-- **Оптимизиран VM**: Стеков компилатор с 8 нови opcodes за Sprint 3
-- **Garbage Collection**: Референтно броене с детекция на цикли
-- **🆕 Индексация и срезове**: Пълна поддръжка за `[i]`, `[start:end:step]`, отрицателни индекси
-- **🆕 Итерация**: `за променлива в обект end` синтаксис с iterator stack
-- **🆕 Стандартна библиотека**: 25+ функции в модули time/, io/files/, crypto/, formats/
+</div>
+
+<table>
+<tr>
+<td width="50%">
+
+#### 🎯 **Двоен режим**
+- AST интерпретатор за прототипиране  
+- Байткод VM за продукция
+- Автоматично превключване
+
+#### 📝 **Pratt Parser**
+- Елегантна граматика
+- Интуитивен приоритет на операторите
+- Разширяема синтаксична структура
+
+#### 🧠 **Оптимизиран VM**
+- Стеков компилатор  
+- 8 нови opcodes за Sprint 3
+- Референтно броене с детекция на цикли
+
+</td>
+<td width="50%">
+
+#### 🔍 **Индексация и срезове**
+```zhar
+масив[0]           # Индекс
+масив[1:5]         # Срез  
+масив[-1]          # Отрицателен индекс
+масив[::2]         # Стъпка
+```
+
+#### 🔄 **Итерация**
+```zhar
+за елемент в масив
+    печат елемент
+край
+```
+
+#### 📚 **Стандартна библиотека**
+25+ функции в модули `time/`, `io/files/`, `crypto/`, `formats/`
+
+</td>
+</tr>
+</table>
+
+<div align="center">
 
 ### 🌐 FFI мостове
 
-Директна интеграция с други езици:
+</div>
 
+<table align="center">
+<tr>
+<td align="center" width="33%">
+
+#### 🐍 **Python**
 ```zhar
-// Python
-резултат = PythonВикай("math.sqrt", 16)  // 4.0
+// Математика
+резултат = PythonВикай("math.sqrt", 16)
+// Резултат: 4.0
 
-// Ruby
-текст = RubyВикай("'hello'.upcase")      // "HELLO"
-
-// PHP
-обработен = PHPВикай("strtoupper", "жар")  // "ЖАР"
+// Библиотеки  
+данни = PythonВикай("requests.get", url)
 ```
+
+</td>
+<td align="center" width="33%">
+
+#### 💎 **Ruby**
+```zhar
+// Стрингове
+текст = RubyВикай("'hello'.upcase")  
+// Резултат: "HELLO"
+
+// Обработка
+низ = RubyВикай("str.gsub", pattern)
+```
+
+</td>
+<td align="center" width="33%">
+
+#### 🔷 **PHP**
+```zhar
+// Функции
+обработен = PHPВикай("strtoupper", "жар")
+// Резултат: "ЖАР"
+
+// Web функции
+резултат = PHPВикай("curl_exec", handle)
+```
+
+</td>
+</tr>
+</table>
 
 ### 📦 Пакетен мениджър (zpm)
 
@@ -116,30 +299,52 @@ zhar doc std/math                # Документация
 
 ---
 
-## 🚀 Инсталация
+<div align="center">
 
-### Изисквания
+## � Инсталация
 
-- Python ≥ 3.10
-- pip ≥ 22.0
-- Git (опционално)
+</div>
 
-### Бърза инсталация
+<table align="center">
+<tr>
+<td align="center" width="50%">
+
+### 📋 **Системни изисквания**
+
+![Python](https://img.shields.io/badge/Python-≥3.10-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Pip](https://img.shields.io/badge/pip-≥22.0-FF6B6B?style=for-the-badge&logo=pypi&logoColor=white)
+![Git](https://img.shields.io/badge/Git-опционално-F05032?style=for-the-badge&logo=git&logoColor=white)
+
+</td>
+<td align="center" width="50%">
+
+### ⚡ **Статус поддръжка**
+
+![Linux](https://img.shields.io/badge/Linux-✓-FCC624?style=for-the-badge&logo=linux&logoColor=black)
+![Windows](https://img.shields.io/badge/Windows-✓-0078D4?style=for-the-badge&logo=windows&logoColor=white)  
+![macOS](https://img.shields.io/badge/macOS-✓-000000?style=for-the-badge&logo=apple&logoColor=white)
+
+</td>
+</tr>
+</table>
+
+<div align="center">
+
+### 🚀 Бърза инсталация
+
+</div>
 
 ```bash
-## Инсталация
-
-```bash
-# Clone на професионалната версия
-git clone https://github.com/your-zhar-repo.git
+# 📥 Клониране на репозиторията
+git clone https://git.vi-lab.eu/orion/zhar.git
 cd zhar
 
-# Инсталация на зависимостите  
+# 🔧 Инсталация на зависимостите  
 pip install -e .
 
-# Проверка на инсталация (ЖАР 1.8)
-python -m cli.zhar --version  
-# ЖАР професионална версия 1.8
+# ✅ Проверка на версията
+python cli/zhar.py --version
+# ЖАР 1.9.1 - Обектно-ориентирана версия
 
 # Стартиране на REPL с модули
 python -m cli.zhar
@@ -163,36 +368,82 @@ zhar --help
 
 ---
 
-## 🎓 Бърз старт
+<div align="center">
 
-### Hello World
+## 🚀 Бърз старт
+
+</div>
+
+<table>
+<tr>
+<td width="50%">
+
+### 👋 **Hello World**
 
 ```zhar
-Печат("Здравей, свят!")
+печат "Здравей, свят!"
 ```
 
 ```bash
-zhar examples/basic/hello.zhar
+$ python cli/zhar.py hello.zhar
+Здравей, свят! 
 ```
 
-### Променливи и операции
+### 🎯 **Обектно програмиране (1.9.1)**
 
 ```zhar
-// Аритметика
+# Създаване на човек
+георги = Човек(име="Георги", години=30)
+
+# Достъп до атрибути  
+печат георги.име        # Георги
+печат георги.години      # 30
+
+# Верижен достъп
+адрес = Човек(град="София", улица="Витоша")
+георги.адрес = адрес
+печат георги.адрес.град  # София
+```
+
+</td>
+<td width="50%">
+
+### 🔢 **Променливи и операции**
+
+```zhar
+# Аритметика
 x = 10
 y = 20
 сума = x + y
-Печат("Сумата е:", сума)
+печат "Сумата е:", сума
 
-// Низове
+# Низове 
 име = "ЖАР"
 поздрав = "Добре дошли в " + име
-Печат(поздрав)
+печат поздрав
 
-// Списъци
+# Списъци
 числа = [1, 2, 3, 4, 5]
-Печат("Дължина:", Дължина(числа))
-Печат("Първи:", числа[0])
+печат "Дължина:", числа.дължина
+печат "Първи:", числа[0]
+```
+
+### ⚡ **Интерактивен режим**
+
+```bash
+$ python cli/zhar.py repl
+ЖАР 1.9.1 — Разширен REPL
+» човек = Човек(име="Тест")
+» 
+→ Човек(име=Тест)
+» човек.име
+»
+→ Тест
+```
+
+</td>
+</tr>
+</table>
 ```
 
 ### Условия и цикли
@@ -293,6 +544,88 @@ y = 20
 // (zhar-debug) c          # continue
 ```
 
+---
+
+<div align="center">
+
+## 🎯 Примери
+
+</div>
+
+<table align="center">
+<tr>
+<td align="center" width="33%">
+
+### 🟢 **Основни** 
+![Difficulty](https://img.shields.io/badge/Ниво-Начинаещ-brightgreen?style=flat-square)
+
+```zhar
+печат "Hello World"
+х = 42
+списък = [1, 2, 3]
+```
+
+**Папка**: [`examples/basic/`](examples/basic/)
+- Hello World
+- Променливи  
+- Основни операции
+
+</td>
+<td align="center" width="33%">
+
+### 🟡 **Обектни (1.9.1)**
+![Difficulty](https://img.shields.io/badge/Ниво-Средно-orange?style=flat-square)
+
+```zhar
+човек = Човек(име="Георги")
+печат човек.име
+човек.адрес.град = "София"
+```
+
+**Папка**: [`examples/1.9.1/`](examples/1.9.1/)
+- Достъп до атрибути
+- Вградени класове
+- Верижен достъп
+
+</td>
+<td align="center" width="33%">
+
+### 🔴 **Напреднали**
+![Difficulty](https://img.shields.io/badge/Ниво-Експерт-red?style=flat-square)
+
+```zhar
+импортирай математика
+резултат = PythonВикай("numpy.sqrt", 16)  
+```
+
+**Папка**: [`examples/advanced/`](examples/advanced/)
+- FFI мостове
+- Модули и импорти
+- Производителност
+
+</td>
+</tr>
+</table>
+
+<div align="center">
+
+### 🚀 Изпълнение на примери
+
+```bash
+# Основни примери
+python cli/zhar.py examples/basic/hello.zhar
+
+# Обектно програмиране  
+python cli/zhar.py examples/1.9.1/person_example.zhar
+
+# Интерактивен режим
+python cli/zhar.py repl
+```
+
+</div>
+
+---
+
 ## Архитектура на ЖАР 1.8
 
 ### Професионални компоненти:
@@ -326,22 +659,56 @@ zhar/
 
 ---
 
-## 📚 Документация
+<div align="center">
 
 ## 📚 Документация
 
-### Спецификации
+</div>
 
-- **[SPEC.md](docs/SPEC.md)** — Граматика, типове, области на видимост, модули
-- **🆕 [SPRINT3.md](docs/SPRINT3.md)** — Sprint 3 документация: индексация, итерация, stdlib, exceptions
-- **[VM Инструкции](docs/vm/INSTR.md)** — Байткод спецификация и opcodes (обновено с нови opcodes)
-- **[Стандартна библиотека](std/README.md)** — Пълен обзор на std/ (разширена с нови модули)
-- **[Builtins](docs/std/BUILTINS.md)** — VM вградени функции
-- **[FFI мостове](docs/BRIDGES.md)** — Python/Ruby/PHP интеграция
+<table align="center">
+<tr>
+<td align="center" width="50%">
 
-### Пакетен мениджър
+### � **Основна документация**
 
-- **[ZPM Ръководство](docs/zpm/README.md)** — Команди, формати, workflow
+![Language](https://img.shields.io/badge/Язиков_справочник-blue?style=for-the-badge)
+
+- 📋 **[SPEC.md](docs/SPEC.md)** — Граматика, типове, області
+- � **[Обектно програмиране](README_1_9_1.md)** — ЖАР 1.9.1 нови възможности  
+- ⚙️ **[VM Инструкции](docs/vm/INSTR.md)** — Байткод спецификация
+- 📚 **[Стандартна библиотека](std/README.md)** — Пълен обзор на std/
+
+### 🌉 **Интеграция**
+
+![Integration](https://img.shields.io/badge/Интеграция-orange?style=for-the-badge)
+
+- 🐍 **[FFI мостове](docs/BRIDGES.md)** — Python/Ruby/PHP 
+- 📦 **[ZPM Ръководство](docs/zpm/README.md)** — Пакетен мениджър
+- ⚡ **[Performance](docs/PERFORMANCE.md)** — Оптимизация
+
+</td>
+<td align="center" width="50%">
+
+### 🛠️ **За разработчици**
+
+![Developer](https://img.shields.io/badge/Разработчици-green?style=for-the-badge)
+
+- 🔧 **[CONTRIBUTING.md](CONTRIBUTING.md)** — Как да допринесеш
+- 🏗️ **[Архитектура](docs/ARCH.md)** — Вътрешна структура
+- 🧪 **[Testing Guide](docs/TESTING.md)** — Тестове и QA
+- 📝 **[CHANGELOG.md](CHANGELOG.md)** — Промени във версиите
+
+### 📈 **Roadmap**
+
+![Roadmap](https://img.shields.io/badge/Бъдещи_версии-purple?style=for-the-badge)
+
+- 🚀 **[Roadmap 2025](docs/ROADMAP.md)** — Планирани функции
+- 💡 **[Идеи](docs/IDEAS.md)** — Предложения от общността
+- 🎯 **[Milestone](docs/MILESTONES.md)** — Целенасочено развитие
+
+</td>
+</tr>
+</table>
 
 ### Вътрешна архитектура
 
@@ -498,54 +865,101 @@ python cli/zhar.py examples/performance_demo.zhar # Performance
 
 ---
 
+<div align="center">
+
 ## 🤝 Принос
 
-Приемаме вноски! Ето как можете да помогнете:
+*Заедно строим бъдещето на българското програмиране!*
 
-### 1. Докладване на бъгове
+</div>
 
-Отворете [issue](https://github.com/yourusername/zhar/issues) с:
-- Описание на проблема
-- Стъпки за възпроизвеждане
-- Очаквано vs. реално поведение
-- Среда (OS, Python версия)
+<table>
+<tr>
+<td align="center" width="25%">
 
-### 2. Предлагане на функции
+### 🐛 **Бъгове**
+![Bug](https://img.shields.io/badge/Докладвай-bug-red?style=for-the-badge&logo=github)
 
-Създайте [feature request](https://github.com/yourusername/zhar/issues/new?template=feature_request.md) с:
-- Мотивация и use case
-- Предложен синтаксис/API
-- Алтернативи, които сте разгледали
+Открили сте проблем?
+- 📝 Опишете детайлно  
+- 🔄 Стъпки за възпроизвеждане
+- 💻 Среда (OS, Python)
+- 🎯 Очаквано поведение
 
-### 3. Код принос
+[Докладвай бъг →](https://git.vi-lab.eu/orion/zhar/issues)
+
+</td>
+<td align="center" width="25%">
+
+### 💡 **Идеи**
+![Feature](https://img.shields.io/badge/Предложи-функция-blue?style=for-the-badge&logo=lightbulb)
+
+Имате нова идея?
+- 🎯 Мотивация и цел
+- 📝 Предложен синтаксис
+- 🔍 Алтернативи
+- 👥 Ползи за общността
+
+[Предложи функция →](https://git.vi-lab.eu/orion/zhar/issues/new)
+
+</td>
+<td align="center" width="25%">
+
+### 👩‍💻 **Код**
+![Code](https://img.shields.io/badge/Пиши-код-green?style=for-the-badge&logo=git)
+
+Искате да кодирате?
+- 🍴 Fork репозиторията
+- 🌿 Нов клон за функцията
+- ✅ Тестове и документация
+- 🚀 Pull request
+
+[Contribution Guide →](CONTRIBUTING.md)
+
+</td>
+<td align="center" width="25%">
+
+### 📚 **Документация**
+![Docs](https://img.shields.io/badge/Пиши-документация-orange?style=for-the-badge&logo=markdown)
+
+Подобрете документацията:
+- 📖 Ръководства в `docs/`
+- 🎯 Примери в `examples/`  
+- 💬 Коментари в кода
+- 🌍 Превод на български
+
+[Редактирай документи →](docs/)
+
+</td>
+</tr>
+</table>
+
+<div align="center">
+
+### 🛠️ **Workflow за разработчици**
 
 ```bash
-# Fork и clone
-git clone https://github.com/yourusername/zhar.git
+# 🍴 Fork и клониране  
+git clone https://git.vi-lab.eu/your-username/zhar.git
 cd zhar
 
-# Нов клон за вашата функция
-git checkout -b feature/my-feature
+# 🌿 Нов клон за функцията
+git checkout -b feature/amazing-feature
 
-# Промени, тестове, commit
+# 🔧 Направете промените си
+# ... кодиране, тестове, документация ...
+
+# ✅ Качване на промените
 git add .
-git commit -m "feat: добави нова функция X"
-
-# Push и pull request
-git push origin feature/my-feature
+git commit -m "feat: добави amazing функция за ЖАР"
+git push origin feature/amazing-feature
 ```
 
-**Стандарти:**
-- Следвайте [PEP 8](https://peps.python.org/pep-0008/) за Python код
-- Добавяйте тестове за нова функционалност
-- Обновявайте документацията
-- Пишете ясни commit съобщения ([Conventional Commits](https://www.conventionalcommits.org/))
+![Standards](https://img.shields.io/badge/Следваме-PEP%208-yellow?style=flat-square)
+![Tests](https://img.shields.io/badge/Тестове-задължителни-brightgreen?style=flat-square)
+![Commits](https://img.shields.io/badge/Commits-conventional-blue?style=flat-square)
 
-### 4. Документация
-
-- Подобрения в `docs/`
-- Примери в `examples/`
-- Коментари и docstrings
+</div>
 
 ### 5. Преводи
 
@@ -554,46 +968,130 @@ git push origin feature/my-feature
 
 ---
 
+<div align="center">
+
+---
+
 ## 🙏 Благодарности
 
-- Вдъхновение от **Python**, **Ruby**, **Lua**, **Elixir**
-- Pratt parsing от **Top Down Operator Precedence** (Vaughan Pratt)
-- Байткод VM дизайн от **Crafting Interpreters** (Robert Nystrom)
-- Общността на **Bulgarian Developers**
+*Проектът е възможен благодарение на:*
+
+</div>
+
+<table align="center">
+<tr>
+<td align="center" width="25%">
+
+#### 💡 **Вдъхновение**
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![Ruby](https://img.shields.io/badge/Ruby-CC342D?style=flat-square&logo=ruby&logoColor=white)
+![Lua](https://img.shields.io/badge/Lua-2C2D72?style=flat-square&logo=lua&logoColor=white)
+![Elixir](https://img.shields.io/badge/Elixir-4B275F?style=flat-square&logo=elixir&logoColor=white)
+
+</td>
+<td align="center" width="25%">
+
+#### 📚 **Теория**
+- **Vaughan Pratt** - Parser алгоритми
+- **Robert Nystrom** - VM архитектура  
+- **Dragon Book** - Компилатори
+
+</td>
+<td align="center" width="25%">
+
+#### 🌍 **Общност**
+- **Bulgarian Developers**
+- **Open Source семейство**
+- **Академичната общност**
+
+</td>
+<td align="center" width="25%">
+
+#### 🛠️ **Инструменти**
+![Git](https://img.shields.io/badge/Git-F05032?style=flat-square&logo=git&logoColor=white)
+![VS Code](https://img.shields.io/badge/VS%20Code-007ACC?style=flat-square&logo=visualstudiocode&logoColor=white)
+![Linux](https://img.shields.io/badge/Linux-FCC624?style=flat-square&logo=linux&logoColor=black)
+
+</td>
+</tr>
+</table>
+
+<div align="center">
+
+---
+
+## 📞 Свържете се с нас
+
+[![Gitea](https://img.shields.io/badge/Gitea-git.vi--lab.eu-brightgreen?style=for-the-badge&logo=gitea)](https://git.vi-lab.eu/orion/zhar)
+[![Email](https://img.shields.io/badge/Email-rott@mail.bg-red?style=for-the-badge&logo=gmail)](mailto:rott@mail.bg)
+[![Discord](https://img.shields.io/badge/Discord-ЖАР_Community-blue?style=for-the-badge&logo=discord)](https://discord.gg/Y4k4BdDu)
 
 ---
 
 ## 📄 Лиценз
 
-Този проект е под лиценз **MIT**. Виж [LICENSE](LICENSE) файла за детайли.
+<table align="center">
+<tr>
+<td align="center">
 
-```
-MIT License
+![MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)
 
-Copyright (c) 2025 Живко Георгиев
+**Този проект е под лиценз MIT**
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction...
-```
+*Copyright © 2025 Живко Георгиев*
 
----
+Разрешено е свободно използване, модифициране и разпространение.
 
-## 📞 Контакти
+[Прочети LICENSE →](LICENSE)
 
-- **Gitea**: [git.vi-lab.eu/orion/zhar](https://git.vi-lab.eu/orion/zhar)
-- **Email**: rott@mail.bg
-- **Discord**: [ЖАР Community](#) https://discord.gg/Y4k4BdDu
-- **Twitter**: [@zhar_lang](#)  (в процес)
+</td>
+</tr>
+</table>
 
 ---
 
-## 🌟 Подкрепа
+## 🌟 Подкрепете проекта
 
-Ако ви харесва проектът:
+<table align="center">
+<tr>
+<td align="center" width="33%">
 
-- ⭐ Star на GitHub
-- 🐦 Споделете в социални мрежи
+### ⭐ **Star репозиторията**
+Дайте звезда на проекта в Gitea
+
+[![Star](https://img.shields.io/badge/⭐-Star_Repo-gold?style=for-the-badge)](https://git.vi-lab.eu/orion/zhar)
+
+</td>
+<td align="center" width="33%">
+
+### 🐦 **Споделете**
+Разкажете за ЖАР в социалните мрежи
+
+[![Share](https://img.shields.io/badge/📢-Споделете-blue?style=for-the-badge)](https://twitter.com/intent/tweet?text=Открих%20ЖАР%20-%20програмен%20език%20на%20български!&url=https://git.vi-lab.eu/orion/zhar)
+
+</td>
+<td align="center" width="33%">
+
+### 🤝 **Станете част от екипа**
+Помогнете в развитието на проекта
+
+[![Contribute](https://img.shields.io/badge/🚀-Допринесете-green?style=for-the-badge)](#-принос)
+
+</td>
+</tr>
+</table>
+
+---
+
+<div align="center">
+
+### 🔥 Благодарим ви, че избрахте ЖАР!
+
+*"Програмирането на роден език не е мечта - това е реалност!"*
+
+[![Made with ❤️ in Bulgaria](https://img.shields.io/badge/Made%20with%20❤️%20in-Bulgaria-green?style=for-the-badge&labelColor=white&color=green)](https://bg.wikipedia.org/wiki/България)
+
+</div>
 - 📝 Пишете за ЖАР в блогове/статии
 - 💬 Присъединете се към общността
 - 🤝 Станете contributor

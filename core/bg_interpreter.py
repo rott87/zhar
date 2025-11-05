@@ -235,6 +235,8 @@ class Interpreter:
         # Добавяме вградените класове като променливи
         for class_name, cls in BUILTIN_CLASSES.items():
             self.variables[class_name] = cls
+        # Добавяме вградени функции
+        self.variables['печат'] = print
 
     def visit(self, node):
         method_name = f'visit_{type(node).__name__.lower()}'
@@ -251,7 +253,12 @@ class Interpreter:
         return node.value
 
     def visit_name(self, node):
-        return self.variables.get(node.id)
+        # Проверяваме и двата типа Name структури
+        name = getattr(node, 'id', None) or getattr(node, 'value', None)
+        if name in self.variables:
+            return self.variables[name]
+        else:
+            raise NameError(f"Неизвестно име: {name} @ {node.line}:{node.col}")
 
     def visit_attributeaccess(self, node):
         # Получаваме обекта
@@ -293,8 +300,27 @@ class Interpreter:
         elif node.op == '>=':
             return left >= right
 
+    def visit_assign(self, node):
+        self.variables[node.name] = self.visit(node.value)
+    
     def visit_assignment(self, node: Assignment):
         self.variables[node.name] = self.visit(node.value)
+
+    def visit_call(self, node):
+        func_name = node.func
+        args = [self.visit(arg) for arg in node.args]
+        
+        if func_name == 'печат':
+            print(*args)
+        elif func_name in self.variables:
+            # Функция/клас от променливите
+            func = self.variables[func_name]
+            if callable(func):
+                return func(*args)
+            else:
+                raise TypeError(f"'{func_name}' не е функция")
+        else:
+            raise NameError(f"Неизвестна функция: {func_name}")
 
     def visit_print(self, node: Print):
         values = [self.visit(arg) for arg in node.args]
@@ -355,7 +381,9 @@ class Interpreter:
 
     def visit_program(self, node):
         result = None
-        for stmt in node.body:
+        # Проверяваме и двата типа Program структури
+        statements = getattr(node, 'statements', None) or getattr(node, 'body', [])
+        for stmt in statements:
             result = self.visit(stmt)
         return result
 

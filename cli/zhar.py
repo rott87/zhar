@@ -60,7 +60,7 @@ def run_source(src, engine='vm', verbose=False, strict_types=False):
             if verbose:
                 print_info("Използване на AST интерпретатор...")
             result = __zhar_inline_eval(prog)
-        elif engine == 'bg_interpreter':
+        elif engine == 'bg':
             if verbose:
                 print_info("Използване на БГ интерпретатор...")
             from core.bg_interpreter import Interpreter

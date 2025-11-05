@@ -75,9 +75,9 @@ class ZharClass:
         all_attrs = {**self.class_attributes, **kwargs}
         return self.constructor(**all_attrs)
     
-    def __call__(self, **kwargs) -> ZharObject:
+    def __call__(self, *args, **kwargs) -> ZharObject:
         """Позволява класът да бъде извикан като функция"""
-        return self.create_instance(**kwargs)
+        return self.constructor(*args, **kwargs)
 
 
 # Вградени класове
@@ -85,7 +85,26 @@ def create_builtin_classes():
     """Създава вградените класове в ЖАР"""
     
     # Клас Човек
+    def person_constructor(cls, *args, **kwargs):
+        """Конструктор за Човек с поддръжка на позиционални аргументи"""
+        if len(args) >= 2:
+            kwargs.setdefault('име', args[0])
+            kwargs.setdefault('години', args[1])
+        elif len(args) == 1:
+            kwargs.setdefault('име', args[0])
+        obj = ZharObject("Човек", **kwargs)
+        # Добавяме класовите методи към обекта
+        for method_name, method in cls.class_methods.items():
+            obj.add_method(method_name, cls._bind_method(method, obj))
+        return obj
+    
     person_class = ZharClass("Човек")
+    
+    # Заменяме конструктора със специален wrapper
+    def wrapped_person_constructor(*args, **kwargs):
+        return person_constructor(person_class, *args, **kwargs)
+    
+    person_class.constructor = wrapped_person_constructor
     
     def представи_се(self):
         return f"Здравей, казвам се {self.get_attr('име')} и съм на {self.get_attr('години')} години"
@@ -98,7 +117,27 @@ def create_builtin_classes():
     person_class.add_method("стани_по_стар", стани_по_стар)
     
     # Клас Точка 
+    def point_constructor(cls, *args, **kwargs):
+        """Конструктор за Точка с поддръжка на позиционални аргументи"""
+        if len(args) >= 2:
+            kwargs.setdefault('x', args[0])
+            kwargs.setdefault('y', args[1])
+        elif len(args) == 1:
+            kwargs.setdefault('x', args[0])
+            kwargs.setdefault('y', 0)
+        obj = ZharObject("Точка", **kwargs)
+        # Добавяме класовите методи към обекта
+        for method_name, method in cls.class_methods.items():
+            obj.add_method(method_name, cls._bind_method(method, obj))
+        return obj
+    
     point_class = ZharClass("Точка")
+    
+    # Заменяме конструктора със специален wrapper
+    def wrapped_point_constructor(*args, **kwargs):
+        return point_constructor(point_class, *args, **kwargs)
+    
+    point_class.constructor = wrapped_point_constructor
     
     def разстояние_до(self, друга):
         dx = self.get_attr('x') - друга.get_attr('x')
