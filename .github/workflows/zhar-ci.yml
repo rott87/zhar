@@ -107,7 +107,7 @@ jobs:
         name: dist-packages
         path: dist/
         
-    - name: � Check for PyPI token
+    - name: 🔍 Check for PyPI token
       id: check-token
       env:
         PYPI_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
@@ -120,7 +120,7 @@ jobs:
           echo "✅ PYPI_API_TOKEN е наличен"
         fi
         
-    - name: �🚀 Publish to PyPI
+    - name: 🚀 Publish to PyPI
       if: steps.check-token.outputs.has_token == 'true'
       uses: pypa/gh-action-pypi-publish@release/v1
       with:
