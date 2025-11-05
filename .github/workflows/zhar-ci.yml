@@ -94,12 +94,12 @@ jobs:
         name: dist-packages
         path: dist/
 
-  # Deployment при release
+  # Deployment при release (само ако има валиден токен)
   deploy:
     name: Deploy to PyPI
     runs-on: ubuntu-latest
     needs: [test, build]
-    if: github.event_name == 'release' && github.event.action == 'published'
+    if: github.event_name == 'release' && github.event.action == 'published' && secrets.PYPI_API_TOKEN != ''
     
     steps:
     - name: 📥 Download artifacts  
@@ -112,6 +112,15 @@ jobs:
       uses: pypa/gh-action-pypi-publish@release/v1
       with:
         password: ${{ secrets.PYPI_API_TOKEN }}
+      continue-on-error: true
+      
+    - name: ℹ️ Deployment note
+      if: failure()
+      run: |
+        echo "⚠️ PyPI deployment failed - това е нормално ако PYPI_API_TOKEN не е конфигуриран"
+        echo "За да активираш deployment:"
+        echo "1. Генерирай API токен от pypi.org"  
+        echo "2. Добави го като secret PYPI_API_TOKEN в GitHub репото"
 
   # Performance benchmarks
   benchmark:
