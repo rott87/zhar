@@ -4,13 +4,13 @@
 ### Модерен програмен език на български
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.9.1-4CAF50?style=for-the-badge&logo=git&logoColor=white" alt="Version"/>
+  <img src="https://img.shields.io/badge/version-1.9.2-4CAF50?style=for-the-badge&logo=git&logoColor=white" alt="Version"/>
   <img src="https://img.shields.io/badge/python-3.10+-2196F3?style=for-the-badge&logo=python&logoColor=white" alt="Python"/>
   <img src="https://img.shields.io/badge/license-MIT-FF9800?style=for-the-badge&logo=opensourceinitiative&logoColor=white" alt="License"/>
   <br>
-  <img src="https://img.shields.io/badge/tests-70+-00E676?style=for-the-badge&logo=pytest&logoColor=white" alt="Tests"/>
+  <img src="https://img.shields.io/badge/tests-100+-00E676?style=for-the-badge&logo=pytest&logoColor=white" alt="Tests"/>
   <img src="https://img.shields.io/badge/coverage-95%25-00C851?style=for-the-badge&logo=codecov&logoColor=white" alt="Coverage"/>
-  <img src="https://img.shields.io/badge/stability-stable-blue?style=for-the-badge&logo=checkmarx&logoColor=white" alt="Stability"/>
+  <img src="https://img.shields.io/badge/CI/CD-automated-blue?style=for-the-badge&logo=githubactions&logoColor=white" alt="CI/CD"/>
 </p>
 
 <p align="center">
@@ -18,6 +18,8 @@
   <img src="https://img.shields.io/badge/🎯_Object_Oriented-9C27B0?style=flat-square&logoColor=white" alt="OOP"/>
   <img src="https://img.shields.io/badge/⚡_Performance-FFC107?style=flat-square&logoColor=white" alt="Performance"/>
   <img src="https://img.shields.io/badge/🔒_Type_Safe-607D8B?style=flat-square&logoColor=white" alt="Type Safe"/>
+  <img src="https://img.shields.io/badge/🤖_Auto_Checks-E91E63?style=flat-square&logoColor=white" alt="Auto Checks"/>
+  <img src="https://img.shields.io/badge/📊_Quality_Gates-673AB7?style=flat-square&logoColor=white" alt="Quality"/>
 </p>
 
 **[🚀 Бърз старт](#-бърз-старт) • [📦 Инсталация](#-инсталация) • [📖 Документация](#-документация) • [🎯 Примери](#-примери) • [🤝 Принос](#-принос)**
@@ -28,7 +30,7 @@
 
 <div align="center">
 
-## 🎉 ЖАР 1.9.1 - Обектно-ориентирана версия!
+## 🎉 ЖАР 1.9.2 - С автоматични проверки и CI/CD!
 *Ноември 2025*
 
 </div>
@@ -151,6 +153,56 @@ FFI мостове към Python, Ruby, PHP
 </td>
 </tr>
 </table>
+
+---
+
+<div align="center">
+
+## 🤖 Автоматични проверки и качество
+
+</div>
+
+ЖАР 1.9.2 включва пълна система за автоматично осигуряване на качеството на кода:
+
+<div align="center">
+
+| 🔧 **Инструмент** | 📋 **Функция** | ⚡ **Статус** |
+|:--:|:--:|:--:|
+| **Pre-commit hooks** | Автоматични проверки при commit | ![Active](https://img.shields.io/badge/Active-success?style=flat) |
+| **GitHub Actions** | CI/CD pipeline с тестове | ![Active](https://img.shields.io/badge/Active-success?style=flat) |
+| **Black** | Автоматично форматиране | ![Enabled](https://img.shields.io/badge/Enabled-blue?style=flat) |
+| **isort** | Организиране на imports | ![Enabled](https://img.shields.io/badge/Enabled-blue?style=flat) |
+| **Flake8** | Code linting и style | ![Enabled](https://img.shields.io/badge/Enabled-blue?style=flat) |
+| **MyPy** | Type checking | ![Optional](https://img.shields.io/badge/Optional-orange?style=flat) |
+| **Pytest** | Unit tests с coverage | ![85%+ Required](https://img.shields.io/badge/85%25%2B%20Required-green?style=flat) |
+| **ЖАР Syntax** | Validation на .zhar файлове | ![Custom](https://img.shields.io/badge/Custom-purple?style=flat) |
+
+</div>
+
+### 🏃‍♂️ Как да активираш автоматичните проверки:
+
+```bash
+# Инсталирай development dependencies  
+pip install -e .[dev]
+
+# Активирай pre-commit hooks
+pre-commit install
+
+# Ръчно стартиране на проверките
+pre-commit run --all-files
+
+# Локално стартиране на тестовете
+pytest tests/ -v --cov=core
+```
+
+### 📊 Quality gates:
+
+- ✅ **Всички тестове** трябва да минават
+- ✅ **Code coverage** минимум 85%  
+- ✅ **Black formatting** без грешки
+- ✅ **Flake8 linting** без нарушения
+- ✅ **ЖАР syntax** всички .zhar файлове валидни
+- ⚠️ **MyPy warnings** (препоръчително)
 
 ---
 

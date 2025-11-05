@@ -73,4 +73,5 @@ zhar.egg-info/PKG-INFO
 zhar.egg-info/SOURCES.txt
 zhar.egg-info/dependency_links.txt
 zhar.egg-info/entry_points.txt
+zhar.egg-info/requires.txt
 zhar.egg-info/top_level.txt

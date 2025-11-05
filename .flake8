@@ -1,0 +1,34 @@
+# ЖАР 1.9.2 - Flake8 configuration
+[flake8]
+max-line-length = 88
+extend-ignore = 
+    # Black compatibility
+    E203,  # whitespace before ':'
+    W503,  # line break before binary operator  
+    # Relaxed for ЖАР project
+    E501,  # line too long (handled by black)
+    F401,  # imported but unused (handled by isort)
+
+exclude = 
+    .git,
+    __pycache__,
+    .pytest_cache,
+    .mypy_cache,
+    venv,
+    env,
+    .venv,
+    .env,
+    dist,
+    build,
+    *.egg-info
+
+per-file-ignores =
+    # Tests can have longer lines and unused imports
+    tests/*:E501,F401,F811
+    # CLI can have some relaxed rules  
+    cli/*:E501
+    # Init files can have unused imports
+    __init__.py:F401
+
+# Docstring requirements
+docstring-convention = google
