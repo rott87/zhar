@@ -27,12 +27,13 @@
 
 ## 📚 **[ОФИЦИАЛНА WIKI ДОКУМЕНТАЦИЯ](docs/wiki/README.md)** 📚
 
-### 🚀 [**ЗАПОЧНИ ТУК → Wiki Home**](docs/wiki/Home.md) 🚀
+### 🎉 [**WIKI ГОТОВО → Home.md**](../../blob/wiki/Home.md) 🎉
+### 🚀 [**ЗАПОЧНИ ТУК → Wiki Branch**](../../tree/wiki) 🚀
 
-**Бързо навигиране:**
-| [🚀 Инсталация](docs/wiki/installation.md) | [📖 Език](docs/wiki/language-reference.md) | [⚡ Performance](docs/wiki/native-backends.md) | [🧠 ML](docs/wiki/machine-learning.md) |
+**Бързо навигиране към wiki:**
+| [🏠 Wiki Home](../../blob/wiki/Home.md) | [📖 Език](../../blob/wiki/language-reference.md) | [⚡ Performance](../../blob/wiki/native-backends.md) | [🧠 ML](../../blob/wiki/machine-learning.md) |
 |:---:|:---:|:---:|:---:|
-| [🏗️ Архитектура](docs/wiki/architecture.md) | [❓ FAQ](docs/wiki/faq.md) | [📝 WIKI](WIKI.md) | [📋 Docs](docs/wiki/) |
+| [🏗️ Архитектура](../../blob/wiki/architecture.md) | [❓ FAQ](../../blob/wiki/faq.md) | [📝 WIKI Info](WIKI-READY.md) | [📋 Wiki Branch](../../tree/wiki) |
 
 </div>
 

@@ -2,7 +2,13 @@
 
 ## 📚 Документация на български програмен език 
 
-**За пълна wiki документация посетете: [📖 docs/wiki/](docs/wiki/)**
+**🌟 НОВА WIKI СИСТЕМА ГОТОВА! 🌟**
+
+### 📖 Достъп до wiki:
+
+1. **[📁 Wiki Branch](../../tree/wiki)** - Dedicated wiki с всички файлове в root
+2. **[� docs/wiki/](docs/wiki/)** - Документация в main branch  
+3. **[🏠 Wiki Home](../../blob/wiki/Home.md)** - Главна wiki страница
 
 ### 🚀 Бързи връзки:
 
