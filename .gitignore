@@ -13,3 +13,12 @@ pyproject.toml.bak
 # Не комитваме vendor кеша
 zharlibs/*
 !zharlibs/.gitkeep
+
+# Логове и временни файлове
+logs/*.log
+archive/*.tmp
+*.bak
+
+# IDE файлове
+.vscode/settings.json
+.idea/

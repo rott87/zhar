@@ -78,7 +78,7 @@
 ![Tests](https://img.shields.io/badge/Тестове-25+_нови-orange?style=flat-square)
 ![Ready](https://img.shields.io/badge/Статус-Готов-success?style=flat-square)
 
-**Документация**: [Обектно програмиране](README_1_9_1.md) | [Changelog](CHANGELOG.md)
+**Документация**: [Обектно програмиране](docs/legacy/README_1_9_1.md) | [Changelog](CHANGELOG.md)
 
 </div>
 
@@ -726,7 +726,7 @@ zhar/
 ![Language](https://img.shields.io/badge/Язиков_справочник-blue?style=for-the-badge)
 
 - **[SPEC.md](docs/SPEC.md)** — Граматика, типове, області
-- � **[Обектно програмиране](README_1_9_1.md)** — ЖАР 1.9.1 нови възможности
+- **[Обектно програмиране](docs/legacy/README_1_9_1.md)** — ЖАР 1.9.1 нови възможности
 - **[VM Инструкции](docs/vm/INSTR.md)** — Байткод спецификация
 - **[Стандартна библиотека](std/README.md)** — Пълен обзор на std/
 
