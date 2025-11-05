@@ -935,7 +935,7 @@ python cli/zhar.py examples/performance_demo.zhar # Performance
 Открили сте проблем?
 - Опишете детайлно
 - Стъпки за възпроизвеждане
-- 💻 Среда (OS, Python)
+- Среда (OS, Python)
 - Очаквано поведение
 
 [Докладвай бъг →](https://git.vi-lab.eu/orion/zhar/issues)
@@ -977,7 +977,7 @@ python cli/zhar.py examples/performance_demo.zhar # Performance
 Подобрете документацията:
 - Ръководства в `docs/`
 - Примери в `examples/`
-- 💬 Коментари в кода
+- Коментари в кода
 - 🌍 Превод на български
 
 [Редактирай документи →](docs/)
