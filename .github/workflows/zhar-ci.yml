@@ -2,11 +2,11 @@ name: "ЖАР 2.0 - CI/CD Pipeline"
 
 on:
   push:
-    branches: [ main, develop ]
+    branches: [main, develop]
   pull_request:
-    branches: [ main ]
+    branches: [main]
   release:
-    types: [ published ]
+    types: [published]
 
 jobs:
   # Тестване на различни Python версии
