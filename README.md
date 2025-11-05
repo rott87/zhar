@@ -17,7 +17,7 @@
 
 ---
 
-## � Sprint 3 Готово! (Ноември 2025)
+##  Sprint 3 Готово! (Ноември 2025)
 
 **ЖАР** навлиза в нова ера с пълна поддръжка за:
 
@@ -511,9 +511,9 @@ in the Software without restriction...
 ## 📞 Контакти
 
 - **Gitea**: [git.vi-lab.eu/orion/zhar](https://git.vi-lab.eu/orion/zhar)
-- **Email**: contact@vi-lab.eu
-- **Discord**: [ЖАР Community](#) (в процес)
-- **Twitter**: [@zhar_lang](#)
+- **Email**: rott@mail.bg
+- **Discord**: [ЖАР Community](#) https://discord.gg/Y4k4BdDu
+- **Twitter**: [@zhar_lang](#)  (в процес)
 
 ---
 
