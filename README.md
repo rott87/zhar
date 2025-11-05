@@ -111,7 +111,7 @@
 край
 ```
 
-#### **Производителност** 
+#### **Производителност**
 Байткод VM с оптимизации
 ```bash
 $ zhar compile програма.zhar
@@ -182,7 +182,7 @@ FFI мостове към Python, Ruby, PHP
 ### Как да активираш автоматичните проверки:
 
 ```bash
-# Инсталирай development dependencies  
+# Инсталирай development dependencies
 pip install -e .[dev]
 
 # Активирай pre-commit hooks
@@ -198,7 +198,7 @@ pytest tests/ -v --cov=core
 ### Quality gates:
 
 - ✅ **Всички тестове** трябва да минават
-- ✅ **Code coverage** минимум 85%  
+- ✅ **Code coverage** минимум 85%
 - ✅ **Black formatting** без грешки
 - ✅ **Flake8 linting** без нарушения
 - ✅ **ЖАР syntax** всички .zhar файлове валидни
@@ -223,7 +223,7 @@ pytest tests/ -v --cov=core
 <td width="50%">
 
 #### **Двоен режим**
-- AST интерпретатор за прототипиране  
+- AST интерпретатор за прототипиране
 - Байткод VM за продукция
 - Автоматично превключване
 
@@ -233,7 +233,7 @@ pytest tests/ -v --cov=core
 - Разширяема синтаксична структура
 
 #### **Оптимизиран VM**
-- Стеков компилатор  
+- Стеков компилатор
 - 8 нови opcodes за Sprint 3
 - Референтно броене с детекция на цикли
 
@@ -243,7 +243,7 @@ pytest tests/ -v --cov=core
 #### **Индексация и срезове**
 ```zhar
 масив[0]           # Индекс
-масив[1:5]         # Срез  
+масив[1:5]         # Срез
 масив[-1]          # Отрицателен индекс
 масив[::2]         # Стъпка
 ```
@@ -278,7 +278,7 @@ pytest tests/ -v --cov=core
 резултат = PythonВикай("math.sqrt", 16)
 // Резултат: 4.0
 
-// Библиотеки  
+// Библиотеки
 данни = PythonВикай("requests.get", url)
 ```
 
@@ -288,7 +288,7 @@ pytest tests/ -v --cov=core
 #### **Ruby**
 ```zhar
 // Стрингове
-текст = RubyВикай("'hello'.upcase")  
+текст = RubyВикай("'hello'.upcase")
 // Резултат: "HELLO"
 
 // Обработка
@@ -373,7 +373,7 @@ zhar doc std/math                # Документация
 ### **Статус поддръжка**
 
 ![Linux](https://img.shields.io/badge/Linux-✓-FCC624?style=for-the-badge&logo=linux&logoColor=black)
-![Windows](https://img.shields.io/badge/Windows-✓-0078D4?style=for-the-badge&logo=windows&logoColor=white)  
+![Windows](https://img.shields.io/badge/Windows-✓-0078D4?style=for-the-badge&logo=windows&logoColor=white)
 ![macOS](https://img.shields.io/badge/macOS-✓-000000?style=for-the-badge&logo=apple&logoColor=white)
 
 </td>
@@ -391,7 +391,7 @@ zhar doc std/math                # Документация
 git clone https://git.vi-lab.eu/orion/zhar.git
 cd zhar
 
-# 🔧 Инсталация на зависимостите  
+# 🔧 Инсталация на зависимостите
 pip install -e .
 
 # ✅ Проверка на версията
@@ -438,7 +438,7 @@ zhar --help
 
 ```bash
 $ python cli/zhar.py hello.zhar
-Здравей, свят! 
+Здравей, свят!
 ```
 
 ### **Обектно програмиране (1.9.1)**
@@ -447,7 +447,7 @@ $ python cli/zhar.py hello.zhar
 # Създаване на човек
 георги = Човек(име="Георги", години=30)
 
-# Достъп до атрибути  
+# Достъп до атрибути
 печат георги.име        # Георги
 печат георги.години      # 30
 
@@ -469,7 +469,7 @@ y = 20
 сума = x + y
 печат "Сумата е:", сума
 
-# Низове 
+# Низове
 име = "ЖАР"
 поздрав = "Добре дошли в " + име
 печат поздрав
@@ -486,7 +486,7 @@ y = 20
 $ python cli/zhar.py repl
 ЖАР 1.9.1 — Разширен REPL
 » човек = Човек(име="Тест")
-» 
+»
 → Човек(име=Тест)
 » човек.име
 »
@@ -533,7 +533,7 @@ $ python cli/zhar.py repl
 ```zhar
 // 🆕 Модулна система
 нека мат = импортирай("математика")
-нека стр = импортирай("структури") 
+нека стр = импортирай("структури")
 нека тест = импортирай("тестове")
 
 // Математически модул
@@ -591,7 +591,7 @@ $ python cli/zhar.py repl
 // 🆕 Debug режим (CLI)
 // zhar debug -b program.zhar:15 program.zhar
 // (zhar-debug) l          # показва код
-// (zhar-debug) p variable # принтира променлива  
+// (zhar-debug) p variable # принтира променлива
 // (zhar-debug) n          # next line
 // (zhar-debug) c          # continue
 ```
@@ -608,7 +608,7 @@ $ python cli/zhar.py repl
 <tr>
 <td align="center" width="33%">
 
-### 🟢 **Основни** 
+### 🟢 **Основни**
 ![Difficulty](https://img.shields.io/badge/Ниво-Начинаещ-brightgreen?style=flat-square)
 
 ```zhar
@@ -619,7 +619,7 @@ $ python cli/zhar.py repl
 
 **Папка**: [`examples/basic/`](examples/basic/)
 - Hello World
-- Променливи  
+- Променливи
 - Основни операции
 
 </td>
@@ -647,7 +647,7 @@ $ python cli/zhar.py repl
 
 ```zhar
 импортирай математика
-резултат = PythonВикай("numpy.sqrt", 16)  
+резултат = PythonВикай("numpy.sqrt", 16)
 ```
 
 **Папка**: [`examples/advanced/`](examples/advanced/)
@@ -667,7 +667,7 @@ $ python cli/zhar.py repl
 # Основни примери
 python cli/zhar.py examples/basic/hello.zhar
 
-# Обектно програмиране  
+# Обектно програмиране
 python cli/zhar.py examples/1.9.1/person_example.zhar
 
 # Интерактивен режим
@@ -682,10 +682,10 @@ python cli/zhar.py repl
 
 ### Професионални компоненти:
 
-- **Лексер & Parser** - Анализ с подробни диагностики  
+- **Лексер & Parser** - Анализ с подробни диагностики
 - **Compiler & VM** - Оптимизирана компилация и изпълнение
 - **Error System** - Професионална система за грешки (ZharException)
-- **Module System** - Модулна архитектура с `импортирай()` функция  
+- **Module System** - Модулна архитектура с `импортирай()` функция
 - **Debugger** - Интерактивен дебъгер със breakpoint-и
 - **Profiler** - Анализ на производителността в реално време
 - **Bridge System** - Интеграция с Python/Ruby/PHP
@@ -696,7 +696,7 @@ python cli/zhar.py repl
 zhar/
 ├── core/                 # Core engine с професионални възможности
 │   ├── exceptions.py     # Система за грешки
-│   ├── modules.py        # Модулна система  
+│   ├── modules.py        # Модулна система
 │   ├── optimizer.py      # VM оптимизации
 │   ├── debugger.py       # Интерактивен дебъгер
 │   └── bridges/          # Мостова система
@@ -705,7 +705,7 @@ zhar/
 │   ├── структури.zhar    # Структури от данни
 │   └── тестове.zhar      # Testing framework
 ├── examples/             # 4 демо програми
-├── tests/                # 45+ професионални теста  
+├── tests/                # 45+ професионални теста
 └── docs/                 # Пълна документация
 ```
 
@@ -726,7 +726,7 @@ zhar/
 ![Language](https://img.shields.io/badge/Язиков_справочник-blue?style=for-the-badge)
 
 - **[SPEC.md](docs/SPEC.md)** — Граматика, типове, області
-- � **[Обектно програмиране](README_1_9_1.md)** — ЖАР 1.9.1 нови възможности  
+- � **[Обектно програмиране](README_1_9_1.md)** — ЖАР 1.9.1 нови възможности
 - **[VM Инструкции](docs/vm/INSTR.md)** — Байткод спецификация
 - **[Стандартна библиотека](std/README.md)** — Пълен обзор на std/
 
@@ -734,7 +734,7 @@ zhar/
 
 ![Integration](https://img.shields.io/badge/Интеграция-orange?style=for-the-badge)
 
-- **[FFI мостове](docs/BRIDGES.md)** — Python/Ruby/PHP 
+- **[FFI мостове](docs/BRIDGES.md)** — Python/Ruby/PHP
 - **[ZPM Ръководство](docs/zpm/README.md)** — Пакетен мениджър
 - **[Performance](docs/PERFORMANCE.md)** — Оптимизация
 
@@ -774,12 +774,12 @@ zhar/
 ### ✅ v1.8 (Завършен — Професионална версия)
 
 - [x] **Професионален Error Handling**: ZharException hierarchy, ErrorHandler с debug режим, stack traces
-- [x] **Модулна система**: ModuleLoader, `импортирай()` функция, module caching, search paths  
+- [x] **Модулна система**: ModuleLoader, `импортирай()` функция, module caching, search paths
 - [x] **VM Оптимизации**: BytecodeOptimizer, constant folding, instruction caching, ProfileData
 - [x] **Debug & Profiling**: Интерактивен Debugger, breakpoints, watch expressions, performance профилер
 - [x] **Bridge стабилизация**: BaseBridge архитектура, rate limiting, timeout защити, security sandbox
 - [x] **Standard Library**: 6 модула (математика, низове, структури, тестове, мрежа, regex)
-- [x] **Demo програми**: 4 демонстрационни файла показващи всички 1.8 възможности  
+- [x] **Demo програми**: 4 демонстрационни файла показващи всички 1.8 възможности
 - [x] **Comprehensive Test Suite**: 45+ теста покриващи всички нови компоненти
 
 ### 🚧 v1.9 (Q1 2026 — Advanced Features)
@@ -892,13 +892,13 @@ zhar/
 
 **Професионален Test Suite** - 45+ теста покриващи всички нови компоненти:
 
-```bash  
+```bash
 # Всички тестове (45+ tests)
 pytest                                    # 44/45 passed ✅
 
 # Специфични групи тестове
 pytest tests/test_stdlib_1_8.py          # Standard library (20 тестa)
-pytest tests/test_modules_basic.py       # Module system (15 тестa) 
+pytest tests/test_modules_basic.py       # Module system (15 тестa)
 pytest tests/test_performance_basic.py   # Performance (10 тестa)
 pytest tests/test_debugger_basic.py      # Debugger (5 тестa)
 
@@ -908,10 +908,10 @@ pytest -v --tb=short
 # Test покритие
 pytest --cov=core --cov=cli --cov-report=term-missing
 
-# ЖАР 1.8 Demo програми като тестове  
+# ЖАР 1.8 Demo програми като тестове
 python cli/zhar.py examples/module_demo.zhar      # Модули
 python cli/zhar.py examples/error_demo.zhar       # Error handling
-python cli/zhar.py examples/debug_demo.zhar       # Debug features  
+python cli/zhar.py examples/debug_demo.zhar       # Debug features
 python cli/zhar.py examples/performance_demo.zhar # Performance
 ```
 
@@ -933,7 +933,7 @@ python cli/zhar.py examples/performance_demo.zhar # Performance
 ![Bug](https://img.shields.io/badge/Докладвай-bug-red?style=for-the-badge&logo=github)
 
 Открили сте проблем?
-- Опишете детайлно  
+- Опишете детайлно
 - Стъпки за възпроизвеждане
 - 💻 Среда (OS, Python)
 - Очаквано поведение
@@ -976,7 +976,7 @@ python cli/zhar.py examples/performance_demo.zhar # Performance
 
 Подобрете документацията:
 - Ръководства в `docs/`
-- Примери в `examples/`  
+- Примери в `examples/`
 - 💬 Коментари в кода
 - 🌍 Превод на български
 
@@ -991,7 +991,7 @@ python cli/zhar.py examples/performance_demo.zhar # Performance
 ### **Workflow за разработчици**
 
 ```bash
-# 🍴 Fork и клониране  
+# 🍴 Fork и клониране
 git clone https://git.vi-lab.eu/your-username/zhar.git
 cd zhar
 
@@ -1045,7 +1045,7 @@ git push origin feature/amazing-feature
 
 #### **Теория**
 - **Vaughan Pratt** - Parser алгоритми
-- **Robert Nystrom** - VM архитектура  
+- **Robert Nystrom** - VM архитектура
 - **Dragon Book** - Компилатори
 
 </td>
@@ -1185,7 +1185,7 @@ py -3 -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install -U pip wheel
 ```
-> При проблем с активиране на venv в PowerShell:  
+> При проблем с активиране на venv в PowerShell:
 > `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` (администратор), после нов прозорец.
 
 ---
@@ -1322,19 +1322,19 @@ std = ["**/*.zhar"]
 
 ## Чести грешки
 
-- **`command not found: zhar` / `zhar: not recognized`**  
+- **`command not found: zhar` / `zhar: not recognized`**
   Активирайте venv или добавете `.venv/bin` (Linux) / `.venv\Scripts` (Windows) към `PATH`.
 
-- **`ModuleNotFoundError: No module named 'core'`**  
+- **`ModuleNotFoundError: No module named 'core'`**
   Уверете се, че сте в корена на проекта и `pip install -e .` е минал успешно. Прегледайте `[tool.setuptools].packages`.
 
-- **Кодировъчни артефакти (кирилица)**  
+- **Кодировъчни артефакти (кирилица)**
   Настройте UTF‑8 (виж разделите Linux и Windows).
 
-- **`Permission denied` (Linux)**  
+- **`Permission denied` (Linux)**
   Използвайте venv или `pip install --user -e .`.
 
-- **PowerShell – активиране на venv**  
+- **PowerShell – активиране на venv**
   `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` (после нов прозорец).
 
 ---
