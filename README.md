@@ -511,9 +511,9 @@ in the Software without restriction...
 ## 📞 Контакти
 
 - **Gitea**: [git.vi-lab.eu/orion/zhar](https://git.vi-lab.eu/orion/zhar)
-- **Email**: contact@vi-lab.eu
+- **Email**: rott@mail.bg
 - **Discord**: [ЖАР Community](#) (в процес)
-- **Twitter**: [@zhar_lang](#)
+- **Twitter**: [@zhar_lang](#)  (в процес)
 
 ---
 
