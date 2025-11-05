@@ -27,13 +27,13 @@
 
 ## 📚 **[ОФИЦИАЛНА WIKI ДОКУМЕНТАЦИЯ](docs/wiki/README.md)** 📚
 
-### 🎉 [**WIKI ГОТОВО → Home.md**](../../blob/wiki/Home.md) 🎉
-### 🚀 [**ЗАПОЧНИ ТУК → Wiki Branch**](../../tree/wiki) 🚀
+### 🎉 [**WIKI ГОТОВО → Home.md**](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/Home.md) 🎉
+### 🚀 [**ЗАПОЧНИ ТУК → Wiki Branch**](https://git.vi-lab.eu/orion/zhar/src/branch/wiki) 🚀
 
 **Бързо навигиране към wiki:**
-| [🏠 Wiki Home](../../blob/wiki/Home.md) | [📖 Език](../../blob/wiki/language-reference.md) | [⚡ Performance](../../blob/wiki/native-backends.md) | [🧠 ML](../../blob/wiki/machine-learning.md) |
+| [🏠 Wiki Home](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/Home.md) | [📖 Език](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/language-reference.md) | [⚡ Performance](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/native-backends.md) | [🧠 ML](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/machine-learning.md) |
 |:---:|:---:|:---:|:---:|
-| [🏗️ Архитектура](../../blob/wiki/architecture.md) | [❓ FAQ](../../blob/wiki/faq.md) | [📝 WIKI Info](WIKI-READY.md) | [📋 Wiki Branch](../../tree/wiki) |
+| [🏗️ Архитектура](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/architecture.md) | [❓ FAQ](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/faq.md) | [📝 WIKI Info](WIKI-READY.md) | [📋 Wiki Branch](https://git.vi-lab.eu/orion/zhar/src/branch/wiki) |
 
 </div>
 

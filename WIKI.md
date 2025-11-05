@@ -6,9 +6,9 @@
 
 ### 📖 Достъп до wiki:
 
-1. **[📁 Wiki Branch](../../tree/wiki)** - Dedicated wiki с всички файлове в root
-2. **[� docs/wiki/](docs/wiki/)** - Документация в main branch  
-3. **[🏠 Wiki Home](../../blob/wiki/Home.md)** - Главна wiki страница
+1. **[📁 Wiki Branch](https://git.vi-lab.eu/orion/zhar/src/branch/wiki)** - Dedicated wiki с всички файлове в root
+2. **[📂 docs/wiki/](docs/wiki/)** - Документация в main branch  
+3. **[🏠 Wiki Home](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/Home.md)** - Главна wiki страница
 
 ### 🚀 Бързи връзки:
 
