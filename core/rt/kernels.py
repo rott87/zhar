@@ -1,0 +1,59 @@
+# -*- coding: utf-8 -*-
+import os
+
+import numpy as np
+
+try:
+    from core.native.ffi import BACKEND
+    from core.native.ffi import matmul_f32 as _native_matmul
+    from core.native.ffi import relu_inplace_f32 as _native_relu
+
+    _HAVE_NATIVE = True
+    print(f"ЖАР Native backend загружен: {BACKEND}")
+except Exception as e:
+    _HAVE_NATIVE = False
+    BACKEND = "python"
+    print(f"ЖАР Native backend не е наличен, използва се Python fallback: {e}")
+
+
+class Kernels:
+    """ЖАР Native Kernels - ускорени математически операции"""
+
+    def __init__(self, workers=None):
+        self.workers = workers
+        self.backend = BACKEND
+
+    def matmul(self, A, B):
+        """Матрично умножение с native ускорение"""
+        if _HAVE_NATIVE:
+            return _native_matmul(A, B)
+        # Python fallback
+        A = np.asarray(A, dtype=np.float32)
+        B = np.asarray(B, dtype=np.float32)
+        return A @ B
+
+    def relu(self, X):
+        """ReLU активация с native ускорение"""
+        if _HAVE_NATIVE:
+            return _native_relu(np.asarray(X, dtype=np.float32))
+        # Python fallback
+        X = np.asarray(X, dtype=np.float32)
+        X[X < 0] = 0
+        return X
+
+    def info(self):
+        """Информация за текущия backend"""
+        return {
+            "backend": self.backend,
+            "native_available": _HAVE_NATIVE,
+            "workers": self.workers,
+            "env_vars": {
+                "ZHAR_NATIVE": os.getenv("ZHAR_NATIVE", "auto"),
+                "OMP_NUM_THREADS": os.getenv("OMP_NUM_THREADS", "не е зададен"),
+                "GOMAXPROCS": os.getenv("GOMAXPROCS", "не е зададен"),
+            },
+        }
+
+
+# Глобален kernels instance
+KERNELS_INSTANCE = Kernels()

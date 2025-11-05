@@ -154,6 +154,35 @@ class VM:
             "ℯ": math.e,
         }
 
+        # ---- Native Kernels ускорение ----
+        try:
+            from core.rt.kernels import KERNELS_INSTANCE
+
+            self.builtins["KERNELS"] = KERNELS_INSTANCE
+        except Exception as e:
+            # Fallback - създаваме прост kernels клас ако native не е наличен
+            class FallbackKernels:
+                backend = "python"
+
+                def matmul(self, A, B):
+                    import numpy as np
+
+                    return np.asarray(A, dtype=np.float32) @ np.asarray(
+                        B, dtype=np.float32
+                    )
+
+                def relu(self, X):
+                    import numpy as np
+
+                    X = np.asarray(X, dtype=np.float32)
+                    X[X < 0] = 0
+                    return X
+
+                def info(self):
+                    return {"backend": "python", "native_available": False}
+
+            self.builtins["KERNELS"] = FallbackKernels()
+
         # ---- stdlib fast-path: низове и списъци ----
         self.builtins.update(
             {

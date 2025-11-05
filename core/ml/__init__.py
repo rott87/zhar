@@ -62,7 +62,16 @@ class Dense(Layer):
 
     def forward(self, x):
         self.last_input = x
-        return x @ self.weights + self.bias
+        # Опит за използване на native kernels за ускорение
+        try:
+            from core.rt.kernels import KERNELS_INSTANCE as K
+
+            # Използваме native matmul ако е наличен
+            result = K.matmul(x, self.weights)
+            return result + self.bias
+        except Exception:
+            # Fallback към стандартното NumPy
+            return x @ self.weights + self.bias
 
     def backward(self, grad):
         # grad: (batch, output_size)
@@ -90,7 +99,13 @@ class Activation(Layer):
     def forward(self, x):
         self.last_input = x
         if self.activation_type == "relu":
-            return np.maximum(0, x)
+            # Опит за използване на native ReLU
+            try:
+                from core.rt.kernels import KERNELS_INSTANCE as K
+
+                return K.relu(x.copy())  # copy за in-place safety
+            except Exception:
+                return np.maximum(0, x)
         elif self.activation_type == "sigmoid":
             return 1.0 / (1.0 + np.exp(-np.clip(x, -500, 500)))
         elif self.activation_type == "tanh":
