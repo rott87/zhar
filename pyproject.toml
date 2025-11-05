@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zhar"
-version = "1.9.2"
-description = "ЖАР — български програмен език с обектно-ориентирани възможности, автоматични проверки и CI/CD"
+version = "2.0.0"
+description = "ЖАР — български програмен език с ДОНО (Доказателствено-Насочено Обучение), ML/AI възможности и автоматични проверки"
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [{ name = "Живко Георгиев" }]
@@ -33,7 +33,7 @@ namespaces = false
 [tool.setuptools.package-data]
 std = ["**/*.zhar"]
 
-# ЖАР 1.9.2 - Code quality configurations
+# ЖАР 2.0.0 - Code quality configurations + ДОНО ML/AI
 
 [tool.black]
 line-length = 88

@@ -472,6 +472,76 @@ class VM:
             }
         )
 
+        # ---- ML и MLX модули (ДОНО система) ----
+        try:
+            from .ml import (
+                Tensor as MLTensor,
+                Dense as MLDense,
+                Activation as MLActivation,
+                Sequential as MLSequential,
+                MSELoss as MLMSELoss,
+                SGD as MLSGD,
+            )
+
+            self.builtins.update(
+                {
+                    "ML": {
+                        "Тензор": MLTensor,
+                        "Плътен": MLDense,
+                        "Активация": MLActivation,
+                        "Последователен": MLSequential,
+                        "МСЕЗагуба": MLMSELoss,
+                        "СГД": MLSGD,
+                        "покажи": lambda tensor: __import__("core.ml", fromlist=["покажи"]).покажи(tensor),
+                        "прогноза": lambda model, inputs: __import__("core.ml", fromlist=["прогноза"]).прогноза(model, inputs),
+                    }
+                }
+            )
+
+            # MLX модул само ако ML е достъпен
+            from .mlx import (
+                Axiom as MLXAxiom,
+                ProofSketch as MLXProofSketch,
+                SemanticLoss as MLXSemanticLoss,
+                TrainerWithAxioms as MLXTrainer,
+                Аксиома_Паритет,
+                Аксиома_Монотонност,
+                Аксиома_Линейност,
+                Аксиома_Положителност,
+                Аксиома_Ограниченост,
+            )
+
+            self.builtins.update(
+                {
+                    "MLX": {
+                        "Аксиома": MLXAxiom,
+                        "Доказателствен_Скица": MLXProofSketch,
+                        "Семантична_Загуба": MLXSemanticLoss,
+                        "Треньор_с_Аксиоми": MLXTrainer,
+                        "Аксиома_Паритет": Аксиома_Паритет,
+                        "Аксиома_Монотонност": Аксиома_Монотонност,
+                        "Аксиома_Линейност": Аксиома_Линейност,
+                        "Аксиома_Положителност": Аксиома_Положителност,
+                        "Аксиома_Ограниченост": Аксиома_Ограниченост,
+                    }
+                }
+            )
+
+        except ImportError:
+            # Ако няма NumPy или други зависимости
+            self.builtins.update(
+                {
+                    "ML": {
+                        "достъпно": False,
+                        "причина": "липсват зависимости (numpy)",
+                    },
+                    "MLX": {
+                        "достъпно": False,
+                        "причина": "липсва базов ML модул",
+                    },
+                }
+            )
+
         # ---- Профилиране и оптимизации (1.8) ----
         self.builtins.update(
             {
