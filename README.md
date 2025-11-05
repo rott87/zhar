@@ -21,8 +21,8 @@
 
 **ЖАР** достига своята професионална версия с пълна трансформация от минимален прототип към производителен език:
 
-- � **Професионален Error Handling** — Детайлни грешки, stack traces, интелигентни съвети
-- � **Модулна система** — `импортирай("математика")`, search paths, module caching  
+-  **Професионален Error Handling** — Детайлни грешки, stack traces, интелигентни съвети
+-  **Модулна система** — `импортирай("математика")`, search paths, module caching  
 - ⚡ **VM Оптимизации** — Constant folding, instruction caching, performance profiling
 - � **Debug & Profiling** — Интерактивен debugger, breakpoints, профилиращи доклади
 - 🌉 **Стабилизирани Bridges** — Унифициран интерфейс, rate limiting, security sandbox
