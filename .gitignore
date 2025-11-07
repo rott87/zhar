@@ -1,3 +1,4 @@
+# Python байткод и кеш
 __pycache__/
 *.pyc
 *.pyo
@@ -7,17 +8,23 @@ dist/
 build/
 .pytest_cache/
 .venv/
-pyproject.toml.bak
+
+# Временни и тестови файлове
+temp/
+archive/
+*.tmp
+*.bak
+*.coverage
+*pyproject.toml.bak
 
 # zharlibs/ е само за vendored зависимости (zhar pkg vendor)
 # Не комитваме vendor кеша
 zharlibs/*
 !zharlibs/.gitkeep
 
-# Логове и временни файлове
+# Логове
 logs/*.log
-archive/*.tmp
-*.bak
+*.log
 
 # IDE файлове
 .vscode/settings.json
@@ -25,7 +32,12 @@ archive/*.tmp
 
 # CI/CD
 .github/workflows/*.log
+
 # Compiled libraries
 core/native/cpp/*.so
 core/native/go/*.so
 *.so
+
+# OS файлове
+.DS_Store
+Thumbs.db

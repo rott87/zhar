@@ -25,13 +25,13 @@
 
 <div align="center">
 
-## 🎉 Добре дошли в ЖАР 2.0! 
+## 🎉 Добре дошли в ЖАР 2.0!
 
-### 💡 **[ПЪРВИ СТЪПКИ - Tutorial за начинаещи](ПЪРВИ_СТЪПКИ.md)** 💡
+### 💡 **[ПЪРВИ СТЪПКИ - Tutorial за начинаещи](docs/tutorials/ПЪРВИ_СТЪПКИ.md)** 💡
 
 **Нови в програмирането или в ЖАР? Започнете тук!**
 
-[![Tutorial](https://img.shields.io/badge/📚_Започни-Tutorial-4CAF50?style=for-the-badge&logo=graduation-cap)](ПЪРВИ_СТЪПКИ.md)
+[![Tutorial](https://img.shields.io/badge/📚_Започни-Tutorial-4CAF50?style=for-the-badge&logo=graduation-cap)](docs/tutorials/ПЪРВИ_СТЪПКИ.md)
 [![Примери](https://img.shields.io/badge/🎮_Изпробвай-Примери-FF9800?style=for-the-badge&logo=code)](examples/tutorial/)
 [![Уеб интерпретатор](https://img.shields.io/badge/🌐_Пробвай_онлайн-Web_Interpreter-9C27B0?style=for-the-badge&logo=globe)](web/)
 [![Бърз старт](https://img.shields.io/badge/⚡_Директно-Бърз_старт-2196F3?style=for-the-badge&logo=rocket)](#бърз-старт)
@@ -42,7 +42,7 @@
 
 **Не искате да инсталирате нищо? Пробвайте ЖАР директно в браузъра:**
 
-- ✅ **Без инсталация** - Отворете браузъра и програмирайте  
+- ✅ **Без инсталация** - Отворете браузъра и програмирайте
 - ✅ **Реално време** - Моментален резултат при натискане на "Изпълни"
 - ✅ **Готови примери** - Hello World, математика, условия, функции
 - ✅ **Modern UI** - Красив интерфейс с syntax highlighting
@@ -864,7 +864,9 @@ zhar/
 
 ![Language](https://img.shields.io/badge/Язиков_справочник-blue?style=for-the-badge)
 
-- **[SPEC.md](docs/SPEC.md)** — Граматика, типове, області
+- **[Документационен хъб](docs/README.md)** — Централен навигатор
+- **[Първи стъпки Tutorial](docs/tutorials/ПЪРВИ_СТЪПКИ.md)** — 15-минутно обучение
+- **[SPEC.md](docs/SPEC.md)** — Граматика, типове, области
 - **[Обектно програмиране](docs/legacy/README_1_9_1.md)** — ЖАР 1.9.1 нови възможности
 - **[VM Инструкции](docs/vm/INSTR.md)** — Байткод спецификация
 - **[Стандартна библиотека](std/README.md)** — Пълен обзор на std/
