@@ -19,9 +19,20 @@ typedef struct { const char *p; ptrdiff_t n; } _GoString_;
 /* Start of preamble from import "C" comments.  */
 
 
-#line 5 "kernels.go"
+#line 6 "kernels.go"
 
 #include <stdint.h>
+#include <stdlib.h>
+
+// ZharStatus codes  
+typedef enum {
+    ZHAR_SUCCESS = 0,
+    ZHAR_ERROR_INVALID_INPUT = 1,
+    ZHAR_ERROR_NULL_POINTER = 2,
+    ZHAR_ERROR_DIMENSION_MISMATCH = 3,
+    ZHAR_ERROR_MEMORY = 4,
+    ZHAR_ERROR_NOT_IMPLEMENTED = 5
+} ZharStatus;
 
 #line 1 "cgo-generated-wrapper"
 
@@ -79,9 +90,13 @@ typedef struct { void *data; GoInt len; GoInt cap; } GoSlice;
 extern "C" {
 #endif
 
-extern void ZharSetProcs(int n);
-extern void ZharReluInplaceF32(float* x, int n);
-extern void ZharMatmulF32(float* a, float* b, float* c, int M, int K, int N);
+extern void ZharGetVersion(int* major, int* minor, int* patch);
+extern int ZharSetNumThreads(int n);
+extern int ZharSetProcs(int n);
+extern int ZharReluInplaceF32(float* x, int n);
+extern int ZharMatmulF32(float* a, float* b, float* c, int M, int K, int N);
+extern int ZharSoftmaxF32(float* input, float* output, int batch_size, int features);
+extern int ZharLayerNormF32(float* input, float* gamma, float* beta, float* output, int batch_size, int features, float eps);
 
 #ifdef __cplusplus
 }
