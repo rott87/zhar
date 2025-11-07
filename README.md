@@ -1,634 +1,337 @@
-# ЖАР (Zhar)<div align="center">
-
-### Модерен програмен език на български
+<div align="center">
 
 # ЖАР (Zhar)
+### Модерен програмен език на български
 
-<p align="center">### Модерен програмен език на български
-
+<p align="center">
   <img src="https://img.shields.io/badge/version-2.0.0-4CAF50?style=for-the-badge&logo=git&logoColor=white" alt="Version"/>
-
-  <img src="https://img.shields.io/badge/python-3.10+-2196F3?style=for-the-badge&logo=python&logoColor=white" alt="Python"/><p align="center">
-
-  <img src="https://img.shields.io/badge/license-MIT-FF9800?style=for-the-badge&logo=opensourceinitiative&logoColor=white" alt="License"/>  <img src="https://img.shields.io/badge/version-2.0.0-4CAF50?style=for-the-badge&logo=git&logoColor=white" alt="Version"/>
-
-  <br>  <img src="https://img.shields.io/badge/python-3.10+-2196F3?style=for-the-badge&logo=python&logoColor=white" alt="Python"/>
-
-  <img src="https://img.shields.io/badge/tests-100+-00E676?style=for-the-badge&logo=pytest&logoColor=white" alt="Tests"/>  <img src="https://img.shields.io/badge/license-MIT-FF9800?style=for-the-badge&logo=opensourceinitiative&logoColor=white" alt="License"/>
-
-  <img src="https://img.shields.io/badge/coverage-95%25-00C851?style=for-the-badge&logo=codecov&logoColor=white" alt="Coverage"/>  <br>
-
-  <img src="https://img.shields.io/badge/C++-stabilized-FF5722?style=for-the-badge&logo=cplusplus&logoColor=white" alt="C++ Backend"/>  <img src="https://img.shields.io/badge/tests-100+-00E676?style=for-the-badge&logo=pytest&logoColor=white" alt="Tests"/>
-
-</p>  <img src="https://img.shields.io/badge/coverage-95%25-00C851?style=for-the-badge&logo=codecov&logoColor=white" alt="Coverage"/>
-
+  <img src="https://img.shields.io/badge/python-3.10+-2196F3?style=for-the-badge&logo=python&logoColor=white" alt="Python"/>
+  <img src="https://img.shields.io/badge/license-MIT-FF9800?style=for-the-badge&logo=opensourceinitiative&logoColor=white" alt="License"/>
+  <br>
+  <img src="https://img.shields.io/badge/tests-100+-00E676?style=for-the-badge&logo=pytest&logoColor=white" alt="Tests"/>
+  <img src="https://img.shields.io/badge/coverage-95%25-00C851?style=for-the-badge&logo=codecov&logoColor=white" alt="Coverage"/>
   <img src="https://img.shields.io/badge/CI/CD-automated-blue?style=for-the-badge&logo=githubactions&logoColor=white" alt="CI/CD"/>
+</p>
 
-<p align="center"></p>
-
+<p align="center">
   <img src="https://img.shields.io/badge/Български-FF5722?style=flat-square&logoColor=white" alt="Bulgarian"/>
-
-  <img src="https://img.shields.io/badge/Object_Oriented-9C27B0?style=flat-square&logoColor=white" alt="OOP"/><p align="center">
-
-  <img src="https://img.shields.io/badge/Performance-FFC107?style=flat-square&logoColor=white" alt="Performance"/>  <img src="https://img.shields.io/badge/Български-FF5722?style=flat-square&logoColor=white" alt="Bulgarian"/>
-
-  <img src="https://img.shields.io/badge/C++_RAII-4CAF50?style=flat-square&logoColor=white" alt="C++ RAII"/>  <img src="https://img.shields.io/badge/Object_Oriented-9C27B0?style=flat-square&logoColor=white" alt="OOP"/>
-
-  <img src="https://img.shields.io/badge/Production_Ready-00E676?style=flat-square&logoColor=white" alt="Production Ready"/>  <img src="https://img.shields.io/badge/Performance-FFC107?style=flat-square&logoColor=white" alt="Performance"/>
-
-</p>  <img src="https://img.shields.io/badge/Type_Safe-607D8B?style=flat-square&logoColor=white" alt="Type Safe"/>
-
+  <img src="https://img.shields.io/badge/Object_Oriented-9C27B0?style=flat-square&logoColor=white" alt="OOP"/>
+  <img src="https://img.shields.io/badge/Performance-FFC107?style=flat-square&logoColor=white" alt="Performance"/>
+  <img src="https://img.shields.io/badge/Type_Safe-607D8B?style=flat-square&logoColor=white" alt="Type Safe"/>
   <img src="https://img.shields.io/badge/Auto_Checks-E91E63?style=flat-square&logoColor=white" alt="Auto Checks"/>
+</p>
 
----</p>
+---
 
+<div align="center">
 
+## 🎉 Добре дошли в ЖАР 2.0! 
 
-## 🎉 ЖАР 2.0 - Production-Ready Българизация---
+### 💡 **[ПЪРВИ СТЪПКИ - Tutorial за начинаещи](ПЪРВИ_СТЪПКИ.md)** 💡
 
+**Нови в програмирането или в ЖАР? Започнете тук!**
 
+[![Tutorial](https://img.shields.io/badge/📚_Започни-Tutorial-4CAF50?style=for-the-badge&logo=graduation-cap)](ПЪРВИ_СТЪПКИ.md)
+[![Примери](https://img.shields.io/badge/🎮_Изпробвай-Примери-FF9800?style=for-the-badge&logo=code)](examples/tutorial/)
+[![Бърз старт](https://img.shields.io/badge/⚡_Директно-Бърз_старт-2196F3?style=for-the-badge&logo=rocket)](#бърз-старт)
 
-**ЖАР** е модерен програмен език с пълна поддръжка на **българска кирилица** за ключови думи, функции и идентификатори. Версия 2.0 въвежда **стабилизиран C++ backend** с RAII архитектура, готов за производствена употреба.<div align="center">
-
-
-
-### 🚀 Нови възможности в 2.0## 📚 **[ОФИЦИАЛНА WIKI ДОКУМЕНТАЦИЯ](docs/wiki/README.md)** 📚
-
-
-
-- **🔥 Стабилизирано C++ ядро** - RAII памет управление, thread-safe операции### 🎉 [**WIKI ГОТОВО → Home.md**](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/Home.md) 🎉
-
-- **⚡ Напреднали математически операции** - Softmax, LayerNorm, Conv2D, Batch MatMul### 🚀 [**ЗАПОЧНИ ТУК → Wiki Branch**](https://git.vi-lab.eu/orion/zhar/src/branch/wiki) 🚀
-
-- **🏗️ Модерна CMake build система** - Cross-platform компилация
-
-- **🧪 Production readiness** - Comprehensive тестване и документация**Бързо навигиране към wiki:**
-
-- **📊 Професионална архитектура** - Template-based memory pools, error handling| [🏠 Wiki Home](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/Home.md) | [📖 Език](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/language-reference.md) | [⚡ Performance](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/native-backends.md) | [🧠 ML](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/machine-learning.md) |
-
-|:---:|:---:|:---:|:---:|
-
----| [🏗️ Архитектура](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/architecture.md) | [❓ FAQ](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/faq.md) | [📝 WIKI Info](WIKI-READY.md) | [📋 Wiki Branch](https://git.vi-lab.eu/orion/zhar/src/branch/wiki) |
-
-
-
-## Бърз старт</div>
-
-
-
-### 📥 Инсталация---
-
-  <img src="https://img.shields.io/badge/Quality_Gates-673AB7?style=flat-square&logoColor=white" alt="Quality"/>
-
-```bash</p>
-
-# Клониране на репозиторията
-
-git clone https://git.vi-lab.eu/orion/zhar.git**[Бърз старт](#бърз-старт) • [Инсталация](#инсталация) • [Документация](#документация) • [Примери](#примери) • [Принос](#принос)**
-
-cd zhar
+**⏱️ 15 минути до първата ви програма на български!**
 
 </div>
 
-# Инсталация
+---
 
-pip install -e .---
+<div align="center">
 
+## 📚 **[ОФИЦИАЛНА WIKI ДОКУМЕНТАЦИЯ](docs/wiki/README.md)** 📚
 
+### 🎉 [**WIKI ГОТОВО → Home.md**](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/Home.md) 🎉
+### 🚀 [**ЗАПОЧНИ ТУК → Wiki Branch**](https://git.vi-lab.eu/orion/zhar/src/branch/wiki) 🚀
 
-# Проверка на версията<div align="center">
+**Бързо навигиране към wiki:**
+| [🏠 Wiki Home](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/Home.md) | [📖 Език](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/language-reference.md) | [⚡ Performance](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/native-backends.md) | [🧠 ML](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/machine-learning.md) |
+|:---:|:---:|:---:|:---:|
+| [🏗️ Архитектура](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/architecture.md) | [❓ FAQ](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/faq.md) | [📝 WIKI Info](WIKI-READY.md) | [📋 Wiki Branch](https://git.vi-lab.eu/orion/zhar/src/branch/wiki) |
 
-zhar --version
+</div>
 
-```## ЖАР 2.0.0 - Пълна българизация 🇧🇬
+---
+  <img src="https://img.shields.io/badge/Quality_Gates-673AB7?style=flat-square&logoColor=white" alt="Quality"/>
+</p>
 
+**[Бърз старт](#бърз-старт) • [Инсталация](#инсталация) • [Документация](#документация) • [Примери](#примери) • [Принос](#принос)**
+
+</div>
+
+---
+
+<div align="center">
+
+## ЖАР 2.0.0 - Пълна българизация 🇧🇬
 *Ноември 2025*
 
-### 👋 Hello World
-
 ### 🎯 Версия 1.9.3 - Български програмен език
+**Пишете код изцяло на български!**
 
-```zhar**Пишете код изцяло на български!**
+</div>
 
-покажи "Здравей, ЖАР!"
-
-```</div>
-
-
-
-```bash<table align="center">
-
-$ zhar hello.zhar<tr>
-
-Здравей, ЖАР!<td align="center" width="33%">
-
-```
-
-### **🔤 Български ключови думи**
-
-### 🔢 Основни примери```zhar
-
-нека число = 15
-
-```zharкогато число по_голямо_от 10 тогава
-
-# Променливи на български    покажи "числото е голямо"
-
-нека име = "Георги"край
-
-нека години = 30```
-
-нека адрес = "София"*Пълен български синтаксис*
-
-
-
-# Условия на български</td>
-
-когато години >= 18 тогава<td align="center" width="33%">
-
-    покажи "Пълнолетен"
-
-иначе### **🔣 Unicode символи**
-
-    покажи "Непълнолетен"```zhar
-
-крайнека площ = π умножено_по радиус
-
-покажи "Площта е " плюс площ
-
-# Функции на българскикогато стойност ≡ търсена тогава
-
-процедура поздрави(име)    покажи "намерена!"
-
-    покажи "Здравей " + име + "!"край
-
-край```
-
-*Математически символи*
-
-поздрави(име)
-
-```</td>
-
+<table align="center">
+<tr>
 <td align="center" width="33%">
 
-### 🧮 Математика с C++ backend
+### **🔤 Български ключови думи**
+```zhar
+нека число = 15
+когато число по_голямо_от 10 тогава
+    покажи "числото е голямо"
+край
+```
+*Пълен български синтаксис*
+
+</td>
+<td align="center" width="33%">
+
+### **🔣 Unicode символи**
+```zhar
+нека площ = π умножено_по радиус
+покажи "Площта е " плюс площ
+когато стойност ≡ търсена тогава
+    покажи "намерена!"
+край
+```
+*Математически символи*
+
+</td>
+<td align="center" width="33%">
 
 ### **💭 Словни оператори**
-
-```zhar```zhar
-
-# Използване на стабилизираните C++ функциинека резултат = 5 плюс 3 умножено_по 2
-
-числа = [1.0, 2.0, 3.0, 4.0]нека е_голямо = число по_голямо_от 20
-
-резултат = MatMul(числа, числа)  # Използва RAII C++ backendнека е_равно = стойност равно_на цел
-
-покажи "Резултат:", резултат```
-
+```zhar
+нека резултат = 5 плюс 3 умножено_по 2
+нека е_голямо = число по_голямо_от 20
+нека е_равно = стойност равно_на цел
+```
 *Природен език*
 
-# Softmax активация (ново в 2.0)
-
-вход = [2.0, 1.0, 0.1]</td>
-
-изход = Softmax(вход)</tr>
-
-покажи "Softmax:", изход</table>
-
-```
+</td>
+</tr>
+</table>
 
 <div align="center">
-
----
 
 ### **Статистики за 1.9.3 българизация**
-
-## 🏗️ C++ Backend архитектура (2.0)![Keywords](https://img.shields.io/badge/Български_думи-70+-brightgreen?style=flat-square)
-
+![Keywords](https://img.shields.io/badge/Български_думи-70+-brightgreen?style=flat-square)
 ![Unicode](https://img.shields.io/badge/Unicode_символи-15+-blue?style=flat-square)
-
-### Професионални функции![Operators](https://img.shields.io/badge/Словни_оператори-20+-orange?style=flat-square)
-
+![Operators](https://img.shields.io/badge/Словни_оператори-20+-orange?style=flat-square)
 ![Ready](https://img.shields.io/badge/Статус-Завършена-success?style=flat-square)
 
-- **🔒 RAII Memory Management** - Автоматично управление на паметта
+**Документация**: [Българизация 1.9.3](#версия-193---българизация) | [Changelog](CHANGELOG.md)
 
-- **🧵 Thread-safe операции** - Конфигурируем брой нишки  **Документация**: [Българизация 1.9.3](#версия-193---българизация) | [Changelog](CHANGELOG.md)
-
-- **⚡ SIMD оптимизации** - Векторизирани операции
-
-- **🛡️ Exception safety** - Guaranteed strong exception safety</div>
-
-- **📊 Performance monitoring** - Built-in profiling capabilities
+</div>
 
 ---
 
-### Нови математически операции
-
 <div align="center">
 
-| Операция | Описание | C++ Implementation |
+## Версия 1.9.3 - Българизация
 
-|----------|----------|-------------------|## Версия 1.9.3 - Българизация
+</div>
 
-| `MatMul` | Matrix multiplication | ✅ RAII-based |
+### 🇧🇬 Пълна поддръжка на български език
 
-| `ReLU` | Rectified Linear Unit | ✅ SIMD optimized |</div>
+**ЖАР 1.9.3** въвежда революционна българизация на програмния език, позволяваща пълноценно програмиране изцяло на български!
 
-| `Softmax` | Softmax activation | ✅ Numerically stable |
+#### 🔤 Български ключови думи (70+)
 
-| `LayerNorm` | Layer normalization | ✅ Optional gamma/beta |### 🇧🇬 Пълна поддръжка на български език
-
-| `BatchMatMul` | Batch matrix operations | ✅ Memory efficient |
-
-| `Conv2D` | 2D Convolution | ✅ Configurable padding |**ЖАР 1.9.3** въвежда революционна българизация на програмния език, позволяваща пълноценно програмиране изцяло на български!
-
-
-
-### Build система#### 🔤 Български ключови думи (70+)
-
-
-
-```bash```zhar
-
-# CMake build (cross-platform)# Условни конструкции
-
-cd core/native/cppкогато условие тогава
-
-mkdir build && cd build    покажи "изпълни действие"
-
-cmake .. -DCMAKE_BUILD_TYPE=Releaseиначе
-
-make -j$(nproc)    покажи "алтернативно действие"
-
+```zhar
+# Условни конструкции
+когато условие тогава
+    покажи "изпълни действие"
+иначе
+    покажи "алтернативно действие"
 край
 
-# Debug build със sanitizers
-
-cmake .. -DCMAKE_BUILD_TYPE=Debug -DENABLE_ASAN=ON# Присвоявания и функции
-
-makeнека променлива = стойност
-
+# Присвоявания и функции
+нека променлива = стойност
 покажи променлива
-
-# Традиционен Makefileпроцедура име_функция()
-
-cd core/native    връщай резултат
-
-make release      # Release buildкрай
-
-make debug        # Debug със символи```
-
-make test         # Стартиране на тестове
-
-```#### 🔣 Unicode математически символи
-
-
-
----```zhar
-
-# Константи
-
-## 🧪 Тестване и качествонека кръг_площ = π умножено_по радиус умножено_по радиус
-
-нека експонента = ℯ на_степен 2
-
-### Production readiness тестове
-
-# Сравнения
-
-```bashкогато стойност ≡ очаквана тогава покажи "равни са" край
-
-# Пълен тест на C++ стабилносттакогато число ≠ нула тогава покажи "различни са" край
-
-python test_cpp_stability.pyкогато x ≤ максимум тогава покажи "в границите" край
-
+процедура име_функция()
+    връщай резултат
+край
 ```
 
-# Резултати:
+#### 🔣 Unicode математически символи
 
-# ✅ Performance Tests: PASSED (6/6)#### 💭 Словни оператори
+```zhar
+# Константи
+нека кръг_площ = π умножено_по радиус умножено_по радиус
+нека експонента = ℯ на_степен 2
 
-# ✅ Memory Safety: PASSED (3/3)
+# Сравнения
+когато стойност ≡ очаквана тогава покажи "равни са" край
+когато число ≠ нула тогава покажи "различни са" край
+когато x ≤ максимум тогава покажи "в границите" край
+```
 
-# ✅ Error Handling: PASSED (4/4)```zhar
+#### 💭 Словни оператори
 
-# ✅ Thread Safety: PASSED (2/2)# Аритметични операции
+```zhar
+# Аритметични операции
+нека сума = число_едно плюс число_две
+нека произведение = основа умножено_по височина
+нека разлика = голямо_число минус малко_число
 
-# ✅ Integration Tests: PASSED (3/3)нека сума = число_едно плюс число_две
-
-# 📊 Production Readiness: 100% ✅нека произведение = основа умножено_по височина
-
-```нека разлика = голямо_число минус малко_число
-
-
-
-### Автоматични проверки# Логически сравнения
-
+# Логически сравнения
 нека по_голямо = стойност_а по_голямо_от стойност_б
-
-```bashнека по_малко = x по_малко_от y
-
-# Pre-commit hooksнека равни = a равно_на b
-
-pip install -e .[dev]```
-
-pre-commit install
+нека по_малко = x по_малко_от y
+нека равни = a равно_на b
+```
 
 #### 🏗️ Булеви константи
 
-# Локални тестове
-
-pytest tests/ -v --cov=core```zhar
-
+```zhar
 нека вярно_условие = истина
+нека грешно_условие = лъжа
 
-# ЖАР синтактична проверканека грешно_условие = лъжа
-
-zhar check examples/basic/hello.zhar
-
-```когато вярно_условие тогава
-
+когато вярно_условие тогава
     покажи "това ще се изпълни"
-
----край
-
+край
 ```
-
-## 📚 Документация
 
 **Поддържани функции:** `покажи`, `нека`, `когато`, `тогава`, `иначе`, `край`, `процедура`, `връщай`
 
-### 🎯 Ключови документи
-
 **Unicode символи:** π, ℯ, ≡, ≠, ≤, ≥, ∧, ∨
 
-- **[QUICKSTART.md](QUICKSTART.md)** - Бърз старт и основни примери
-
-- **[CPP_STABILIZATION_REPORT.md](CPP_STABILIZATION_REPORT.md)** - Детайлен отчет за C++ стабилизацията**Словни оператори:** `плюс`, `минус`, `умножено_по`, `по_голямо_от`, `по_малко_от`, `равно_на`
-
-- **[core/native/cpp/README.md](core/native/cpp/README.md)** - API документация за C++ backend
-
-- **[CONTRIBUTING.md](CONTRIBUTING.md)** - Ръководство за разработчици---
-
-
-
-### 📖 Езикови особености<div align="center">
-
-
-
-**Български ключови думи**## За проекта
-
-```zhar
-
-нека, покажи, когато, тогава, иначе, край, процедура, връщай</div>
-
-```
-
-> **ЖАР** е модерен програмен език с пълна поддръжка на **българска кирилица** за ключови думи, функции и идентификатори. Проектът цели да създаде модерна, типово-безопасна и лесна за учене платформа за програмиране на роден език.
-
-**Unicode математически символи**
-
-```zhar<div align="center">
-
-нека площ = π * радиус * радиус
-
-когато стойност ≡ очаквана тогава покажи "равни!" край### Основни принципи
-
-```
-
-</div>
-
-**Словни оператори**
-
-```zhar<table>
-
-нека сума = число_едно плюс число_две<tr>
-
-нека е_по_голямо = a по_голямо_от b<td align="center" width="50%">
-
-```
-
-#### **Роден език първи**
-
----Програмирай на български без компромиси
-
-```zhar
-
-## 🎯 Архитектуранека име = "Георги"
-
-ако име == "Георги" то
-
-```    печат "Здравей!"
-
-zhar/край
-
-├── cli/                     # CLI входна точка```
-
-│   └── zhar.py             # Главен executable
-
-├── core/                    # Компилатор и runtime  #### **Производителност**
-
-│   ├── syntax/             # Lexer, Parser, ASTБайткод VM с оптимизации
-
-│   ├── vm.py               # Виртуална машина```bash
-
-│   ├── native/             # C++ backend (2.0)$ zhar compile програма.zhar
-
-│   │   ├── cpp/            # Стабилизиран C++ код$ zhar run програма.zbc  # Бързо изпълнение
-
-│   │   │   ├── zhar_kernels.h      # API definitions```
-
-│   │   │   ├── zhar_memory.hpp     # RAII templates
-
-│   │   │   ├── zhar_safe_kernels.cpp # Safe operations#### **Пакетен мениджър**
-
-│   │   │   ├── CMakeLists.txt      # Modern buildВграден `zpm` за зависимости
-
-│   │   │   └── README.md           # C++ documentation```bash
-
-│   │   └── ffi.py          # Python-C++ bridgezhar pkg add математика@latest
-
-│   └── bridges/            # FFI мостовеzhar pkg install
-
-├── std/                     # Стандартна библиотека```
-
-├── tests/                   # Автоматизирани тестове
-
-├── examples/                # Примерни програми</td>
-
-└── docs/                    # Документация<td align="center" width="50%">
-
-```
-
-#### **Типова безопасност**
-
----Опционална строга проверка на типовете
-
-```zhar
-
-## 🚗 Roadmapфункция сбор(а: число, б: число) -> число
-
-    връщай а + б
-
-### ✅ v2.0 (Завършен - C++ Stabilization)край
-
-- [x] RAII C++ backend архитектура```
-
-- [x] Thread-safe математически операции
-
-- [x] CMake build система#### **Съвместимост**
-
-- [x] Production readiness тестовеFFI мостове към Python, Ruby, PHP
-
-- [x] Comprehensive документация```zhar
-
-резултат = PythonВикай("math.sqrt", 16)
-
-### 🚧 v2.1 (Q1 2026 - Performance & ML)текст = RubyВикай("'hello'.upcase")
-
-- [ ] GPU acceleration с CUDA/OpenCL```
-
-- [ ] Machine Learning operations расширения
-
-- [ ] JIT компилация критични пътища#### **Богата stdlib**
-
-- [ ] Distributed computing поддръжкаУнифицирана стандартна библиотека
-
-```zhar
-
-### 🔮 v2.2 (Q2 2026 - Ecosystem)импортирай математика
-
-- [ ] LSP server за IDE интеграцияимпортирай низове, файлове
-
-- [ ] Package manager (ZPM) разширения```
-
-- [ ] Web Assembly target
-
-- [ ] Cloud deployment tools</td>
-
-</tr>
-
----</table>
-
-
-
-## 🤝 Принос---
-
-
-
-Помогнете в развитието на ЖАР!<div align="center">
-
-
-
-### 🐛 Докладвайте бъгове## Автоматични проверки и качество
-
-- Описание на проблема
-
-- Стъпки за възпроизвеждане  </div>
-
-- Очаквано vs. действително поведение
-
-ЖАР 1.9.2 включва пълна система за автоматично осигуряване на качеството на кода:
-
-### 💡 Предложете функции
-
-- Мотивация и ползи<div align="center">
-
-- Предложен синтаксис
-
-- Примери за употреба| **Инструмент** | **Функция** | **Статус** |
-
-|:--:|:--:|:--:|
-
-### 👨‍💻 Кодирайте| **Pre-commit hooks** | Автоматични проверки при commit | ![Active](https://img.shields.io/badge/Active-success?style=flat) |
-
-```bash| **GitHub Actions** | CI/CD pipeline с тестове | ![Active](https://img.shields.io/badge/Active-success?style=flat) |
-
-# Fork и клониране| **Black** | Автоматично форматиране | ![Enabled](https://img.shields.io/badge/Enabled-blue?style=flat) |
-
-git clone https://git.vi-lab.eu/your-username/zhar.git| **isort** | Организиране на imports | ![Enabled](https://img.shields.io/badge/Enabled-blue?style=flat) |
-
-cd zhar| **Flake8** | Code linting и style | ![Enabled](https://img.shields.io/badge/Enabled-blue?style=flat) |
-
-| **MyPy** | Type checking | ![Optional](https://img.shields.io/badge/Optional-orange?style=flat) |
-
-# Нов клон за функцията| **Pytest** | Unit tests с coverage | ![85%+ Required](https://img.shields.io/badge/85%25%2B%20Required-green?style=flat) |
-
-git checkout -b feature/amazing-feature| **ЖАР Syntax** | Validation на .zhar файлове | ![Custom](https://img.shields.io/badge/Custom-purple?style=flat) |
-
-
-
-# Разработка и тестове</div>
-
-# ...
-
-### Как да активираш автоматичните проверки:
-
-# Commit и push
-
-git add .```bash
-
-git commit -m "feat: добави amazing функция"# Инсталирай development dependencies
-
-git push origin feature/amazing-featurepip install -e .[dev]
-
-```
-
-# Активирай pre-commit hooks
-
----pre-commit install
-
-
-
-## 📞 Контакти# Ръчно стартиране на проверките
-
-pre-commit run --all-files
-
-[![Gitea](https://img.shields.io/badge/Gitea-git.vi--lab.eu-brightgreen?style=for-the-badge&logo=gitea)](https://git.vi-lab.eu/orion/zhar)
-
-[![Email](https://img.shields.io/badge/Email-contact-red?style=for-the-badge&logo=gmail)](mailto:rott@mail.bg)# Локално стартиране на тестовете
-
-pytest tests/ -v --cov=core
-
----```
-
-
-
-## 📄 Лиценз### Quality gates:
-
-
-
-**MIT License** - Свободно използване, модифициране и разпространение.- ✅ **Всички тестове** трябва да минават
-
-- ✅ **Code coverage** минимум 85%
-
-Copyright © 2025 Живко Георгиев- ✅ **Black formatting** без грешки
-
-- ✅ **Flake8 linting** без нарушения
-
----- ✅ **ЖАР syntax** всички .zhar файлове валидни
-
-- ⚠️ **MyPy warnings** (препоръчително)
-
-<div align="center">
+**Словни оператори:** `плюс`, `минус`, `умножено_по`, `по_голямо_от`, `по_малко_от`, `равно_на`
 
 ---
 
-**🇧🇬 Изграден с ❤️ за българската програмистка общност 🇧🇬**
+<div align="center">
+
+## За проекта
+
+</div>
+
+> **ЖАР** е модерен програмен език с пълна поддръжка на **българска кирилица** за ключови думи, функции и идентификатори. Проектът цели да създаде модерна, типово-безопасна и лесна за учене платформа за програмиране на роден език.
 
 <div align="center">
 
-[![Made with ❤️ in Bulgaria](https://img.shields.io/badge/Made%20with%20❤️%20in-Bulgaria-green?style=for-the-badge&labelColor=white&color=green)](https://bg.wikipedia.org/wiki/България)
+### Основни принципи
+
+</div>
+
+<table>
+<tr>
+<td align="center" width="50%">
+
+#### **Роден език първи**
+Програмирай на български без компромиси
+```zhar
+нека име = "Георги"
+ако име == "Георги" то
+    печат "Здравей!"
+край
+```
+
+#### **Производителност**
+Байткод VM с оптимизации
+```bash
+$ zhar compile програма.zhar
+$ zhar run програма.zbc  # Бързо изпълнение
+```
+
+#### **Пакетен мениджър**
+Вграден `zpm` за зависимости
+```bash
+zhar pkg add математика@latest
+zhar pkg install
+```
+
+</td>
+<td align="center" width="50%">
+
+#### **Типова безопасност**
+Опционална строга проверка на типовете
+```zhar
+функция сбор(а: число, б: число) -> число
+    връщай а + б
+край
+```
+
+#### **Съвместимост**
+FFI мостове към Python, Ruby, PHP
+```zhar
+резултат = PythonВикай("math.sqrt", 16)
+текст = RubyВикай("'hello'.upcase")
+```
+
+#### **Богата stdlib**
+Унифицирана стандартна библиотека
+```zhar
+импортирай математика
+импортирай низове, файлове
+```
+
+</td>
+</tr>
+</table>
+
+---
+
+<div align="center">
+
+## Автоматични проверки и качество
+
+</div>
+
+ЖАР 1.9.2 включва пълна система за автоматично осигуряване на качеството на кода:
+
+<div align="center">
+
+| **Инструмент** | **Функция** | **Статус** |
+|:--:|:--:|:--:|
+| **Pre-commit hooks** | Автоматични проверки при commit | ![Active](https://img.shields.io/badge/Active-success?style=flat) |
+| **GitHub Actions** | CI/CD pipeline с тестове | ![Active](https://img.shields.io/badge/Active-success?style=flat) |
+| **Black** | Автоматично форматиране | ![Enabled](https://img.shields.io/badge/Enabled-blue?style=flat) |
+| **isort** | Организиране на imports | ![Enabled](https://img.shields.io/badge/Enabled-blue?style=flat) |
+| **Flake8** | Code linting и style | ![Enabled](https://img.shields.io/badge/Enabled-blue?style=flat) |
+| **MyPy** | Type checking | ![Optional](https://img.shields.io/badge/Optional-orange?style=flat) |
+| **Pytest** | Unit tests с coverage | ![85%+ Required](https://img.shields.io/badge/85%25%2B%20Required-green?style=flat) |
+| **ЖАР Syntax** | Validation на .zhar файлове | ![Custom](https://img.shields.io/badge/Custom-purple?style=flat) |
+
+</div>
+
+### Как да активираш автоматичните проверки:
+
+```bash
+# Инсталирай development dependencies
+pip install -e .[dev]
+
+# Активирай pre-commit hooks
+pre-commit install
+
+# Ръчно стартиране на проверките
+pre-commit run --all-files
+
+# Локално стартиране на тестовете
+pytest tests/ -v --cov=core
+```
+
+### Quality gates:
+
+- ✅ **Всички тестове** трябва да минават
+- ✅ **Code coverage** минимум 85%
+- ✅ **Black formatting** без грешки
+- ✅ **Flake8 linting** без нарушения
+- ✅ **ЖАР syntax** всички .zhar файлове валидни
+- ⚠️ **MyPy warnings** (препоръчително)
+
+---
+
+<div align="center">
 
 ## Ключови особености
 
-*"Програмирането на роден език не е мечта - това е реалност!"*
-
 </div>
 
-</div>
 <div align="center">
 
 ### Компилатор и Runtime
