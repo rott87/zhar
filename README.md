@@ -33,9 +33,28 @@
 
 [![Tutorial](https://img.shields.io/badge/📚_Започни-Tutorial-4CAF50?style=for-the-badge&logo=graduation-cap)](ПЪРВИ_СТЪПКИ.md)
 [![Примери](https://img.shields.io/badge/🎮_Изпробвай-Примери-FF9800?style=for-the-badge&logo=code)](examples/tutorial/)
+[![Уеб интерпретатор](https://img.shields.io/badge/🌐_Пробвай_онлайн-Web_Interpreter-9C27B0?style=for-the-badge&logo=globe)](web/)
 [![Бърз старт](https://img.shields.io/badge/⚡_Директно-Бърз_старт-2196F3?style=for-the-badge&logo=rocket)](#бърз-старт)
 
 **⏱️ 15 минути до първата ви програма на български!**
+
+### 🌐 **[ЖАР Online Интерпретатор](web/)** - Програмирайте в браузъра!
+
+**Не искате да инсталирате нищо? Пробвайте ЖАР директно в браузъра:**
+
+- ✅ **Без инсталация** - Отворете браузъра и програмирайте  
+- ✅ **Реално време** - Моментален резултат при натискане на "Изпълни"
+- ✅ **Готови примери** - Hello World, математика, условия, функции
+- ✅ **Modern UI** - Красив интерфейс с syntax highlighting
+- ✅ **Mobile ready** - Работи на всички устройства
+
+```bash
+# Стартиране на уеб интерпретатора
+cd web/
+pip install -r requirements.txt
+python server.py
+# Отворете http://localhost:5000
+```
 
 </div>
 

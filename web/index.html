@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ЖАР Online - Пробвайте кода в браузъра</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/monokai.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header .subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            text-align: center;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .badges {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            backdrop-filter: blur(5px);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            height: calc(100vh - 200px);
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .panel-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 0.5rem;
+            margin-left: auto;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #6c757d;
+            border: 1px solid #dee2e6;
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecef;
+        }
+
+        .editor-container {
+            flex: 1;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .CodeMirror {
+            height: 100% !important;
+            font-size: 14px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+        }
+
+        .output {
+            flex: 1;
+            background: #1a1a1a;
+            color: #00ff00;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 14px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+
+        .examples {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .example-btn {
+            padding: 0.3rem 0.8rem;
+            background: #e3f2fd;
+            color: #1976d2;
+            border: none;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .example-btn:hover {
+            background: #bbdefb;
+            transform: translateY(-1px);
+        }
+
+        .status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.5rem;
+            padding: 0.5rem;
+            background: #f8f9fa;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+
+        .error {
+            color: #dc3545;
+            background: #fff5f5;
+            border: 1px solid #fed7d7;
+            padding: 0.75rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            font-family: monospace;
+        }
+
+        .success {
+            color: #155724;
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            padding: 0.75rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+                padding: 1rem;
+                height: auto;
+            }
+            
+            .header {
+                padding: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .badges {
+                gap: 0.3rem;
+            }
+            
+            .badge {
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔥 ЖАР Online Интерпретатор</h1>
+        <p class="subtitle">Пробвайте програмиране на български директно в браузъра</p>
+        <div class="badges">
+            <span class="badge">🇧🇬 Български</span>
+            <span class="badge">⚡ Реално време</span>
+            <span class="badge">🚀 v2.0</span>
+            <span class="badge">📱 Responsive</span>
+            <span class="badge">🔄 Интерактивен</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">📝 Код редактор</div>
+                <div class="toolbar">
+                    <button class="btn btn-primary" onclick="runCode()">▶️ Изпълни</button>
+                    <button class="btn btn-secondary" onclick="clearCode()">🗑️ Изчисти</button>
+                </div>
+            </div>
+            
+            <div class="examples">
+                <button class="example-btn" onclick="loadExample('hello')">👋 Hello World</button>
+                <button class="example-btn" onclick="loadExample('math')">🧮 Математика</button>
+                <button class="example-btn" onclick="loadExample('conditions')">⚖️ Условия</button>
+                <button class="example-btn" onclick="loadExample('functions')">🔧 Функции</button>
+                <button class="example-btn" onclick="loadExample('lists')">📋 Списъци</button>
+            </div>
+            
+            <div class="editor-container">
+                <textarea id="code-editor"># Добре дошли в ЖАР Online! 
+# Започнете с този пример:
+
+покажи "Здравей, свят от ЖАР!"
+нека име = "програмист"
+покажи "Здравей, " + име + "!"
+
+# Натиснете '▶️ Изпълни' за да стартирате кода</textarea>
+            </div>
+            
+            <div class="status">
+                <span id="status-text">Готов за изпълнение</span>
+                <span id="line-col">Ред: 1, Кол: 1</span>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">📺 Резултат</div>
+                <div class="toolbar">
+                    <button class="btn btn-secondary" onclick="clearOutput()">🗑️ Изчисти изхода</button>
+                </div>
+            </div>
+            
+            <div id="output" class="output">ЖАР Online Интерпретатор v2.0
+========================================
+Готов за изпълнение на вашия код!
+
+Натиснете '▶️ Изпълни' или изберете пример от бутоните горе.
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/python/python.min.js"></script>
+
+    <script>
+        // Initialize CodeMirror
+        const editor = CodeMirror.fromTextArea(document.getElementById('code-editor'), {
+            mode: 'python',
+            theme: 'monokai',
+            lineNumbers: true,
+            autoCloseBrackets: true,
+            matchBrackets: true,
+            indentUnit: 4,
+            lineWrapping: true,
+            extraKeys: {
+                'Ctrl-Enter': runCode,
+                'Cmd-Enter': runCode
+            }
+        });
+
+        // Update cursor position
+        editor.on('cursorActivity', function() {
+            const cursor = editor.getCursor();
+            document.getElementById('line-col').textContent = `Ред: ${cursor.line + 1}, Кол: ${cursor.ch + 1}`;
+        });
+
+        const examples = {
+            hello: `# 👋 Hello World пример
+покажи "Здравей, свят!"
+покажи "Добре дошли в ЖАР!"
+
+нека име = "българин"
+покажи "Здравей, " + име + "!"`,
+
+            math: `# 🧮 Математически операции
+нека a = 10
+нека b = 5
+
+покажи "a = " + a
+покажи "b = " + b
+покажи "a + b = " + (a + b)
+покажи "a - b = " + (a - b)
+покажи "a * b = " + (a * b)
+покажи "a / b = " + (a / b)
+
+# Площ на кръг
+нека радиус = 5
+нека pi = 3.14159
+нека площ = pi * радиус * радиус
+покажи "Площ на кръга: " + площ`,
+
+            conditions: `# ⚖️ Условни конструкции
+нека години = 25
+
+когато години >= 18 тогава
+    покажи "Пълнолетен си!"
+иначе
+    покажи "Все още си непълнолетен."
+край
+
+# Проверка на оценка
+нека точки = 85
+
+когато точки >= 90 тогава
+    покажи "Отлична оценка! 🏆"
+иначе когато точки >= 80 тогава
+    покажи "Много добра оценка! 🥈"
+иначе когато точки >= 70 тогава
+    покажи "Добра оценка! 🥉"
+иначе
+    покажи "Трябва да учиш повече! 📚"
+край`,
+
+            functions: `# 🔧 Функции и процедури
+процедура поздрави(име)
+    покажи "Здравей, " + име + "!"
+    покажи "Добре дошъл в ЖАР!"
+край
+
+процедура умножи(a, b)
+    нека резултат = a * b
+    покажи a + " * " + b + " = " + резултат
+    връщай резултат
+край
+
+# Използване на функциите
+поздрави("Георги")
+поздрави("Мария")
+
+умножи(7, 8)
+умножи(12, 5)`,
+
+            lists: `# 📋 Работа със списъци
+нека градове = ["София", "Пловдив", "Варна", "Бургас"]
+нека числа = [1, 5, 10, 15, 20]
+
+покажи "Градове в България:"
+покажи градове
+
+покажи "Първи град: " + градове[0]
+покажи "Последен град: " + градове[-1]
+
+покажи "Числа: " + числа
+покажи "Най-голямото число: " + числа[-1]
+
+# Пресмятания със списък
+нека сума = числа[0] + числа[1] + числа[2]
+покажи "Сума на първите 3 числа: " + сума`
+        };
+
+        function loadExample(name) {
+            if (examples[name]) {
+                editor.setValue(examples[name]);
+                updateStatus("Зареден пример: " + name);
+            }
+        }
+
+        function clearCode() {
+            editor.setValue('');
+            updateStatus("Кодът е изчистен");
+        }
+
+        function clearOutput() {
+            document.getElementById('output').textContent = 'Изходът е изчистен.\nГотов за нов код...';
+        }
+
+        function updateStatus(message) {
+            document.getElementById('status-text').textContent = message;
+        }
+
+        async function runCode() {
+            const code = editor.getValue();
+            if (!code.trim()) {
+                updateStatus("Няма код за изпълнение");
+                return;
+            }
+
+            updateStatus("Изпълнява се...");
+            const outputDiv = document.getElementById('output');
+            outputDiv.textContent = 'Изпълнява се код...\n';
+
+            try {
+                const response = await fetch('/api/execute', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ code: code })
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    outputDiv.innerHTML = `<div class="success">✅ Успешно изпълнение</div>\n${result.output}`;
+                    updateStatus("Изпълнено успешно");
+                } else {
+                    outputDiv.innerHTML = `<div class="error">❌ Грешка: ${result.error}</div>`;
+                    updateStatus("Грешка при изпълнение");
+                }
+            } catch (error) {
+                // Fallback за локална симулация
+                outputDiv.innerHTML = simulateExecution(code);
+                updateStatus("Локална симулация (сървърът не е достъпен)");
+            }
+        }
+
+        // Fallback функция за локална симулация
+        function simulateExecution(code) {
+            let output = "📺 ЛОКАЛНА СИМУЛАЦИЯ (без сървър):\n";
+            output += "=====================================\n\n";
+            
+            const lines = code.split('\n');
+            for (const line of lines) {
+                const trimmed = line.trim();
+                if (trimmed.startsWith('покажи')) {
+                    // Опростен parsing на покажи команди
+                    const match = trimmed.match(/покажи\s+"([^"]+)"/);
+                    if (match) {
+                        output += match[1] + "\n";
+                    } else {
+                        output += "ПОКАЖИ: " + trimmed.substring(6) + "\n";
+                    }
+                } else if (trimmed.startsWith('нека')) {
+                    output += "✓ Променлива дефинирана\n";
+                } else if (trimmed.startsWith('#')) {
+                    // Skip comments
+                } else if (trimmed) {
+                    output += "✓ Изпълнено: " + trimmed + "\n";
+                }
+            }
+            
+            output += "\n💡 За пълна функционалност стартирайте сървъра!";
+            return output;
+        }
+
+        // Keyboard shortcut info
+        document.addEventListener('DOMContentLoaded', function() {
+            updateStatus("Готов за изпълнение (Ctrl+Enter за стартиране)");
+        });
+    </script>
+</body>
+</html>
