@@ -2,7 +2,16 @@ all: cpp go
 
 cpp:
 	$(CXX) -O3 -DNDEBUG -fPIC -shared -march=native -fopenmp \
-	    cpp/kernels.cpp -o cpp/libzhar_cpp_kernels.so
+	    -Icpp -std=c++14 \
+	    cpp/kernels.cpp cpp/zhar_safe_kernels.cpp \
+	    -o cpp/libzhar_cpp_kernels.so
+
+cpp-debug:
+	$(CXX) -O0 -g -fPIC -shared -fopenmp \
+	    -Icpp -std=c++14 -DDEBUG \
+	    -fsanitize=address -fno-omit-frame-pointer \
+	    cpp/kernels.cpp cpp/zhar_safe_kernels.cpp \
+	    -o cpp/libzhar_cpp_kernels_debug.so
 
 go:
 	cd go && go build -buildmode=c-shared -o libzhar_go_kernels.so kernels.go
