@@ -1,7 +1,32 @@
 {
 	"folders": [
 		{
+			"name": "ЖАР - Програмен език",
 			"path": "."
 		}
-	]
+	],
+	"settings": {
+		"python.defaultInterpreterPath": ".venv/bin/python",
+		"files.associations": {
+			"*.zhar": "plaintext"
+		},
+		"files.exclude": {
+			"**/__pycache__": true,
+			"**/*.pyc": true,
+			"**/.*": true,
+			"logs/**": true
+		},
+		"search.exclude": {
+			"**/__pycache__": true,
+			"**/.*": true,
+			"logs/**": true,
+			"zhar.egg-info/**": true
+		}
+	},
+	"extensions": {
+		"recommendations": [
+			"ms-python.python",
+			"ms-python.pylint"
+		]
+	}
 }

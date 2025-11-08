@@ -1,151 +1,75 @@
-# -*- coding: utf-8 -*-
-# ЖАР C++ Kernels - Modern CMake Build System
-cmake_minimum_required(VERSION 3.12)
-project(ZharCppKernels VERSION 2.0.0 LANGUAGES CXX)
+cmake_minimum_required(VERSION 3.15)
+project(ZharCore)
 
-# C++ стандарт
-set(CMAKE_CXX_STANDARD 14)
+# Set C++ standard
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Build type
-if(NOT CMAKE_BUILD_TYPE)
-    set(CMAKE_BUILD_TYPE Release)
-endif()
+# Find Python
+find_package(Python3 COMPONENTS Interpreter Development REQUIRED)
+
+# Add include directories
+include_directories(${Python3_INCLUDE_DIRS})
+include_directories(${CMAKE_CURRENT_SOURCE_DIR})
 
 # Compiler flags
-set(CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG -march=native")
-set(CMAKE_CXX_FLAGS_DEBUG "-O0 -g -DDEBUG")
-
-# Platform detection
-if(WIN32)
-    set(LIBRARY_OUTPUT_NAME "libzhar_cpp_kernels.dll")
-elseif(APPLE)
-    set(LIBRARY_OUTPUT_NAME "libzhar_cpp_kernels.dylib")
-else()
-    set(LIBRARY_OUTPUT_NAME "libzhar_cpp_kernels.so")
-endif()
-
-# Find packages
-find_package(OpenMP)
-if(OpenMP_CXX_FOUND)
-    message(STATUS "OpenMP found")
-else()
-    message(WARNING "OpenMP not found - performance will be reduced")
-endif()
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -O2")
+set(CMAKE_CXX_FLAGS_DEBUG "-g -O0 -DDEBUG")
+set(CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG")
 
 # Source files
-set(SOURCES
-    kernels.cpp
-    zhar_safe_kernels.cpp
+set(ZHAR_SOURCES
+    zhar_types.cpp
+    zhar_bytecode.cpp
+    zhar_vm.cpp
+    zhar_object.cpp
+    zhar_python_bridge.cpp
+    zhar_memory.cpp
 )
 
-# Headers
-set(HEADERS
-    zhar_kernels.h
-    zhar_memory.hpp
+# Create the shared library (Python extension)
+add_library(zhar_core SHARED ${ZHAR_SOURCES})
+
+# Link with Python
+target_link_libraries(zhar_core ${Python3_LIBRARIES})
+
+# Set library properties for Python extension
+set_target_properties(zhar_core PROPERTIES
+    PREFIX ""
+    SUFFIX ".so"
+    CXX_VISIBILITY_PRESET hidden
 )
 
-# Create shared library
-add_library(zhar_cpp_kernels SHARED ${SOURCES})
-
-# Include directories  
-target_include_directories(zhar_cpp_kernels PRIVATE .)
-
-# Compiler-specific options
-if(MSVC)
-    target_compile_options(zhar_cpp_kernels PRIVATE
-        /W4 /WX        # Warnings
-        /EHsc          # Exception handling
-        /permissive-   # Standards compliance
-    )
-    if(OpenMP_CXX_FOUND)
-        target_compile_options(zhar_cpp_kernels PRIVATE /openmp)
-    endif()
-else()
-    target_compile_options(zhar_cpp_kernels PRIVATE
-        -Wall -Wextra -Wpedantic -Werror
-        -fPIC
-        -fvisibility=hidden
-    )
-    if(OpenMP_CXX_FOUND)
-        target_compile_options(zhar_cpp_kernels PRIVATE -fopenmp)
-        target_link_libraries(zhar_cpp_kernels PRIVATE OpenMP::OpenMP_CXX)
-    endif()
+# Platform-specific settings
+if(WIN32)
+    set_target_properties(zhar_core PROPERTIES SUFFIX ".pyd")
 endif()
 
-# Set output name
-set_target_properties(zhar_cpp_kernels PROPERTIES
-    OUTPUT_NAME zhar_cpp_kernels
-    VERSION ${PROJECT_VERSION}
-    SOVERSION ${PROJECT_VERSION_MAJOR}
-)
+if(APPLE)
+    set_target_properties(zhar_core PROPERTIES SUFFIX ".so")
+endif()
 
-# Debug variant
-if(CMAKE_BUILD_TYPE STREQUAL "Debug")
-    target_compile_options(zhar_cpp_kernels PRIVATE
-        -fsanitize=address -fno-omit-frame-pointer
-    )
-    target_link_options(zhar_cpp_kernels PRIVATE
-        -fsanitize=address
-    )
-    set_target_properties(zhar_cpp_kernels PROPERTIES
-        OUTPUT_NAME zhar_cpp_kernels_debug
-    )
+# Optional: Create standalone executable for testing
+option(BUILD_STANDALONE "Build standalone test executable" ON)
+
+if(BUILD_STANDALONE)
+    add_executable(zhar_test test_main.cpp ${ZHAR_SOURCES})
+    target_compile_definitions(zhar_test PRIVATE STANDALONE_BUILD)
+    target_link_libraries(zhar_test ${Python3_LIBRARIES})
+    
+    # Link math library if needed
+    if(UNIX AND NOT APPLE)
+        target_link_libraries(zhar_test m)
+    endif()
 endif()
 
 # Installation
-include(GNUInstallDirs)
-
-install(TARGETS zhar_cpp_kernels
-    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+install(TARGETS zhar_core
+    LIBRARY DESTINATION ${CMAKE_INSTALL_PREFIX}/lib
+    RUNTIME DESTINATION ${CMAKE_INSTALL_PREFIX}/bin
 )
 
-install(FILES ${HEADERS}
-    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/zhar
-)
-
-# Testing
-enable_testing()
-
-# Simple test executable
-add_executable(zhar_test_runner
-    ../../../test_cpp_stability.py  # Symbolic link или copy
-)
-
-# Custom test target
-add_custom_target(run_tests
-    COMMAND python3 ${CMAKE_SOURCE_DIR}/../../../test_cpp_stability.py
-    DEPENDS zhar_cpp_kernels
-    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/../../..
-    COMMENT "Running ЖАР C++ stability tests"
-)
-
-# Benchmarks
-add_custom_target(benchmark
-    COMMAND python3 -c "
-import time, numpy as np
-import sys; sys.path.append('${CMAKE_SOURCE_DIR}/../../..')
-from core.native.ffi import *
-print('🏁 ЖАР C++ Kernels Benchmark')
-sizes = [128, 256, 512, 1024]
-for size in sizes:
-    A = np.random.rand(size, size).astype(np.float32)
-    B = np.random.rand(size, size).astype(np.float32)
-    start = time.time()
-    C = matmul_f32(A, B)
-    elapsed = time.time() - start
-    gflops = (2.0 * size**3) / (elapsed * 1e9)
-    print(f'{size}x{size}: {elapsed:.4f}s ({gflops:.2f} GFLOPS)')
-"
-    DEPENDS zhar_cpp_kernels
-    COMMENT "Running performance benchmarks"
-)
-
-# Package configuration
-set(CPACK_PACKAGE_NAME "ZharCppKernels")
-set(CPACK_PACKAGE_VERSION ${PROJECT_VERSION})
-set(CPACK_PACKAGE_DESCRIPTION "ЖАР C++ Mathematical Kernels Library")
-set(CPACK_PACKAGE_VENDOR "ЖАР Team")
-
-include(CPack)
+# Debug info
+message(STATUS "Python3_INCLUDE_DIRS: ${Python3_INCLUDE_DIRS}")
+message(STATUS "Python3_LIBRARIES: ${Python3_LIBRARIES}")
+message(STATUS "Build type: ${CMAKE_BUILD_TYPE}")

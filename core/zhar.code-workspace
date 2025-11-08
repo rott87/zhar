@@ -5,6 +5,9 @@
 		},
 		{
 			"path": "../../../social"
+		},
+		{
+			"path": "../../vi/vibuilder"
 		}
 	],
 	"settings": {}

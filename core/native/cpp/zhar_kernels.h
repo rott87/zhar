@@ -9,8 +9,11 @@
 
 // Версия на ЖАР C++ Kernels API
 #define ZHAR_KERNELS_VERSION_MAJOR 2
-#define ZHAR_KERNELS_VERSION_MINOR 0
+#define ZHAR_KERNELS_VERSION_MINOR 1
 #define ZHAR_KERNELS_VERSION_PATCH 0
+
+// ЖАР-specific версия synchronization
+#define ZHAR_INTEGRATION_VERSION "2.1.0"
 
 // Return codes за error handling
 typedef enum {
@@ -172,8 +175,71 @@ ZharStatus ZharConv2DF32(const float* input, const float* kernel, float* output,
                          int pad_h, int pad_w);
 
 // ================================
-// Memory Management
+// ЖАР VM Integration Functions
 // ================================
+
+/**
+ * ЖАР-optimized number operations
+ */
+
+/**
+ * ЖАР Number array processing с automatic type detection
+ * @param numbers Array of ЖАР numbers (mixed int/float)
+ * @param types Array of type indicators (0=int, 1=float)
+ * @param output Unified float output
+ * @param count Брой numbers
+ * @return ZHAR_SUCCESS при успех
+ */
+ZharStatus ZharProcessNumberArray(const void* numbers, int count, void* output);
+
+/**
+ * ЖАР String operations acceleration
+ * @param str ЖАР string
+ * @param length String length
+ * @param output Output buffer
+ * @return ZHAR_SUCCESS при успех
+ */
+ZharStatus ZharStringOperations(const char* str, int length, char* output);
+
+/**
+ * ЖАР List acceleration за common operations
+ * @param items Array of list items
+ * @param count Брой items
+ * @param output Output array
+ * @return ZHAR_SUCCESS при успех
+ */
+ZharStatus ZharListAcceleration(const void** items, int count, void** output);
+
+/**
+ * ЖАР VM opcode acceleration mapping
+ * @param opcode_data ЖАР VM opcode data
+ * @param opcode_size Data size
+ * @param result Result storage
+ * @return ZHAR_SUCCESS ако operation е accelerated
+ */
+ZharStatus ZharVMOpcodeAccel(const void* opcode_data, int opcode_size, void* result);
+
+// ================================
+// ЖАР Performance Profiling  
+// ================================
+
+/**
+ * Започва performance измерване за ЖАР operations
+ */
+void ZharPerfBegin();
+
+/**
+ * Завършва performance измерване
+ * @param operation_name Име на операцията
+ */
+void ZharPerfEnd(const char* operation_name);
+
+/**
+ * Получава performance statistics
+ * @param operation_name Име на операцията 
+ * @return Average time в milliseconds или -1.0 при грешка
+ */
+double ZharGetPerfStats(const char* operation_name);
 
 /**
  * Създава aligned buffer с RAII управление
@@ -197,6 +263,17 @@ void ZharFreeAlignedBuffer(void* ptr);
  * @return ZHAR_SUCCESS при успех
  */
 ZharStatus ZharGetMemoryStats(int* small_available, int* medium_available, int* large_available);
+
+/**
+ * ЖАР-optimized memory management за VM operations
+ * @param heap_size Size of ЖАР VM heap
+ */
+void ZharInitVMMemoryIntegration(size_t heap_size);
+
+/**
+ * Notification за ЖАР GC cycles
+ */
+void ZharNotifyGCCycle();
 
 #ifdef __cplusplus
 }

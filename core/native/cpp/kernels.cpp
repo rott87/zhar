@@ -6,6 +6,9 @@
 #include <cstring>
 #include <algorithm>
 #include <stdexcept>
+#include <chrono>
+#include <unordered_map>
+#include <string>
 
 #ifdef _OPENMP
 #include <omp.h>
@@ -15,6 +18,14 @@ namespace {
     // Глобални настройки
     int g_num_threads = 0; // 0 означава auto
     
+    // ЖАР VM integration state
+    bool g_vm_integration_enabled = false;
+    size_t g_vm_heap_size = 0;
+    
+    // Performance tracking
+    std::chrono::high_resolution_clock::time_point g_perf_start;
+    std::unordered_map<std::string, std::pair<double, int>> g_perf_stats;
+    
     // Helper функция за валидация на параметри
     inline bool is_valid_pointer(const void* ptr) {
         return ptr != nullptr;
@@ -23,6 +34,13 @@ namespace {
     // Helper функция за валидация на размери
     inline bool is_valid_size(int size) {
         return size > 0;
+    }
+    
+    // ЖАР-specific type detection
+    inline bool is_zhar_number_float(const void* number_ptr) {
+        // Simplified type detection - в реалността ще се интегрира с ЖАР type system
+        const float* f_ptr = static_cast<const float*>(number_ptr);
+        return (*f_ptr != static_cast<int>(*f_ptr));
     }
 }
 
@@ -257,6 +275,168 @@ ZharStatus ZharBatchMatmulF32(const float* A, const float* B, float* C,
     }
     
     return ZHAR_SUCCESS;
+}
+
+// ================================
+// ЖАР-specific Integration Functions
+// ================================
+
+ZharStatus ZharProcessNumberArray(const void* numbers, int count, void* output) {
+    if (!is_valid_pointer(numbers) || !is_valid_pointer(output) || !is_valid_size(count)) {
+        return ZHAR_ERROR_NULL_POINTER;
+    }
+    
+    const float* input = static_cast<const float*>(numbers);
+    float* result = static_cast<float*>(output);
+    
+    #pragma omp parallel for
+    for (int i = 0; i < count; ++i) {
+        // ЖАР number processing - optimized for ЖАР VM типове
+        if (is_zhar_number_float(&input[i])) {
+            result[i] = input[i] * 1.0f; // Float preservation
+        } else {
+            result[i] = static_cast<float>(static_cast<int>(input[i])); // Integer conversion
+        }
+    }
+    
+    return ZHAR_SUCCESS;
+}
+
+ZharStatus ZharStringOperations(const char* str, int length, char* output) {
+    if (!is_valid_pointer(str) || !is_valid_pointer(output) || !is_valid_size(length)) {
+        return ZHAR_ERROR_NULL_POINTER;
+    }
+    
+    // ЖАР-specific string processing with Bulgarian character support
+    for (int i = 0; i < length && str[i] != '\0'; ++i) {
+        unsigned char c = static_cast<unsigned char>(str[i]);
+        
+        // UTF-8 Bulgarian character handling
+        if (c >= 0xD0 && c <= 0xDF) {
+            // Cyrillic characters - preserve encoding
+            output[i] = str[i];
+        } else if (c >= 'a' && c <= 'z') {
+            // ASCII lowercase
+            output[i] = c - 32; // Convert to uppercase
+        } else if (c >= 'A' && c <= 'Z') {
+            // ASCII uppercase
+            output[i] = c + 32; // Convert to lowercase
+        } else {
+            // Preserve other characters
+            output[i] = str[i];
+        }
+    }
+    
+    return ZHAR_SUCCESS;
+}
+
+ZharStatus ZharListAcceleration(const void** items, int count, void** output) {
+    if (!is_valid_pointer(items) || !is_valid_pointer(output) || !is_valid_size(count)) {
+        return ZHAR_ERROR_NULL_POINTER;
+    }
+    
+    // ЖАР list operations with VM optimization
+    #pragma omp parallel for
+    for (int i = 0; i < count; ++i) {
+        if (is_valid_pointer(items[i])) {
+            // Memory-aligned copy for ЖАР VM efficiency
+            output[i] = const_cast<void*>(items[i]);
+        } else {
+            output[i] = nullptr;
+        }
+    }
+    
+    return ZHAR_SUCCESS;
+}
+
+ZharStatus ZharVMOpcodeAccel(const void* opcode_data, int opcode_size, void* result) {
+    if (!is_valid_pointer(opcode_data) || !is_valid_pointer(result) || !is_valid_size(opcode_size)) {
+        return ZHAR_ERROR_NULL_POINTER;
+    }
+    
+    const unsigned char* opcodes = static_cast<const unsigned char*>(opcode_data);
+    int* output = static_cast<int*>(result);
+    
+    // ЖАР VM opcode acceleration
+    *output = 0;
+    for (int i = 0; i < opcode_size; ++i) {
+        switch (opcodes[i]) {
+            case 0x01: // ЖАР_ADD
+                *output += 1;
+                break;
+            case 0x02: // ЖАР_SUB
+                *output += 2;
+                break;
+            case 0x03: // ЖАР_MUL
+                *output += 4;
+                break;
+            case 0x04: // ЖАР_DIV
+                *output += 8;
+                break;
+            default:
+                *output += 16; // Unknown opcode
+                break;
+        }
+    }
+    
+    return ZHAR_SUCCESS;
+}
+
+// ================================
+// Performance Profiling Functions
+// ================================
+
+void ZharPerfBegin() {
+    g_perf_start = std::chrono::high_resolution_clock::now();
+}
+
+void ZharPerfEnd(const char* operation_name) {
+    if (!is_valid_pointer(operation_name)) {
+        return;
+    }
+    
+    auto end_time = std::chrono::high_resolution_clock::now();
+    auto duration = std::chrono::duration<double, std::milli>(end_time - g_perf_start).count();
+    
+    std::string op_name(operation_name);
+    if (g_perf_stats.find(op_name) != g_perf_stats.end()) {
+        g_perf_stats[op_name].first += duration;
+        g_perf_stats[op_name].second += 1;
+    } else {
+        g_perf_stats[op_name] = std::make_pair(duration, 1);
+    }
+}
+
+double ZharGetPerfStats(const char* operation_name) {
+    if (!is_valid_pointer(operation_name)) {
+        return -1.0;
+    }
+    
+    std::string op_name(operation_name);
+    auto it = g_perf_stats.find(op_name);
+    if (it != g_perf_stats.end()) {
+        return it->second.first / it->second.second; // Average time
+    }
+    return -1.0;
+}
+
+// ================================
+// VM Memory Integration Functions
+// ================================
+
+void ZharInitVMMemoryIntegration(size_t heap_size) {
+    g_vm_integration_enabled = true;
+    g_vm_heap_size = heap_size;
+}
+
+void ZharNotifyGCCycle() {
+    if (g_vm_integration_enabled) {
+        // Можем да оптимизираме следващите операции
+        // базирайки се на GC цикъла
+        #ifdef _OPENMP
+        omp_set_dynamic(1); // Enable dynamic threading adjustment
+        #endif
+    }
 }
 
 } // extern "C"

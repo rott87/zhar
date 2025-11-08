@@ -74,6 +74,37 @@ if LIB:
         LIB.ZharGetStatusString.argtypes = [c_int]
         LIB.ZharGetStatusString.restype = ctypes.c_char_p
         
+        # ЖАР-specific integration functions
+        LIB.ZharProcessNumberArray.argtypes = [
+            ctypes.c_void_p, c_int, ctypes.c_void_p
+        ]
+        LIB.ZharProcessNumberArray.restype = c_int
+        
+        LIB.ZharStringOperations.argtypes = [
+            ctypes.c_char_p, c_int, ctypes.c_char_p
+        ]
+        LIB.ZharStringOperations.restype = c_int
+        
+        LIB.ZharListAcceleration.argtypes = [
+            POINTER(ctypes.c_void_p), c_int, POINTER(ctypes.c_void_p)
+        ]
+        LIB.ZharListAcceleration.restype = c_int
+        
+        LIB.ZharVMOpcodeAccel.argtypes = [
+            ctypes.c_void_p, c_int, ctypes.c_void_p
+        ]
+        LIB.ZharVMOpcodeAccel.restype = c_int
+        
+        # Performance profiling functions
+        LIB.ZharPerfBegin.argtypes = []
+        LIB.ZharPerfEnd.argtypes = [ctypes.c_char_p]
+        LIB.ZharGetPerfStats.argtypes = [ctypes.c_char_p]
+        LIB.ZharGetPerfStats.restype = ctypes.c_double
+        
+        # VM Memory integration functions
+        LIB.ZharInitVMMemoryIntegration.argtypes = [ctypes.c_size_t]
+        LIB.ZharNotifyGCCycle.argtypes = []
+        
     except AttributeError as e:
         print(f"Warning: Some advanced functions not available: {e}")
     
@@ -242,4 +273,159 @@ def set_num_threads(num_threads: int) -> bool:
     if LIB and hasattr(LIB, 'ZharSetNumThreads'):
         status = LIB.ZharSetNumThreads(num_threads)
         return status == 0
+    return False
+
+
+# ================================
+# ЖАР-specific Integration Functions
+# ================================
+
+def process_number_array(numbers: np.ndarray) -> np.ndarray:
+    """Процесира ЖАР числа с VM оптимизации"""
+    numbers = np.ascontiguousarray(numbers, dtype=np.float32)
+    output = np.empty_like(numbers, dtype=np.float32)
+    
+    # Handle empty arrays
+    if numbers.size == 0:
+        return output
+    
+    if LIB and hasattr(LIB, 'ZharProcessNumberArray'):
+        status = LIB.ZharProcessNumberArray(
+            numbers.ctypes.data_as(ctypes.c_void_p),
+            numbers.size,
+            output.ctypes.data_as(ctypes.c_void_p)
+        )
+        if status != 0:
+            error_msg = LIB.ZharGetStatusString(status).decode('utf-8') if hasattr(LIB, 'ZharGetStatusString') else f"Error code: {status}"
+            raise RuntimeError(f"ZharProcessNumberArray failed: {error_msg}")
+        return output
+    
+    # Fallback към NumPy
+    return numbers.copy()
+
+
+def string_operations(text: str) -> str:
+    """ЖАР string операции с поддръжка за кирилица"""
+    if not text:
+        return text
+    
+    encoded = text.encode('utf-8')
+    output = bytearray(len(encoded))
+    
+    if LIB and hasattr(LIB, 'ZharStringOperations'):
+        # Create ctypes buffers
+        input_buffer = ctypes.create_string_buffer(encoded)
+        output_buffer = ctypes.create_string_buffer(len(encoded))
+        
+        status = LIB.ZharStringOperations(
+            input_buffer,
+            len(encoded),
+            output_buffer
+        )
+        if status != 0:
+            error_msg = LIB.ZharGetStatusString(status).decode('utf-8') if hasattr(LIB, 'ZharGetStatusString') else f"Error code: {status}"
+            raise RuntimeError(f"ZharStringOperations failed: {error_msg}")
+        
+        try:
+            return output_buffer.value.decode('utf-8')
+        except UnicodeDecodeError:
+            return text
+    
+    # Fallback - прост case toggle
+    return text.swapcase()
+
+
+def accelerate_list_ops(items: list) -> list:
+    """Ускорява ЖАР list операции"""
+    if not items:
+        return items
+    
+    # За демонстрация - в реалността ще работи с ЖАР VM обекти
+    if LIB and hasattr(LIB, 'ZharListAcceleration'):
+        # Simplified implementation за тестване
+        return items.copy()
+    
+    return items
+
+
+def vm_opcode_acceleration(opcodes: bytes) -> int:
+    """Ускорява ЖАР VM opcode изпълнение"""
+    if not opcodes:
+        return 0
+    
+    result = ctypes.c_int()
+    
+    if LIB and hasattr(LIB, 'ZharVMOpcodeAccel'):
+        status = LIB.ZharVMOpcodeAccel(
+            opcodes,
+            len(opcodes),
+            ctypes.byref(result)
+        )
+        if status != 0:
+            error_msg = LIB.ZharGetStatusString(status).decode('utf-8') if hasattr(LIB, 'ZharGetStatusString') else f"Error code: {status}"
+            raise RuntimeError(f"ZharVMOpcodeAccel failed: {error_msg}")
+        return result.value
+    
+    # Fallback simulation
+    return len(opcodes)
+
+
+# ================================
+# Performance Profiling Functions
+# ================================
+
+class ZharProfiler:
+    """Context manager за профилиране на ЖАР операции"""
+    
+    def __init__(self, operation_name: str):
+        self.operation_name = operation_name.encode('utf-8')
+    
+    def __enter__(self):
+        if LIB and hasattr(LIB, 'ZharPerfBegin'):
+            LIB.ZharPerfBegin()
+        return self
+    
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if LIB and hasattr(LIB, 'ZharPerfEnd'):
+            LIB.ZharPerfEnd(self.operation_name)
+
+
+def get_performance_stats(operation_name: str) -> float:
+    """Получава средно време за изпълнение на операция"""
+    if LIB and hasattr(LIB, 'ZharGetPerfStats'):
+        return LIB.ZharGetPerfStats(operation_name.encode('utf-8'))
+    return -1.0
+
+
+# ================================
+# VM Memory Integration Functions
+# ================================
+
+def init_vm_memory_integration(heap_size: int = 1024 * 1024):
+    """Инициализира интеграция с ЖАР VM паметта"""
+    if LIB and hasattr(LIB, 'ZharInitVMMemoryIntegration'):
+        LIB.ZharInitVMMemoryIntegration(heap_size)
+
+
+def notify_gc_cycle():
+    """Уведомява C++ backend за GC цикъл в ЖАР VM"""
+    if LIB and hasattr(LIB, 'ZharNotifyGCCycle'):
+        LIB.ZharNotifyGCCycle()
+
+
+# Утилити за ЖАР интеграция
+def initialize_zhar_backend(heap_size: int = 1024 * 1024, num_threads: int = 0):
+    """Инициализира ЖАР backend с оптимални настройки"""
+    if num_threads > 0:
+        set_num_threads(num_threads)
+    
+    init_vm_memory_integration(heap_size)
+    
+    if LIB:
+        version = get_version()
+        backend_name = BACKEND if BACKEND else "none"
+        print(f"ЖАР Native Backend: {backend_name} v{version[0]}.{version[1]}.{version[2]}")
+        return True
+    
+    print("ЖАР Native Backend: не е зареден, използва се fallback")
     return False

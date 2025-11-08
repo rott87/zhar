@@ -90,3 +90,18 @@ build:  ## Билдва package за deployment
 
 version:  ## Показва текущата версия
 	@python cli/zhar.py --version
+
+build-cpp:  ## Компилира C++ backend
+	@echo "🔨 Компилиране на C++ backend..."
+	@cd core/native/cpp && g++ -shared -fPIC -O3 -fopenmp -std=c++17 -o libzhar_cpp_kernels.so kernels.cpp -lm
+
+build-go:  ## Компилира Go backend  
+	@echo "🔨 Компилиране на Go backend..."
+	@cd core/native/go && go build -buildmode=c-shared -o libzhar_go_kernels.so
+
+build-native:  build-cpp build-go  ## Компилира всички native backends
+
+test-native:  ## Тества native backends
+	@echo "🧪 Тестване на native backends..."
+	@python -m pytest tests/test_native_backend.py -v
+	@python -m pytest tests/test_zhar_cpp_integration.py -v
