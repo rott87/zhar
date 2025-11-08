@@ -19,10 +19,11 @@ typedef struct { const char *p; ptrdiff_t n; } _GoString_;
 /* Start of preamble from import "C" comments.  */
 
 
-#line 6 "kernels.go"
+#line 7 "kernels.go"
 
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 
 // ZharStatus codes  
 typedef enum {
@@ -97,6 +98,12 @@ extern int ZharReluInplaceF32(float* x, int n);
 extern int ZharMatmulF32(float* a, float* b, float* c, int M, int K, int N);
 extern int ZharSoftmaxF32(float* input, float* output, int batch_size, int features);
 extern int ZharLayerNormF32(float* input, float* gamma, float* beta, float* output, int batch_size, int features, float eps);
+extern int ZharBatchMatmulF32(float* a, float* b, float* c, int batch_size, int M, int K, int N);
+extern int ZharProcessNumberArray(void* numbers_ptr, int length, void* result_ptr);
+extern int ZharStringOperations(char* input_ptr, int input_len, char* output_ptr, int operation);
+extern char* ZharGetStatusString(int status);
+extern int ZharDropoutF32(float* input, float* output, float* mask, int length, float dropout_rate);
+extern int ZharBatchNormF32(float* input, float* gamma, float* beta, float* output, int batch_size, int channels, float eps);
 
 #ifdef __cplusplus
 }
