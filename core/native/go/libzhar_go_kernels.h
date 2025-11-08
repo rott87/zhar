@@ -19,7 +19,7 @@ typedef struct { const char *p; ptrdiff_t n; } _GoString_;
 /* Start of preamble from import "C" comments.  */
 
 
-#line 7 "kernels.go"
+#line 6 "kernels.go"
 
 #include <stdint.h>
 #include <stdlib.h>
@@ -100,7 +100,7 @@ extern int ZharSoftmaxF32(float* input, float* output, int batch_size, int featu
 extern int ZharLayerNormF32(float* input, float* gamma, float* beta, float* output, int batch_size, int features, float eps);
 extern int ZharBatchMatmulF32(float* a, float* b, float* c, int batch_size, int M, int K, int N);
 extern int ZharProcessNumberArray(void* numbers_ptr, int length, void* result_ptr);
-extern int ZharStringOperations(char* input_ptr, int input_len, char* output_ptr, int operation);
+extern int ZharStringOperations(char* input_ptr, int input_len, char* output_ptr, int output_size);
 extern char* ZharGetStatusString(int status);
 extern int ZharDropoutF32(float* input, float* output, float* mask, int length, float dropout_rate);
 extern int ZharBatchNormF32(float* input, float* gamma, float* beta, float* output, int batch_size, int channels, float eps);

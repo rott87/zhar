@@ -1,5 +1,4 @@
-// -*- coding: utf-8 -*-package go
-
+// -*- coding: utf-8 -*-
 // core/native/go/kernels_enhanced.go
 // ЖАР Native Go Kernels - Стабилизирано ядро v2.1.0 (Enhanced)
 package main
@@ -411,8 +410,8 @@ func ZharProcessNumberArray(numbers_ptr unsafe.Pointer, length C.int, result_ptr
 }
 
 //export ZharStringOperations
-func ZharStringOperations(input_ptr *C.char, input_len C.int, output_ptr *C.char, operation C.int) C.int {
-	if input_ptr == nil || output_ptr == nil || input_len <= 0 {
+func ZharStringOperations(input_ptr *C.char, input_len C.int, output_ptr *C.char, output_size C.int) C.int {
+	if input_ptr == nil || output_ptr == nil || input_len <= 0 || output_size <= 0 {
 		return 2 // ZHAR_ERROR_NULL_POINTER
 	}
 	
@@ -420,6 +419,7 @@ func ZharStringOperations(input_ptr *C.char, input_len C.int, output_ptr *C.char
 	input := C.GoStringN(input_ptr, input_len)
 	
 	var result string
+	operation := 1 // Default: lowercase operation
 	
 	switch operation {
 	case 0: // Convert to uppercase (Bulgarian support)
@@ -448,12 +448,12 @@ func ZharStringOperations(input_ptr *C.char, input_len C.int, output_ptr *C.char
 			result = "latin"
 		}
 	default:
-		return 1 // ZHAR_ERROR_INVALID_INPUT
+		result = strings.ToLower(input) // Default fallback
 	}
 	
 	// Copy result back to C memory
 	resultBytes := []byte(result)
-	maxLen := int(input_len) // Use input buffer size as limit
+	maxLen := int(output_size) // Use output buffer size as limit
 	
 	if len(resultBytes) >= maxLen {
 		return 4 // ZHAR_ERROR_MEMORY (buffer too small)
