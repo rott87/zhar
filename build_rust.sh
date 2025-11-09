@@ -1,88 +1,100 @@
 #!/bin/bash
 
-# Build script за ЖАР Rust Core
-# Компилира Rust компонентите и ги интегрира с Python
+# ЖАР Rust Central FFI Adapter Build Script v2.1.0
+# Автор: ЖАР Dev Team
 
-echo "🔧 Започване на компилация на ЖАР Rust Core..."
+set -e  # Спиране при грешка
+
+echo "🔧 ЖАР Rust Central FFI Adapter Build System"
+echo "============================================="
+
+# Цветове за по-добър UX
+RED='\033[0;31m'
+GREEN='\033[0;32m'  
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
 
 # Проверка дали Rust е инсталиран
 if ! command -v rustc &> /dev/null; then
-    echo "❌ Rust не е намерен! Моля инсталирайте Rust от https://rustup.rs/"
+    echo -e "${RED}❌ Rust не е намерен. Моля, инсталирайте Rust от https://rustup.rs/${NC}"
     exit 1
 fi
 
-# Проверка дали maturin е инсталиран
-if ! command -v maturin &> /dev/null; then
-    echo "📦 Инсталиране на maturin..."
-    pip install maturin
-fi
+echo -e "${BLUE}🦀 Rust версия: $(rustc --version)${NC}"
 
-# Навигация до rust_core директорията
-cd rust_core || exit 1
+# Влизане в Rust директорията
+cd rust_core || {
+    echo -e "${RED}❌ Директорията rust_core не съществува${NC}"
+    exit 1
+}
 
-echo "🏗️ Компилиране в debug mode..."
-cargo check
-if [ $? -ne 0 ]; then
-    echo "❌ Грешки при check!"
+# Почистване на предишен build
+echo -e "${YELLOW}🧹 Почистване на предишен build...${NC}"
+cargo clean
+
+# Компилиране в debug режим
+echo -e "${YELLOW}⚙️  Компилиране на ЖАР Central FFI Adapter...${NC}"
+if cargo build; then
+    echo -e "${GREEN}✅ Компилацията завърши успешно!${NC}"
+else
+    echo -e "${RED}❌ Грешка при компилация${NC}"
     exit 1
 fi
 
-echo "🚀 Компилиране в release mode..."
-cargo build --release
-if [ $? -ne 0 ]; then
-    echo "❌ Грешки при release build!"
+# Създаване на символна връзка за Python
+echo -e "${YELLOW}🔗 Създаване на Python модул връзка...${NC}"
+cd target/debug
+if [ -f "libzhar_core.so" ]; then
+    ln -sf libzhar_core.so zhar_core.so
+    echo -e "${GREEN}✅ Python модул zhar_core.so създаден${NC}"
+elif [ -f "libzhar_core.dylib" ]; then
+    # macOS
+    ln -sf libzhar_core.dylib zhar_core.so
+    echo -e "${GREEN}✅ Python модул zhar_core.so създаден (macOS)${NC}"
+elif [ -f "zhar_core.dll" ]; then
+    # Windows
+    echo -e "${GREEN}✅ Python модул zhar_core.dll намерен (Windows)${NC}"
+else
+    echo -e "${RED}❌ Compiled библиотека не е намерена${NC}"
     exit 1
 fi
 
-echo "🐍 Генериране на Python wheel..."
-maturin develop --release
-if [ $? -ne 0 ]; then
-    echo "❌ Грешки при maturin develop!"
-    exit 1
-fi
+cd ../..
 
-echo "✅ Компилацията завърши успешно!"
-
-# Връщане към root директорията
-cd .. || exit 1
-
-echo "🧪 Тестване на интеграцията..."
-
-# Тест на Rust core модула
-python3 -c "
+# Тестване на модула
+echo -e "${YELLOW}🧪 Тестване на ЖАР FFI адаптер...${NC}"
+cd ..
+if python3 -c "
+import sys
+sys.path.insert(0, 'rust_core/target/debug')
 try:
     import zhar_core
-    print('✅ zhar_core модулът е зареден успешно')
+    print('✅ Модулът се зарежда успешно')
+    print(f'Версия: {zhar_core.version()}')
     
-    info = zhar_core.get_rust_info()
-    print(f'📊 Rust backend info: {info}')
+    adapter = zhar_core.create_adapter()
+    print('✅ FFI адаптер създаден успешно')
     
-    # Тест на VM създаване
-    vm_info = zhar_core.create_vm()
-    print(f'🖥️ VM създаден: {vm_info}')
+    adapter.initialize_cpp()
+    adapter.initialize_go()
+    adapter.initialize_python()
+    print('✅ Всички ядра инициализирани')
     
-    # Benchmark тест
-    benchmark = zhar_core.benchmark_rust_vs_python(1000)
-    print(f'⚡ Benchmark: {benchmark[\"rust_time\"]:.6f}s за 1000 итерации')
-    
-except ImportError as e:
-    print(f'❌ Грешка при импортиране: {e}')
-    exit(1)
+    print('✅ ЖАР Central FFI Adapter работи перфектно! 🎉')
 except Exception as e:
     print(f'❌ Грешка при тестване: {e}')
     exit(1)
-"
-
-if [ $? -eq 0 ]; then
+"; then
+    echo -e "${GREEN}🎉 Build и тестване завършиха успешно!${NC}"
+    echo -e "${GREEN}🚀 ЖАР Central FFI Adapter е готов за използване!${NC}"
     echo ""
-    echo "🎉 ЖАР Rust Core е готов за употреба!"
-    echo "📚 Модулът може да се използва с: import zhar_core"
-    echo ""
-    echo "Налични функции:"
-    echo "  - zhar_core.get_rust_info()     # Информация за Rust backend"
-    echo "  - zhar_core.create_vm()         # Създаване на VM"
-    echo "  - zhar_core.benchmark_*()       # Performance тестове"
+    echo -e "${BLUE}📋 Как да използвате:${NC}"
+    echo "   import sys"
+    echo "   sys.path.insert(0, 'rust_core/target/debug')" 
+    echo "   import zhar_core"
+    echo "   adapter = zhar_core.create_adapter()"
 else
-    echo "❌ Тестването неуспешно!"
+    echo -e "${RED}❌ Тестването на модула неуспешно${NC}"
     exit 1
 fi

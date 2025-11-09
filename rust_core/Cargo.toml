@@ -15,16 +15,29 @@ pyo3 = { version = "0.22", features = ["extension-module"] }
 # Serde за сериализация
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
-# Оптимизации
-rayon = "1.7"
+
+# FFI Адаптери за ядрата
+libc = "0.2"           # C/C++ FFI support
+cc = "1.0"             # C/C++ compilation integration
+tokio = { version = "1.0", features = ["full"] }  # За Go-подобна async архитектура
+
+# Core производителност
+rayon = "1.7"          # Паралелизъм
+crossbeam = "0.8"      # Lock-free структури за Go-подобна производителност
 # Memory pools
-bumpalo = "3.14"
+bumpalo = "3.14"       # Бърз allocator
 # Fast hashing
 ahash = "0.8"
 # SIMD операции
 wide = "0.7"
 # NumPy интеграция (съвместима с PyO3 0.22)
 numpy = { version = "0.22", default-features = false }
+
+# Networking за Go ядро комуникация
+reqwest = { version = "0.11", features = ["json"] }
+# JSON за комуникация между ядрата
+serde_yaml = "0.9"     # YAML конфигурация за multi-core setup
+lazy_static = "1.4"    # За глобални статични променливи
 
 [profile.release]
 # Максимални оптимизации за production

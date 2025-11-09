@@ -2,7 +2,7 @@
 
 Печат("=== Тестване на unified bridge синтаксис ===")
 
-// Проверяваме дали Python е наличен  
+// Проверяваме дали Python е наличен
 python_available = ИмаPython()
 Печат("Python наличен:", python_available)
 
@@ -10,13 +10,13 @@ python_available = ИмаPython()
 опитай
     корен = Извикай("python::math.sqrt", 16)
     Печат("sqrt(16) =", корен)
-    
-    текст = Извикай("python::str.upper", "hello world") 
+
+    текст = Извикай("python::str.upper", "hello world")
     Печат("str.upper('hello world') =", текст)
-    
+
     json_данни = Извикай("python::json.dumps", {"name": "ЖАР"})
     Печат("json.dumps =", json_данни)
-    
+
 хвани грешка
     Печат("Грешка при Python bridge:", грешка)
 end

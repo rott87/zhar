@@ -5,7 +5,7 @@
 // Python tests
 Печат("Python наличен:", ИмаPython())
 
-корен = Извикай("python::math.sqrt", 16) 
+корен = Извикай("python::math.sqrt", 16)
 Печат("sqrt(16) =", корен)
 
 степен = Извикай("python::math.pow", 2, 8)
@@ -24,7 +24,7 @@ json_str = Извикай("python::json.dumps", {"key": "value", "number": 42})
 parsed = Извикай("python::json.loads", json_str)
 Печат("JSON loads =", parsed)
 
-// Time операции  
+// Time операции
 сега = Извикай("python::time.time")
 Печат("time.time() =", сега)
 
@@ -33,7 +33,7 @@ parsed = Извикай("python::json.loads", json_str)
 ruby_text = Извикай("ruby::String.upcase", "hello ruby")
 Печат("Ruby upcase =", ruby_text)
 
-// PHP tests  
+// PHP tests
 Печат("PHP наличен:", ИмаPHP())
 php_text = Извикай("php::strtoupper", "hello php")
 Печат("PHP strtoupper =", php_text)
@@ -42,7 +42,7 @@ php_text = Извикай("php::strtoupper", "hello php")
 Настрой("python", "timeout", 15)
 Печат("Настроих Python timeout на 15s")
 
-Настрой("ruby", "timeout", 5)  
+Настрой("ruby", "timeout", 5)
 Печат("Настроих Ruby timeout на 5s")
 
 Настрой("php", "timeout", 3)

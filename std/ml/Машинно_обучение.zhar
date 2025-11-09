@@ -3,7 +3,7 @@
 //
 // Интегрирани ML функции с native backend поддръжка:
 // - Softmax активация със stability optimization
-// - Layer Normalization за трансформери  
+// - Layer Normalization за трансформери
 // - Batch матрично умножение за ефективност
 // - Автоматичен fallback към Python при нужда
 //
@@ -20,22 +20,22 @@
         нека result = native_softmax(input)
         връщай result
     иначе
-        // Python fallback implementation  
+        // Python fallback implementation
         нека max_val = max(input)
         нека exp_vals = []
         нека sum_exp = 0.0
-        
+
         за i от 0 до дължина(input) начало
             нека exp_val = exp(input[i] - max_val)
             exp_vals[i] = exp_val
             sum_exp = sum_exp + exp_val
         край
-        
+
         нека result = []
         за i от 0 до дължина(exp_vals) начало
             result[i] = exp_vals[i] / sum_exp
         край
-        
+
         връщай result
     край
 край
@@ -49,20 +49,20 @@
         // Python fallback
         нека mean = средно(input)
         нека variance = 0.0
-        
+
         за i от 0 до дължина(input) начало
             нека diff = input[i] - mean
             variance = variance + diff * diff
         край
         variance = variance / дължина(input)
-        
+
         нека std = sqrt(variance + epsilon)
         нека result = []
-        
+
         за i от 0 до дължина(input) начало
             result[i] = gamma[i] * (input[i] - mean) / std + beta[i]
         край
-        
+
         връщай result
     край
 край
@@ -76,11 +76,11 @@
         // Python fallback - sequential matmul
         нека batch_size = дължина(batch_a)
         нека result = []
-        
+
         за b от 0 до batch_size начало
             result[b] = matmul(batch_a[b], batch_b[b])
         край
-        
+
         връщай result
     край
 край
@@ -89,7 +89,7 @@
 процедура relu(input) начало
     ако native_available() тогава
         нека result = native_relu(input)
-        връщай result  
+        връщай result
     иначе
         нека result = []
         за i от 0 до дължина(input) начало
@@ -106,11 +106,11 @@
 // Градиентно спускане (SGD optimizer)
 процедура sgd_step(params, gradients, learning_rate) начало
     нека updated_params = []
-    
+
     за i от 0 до дължина(params) начало
         updated_params[i] = params[i] - learning_rate * gradients[i]
     край
-    
+
     връщай updated_params
 край
 
@@ -119,20 +119,20 @@
     нека updated_params = []
     нека updated_m = []
     нека updated_v = []
-    
+
     за i от 0 до дължина(params) начало
         // Moment updates
         updated_m[i] = beta1 * m[i] + (1.0 - beta1) * gradients[i]
         updated_v[i] = beta2 * v[i] + (1.0 - beta2) * gradients[i] * gradients[i]
-        
+
         // Bias correction
         нека m_corrected = updated_m[i] / (1.0 - pow(beta1, step))
         нека v_corrected = updated_v[i] / (1.0 - pow(beta2, step))
-        
-        // Parameter update  
+
+        // Parameter update
         updated_params[i] = params[i] - lr * m_corrected / (sqrt(v_corrected) + epsilon)
     край
-    
+
     връщай [updated_params, updated_m, updated_v]
 край
 
@@ -140,7 +140,7 @@
 процедура cross_entropy_loss(predictions, targets) начало
     нека loss = 0.0
     нека batch_size = дължина(predictions)
-    
+
     за i от 0 до batch_size начало
         нека pred = softmax(predictions[i])
         за j от 0 до дължина(pred) начало
@@ -149,7 +149,7 @@
             край
         край
     край
-    
+
     връщай loss / batch_size
 край
 
@@ -157,7 +157,7 @@
 процедура mse_loss(predictions, targets) начало
     нека loss = 0.0
     нека count = 0
-    
+
     за i от 0 до дължина(predictions) начало
         за j от 0 до дължина(predictions[i]) начало
             нека diff = predictions[i][j] - targets[i][j]
@@ -165,7 +165,7 @@
             count = count + 1
         край
     край
-    
+
     връщай loss / count
 край
 
@@ -195,14 +195,14 @@
     нека rows = дължина(matrix)
     нека cols = дължина(matrix[0])
     нека result = []
-    
+
     за j от 0 до cols начало
         result[j] = []
         за i от 0 до rows начало
             result[j][i] = matrix[i][j]
         край
     край
-    
+
     връщай result
 край
 
@@ -211,7 +211,7 @@
     нека cols_a = дължина(a[0])
     нека cols_b = дължина(b[0])
     нека result = []
-    
+
     за i от 0 до rows_a начало
         result[i] = []
         за j от 0 до cols_b начало
@@ -222,7 +222,7 @@
             result[i][j] = sum
         край
     край
-    
+
     връщай result
 край
 
@@ -248,7 +248,7 @@
 // Експорт на функциите за използване
 експортирай {
     "softmax": softmax,
-    "layer_norm": layer_norm, 
+    "layer_norm": layer_norm,
     "batch_matmul": batch_matmul,
     "relu": relu,
     "sgd_step": sgd_step,
