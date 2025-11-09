@@ -13,7 +13,7 @@ from core.semantic import semantic_check
 from core.syntax.ast import *
 from core.syntax.parser import parse
 from core.typecheck import typecheck_quick
-from core.typecheck_v3 import typecheck_v3
+from core.typecheck_v3 import typecheck_v3, format_typecheck_errors
 from core.vm import VM
 
 PKG_NAME = "zhar"
@@ -55,7 +55,7 @@ def _is_strict_from_env() -> bool:
     return val in ("strict", "on", "1", "true")
 
 
-def run_source(src, engine="vm", verbose=False, strict_types=False):
+def run_source(src, engine="vm", verbose=False, strict_types=False, filename=None):
     try:
         if verbose:
             print_info("Стартиране на анализ...")
@@ -64,14 +64,18 @@ def run_source(src, engine="vm", verbose=False, strict_types=False):
 
         # Семантика + типове (v3)
         sem_errs = semantic_check(prog)
-        typ_errs = typecheck_v3(prog)
-        all_errs = list(sem_errs) + list(typ_errs)
+        typ_errs = typecheck_v3(prog, strict_mode=is_strict, file_path=filename)
+        
+        # Форматиране на типови грешки
+        if typ_errs:
+            formatted_errors = format_typecheck_errors(typ_errs)
+            print_warning(formatted_errors)
+        
+        # Обединени грешки за проверка
+        all_errs = list(sem_errs) + [e for e in typ_errs if e.error_type != "TYPE_WARNING"]
         is_strict = bool(strict_types) or _is_strict_from_env()
-        if all_errs:
-            for e in all_errs:
-                print_warning(e)
-            if is_strict:
-                return 2
+        if all_errs and is_strict:
+            return 2
 
         if verbose:
             print_info("Програмата е успешно анализирана.")
@@ -252,6 +256,7 @@ def _cmd_run(args):
             engine=args.engine,
             verbose=getattr(args, "verbose", False),
             strict_types=strict,
+            filename="<eval>"
         )
     if args.file:
         file_path = os.path.abspath(args.file)
@@ -263,6 +268,7 @@ def _cmd_run(args):
                 engine=args.engine,
                 verbose=getattr(args, "verbose", False),
                 strict_types=strict,
+                filename=file_path
             )
         except FileNotFoundError:
             print(f"Грешка: файлът '{file_path}' не е намерен")
