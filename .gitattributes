@@ -1,0 +1,90 @@
+# Git attributes за ЖАР проекта
+# Конфигурира Git да разпознава различни типове файлове правилно
+
+# ЖАР език файлове
+*.zhar linguist-language=Zhar
+*.zhar text eol=lf
+*.zhr linguist-language=Zhar
+*.zhr text eol=lf
+
+# Python файлове
+*.py linguist-language=Python
+*.py text eol=lf
+*.pyi linguist-language=Python
+*.pyi text eol=lf
+
+# Rust файлове
+*.rs linguist-language=Rust
+*.rs text eol=lf
+Cargo.toml linguist-language=TOML
+Cargo.lock linguist-language=TOML
+
+# C++ файлове
+*.cpp linguist-language=C++
+*.hpp linguist-language=C++
+*.cc linguist-language=C++
+*.cxx linguist-language=C++
+*.h linguist-language=C++
+
+# Go файлове
+*.go linguist-language=Go
+go.mod linguist-language=Go
+go.sum linguist-language=Go
+
+# JavaScript/TypeScript
+*.js linguist-language=JavaScript
+*.ts linguist-language=TypeScript
+*.jsx linguist-language=JavaScript
+*.tsx linguist-language=TypeScript
+
+# Конфигурационни файлове
+*.toml linguist-language=TOML
+*.yaml linguist-language=YAML
+*.yml linguist-language=YAML
+*.json linguist-language=JSON
+*.ini linguist-language=INI
+*.cfg linguist-language=INI
+
+# Markdown и документация
+*.md linguist-language=Markdown
+*.rst linguist-language=reStructuredText
+*.txt linguist-language=Text
+
+# Shell скриптове
+*.sh linguist-language=Shell
+*.bash linguist-language=Shell
+*.zsh linguist-language=Shell
+*.fish linguist-language=Shell
+
+# Bytecode и генерирани файлове
+*.bytecode linguist-generated=true
+*.pyc linguist-generated=true
+*.pyo linguist-generated=true
+__pycache__/ linguist-generated=true
+target/ linguist-generated=true
+*.so linguist-generated=true
+*.dll linguist-generated=true
+*.dylib linguist-generated=true
+
+# Изключване на определени директории от статистиките
+tests/ linguist-vendored=false
+examples/ linguist-documentation=true
+docs/ linguist-documentation=true
+archive/ linguist-vendored=true
+backups/ linguist-vendored=true
+
+# Специфични за ЖАР файлове
+*.zhar.bytecode linguist-generated=true
+*.zhar.ast linguist-generated=true
+*.zhar.tokens linguist-generated=true
+
+# Логове и временни файлове
+logs/ linguist-generated=true
+*.log linguist-generated=true
+*.tmp linguist-generated=true
+*.temp linguist-generated=true
+
+# Node.js (ако има уеб компоненти)
+node_modules/ linguist-vendored=true
+package-lock.json linguist-generated=true
+yarn.lock linguist-generated=true

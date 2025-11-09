@@ -1,0 +1,40 @@
+# ЖАР (ZHAR) Language Definition
+# Този файл дефинира ЖАР като програмен език за GitHub
+
+type: programming
+color: "#FF6B35"
+aliases:
+  - zhar
+  - zhr
+extensions:
+  - ".zhar"
+  - ".zhr"
+interpreters:
+  - zhar
+  - zhar-interpreter
+  - zhar-vm
+filenames:
+  - "Zharfile"
+  - "zhar.toml"
+tm_scope: source.zhar
+ace_mode: text
+language_id: 999999999
+
+# Примери за синтаксис
+sample: |
+  # ЖАР език - демо програма
+  
+  функция fibonacci(н: цяло) -> цяло {
+      ако н <= 1 {
+          връща н;
+      }
+      връща fibonacci(н - 1) + fibonacci(н - 2);
+  }
+  
+  функция главна() {
+      за i от 0 до 10 {
+          печат("fibonacci({}) = {}", i, fibonacci(i));
+      }
+  }
+  
+  главна();
