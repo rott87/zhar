@@ -15,7 +15,12 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR})
 # Compiler flags
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -O2")
 set(CMAKE_CXX_FLAGS_DEBUG "-g -O0 -DDEBUG")
-set(CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG")
+set(CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG -mavx2 -mavx512f -msse4.1")
+
+# SIMD support
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -mavx2 -mavx512f -msse4.1")
+endif()
 
 # Source files
 set(ZHAR_SOURCES
@@ -25,6 +30,8 @@ set(ZHAR_SOURCES
     zhar_object.cpp
     zhar_python_bridge.cpp
     zhar_memory.cpp
+    zhar_advanced_optimizations.cpp
+    zhar_advanced_optimizations_c.cpp
 )
 
 # Create the shared library (Python extension)
