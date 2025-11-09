@@ -1,7 +1,7 @@
 <div align="center">
 
-# ЖАР (Zhar) Programming Language
-### Modern Bulgarian Programming Language - November 2025
+# ЖАР (Zhar) - Програмен език
+### Модерен български програмен език - Ноември 2025
 
 <p align="center">
   <img src="https://img.shields.io/badge/version-2.1.0-4CAF50?style=for-the-badge&logo=git&logoColor=white" alt="Version"/>
@@ -27,28 +27,28 @@
 
 <div align="center">
 
-## Welcome to ЖАР 2.1.0
+## Добре дошли в ЖАР 2.1.0
 
-### **[Getting Started Tutorial for Beginners](docs/tutorials/ПЪРВИ_СТЪПКИ.md)**
+### **[Tutorial за начинаещи](docs/tutorials/ПЪРВИ_СТЪПКИ.md)**
 
-**New to programming or ЖАР? Start here!**
+**Нови в програмирането или в ЖАР? Започнете тук!**
 
 [![Tutorial](https://img.shields.io/badge/Започни-Tutorial-4CAF50?style=for-the-badge&logo=graduation-cap)](docs/tutorials/ПЪРВИ_СТЪПКИ.md)
-[![Examples](https://img.shields.io/badge/Изпробвай-Примери-FF9800?style=for-the-badge&logo=code)](examples/tutorial/)
-[![Web Interpreter](https://img.shields.io/badge/Пробвай_онлайн-Web_Interpreter-9C27B0?style=for-the-badge&logo=globe)](web/)
-[![Quick Start](https://img.shields.io/badge/Директно-Бърз_старт-2196F3?style=for-the-badge&logo=rocket)](#бърз-старт)
+[![Примери](https://img.shields.io/badge/Изпробвай-Примери-FF9800?style=for-the-badge&logo=code)](examples/tutorial/)
+[![Уеб интерпретатор](https://img.shields.io/badge/Пробвай_онлайн-Web_Interpreter-9C27B0?style=for-the-badge&logo=globe)](web/)
+[![Бърз старт](https://img.shields.io/badge/Директно-Бърз_старт-2196F3?style=for-the-badge&logo=rocket)](#бърз-старт)
 
 **15 минути до първата ви програма на български!**
 
-### **[ЖАР Online Interpreter](web/)** - Program directly in your browser
+### **[ЖАР Online Интерпретатор](web/)** - Програмирайте директно в браузъра
 
-**Don't want to install anything? Try ЖАР directly in your browser:**
+**Не искате да инсталирате нищо? Пробвайте ЖАР директно в браузъра:**
 
-- **No Installation Required** - Open browser and start programming
-- **Real-time Execution** - Instant results with "Execute" button
-- **Ready Examples** - Hello World, math, conditionals, functions
-- **Modern UI** - Beautiful interface with syntax highlighting
-- **Mobile Compatible** - Works on all devices
+- **Без инсталация** - Отворете браузъра и започнете програмирането
+- **Изпълнение в реално време** - Моментални резултати с бутон "Изпълни"
+- **Готови примери** - Hello World, математика, условия, функции
+- **Модерен интерфейс** - Красив дизайн със syntax highlighting
+- **Мобилна съвместимост** - Работи на всички устройства
 
 ```bash
 # Starting the web interpreter
@@ -97,19 +97,19 @@ python server.py
 <tr>
 <td align="center" width="33%">
 
-### **Bulgarian Keywords**
+### **Български ключови думи**
 ```zhar
 нека число = 15
 когато число по_голямо_от 10 тогава
     покажи "числото е голямо"
 край
 ```
-*Complete Bulgarian syntax*
+*Пълен български синтаксис*
 
 </td>
 <td align="center" width="33%">
 
-### **Unicode Symbols**
+### **Unicode символи**
 ```zhar
 нека площ = π умножено_по радиус
 покажи "Площта е " плюс площ
@@ -117,12 +117,12 @@ python server.py
     покажи "намерена!"
 край
 ```
-*Mathematical symbols*
+*Математически символи*
 
 </td>
 <td align="center" width="33%">
 
-### **Natural Language Operators**
+### **Естествен език оператори**
 ```zhar
 нека резултат = 5 плюс 3 умножено_по 2
 нека е_голямо = число по_голямо_от 20
