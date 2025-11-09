@@ -11,7 +11,7 @@
 
 from __future__ import annotations
 
-from typing import List, Optional, NamedTuple
+from typing import List, Optional
 from dataclasses import dataclass
 
 from .syntax.ast import Assign, Call, Expr, ExprStmt, Number, Program, String
@@ -87,6 +87,7 @@ def typecheck_v3(prog: Program, strict_mode: bool = False, file_path: Optional[s
 
     def check_expr(e: Expr, context: str = ""):
         """Проверява израз за типови грешки"""
+        _ = context  # Намеренно unused за бъдеща употреба
         if (
             isinstance(e, Call)
             and isinstance(e.func, str)

@@ -1,9 +1,18 @@
 # -*- coding: utf-8 -*-
 import os
 import logging
-from typing import Dict, Any, Union, Optional
+from typing import Dict, Any, Optional, TYPE_CHECKING
 
-import numpy as np
+# Условен import за NumPy
+if TYPE_CHECKING:
+    import numpy as np
+else:
+    try:
+        import numpy as np
+        HAS_NUMPY = True
+    except ImportError:
+        HAS_NUMPY = False
+        np = None
 
 # Конфигуриране на logging за ЖАР runtime
 logger = logging.getLogger("zhar.rt")
@@ -16,11 +25,11 @@ try:
     from core.native.ffi import relu_inplace_f32 as _native_relu
 
     _HAVE_NATIVE = True
-    logger.info(f"ЖАР Native backend загружен: {BACKEND}")
-except Exception as e:
+    logger.info("ЖАР Native backend загружен: %s", BACKEND)
+except (ImportError, OSError, RuntimeError) as e:
     _HAVE_NATIVE = False
     BACKEND = "python"
-    logger.info(f"ЖАР Native backend не е наличен, използва се Python fallback: {e}")
+    logger.info("ЖАР Native backend не е наличен, използва се Python fallback: %s", e)
 
 
 class Kernels:

@@ -1,24 +1,29 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-ЖАР ML Module Smoke Tests
-=========================
-
-Smoke тестове за std/ML модул с native backend интеграция.
-Проверява основните ML функции и тяхната интеграция с FFI.
-
-Използване:
-    python tests/test_ml_smoke.py
-    pytest tests/test_ml_smoke.py -v
+ЖАР ML Smoke Tests - Бързи проверки на ML функционалности
+Тества дали основните ML операции работят правилно
 """
 
 import sys
 import os
-import pytest
-import numpy as np
+from typing import TYPE_CHECKING
 
-# Добавяме path към ЖАР
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# Добавяме пътя към core модула
+sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+
+if TYPE_CHECKING:
+    import pytest
+    import numpy as np
+else:
+    try:
+        import pytest
+    except ImportError:
+        pytest = None
+    try:
+        import numpy as np
+    except ImportError:
+        np = None
 
 try:
     from core.native.ffi import (

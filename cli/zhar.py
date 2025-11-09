@@ -1,6 +1,7 @@
 import argparse
 import os
-import pathlib
+# Премахнат unused import
+# import pathlib
 import sys
 from importlib.metadata import PackageNotFoundError, version
 
@@ -10,7 +11,7 @@ from core.bridges.ruby_bridge import get_ruby_bridge
 from core.compiler import compile_to_vm
 from core.convert import convert_to_vm_tuple
 from core.semantic import semantic_check
-from core.syntax.ast import *
+from core.syntax import ast
 from core.syntax.parser import parse
 from core.typecheck import typecheck_quick
 from core.typecheck_v3 import typecheck_v3, format_typecheck_errors
@@ -22,7 +23,7 @@ PKG_NAME = "zhar"
 def _ver():
     try:
         return version(PKG_NAME)
-    except Exception:
+    except (ImportError, PackageNotFoundError):
         return "0.0.0"
 
 
@@ -62,6 +63,9 @@ def run_source(src, engine="vm", verbose=False, strict_types=False, filename=Non
 
         prog = parse(src)
 
+        # Проверка за strict режим
+        is_strict = bool(strict_types) or _is_strict_from_env()
+        
         # Семантика + типове (v3)
         sem_errs = semantic_check(prog)
         typ_errs = typecheck_v3(prog, strict_mode=is_strict, file_path=filename)
@@ -73,7 +77,6 @@ def run_source(src, engine="vm", verbose=False, strict_types=False, filename=Non
         
         # Обединени грешки за проверка
         all_errs = list(sem_errs) + [e for e in typ_errs if e.error_type != "TYPE_WARNING"]
-        is_strict = bool(strict_types) or _is_strict_from_env()
         if all_errs and is_strict:
             return 2
 
@@ -110,7 +113,7 @@ def run_source(src, engine="vm", verbose=False, strict_types=False, filename=Non
             print_success("Изпълнението завърши успешно.")
 
         return result
-    except Exception as e:
+    except (SyntaxError, ValueError, TypeError, RuntimeError, ImportError) as e:
         print_error(str(e))
         if verbose:
             import traceback
@@ -156,25 +159,25 @@ def __zhar_inline_eval(prog):
     }
 
     def _fname(f):
-        if isinstance(f, Name):
+        if isinstance(f, ast.Name):
             return f.id
-        if isinstance(f, String):
+        if isinstance(f, ast.String):
             return f.value
         return getattr(f, "name", f)
 
     def ev(e):
-        if isinstance(e, Number):
+        if isinstance(e, ast.Number):
             return getattr(e, "value", e)
-        if isinstance(e, String):
+        if isinstance(e, ast.String):
             return getattr(e, "value", e)
-        if isinstance(e, Name):
+        if isinstance(e, ast.Name):
             return env.get(getattr(e, "id", None), None)
 
-        if isinstance(e, ListExpr):
+        if isinstance(e, ast.ListExpr):
             elems = _get(e, "elements", "items", "elems", "values") or []
             return [ev(x) for x in elems]
 
-        if isinstance(e, DictExpr):
+        if isinstance(e, ast.DictExpr):
             pairs = _get(e, "entries", "items", "pairs") or []
             out = {}
             for it in pairs:
@@ -186,17 +189,17 @@ def __zhar_inline_eval(prog):
                 out[ev(k)] = ev(v)
             return out
 
-        if isinstance(e, Assign):
+        if isinstance(e, ast.Assign):
             name = getattr(getattr(e, "name", e), "id", getattr(e, "name", None))
             val = ev(getattr(e, "value", None))
             env[name] = val
             return val
 
-        if isinstance(e, ExprStmt):
+        if isinstance(e, ast.ExprStmt):
             sub = _get(e, "value", "expr", "expression", "e")
             return ev(sub)
 
-        if isinstance(e, Call):
+        if isinstance(e, ast.Call):
             fn = _fname(getattr(e, "func", None))
             if isinstance(fn, str) and fn.startswith("__binop__"):
                 op = fn[len("__binop__") :]
@@ -224,7 +227,7 @@ def __zhar_inline_eval(prog):
                 call_args = list(args[1] if len(args) >= 2 else [])
                 try:
                     return get_php_bridge().call(spec, call_args)
-                except Exception as ex:
+                except Exception:
                     # Soft fallback за често използвани PHP функции в AST smoke (ако PHP липсва/timeout)
                     if spec == "strtoupper" and call_args:
                         return str(call_args[0]).upper()
@@ -273,7 +276,7 @@ def _cmd_run(args):
         except FileNotFoundError:
             print(f"Грешка: файлът '{file_path}' не е намерен")
             return 1
-        except Exception as e:
+        except (PermissionError, UnicodeDecodeError, OSError) as e:
             print(f"Грешка при изпълнение: {e}")
             return 1
     print("Липсва -e/--eval или файл.")
@@ -281,10 +284,9 @@ def _cmd_run(args):
 
 
 def _cmd_repl(args):
+    _ = args  # Намеренно unused за бъдеща употреба
     import datetime
     import time
-
-    from core.vm import VM
 
     print(f"ЖАР {_ver()} — Разширен REPL")
     print("Команди: :help :vars :time :trace [on/off] :clear :exit")
@@ -337,7 +339,7 @@ def _cmd_repl(args):
         current = time.time()
         uptime = current - start_time
         now = datetime.datetime.now()
-        print(f"═══ Време ═══")
+        print("═══ Време ═══")
         print(f"Текущо време: {now.strftime('%Y-%m-%d %H:%M:%S')}")
         print(f"REPL активен: {uptime:.2f} секунди")
 
@@ -402,8 +404,8 @@ def _cmd_repl(args):
                 from core.syntax.parser import Parser
 
                 parser = Parser(src)
-                ast = parser.parse()
-                result = bg_interpreter.visit(ast)
+                parsed_ast = parser.parse()
+                result = bg_interpreter.visit(parsed_ast)
 
                 # Показваме резултата ако не е None
                 if result is not None:
@@ -412,7 +414,7 @@ def _cmd_repl(args):
             except SystemExit as se:
                 if se.code not in (0, None):
                     print(f"[грешка] код {se.code}")
-            except Exception as e:
+            except (SyntaxError, ValueError, TypeError, RuntimeError) as e:
                 print("[грешка]", e)
                 if trace_mode:
                     import traceback
@@ -421,6 +423,8 @@ def _cmd_repl(args):
             continue
 
         buf.append(line)
+    
+    return 0  # REPL завършен успешно
 
 
 def _cmd_check(args):
@@ -439,7 +443,7 @@ def _cmd_check(args):
         except FileNotFoundError:
             print_error(f"Файлът '{args.file}' не е намерен")
             return 1
-        except Exception as e:
+        except (SyntaxError, ValueError, TypeError, UnicodeDecodeError, OSError) as e:
             print_error(f"Открита е синтактична грешка: {e}")
             if getattr(args, "verbose", False):
                 import traceback
@@ -458,33 +462,61 @@ def _cmd_compile(args):
         try:
             with open(args.file, "r", encoding="utf-8") as f:
                 src = f.read()
+            
             # Парсване и компилиране
             prog = parse(src)
             tuple_ast = convert_to_vm_tuple(prog)
             bytecode = compile_to_vm(tuple_ast)
 
+            if args.check_only:
+                print(f"✓ Компилацията на '{args.file}' завършена успешно")
+                return 0
+
             # Определяне на изходния файл
             outfile = args.output or args.file + ".bytecode"
-            with open(outfile, "w", encoding="utf-8") as f:
-                # Запазваме байткода като текстово представяне
-                print(f"# Компилиран байткод от {args.file}", file=f)
-                print(f"# Създаден на: {__import__('datetime').datetime.now()}", file=f)
-                print("", file=f)
+            
+            try:
+                with open(outfile, "w", encoding="utf-8") as f:
+                    # Запазваме байткода като текстово представяне
+                    print(f"# Компилиран байткод от {args.file}", file=f)
+                    print(f"# Създаден на: {__import__('datetime').datetime.now()}", file=f)
+                    print("", file=f)
 
-                # Форматираме и записваме инструкциите
-                if hasattr(bytecode, "co_code"):
-                    from dis import dis
+                    # Форматираме и записваме инструкциите
+                    if hasattr(bytecode, "co_code"):
+                        from dis import dis
+                        from types import CodeType
+                        try:
+                            # Опит да използваме dis само ако е Python CodeType
+                            if isinstance(bytecode, CodeType):
+                                dis(bytecode, file=f)
+                            else:
+                                print("ЖАР bytecode (не може да се дизасемблира с Python dis):", file=f)
+                                print(str(bytecode), file=f)
+                        except (TypeError, AttributeError):
+                            print("ЖАР bytecode:", file=f)
+                            print(str(bytecode), file=f)
+                    else:
+                        print("ЖАР bytecode:", file=f)
+                        print(str(bytecode), file=f)
 
-                    dis(bytecode, file=f)
-                else:
-                    print(str(bytecode), file=f)
-
-            print(f"Компилиран байткод записан в '{outfile}'")
-            return 0
+                print(f"Компилиран байткод записан в '{outfile}'")
+                return 0
+                
+            except PermissionError:
+                print(f"Грешка: няма права за запис в '{outfile}'")
+                return 1
+            except OSError as e:
+                print(f"Грешка при запис на '{outfile}': {e}")
+                return 1
+                
         except FileNotFoundError:
             print(f"Грешка: файлът '{args.file}' не е намерен")
             return 1
-        except Exception as e:
+        except SyntaxError as e:
+            print(f"Синтактична грешка в '{args.file}': {e}")
+            return 1
+        except (ValueError, TypeError, OSError) as e:
             print(f"Грешка при компилация: {e}")
             return 1
     else:
@@ -493,18 +525,117 @@ def _cmd_compile(args):
 
 
 def _cmd_fmt(args):
-    print("fmt: placeholder")
+    """Форматира ЖАР код според стандартните правила."""
+    if not args.files:
+        print("Не са посочени файлове за форматиране.")
+        print("Използване: zhar fmt <файл1> [файл2...]")
+        return 1
+    
+    for file_path in args.files:
+        if not os.path.isfile(file_path):
+            print(f"Грешка: файлът '{file_path}' не е намерен")
+            continue
+            
+        try:
+            with open(file_path, "r", encoding="utf-8") as f:
+                content = f.read()
+            
+            # Основно форматиране: нормализиране на нови редове и интервали
+            lines = content.splitlines()
+            formatted_lines = []
+            
+            for line in lines:
+                # Премахваме trailing whitespace
+                clean_line = line.rstrip()
+                formatted_lines.append(clean_line)
+            
+            # Добавяме нов ред в края ако няма
+            formatted_content = "\n".join(formatted_lines)
+            if formatted_content and not formatted_content.endswith("\n"):
+                formatted_content += "\n"
+            
+            if args.check:
+                # Проверяваме дали файлът е вече форматиран
+                if content == formatted_content:
+                    if args.verbose:
+                        print(f"✓ {file_path} (вече форматиран)")
+                else:
+                    print(f"✗ {file_path} (нуждае се от форматиране)")
+                    if not args.quiet:
+                        return 1
+            else:
+                # Записваме форматирания файл
+                if content != formatted_content:
+                    if args.dry_run:
+                        print(f"Ще се форматира: {file_path}")
+                    else:
+                        with open(file_path, "w", encoding="utf-8") as f:
+                            f.write(formatted_content)
+                        if args.verbose:
+                            print(f"Форматиран: {file_path}")
+                elif args.verbose:
+                    print(f"Без промени: {file_path}")
+        
+        except (SyntaxError, FileNotFoundError, PermissionError, UnicodeDecodeError, OSError) as e:
+            print(f"Грешка при форматиране на '{file_path}': {e}")
+            return 1
+    
     return 0
 
 
 def _cmd_test(args):
+    """Изпълнява тестовете на ЖАР интерпретатора."""
     import shutil
     import subprocess
 
     if not shutil.which("pytest"):
-        print("pytest не е инсталиран.")
+        print("pytest не е инсталиран. Инсталирайте с: pip install pytest")
         return 2
-    return subprocess.call(["pytest", "-q"])
+    
+    # Построяваме команда за pytest
+    cmd = ["pytest"]
+    
+    if args.verbose:
+        cmd.append("-v")
+    else:
+        cmd.append("-q")
+    
+    if args.coverage:
+        if not shutil.which("pytest-cov"):
+            print("pytest-cov не е инсталиран за coverage. Инсталирайте с: pip install pytest-cov")
+            return 2
+        cmd.extend(["--cov=core", "--cov=cli", "--cov-report=term-missing"])
+    
+    if args.pattern:
+        cmd.extend(["-k", args.pattern])
+    
+    if args.markers:
+        cmd.extend(["-m", args.markers])
+    
+    if args.files:
+        cmd.extend(args.files)
+    else:
+        # По подразбиране тестваме tests/ папката
+        if os.path.exists("tests"):
+            cmd.append("tests/")
+    
+    if args.parallel and shutil.which("pytest-xdist"):
+        cmd.extend(["-n", "auto"])
+    elif args.parallel:
+        print("pytest-xdist не е инсталиран за паралелно изпълнение. Инсталирайте с: pip install pytest-xdist")
+    
+    if args.stop_on_first:
+        cmd.append("-x")
+    
+    if args.dry_run:
+        print("Команда за изпълнение:", " ".join(cmd))
+        return 0
+    
+    try:
+        return subprocess.call(cmd)
+    except KeyboardInterrupt:
+        print("\nТестването беше прекъснато от потребителя.")
+        return 130
 
 
 def _cmd_debug(args):
@@ -515,11 +646,10 @@ def _cmd_debug(args):
 
     try:
         from core.debugger import debugger, memory_profiler, performance_profiler
-        from core.vm import VM
 
         # Включи debug режима
         vm = VM()
-        vm.enable_debug()
+        vm.debug_mode = True
 
         # Добави breakpoints ако има такива
         if args.breakpoint:
@@ -555,10 +685,19 @@ def _cmd_debug(args):
         prog = parse(src)
         tuple_ast = convert_to_vm_tuple(prog)
         bytecode = compile_to_vm(tuple_ast)
-        bytecode.filename = args.file
-        bytecode.source_lines = src.splitlines()
+        
+        # Безопасно присвояване на атрибути чрез setattr
+        try:
+            setattr(bytecode, 'filename', args.file)
+        except (AttributeError, TypeError):
+            pass  # Атрибутът не може да бъде зададен
+            
+        try:
+            setattr(bytecode, 'source_lines', src.splitlines())
+        except (AttributeError, TypeError):
+            pass  # Атрибутът не може да бъде зададен
 
-        result = vm.run(bytecode)
+        _ = vm.run(bytecode)  # Result не се използва в този контекст
 
         # Покажи профилиращи доклади
         if args.profile:
@@ -573,7 +712,7 @@ def _cmd_debug(args):
     except FileNotFoundError:
         print(f"Грешка: файлът '{args.file}' не е намерен")
         return 1
-    except Exception as e:
+    except (SyntaxError, ValueError, TypeError, RuntimeError, ImportError) as e:
         print(f"Грешка при дебъгване: {e}")
         return 1
 
@@ -683,9 +822,21 @@ def main() -> int:
 Примери:
   zhar compile program.zhar           # Запазва в program.zhar.bytecode
   zhar compile -o output.bc prog.zhar # Запазва в избран файл
+  zhar compile --check-only prog.zhar # Само проверява за грешки
 """,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
+    sp.add_argument("file", help="Път до .zhar файл за компилация")
+    sp.add_argument(
+        "-o", "--output", 
+        help="Изходен файл (по подразбиране: input.zhar.bytecode)"
+    )
+    sp.add_argument(
+        "--check-only", 
+        action="store_true", 
+        help="Само проверява за компилационни грешки без да запазва байткод"
+    )
+    sp.set_defaults(func=_cmd_compile)
 
     # Команда debug
     sp = sub.add_parser(
@@ -717,17 +868,42 @@ def main() -> int:
         "-m", "--memory", action="store_true", help="Включи профилиране на паметта"
     )
     sp.set_defaults(func=_cmd_debug)
-    sp.add_argument("file", help="Път до .zhar файл за компилация")
-    sp.add_argument(
-        "-o", "--output", help="Изходен файл (по подразбиране: input.bytecode)"
-    )
-    sp.set_defaults(func=_cmd_compile)
 
     # Команда fmt
     sp = sub.add_parser(
         "fmt",
         help="Форматирай код",
-        description="Форматира ЖАР код според стандартните правила.",
+        description="""
+Форматира ЖАР код според стандартните правила.
+
+Примери:
+  zhar fmt program.zhar              # Форматира файл на място
+  zhar fmt *.zhar                    # Форматира всички .zhar файлове
+  zhar fmt --check program.zhar      # Проверява дали файлът е форматиран
+  zhar fmt --dry-run program.zhar    # Показва какво ще се промени
+""",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    sp.add_argument("files", nargs="+", help="Файлове за форматиране")
+    sp.add_argument(
+        "--check", 
+        action="store_true", 
+        help="Проверява дали файловете са форматирани без да ги променя"
+    )
+    sp.add_argument(
+        "--dry-run", 
+        action="store_true", 
+        help="Показва какво ще се промени без да записва файловете"
+    )
+    sp.add_argument(
+        "--verbose", 
+        action="store_true", 
+        help="Показва подробна информация за обработените файлове"
+    )
+    sp.add_argument(
+        "--quiet", 
+        action="store_true", 
+        help="Потиска съобщенията за грешки при --check"
     )
     sp.set_defaults(func=_cmd_fmt)
 
@@ -735,7 +911,56 @@ def main() -> int:
     sp = sub.add_parser(
         "test",
         help="Изпълни тестове",
-        description="Изпълнява тестовете на ЖАР интерпретатора.",
+        description="""
+Изпълнява тестовете на ЖАР интерпретатора с pytest.
+
+Примери:
+  zhar test                          # Изпълнява всички тестове
+  zhar test tests/test_vm.py         # Изпълнява конкретен тест файл
+  zhar test -k "test_math"           # Изпълнява тестове съдържащи "test_math"
+  zhar test --coverage               # Изпълнява с code coverage
+  zhar test -m "smoke"               # Изпълнява тестове с marker "smoke"
+  zhar test --parallel               # Паралелно изпълнение (изисква pytest-xdist)
+""",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    sp.add_argument(
+        "files", 
+        nargs="*", 
+        help="Конкретни тест файлове за изпълнение (по подразбиране: tests/)"
+    )
+    sp.add_argument(
+        "-k", "--pattern", 
+        help="Изпълнява тестове съдържащи това ключово име/израз"
+    )
+    sp.add_argument(
+        "-m", "--markers", 
+        help="Изпълнява тестове с конкретни pytest markers"
+    )
+    sp.add_argument(
+        "--coverage", 
+        action="store_true", 
+        help="Включва code coverage анализ (изисква pytest-cov)"
+    )
+    sp.add_argument(
+        "--parallel", 
+        action="store_true", 
+        help="Паралелно изпълнение на тестовете (изисква pytest-xdist)"
+    )
+    sp.add_argument(
+        "-x", "--stop-on-first", 
+        action="store_true", 
+        help="Спира при първа неуспешна проверка"
+    )
+    sp.add_argument(
+        "--dry-run", 
+        action="store_true", 
+        help="Показва командата която ще се изпълни без да я стартира"
+    )
+    sp.add_argument(
+        "-v", "--verbose", 
+        action="store_true", 
+        help="Подробен изход от тестовете"
     )
     sp.set_defaults(func=_cmd_test)
 
@@ -747,6 +972,7 @@ def main() -> int:
     )
 
     def _cmd_doc(args):
+        _ = args  # Намерено unused за бъдеща употреба
         print("doc: все още не е имплементирано (вижте docs/)")
         return 0
 
@@ -756,15 +982,27 @@ def main() -> int:
     sp = sub.add_parser(
         "pkg",
         help="Пакетен мениджър (zpm)",
-        description="zpm: init/add/lock/vendor (локален скелет)",
+        description="""
+ЖАР Package Manager (zpm) - локален пакетен мениджър за управление на зависимости.
+
+Примери:
+  zhar pkg init                      # Създава zhar.toml и zpm.lock
+  zhar pkg add библиотека=./lib.zhar # Добавя локална зависимост
+  zhar pkg add библиотека@1.0        # Добавя версионирана зависимост
+  zhar pkg lock                      # Обновява зpm.lock с checksums
+  zhar pkg vendor                    # Копира зависимостите в zharlibs/
+""",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     sp.add_argument(
-        "action", choices=["init", "add", "lock", "vendor"], help="Действие"
+        "action", 
+        choices=["init", "add", "lock", "vendor"], 
+        help="Действие: init (иницализация), add (добавяне), lock (заключване), vendor (вендориране)"
     )
     sp.add_argument(
         "spec",
         nargs="?",
-        help="Спецификация за add: ИМЕ=ПЪТ или ИМЕ@ВЕРСИЯ (локално се поддържа ИМЕ=ПЪТ)",
+        help="Спецификация за add: ИМЕ=ПЪТ (локален файл) или ИМЕ@ВЕРСИЯ (версионирана зависимост)",
     )
 
     def _cmd_pkg(args):
@@ -828,7 +1066,7 @@ def main() -> int:
                     for chunk in iter(lambda: f.read(65536), b""):
                         h.update(chunk)
                 return "sha256:" + h.hexdigest()
-            except Exception:
+            except (FileNotFoundError, PermissionError, OSError):
                 return ""
 
         if args.action == "init":
@@ -864,10 +1102,8 @@ def main() -> int:
             # Запазване: пазим [project] секцията ако съществува
             if txt and "[project]" in txt:
                 # наивно: извличаме име/версия ако ги има
-                import re as _re
-
-                n = _re.search(r'(?m)^\s*name\s*=\s*"([^"]+)"', txt)
-                v = _re.search(r'(?m)^\s*version\s*=\s*"([^"]+)"', txt)
+                n = re.search(r'(?m)^\s*name\s*=\s*"([^"]+)"', txt)
+                v = re.search(r'(?m)^\s*version\s*=\s*"([^"]+)"', txt)
                 _name = n.group(1) if n else "app"
                 _ver = v.group(1) if v else "0.1.0"
                 _save_text(toml_path, _write_toml(_name, _ver, deps))

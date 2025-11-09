@@ -1,0 +1,38 @@
+[package]
+name = "zhar_core"
+version = "2.1.0"
+edition = "2021"
+description = "Rust-powered core for the ЖАР programming language"
+authors = ["ЖАР Team <dev@zhar.bg>"]
+
+[lib]
+name = "zhar_core"
+crate-type = ["cdylib"]
+
+[dependencies]
+# PyO3 за Python интеграция
+pyo3 = { version = "0.22", features = ["extension-module"] }
+# Serde за сериализация
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+# Оптимизации
+rayon = "1.7"
+# Memory pools
+bumpalo = "3.14"
+# Fast hashing
+ahash = "0.8"
+# SIMD операции
+wide = "0.7"
+# NumPy интеграция (съвместима с PyO3 0.22)
+numpy = { version = "0.22", default-features = false }
+
+[profile.release]
+# Максимални оптимизации за production
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[profile.dev]
+# По-бърз debug build
+opt-level = 1

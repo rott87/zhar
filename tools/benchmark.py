@@ -8,16 +8,27 @@
 """
 
 import time
-import numpy as np
 import platform
-import psutil
 import os
 import json
 import subprocess
 from pathlib import Path
-from typing import Dict, List, Tuple, Optional
+from typing import Dict, List, TYPE_CHECKING
 from dataclasses import dataclass, asdict
 import sys
+
+if TYPE_CHECKING:
+    import numpy as np
+    import psutil
+else:
+    try:
+        import numpy as np
+    except ImportError:
+        np = None
+    try:
+        import psutil
+    except ImportError:
+        psutil = None
 
 # Добавяме пътя към ЖАР core
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -75,7 +86,7 @@ class ZharBenchmark:
         blas_info = {}
         try:
             import numpy as np
-            if hasattr(np, '__config__'):
+            if hasattr(np, '__config__') and hasattr(np.__config__, 'get_info'):
                 blas_info = np.__config__.get_info('blas_info', {})
             if hasattr(np, 'show_config'):
                 # За по-новите версии на NumPy
@@ -85,13 +96,13 @@ class ZharBenchmark:
                 with redirect_stdout(f):
                     np.show_config()
                 blas_info['config_output'] = f.getvalue()
-        except Exception as e:
+        except (ImportError, AttributeError, subprocess.CalledProcessError, OSError) as e:
             blas_info = {'error': str(e)}
             
         return SystemInfo(
             cpu_model=cpu_info,
-            cpu_cores=psutil.cpu_count(logical=False),
-            cpu_threads=psutil.cpu_count(logical=True),
+            cpu_cores=psutil.cpu_count(logical=False) or 0,
+            cpu_threads=psutil.cpu_count(logical=True) or 0,
             ram_total_gb=round(psutil.virtual_memory().total / (1024**3), 1),
             python_version=platform.python_version(),
             numpy_version=np.__version__,
@@ -105,7 +116,7 @@ class ZharBenchmark:
             if platform.system() == "Linux":
                 result = subprocess.run(
                     ["cat", "/proc/cpuinfo"], 
-                    capture_output=True, text=True
+                    capture_output=True, text=True, check=False
                 )
                 for line in result.stdout.split('\n'):
                     if 'model name' in line:
@@ -113,16 +124,16 @@ class ZharBenchmark:
             elif platform.system() == "Darwin":  # macOS
                 result = subprocess.run(
                     ["sysctl", "-n", "machdep.cpu.brand_string"],
-                    capture_output=True, text=True
+                    capture_output=True, text=True, check=False
                 )
                 return result.stdout.strip()
-        except Exception:
+        except (ImportError, AttributeError, subprocess.CalledProcessError, OSError):
             pass
         return platform.processor() or "Unknown CPU"
     
     def _warmup(self, size: int = 1000, iterations: int = 3):
         """CPU warmup за стабилни измервания"""
-        print(f"🔥 CPU warmup ({iterations} iterations, size {size}x{size})...")
+        print("🔥 CPU warmup ({iterations} iterations, size {size}x{size})...")
         for _ in range(iterations):
             a = np.random.random((size, size)).astype(np.float32)
             b = np.random.random((size, size)).astype(np.float32)
@@ -135,13 +146,13 @@ class ZharBenchmark:
     
     def benchmark_matmul(self, sizes: List[int], iterations: int = 5) -> List[BenchmarkResult]:
         """Benchmark matrix multiplication"""
-        print(f"\n📊 Matrix Multiplication Benchmark")
-        print(f"Sizes: {sizes}, Iterations per size: {iterations}")
+        print("\n📊 Matrix Multiplication Benchmark")
+        print("Sizes: {sizes}, Iterations per size: {iterations}")
         
         results = []
         
         for size in sizes:
-            print(f"\n🔍 Testing {size}x{size} matrices...")
+            print("\n🔍 Testing {size}x{size} matrices...")
             
             # Подготовка на данни
             a = np.random.random((size, size)).astype(np.float32)
@@ -151,9 +162,9 @@ class ZharBenchmark:
             memory_before = self._measure_memory_usage()
             
             times = []
-            for i in range(iterations):
+            for _ in range(iterations):
                 start = time.perf_counter()
-                result_numpy = np.dot(a, b)
+                _ = np.dot(a, b)
                 end = time.perf_counter()
                 times.append((end - start) * 1000)  # ms
                 
@@ -173,15 +184,15 @@ class ZharBenchmark:
                 iterations=iterations
             ))
             
-            print(f"  📈 NumPy/BLAS: {avg_time:.2f}ms, {gflops:.2f} GFLOPS")
+            print("  📈 NumPy/BLAS: {avg_time:.2f}ms, {gflops:.2f} GFLOPS")
             
             # ЖАР FFI benchmark (ако е наличен)
             if ZHAR_FFI_AVAILABLE:
                 try:
                     times_zhar = []
-                    for i in range(iterations):
+                    for _ in range(iterations):
                         start = time.perf_counter()
-                        result_zhar = ffi.matmul_f32(a, b)
+                        _ = ffi.matmul_f32(a, b)
                         end = time.perf_counter()
                         times_zhar.append((end - start) * 1000)
                         
@@ -198,39 +209,39 @@ class ZharBenchmark:
                         iterations=iterations
                     ))
                     
-                    print(f"  🔥 ЖАР FFI: {avg_time_zhar:.2f}ms, {gflops_zhar:.2f} GFLOPS")
+                    print("  🔥 ЖАР FFI: {avg_time_zhar:.2f}ms, {gflops_zhar:.2f} GFLOPS")
                     
                     # Performance comparison
                     speedup = avg_time / avg_time_zhar
                     if speedup > 1:
-                        print(f"  ⚡ ЖАР е {speedup:.2f}x по-бърз от NumPy")
+                        print("  ⚡ ЖАР е {speedup:.2f}x по-бърз от NumPy")
                     else:
-                        print(f"  📉 NumPy е {1/speedup:.2f}x по-бърз от ЖАР")
+                        print("  📉 NumPy е {1/speedup:.2f}x по-бърз от ЖАР")
                         
-                except Exception as e:
+                except (ImportError, AttributeError, subprocess.CalledProcessError, OSError) as e:
                     print(f"  ❌ ЖАР FFI грешка: {e}")
                     
         return results
     
     def benchmark_element_ops(self, sizes: List[int], iterations: int = 10) -> List[BenchmarkResult]:
         """Benchmark element-wise operations (ReLU, Softmax)"""
-        print(f"\n📊 Element-wise Operations Benchmark")
+        print("\n📊 Element-wise Operations Benchmark")
         
         results = []
         
         for size in sizes:
-            print(f"\n🔍 Testing {size}x{size} arrays...")
+            print("\n🔍 Testing {size}x{size} arrays...")
             
             data = np.random.random((size, size)).astype(np.float32)
             
             # ReLU benchmark
-            print(f"  🧠 ReLU operation...")
+            print("  🧠 ReLU operation...")
             
             # NumPy ReLU
             times_numpy = []
-            for i in range(iterations):
+            for _ in range(iterations):
                 start = time.perf_counter()
-                result_numpy = np.maximum(data, 0)
+                _ = np.maximum(data, 0)
                 end = time.perf_counter()
                 times_numpy.append((end - start) * 1000)
                 
@@ -247,13 +258,13 @@ class ZharBenchmark:
                 iterations=iterations
             ))
             
-            print(f"    📈 NumPy: {avg_time_numpy:.2f}ms, {throughput_numpy:.1f}M elements/s")
+            print("    📈 NumPy: {avg_time_numpy:.2f}ms, {throughput_numpy:.1f}M elements/s")
             
             # ЖАР FFI ReLU
             if ZHAR_FFI_AVAILABLE:
                 try:
                     times_zhar = []
-                    for i in range(iterations):
+                    for _ in range(iterations):
                         start = time.perf_counter()
                         ffi.relu_inplace_f32(data)  # In-place operation
                         end = time.perf_counter()
@@ -272,9 +283,9 @@ class ZharBenchmark:
                         iterations=iterations
                     ))
                     
-                    print(f"    🔥 ЖАР FFI: {avg_time_zhar:.2f}ms, {throughput_zhar:.1f}M elements/s")
+                    print("    🔥 ЖАР FFI: {avg_time_zhar:.2f}ms, {throughput_zhar:.1f}M elements/s")
                     
-                except Exception as e:
+                except (ImportError, AttributeError, subprocess.CalledProcessError, OSError) as e:
                     print(f"    ❌ ЖАР FFI ReLU грешка: {e}")
                     
         return results
@@ -303,40 +314,40 @@ class ZharBenchmark:
         return BenchmarkReport(
             system_info=self.system_info,
             results=all_results,
-            methodology=self._get_methodology(),
+            methodology=self.get_methodology(),
             timestamp=time.strftime("%Y-%m-%d %H:%M:%S")
         )
     
     def _print_system_info(self):
         """Принтира системна информация"""
-        print(f"\n💻 System Information:")
-        print(f"  CPU: {self.system_info.cpu_model}")
-        print(f"  Cores: {self.system_info.cpu_cores} physical, {self.system_info.cpu_threads} threads")
-        print(f"  RAM: {self.system_info.ram_total_gb} GB")
-        print(f"  OS: {self.system_info.os_info}")
-        print(f"  Python: {self.system_info.python_version}")
-        print(f"  NumPy: {self.system_info.numpy_version}")
+        print("\n💻 System Information:")
+        print("  CPU: {self.system_info.cpu_model}")
+        print("  Cores: {self.system_info.cpu_cores} physical, {self.system_info.cpu_threads} threads")
+        print("  RAM: {self.system_info.ram_total_gb} GB")
+        print("  OS: {self.system_info.os_info}")
+        print("  Python: {self.system_info.python_version}")
+        print("  NumPy: {self.system_info.numpy_version}")
         
         # BLAS информация
         if self.system_info.blas_info:
             if 'libraries' in self.system_info.blas_info:
-                libs = self.system_info.blas_info['libraries']
-                print(f"  BLAS: {libs}")
+                # BLAS libraries информация е налична
+                print("  BLAS: Available")
             elif 'config_output' in self.system_info.blas_info:
                 # Извличаме BLAS информация от config output
                 config = self.system_info.blas_info['config_output']
                 if 'openblas' in config.lower():
-                    print(f"  BLAS: OpenBLAS")
+                    print("  BLAS: OpenBLAS")
                 elif 'mkl' in config.lower():
-                    print(f"  BLAS: Intel MKL")
+                    print("  BLAS: Intel MKL")
                 elif 'blis' in config.lower():
-                    print(f"  BLAS: BLIS")
+                    print("  BLAS: BLIS")
                 else:
-                    print(f"  BLAS: Detected (see detailed report)")
+                    print("  BLAS: Detected (see detailed report)")
         
-        print(f"  ЖАР FFI: {'✅ Available' if ZHAR_FFI_AVAILABLE else '❌ Not available'}")
+        print("  ЖАР FFI: {'✅ Available' if ZHAR_FFI_AVAILABLE else '❌ Not available'}")
         
-    def _get_methodology(self) -> str:
+    def get_methodology(self) -> str:
         """Връща описание на методологията"""
         return '''
 ЖАР Benchmark Methodology v2.1.0
@@ -387,11 +398,11 @@ implementation и може да има performance разлика при гол�
         """Запазва отчета в JSON формат"""
         with open(filepath, 'w', encoding='utf-8') as f:
             json.dump(asdict(report), f, indent=2, ensure_ascii=False)
-        print(f"\n💾 Отчетът е запазен в {filepath}")
+        print("\n💾 Отчетът е запазен в {filepath}")
         
     def print_summary(self, report: BenchmarkReport):
         """Принтира кратко резюме"""
-        print(f"\n📋 Benchmark Summary ({report.timestamp})")
+        print("\n📋 Benchmark Summary ({report.timestamp})")
         print("=" * 60)
         
         # Групираме резултатите по операция
@@ -403,15 +414,15 @@ implementation и може да има performance разлика при гол�
             by_operation[op].append(result)
             
         for op, results in by_operation.items():
-            print(f"\n🔍 {op.upper()} Results:")
-            print(f"{'Size':<12} {'Backend':<12} {'Time (ms)':<12} {'GFLOPS/Throughput':<20}")
+            print("\n🔍 {op.upper()} Results:")
+            print("{'Size':<12} {'Backend':<12} {'Time (ms)':<12} {'GFLOPS/Throughput':<20}")
             print("-" * 60)
             
             for result in results:
-                print(f"{result.matrix_size:<12} {result.backend:<12} {result.time_ms:<12.2f} {result.gflops:<20.2f}")
+                print("{result.matrix_size:<12} {result.backend:<12} {result.time_ms:<12.2f} {result.gflops:<20.2f}")
                 
         # Performance summary
-        print(f"\n🏆 Performance Insights:")
+        print("\n🏆 Performance Insights:")
         
         # Търсим за сравнения между backends
         numpy_results = [r for r in report.results if 'NumPy' in r.backend]
@@ -424,15 +435,24 @@ implementation и може да има performance разлика при гол�
                         numpy_r.matrix_size == zhar_r.matrix_size):
                         speedup = numpy_r.time_ms / zhar_r.time_ms
                         if speedup > 1.05:  # 5% threshold
-                            print(f"  ⚡ ЖАР е {speedup:.2f}x по-бърз за {numpy_r.operation} {numpy_r.matrix_size}")
+                            print("  ⚡ ЖАР е {speedup:.2f}x по-бърз за {numpy_r.operation} {numpy_r.matrix_size}")
                         elif speedup < 0.95:
-                            print(f"  📉 NumPy е {1/speedup:.2f}x по-бърз за {numpy_r.operation} {numpy_r.matrix_size}")
+                            print("  📉 NumPy е {1/speedup:.2f}x по-бърз за {numpy_r.operation} {numpy_r.matrix_size}")
                         else:
-                            print(f"  ⚖️  Подобна производителност за {numpy_r.operation} {numpy_r.matrix_size}")
+                            print("  ⚖️  Подобна производителност за {numpy_r.operation} {numpy_r.matrix_size}")
 
 def main():
     """Главна функция за стартиране на benchmark"""
     import argparse
+    
+    # Проверяваме дали имаме необходимите dependencies
+    if np is None:
+        print("❌ NumPy не е инсталиран. Инсталирайте с: pip install numpy")
+        return 1
+    
+    if psutil is None:
+        print("❌ psutil не е инсталиран. Инсталирайте с: pip install psutil")
+        return 1
     
     parser = argparse.ArgumentParser(description="ЖАР Performance Benchmark Suite")
     parser.add_argument("--output", "-o", default="benchmark_report.json", help="Output file")
@@ -451,7 +471,7 @@ def main():
         report = BenchmarkReport(
             system_info=benchmark.system_info,
             results=results,
-            methodology=benchmark._get_methodology(),
+            methodology=benchmark.get_methodology(),
             timestamp=time.strftime("%Y-%m-%d %H:%M:%S")
         )
     else:
@@ -460,8 +480,10 @@ def main():
     benchmark.print_summary(report)
     benchmark.save_report(report, args.output)
     
-    print(f"\n🎯 За детайлен анализ на методологията:")
-    print(f"   cat {args.output} | jq '.methodology'")
+    print("\n🎯 За детайлен анализ на методологията:")
+    print("   cat {args.output} | jq '.methodology'")
+    
+    return 0
 
 if __name__ == "__main__":
     main()

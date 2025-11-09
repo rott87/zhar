@@ -8,10 +8,10 @@ README ↔ docs ↔ wiki: автоматични таблици и What's new с
 """
 import os
 import re
-import json
+# Премахнат unused import json
 import datetime
 from pathlib import Path
-from typing import Dict, List, Set, Tuple
+from typing import Dict
 import subprocess
 
 class DocGenerator:
@@ -34,7 +34,7 @@ class DocGenerator:
                     match = re.search(r'version\s*=\s*"([^"]+)"', content)
                     if match:
                         return match.group(1)
-        except Exception:
+        except (FileNotFoundError, UnicodeDecodeError, OSError):
             pass
             
         try:
@@ -45,12 +45,12 @@ class DocGenerator:
                     match = re.search(r'return\s*"ЖАР\s+v?([^"]+)"', content)
                     if match:
                         return match.group(1)
-        except Exception:
+        except (FileNotFoundError, UnicodeDecodeError, OSError):
             pass
             
         return "2.1.0"
     
-    def _get_git_info(self) -> Dict[str, str]:
+    def get_git_info(self) -> Dict[str, str]:
         """Извлича информация от Git"""
         try:
             # Последен commit
@@ -81,7 +81,7 @@ class DocGenerator:
                 "commit_count": commit_count,
                 "current_branch": current_branch
             }
-        except Exception:
+        except (subprocess.CalledProcessError, FileNotFoundError, OSError):
             return {
                 "last_commit_hash": "unknown",
                 "last_commit_msg": "Unknown commit",
@@ -90,7 +90,7 @@ class DocGenerator:
                 "current_branch": "main"
             }
     
-    def _scan_project_stats(self) -> Dict[str, int]:
+    def scan_project_stats(self) -> Dict[str, int]:
         """Сканира проекта за статистики"""
         stats = {
             "zhar_files": 0,
@@ -111,7 +111,7 @@ class DocGenerator:
                     try:
                         with open(path, "r", encoding="utf-8") as f:
                             stats["lines_of_code"] += len(f.readlines())
-                    except Exception:
+                    except (OSError, FileNotFoundError, subprocess.CalledProcessError):
                         pass
                         
                 elif path.suffix == ".py":
@@ -121,13 +121,13 @@ class DocGenerator:
                         try:
                             with open(path, "r", encoding="utf-8") as f:
                                 stats["lines_of_tests"] += len(f.readlines())
-                        except Exception:
+                        except (OSError, FileNotFoundError, subprocess.CalledProcessError):
                             pass
                     else:
                         try:
                             with open(path, "r", encoding="utf-8") as f:
                                 stats["lines_of_code"] += len(f.readlines())
-                        except Exception:
+                        except (OSError, FileNotFoundError, subprocess.CalledProcessError):
                             pass
                             
                 elif path.suffix in [".md", ".txt"]:
@@ -145,7 +145,8 @@ class DocGenerator:
                 cwd=self.root,
                 capture_output=True,
                 text=True,
-                timeout=10
+                timeout=10,
+                check=False
             )
             
             if result.returncode == 0:
@@ -163,7 +164,7 @@ class DocGenerator:
                     "count": str(test_count),
                     "last_run": datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
                 }
-        except Exception:
+        except (OSError, FileNotFoundError, subprocess.CalledProcessError):
             pass
             
         return {
@@ -197,8 +198,8 @@ class DocGenerator:
     
     def generate_statistics_section(self) -> str:
         """Генерира секция със статистики"""
-        stats = self._scan_project_stats()
-        git_info = self._get_git_info()
+        stats = self.scan_project_stats()
+        git_info = self.get_git_info()
         test_info = self._get_test_results()
         
         section = f"""## 📊 Статистики на проекта
@@ -257,7 +258,7 @@ class DocGenerator:
                     if len(parts) >= 3:
                         date = parts[0][:10]
                         message = parts[1]
-                        author = parts[2]
+                        # author = parts[2]  # Unused for now
                         
                         # Форматираме съобщението
                         if any(keyword in message.lower() for keyword in 
@@ -299,7 +300,7 @@ class DocGenerator:
 - 🧪 `zhar test` с coverage/parallel изпълнение
 - 📦 `zhar pkg` подобрения за zpm
 """
-        except Exception:
+        except (OSError, FileNotFoundError, subprocess.CalledProcessError):
             section = f"""## 🆕 Какво е ново в v{self.version}
 
 ### Основни подобрения:
@@ -313,7 +314,7 @@ class DocGenerator:
     
     def generate_installation_section(self) -> str:
         """Генерира актуализирана инсталационна секция"""
-        return f"""## 🚀 Инсталация и настройка
+        return """## 🚀 Инсталация и настройка
 
 ### Бърза инсталация:
 
@@ -431,7 +432,7 @@ pip install pytest pytest-cov black mypy
         with open(self.readme_path, "w", encoding="utf-8") as f:
             f.write(updated_content)
         
-        print(f"✅ README.md обновен успешно")
+        print("✅ README.md обновен успешно")
     
     def sync_wiki_pages(self):
         """Синхронизира wiki страници"""
@@ -475,7 +476,7 @@ pip install pytest pytest-cov black mypy
         with open(home_path, "w", encoding="utf-8") as f:
             f.write(home_content)
         
-        print(f"✅ Wiki Home.md обновена")
+        print("✅ Wiki Home.md обновена")
         
         # Можем да добавим още wiki страници ако е нужно
         
@@ -526,7 +527,7 @@ if __name__ == "__main__":
         # Правим скрипта изпълним
         try:
             os.chmod(script_path, 0o755)
-        except Exception:
+        except (OSError, FileNotFoundError, subprocess.CalledProcessError):
             pass
             
         print(f"✅ Автоматизационен скрипт създаден: {script_path}")
@@ -546,7 +547,7 @@ if __name__ == "__main__":
             print("2. Проверете wiki страниците в docs/wiki/")
             print("3. Използвайте scripts/update_docs.py за автоматизация")
             
-        except Exception as e:
+        except (OSError, FileNotFoundError, subprocess.CalledProcessError, UnicodeDecodeError) as e:
             print(f"❌ Грешка при синхронизацията: {e}")
             return False
             
@@ -567,9 +568,9 @@ def main():
     generator = DocGenerator()
     
     if args.stats:
-        stats = generator._scan_project_stats()
-        git_info = generator._get_git_info()
-        print(f"📊 Статистики на проекта:")
+        stats = generator.scan_project_stats()
+        git_info = generator.get_git_info()
+        print("📊 Статистики на проекта:")
         print(f"Версия: v{generator.version}")
         print(f"ЖАР файлове: {stats['zhar_files']}")
         print(f"Python файлове: {stats['python_files']}")

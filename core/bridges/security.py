@@ -256,10 +256,10 @@ def get_default_profile() -> SecurityProfile:
     
     try:
         profile = get_profile(default_name)
-        logger.info(f"Използван security профил: {default_name}")
+        logger.info("Използван security профил: %s", default_name)
         return profile
     except KeyError:
-        logger.warning(f"Невалиден ZHAR_SECURITY_PROFILE='{default_name}', използва се 'strict'")
+        logger.warning("Невалиден ZHAR_SECURITY_PROFILE='%s', използва се 'strict'", default_name)
         return get_profile("strict")
 
 
@@ -434,7 +434,7 @@ def _get_limitations(profile: SecurityProfile) -> List[str]:
 # Convenience Functions
 # =============================================================================
 
-def apply_security_profile(bridge_class, profile_name: str = None, **custom_overrides):
+def apply_security_profile(bridge_class, profile_name: Optional[str] = None, **custom_overrides):
     """
     Decorator за прилагане на security профил върху bridge класове
     
@@ -460,7 +460,7 @@ def apply_security_profile(bridge_class, profile_name: str = None, **custom_over
         bridge_config = profile.to_bridge_config()
         kwargs['config'] = bridge_config
         
-        logger.info(f"Bridge {bridge_class.__name__} конфигуриран с {profile.name} профил")
+        logger.info("Bridge %s конфигуриран с %s профил", bridge_class.__name__, profile.name)
         return bridge_class(*args, **kwargs)
     
     return wrapper

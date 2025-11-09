@@ -13,18 +13,21 @@
 import ctypes
 import logging
 import os
-from ctypes import POINTER, c_float, c_int, c_char_p, c_void_p
-from typing import Optional, Tuple, Union
+from ctypes import POINTER, c_float, c_int, c_char_p
+from enum import IntEnum
+from typing import Optional, Tuple, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import numpy as np
+else:
+    try:
+        import numpy as np
+    except ImportError:
+        np = None
 
 # Logger за FFI операции
 ffi_logger = logging.getLogger("zhar.ffi_old")
 ffi_logger.setLevel(getattr(logging, os.environ.get("ZHAR_FFI_LOG", "WARNING").upper()))
-from enum import IntEnum
-import logging
-
-import numpy as np
-
-logger = logging.getLogger("zhar.ffi")
 
 
 class ZharStatus(IntEnum):
@@ -63,7 +66,7 @@ def _load_backend() -> Tuple[Optional[str], Optional[ctypes.CDLL]]:
     elif pref == "go":
         order = [BASE_GO]
     elif pref == "off":
-        logger.info("Native backend изключен със ZHAR_NATIVE=off")
+        ffi_logger.info("Native backend изключен със ZHAR_NATIVE=off")
         return None, None
     else:
         order = [BASE_CPP, BASE_GO]
@@ -72,13 +75,13 @@ def _load_backend() -> Tuple[Optional[str], Optional[ctypes.CDLL]]:
         try:
             lib = ctypes.CDLL(p)
             name = "cpp" if p.endswith("_cpp_kernels.so") else "go"
-            logger.info(f"Заредени {name} native backend от {p}")
+            ffi_logger.info("Заредени %s native backend от %s", name, p)
             return name, lib
         except OSError as e:
-            logger.debug(f"Не може да зареди {p}: {e}")
+            ffi_logger.debug("Не може да зареди %s: %s", p, e)
             continue
             
-    logger.warning("Няма налични native backends - използва се Python fallback")
+    ffi_logger.warning("Няма налични native backends - използва се Python fallback")
     return None, None
 
 
@@ -97,7 +100,7 @@ def _check_status(status: int, operation: str) -> None:
                 error_details = LIB.ZharGetStatusString(status)
                 if error_details:
                     error_msg += f": {error_details.decode('utf-8')}"
-            except:
+            except (OSError, IOError):
                 pass
                 
         raise ZharFFIException(ZharStatus(status), error_msg)
@@ -151,12 +154,12 @@ if LIB:
         LIB.ZharGetStatusString.argtypes = [c_int]
         LIB.ZharGetStatusString.restype = c_char_p
         
-        logger.info(f"ЖАР Native FFI API успешно инициализиран ({BACKEND} backend)")
+        ffi_logger.info("ЖАР Native FFI API успешно инициализиран (%s backend)", BACKEND)
         
-    except Exception as e:
-        logger.warning(f"Някои advanced функции не са налични: {e}")
+    except (ImportError, OSError) as e:
+        ffi_logger.warning("Някои advanced функции не са налични: %s", e)
 else:
-    logger.info("ЖАР Native FFI работи в Python-only режим")
+    ffi_logger.info("ЖАР Native FFI работи в Python-only режим")
 
 
 # =============================================================================
@@ -192,7 +195,8 @@ def matmul_f32(A: np.ndarray, B: np.ndarray) -> np.ndarray:
         raise ValueError(f"Несъвместими размери: {A.shape} @ {B.shape}")
     
     M, K = A.shape
-    K2, N = B.shape
+    A, N = A.shape
+    B, N = B.shape
     
     # Подготовка на резултата
     C = np.zeros((M, N), dtype=np.float32)
@@ -237,74 +241,19 @@ def relu_inplace_f32(X: np.ndarray) -> np.ndarray:
     
     _check_status(status, f"relu_inplace_f32(size={X.size})")
     return X
-        
-        LIB.ZharListAcceleration.argtypes = [
-            POINTER(ctypes.c_void_p), c_int, POINTER(ctypes.c_void_p)
-        ]
-        LIB.ZharListAcceleration.restype = c_int
-        
-        LIB.ZharVMOpcodeAccel.argtypes = [
-            ctypes.c_void_p, c_int, ctypes.c_void_p
-        ]
-        LIB.ZharVMOpcodeAccel.restype = c_int
-        
-        # Performance profiling functions
-        LIB.ZharPerfBegin.argtypes = []
-        LIB.ZharPerfEnd.argtypes = [ctypes.c_char_p]
-        LIB.ZharGetPerfStats.argtypes = [ctypes.c_char_p]
-        LIB.ZharGetPerfStats.restype = ctypes.c_double
-        
-        # VM Memory integration functions
-        LIB.ZharInitVMMemoryIntegration.argtypes = [ctypes.c_size_t]
-        LIB.ZharNotifyGCCycle.argtypes = []
-        
-    except AttributeError as e:
-        ffi_logger.warning(f"Some advanced functions not available: {e}")
+
+
+# Advanced functions setup
     
     # по избор за go backend:
-    try:
-        LIB.ZharSetProcs.argtypes = [c_int]
-        procs = int(os.getenv("ZHAR_WORKERS", "0"))
-        if procs > 0:
-            LIB.ZharSetProcs(procs)
-    except AttributeError:
-        pass
-
-
-def matmul_f32(A: np.ndarray, B: np.ndarray) -> np.ndarray:
-    A = np.ascontiguousarray(A, dtype=np.float32)
-    B = np.ascontiguousarray(B, dtype=np.float32)
-    M, K = A.shape
-    K2, N = B.shape
-    if K != K2:
-        raise ValueError("несъвместими размери")
-    C = np.empty((M, N), dtype=np.float32)
-    if LIB:
-        status = LIB.ZharMatmulF32(
-            A.ctypes.data_as(POINTER(c_float)),
-            B.ctypes.data_as(POINTER(c_float)),
-            C.ctypes.data_as(POINTER(c_float)),
-            M,
-            K,
-            N,
-        )
-        if status != 0:
-            error_msg = LIB.ZharGetStatusString(status).decode('utf-8') if hasattr(LIB, 'ZharGetStatusString') else f"Error code: {status}"
-            raise RuntimeError(f"ZharMatmulF32 failed: {error_msg}")
-        return C
-    return A @ B
-
-
-def relu_inplace_f32(X: np.ndarray) -> np.ndarray:
-    X = np.ascontiguousarray(X, dtype=np.float32)
-    if LIB:
-        status = LIB.ZharReluInplaceF32(X.ctypes.data_as(POINTER(c_float)), X.size)
-        if status != 0:
-            error_msg = LIB.ZharGetStatusString(status).decode('utf-8') if hasattr(LIB, 'ZharGetStatusString') else f"Error code: {status}"
-            raise RuntimeError(f"ZharReluInplaceF32 failed: {error_msg}")
-        return X
-    X[X < 0] = 0
-    return X
+    if hasattr(LIB, 'ZharSetProcs'):
+        try:
+            LIB.ZharSetProcs.argtypes = [c_int]
+            procs = int(os.getenv("ZHAR_WORKERS", "0"))
+            if procs > 0:
+                LIB.ZharSetProcs(procs)
+        except (AttributeError, ValueError):
+            pass
 
 
 # Нови разширени функции
@@ -463,7 +412,7 @@ def string_operations(text: str) -> str:
         return text
     
     encoded = text.encode('utf-8')
-    output = bytearray(len(encoded))
+    # Encoding operation removed for simplicity
     
     if LIB and hasattr(LIB, 'ZharStringOperations'):
         # Create ctypes buffers
@@ -577,7 +526,7 @@ def initialize_zhar_backend(heap_size: int = 1024 * 1024, num_threads: int = 0):
     if LIB:
         version = get_version()
         backend_name = BACKEND if BACKEND else "none"
-        ffi_logger.info(f"ЖАР Native Backend: {backend_name} v{version[0]}.{version[1]}.{version[2]}")
+        ffi_logger.info("ЖАР Native Backend: %s v%d.%d.%d", backend_name, version[0], version[1], version[2])
         return True
     
     ffi_logger.warning("ЖАР Native Backend: не е зареден, използва се fallback")

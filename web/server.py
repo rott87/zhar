@@ -4,15 +4,22 @@
 Flask сървър за изпълнение на ЖАР код от уеб интерфейса
 """
 
-import os
 import sys
-import json
-import tempfile
-import subprocess
 from pathlib import Path
-from flask import Flask, request, jsonify, send_from_directory
-from flask_cors import CORS
-import traceback
+from typing import TYPE_CHECKING
+
+# Условни imports за Flask
+if TYPE_CHECKING:
+    from flask import Flask, request, jsonify, send_from_directory
+    from flask_cors import CORS
+else:
+    try:
+        from flask import Flask, request, jsonify, send_from_directory
+        from flask_cors import CORS
+        HAS_FLASK = True
+    except ImportError:
+        HAS_FLASK = False
+        print("Warning: Flask не е инсталиран - уеб сървърът не може да стартира")
 
 # Add the zhar project root to path
 current_dir = Path(__file__).parent
@@ -24,6 +31,7 @@ try:
     from core.syntax.parser import parse
     from core.vm import VM
     from core.compiler_bc import compile_program
+    from core.convert import convert_to_vm_tuple
 except ImportError as e:
     print(f"⚠️  Грешка при импорт на ЖАР компонентите: {e}")
     print("Уверете се, че стартирате от корена на проекта")
@@ -60,8 +68,11 @@ def execute_zhar_code(code):
         # Parse the code
         ast = parse(code)
         
+        # Convert to VM tuple format
+        tuple_ast = convert_to_vm_tuple(ast)
+        
         # Compile to bytecode
-        bytecode = compile_program(ast)
+        bytecode = compile_program(tuple_ast)
         
         # Execute in VM
         vm = VM()
@@ -77,7 +88,7 @@ def execute_zhar_code(code):
             'error': None
         }
         
-    except Exception as e:
+    except (SyntaxError, ValueError, TypeError, RuntimeError, ImportError) as e:
         # Restore stdout in case of error
         sys.stdout = original_stdout
         
@@ -121,7 +132,7 @@ def api_execute():
         
         return jsonify(result)
         
-    except Exception as e:
+    except (ValueError, TypeError, RuntimeError) as e:
         return jsonify({
             'success': False,
             'error': f'Сървърна грешка: {str(e)}'

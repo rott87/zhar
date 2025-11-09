@@ -1,5 +1,11 @@
 {
     "projectManager.git.baseFolders": [
         "zhar"
-    ]
+    ],
+    "python.defaultInterpreterPath": "/home/Ghost/Z/zhar/.venv/bin/python",
+    "python.terminal.activateEnvironment": true,
+    "python.autoComplete.extraPaths": ["/home/Ghost/Z/zhar/.venv/lib/python3.13/site-packages"],
+    "python.analysis.extraPaths": ["/home/Ghost/Z/zhar/.venv/lib/python3.13/site-packages"],
+    "python.analysis.autoImportCompletions": true,
+    "python.analysis.typeCheckingMode": "basic"
 }

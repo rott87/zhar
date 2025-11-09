@@ -8,6 +8,7 @@ dist/
 build/
 .pytest_cache/
 .venv/
+htmlcov/
 
 # Временни и тестови файлове
 temp/
@@ -16,6 +17,11 @@ archive/
 *.bak
 *.coverage
 *pyproject.toml.bak
+*~
+
+# Rust target directory
+rust_core/target/
+rust_core/zhar_core.so
 
 # zharlibs/ е само за vendored зависимости (zhar pkg vendor)
 # Не комитваме vendor кеша
@@ -37,7 +43,12 @@ logs/*.log
 core/native/cpp/*.so
 core/native/go/*.so
 *.so
+*.dll
+*.dylib
 
 # OS файлове
 .DS_Store
 Thumbs.db
+
+# mypy cache
+.mypy_cache/

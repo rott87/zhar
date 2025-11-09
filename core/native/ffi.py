@@ -12,12 +12,21 @@
 
 import ctypes
 import os
-from ctypes import POINTER, c_float, c_int, c_char_p, c_void_p
-from typing import Optional, Tuple, Union
+from ctypes import POINTER, c_float, c_int, c_char_p
+from typing import Optional, Tuple, TYPE_CHECKING
 from enum import IntEnum
 import logging
 
-import numpy as np
+# Условен import за NumPy
+if TYPE_CHECKING:
+    import numpy as np
+else:
+    try:
+        import numpy as np
+        HAS_NUMPY = True
+    except ImportError:
+        HAS_NUMPY = False
+        np = None
 
 logger = logging.getLogger("zhar.ffi")
 
@@ -67,10 +76,10 @@ def _load_backend() -> Tuple[Optional[str], Optional[ctypes.CDLL]]:
         try:
             lib = ctypes.CDLL(p)
             name = "cpp" if p.endswith("_cpp_kernels.so") else "go"
-            logger.info(f"Заредени {name} native backend от {p}")
+            logger.info("Заредени %s native backend от %s", name, p)
             return name, lib
         except OSError as e:
-            logger.debug(f"Не може да зареди {p}: {e}")
+            logger.debug("Не може да зареди %s: %s", p, e)
             continue
             
     logger.warning("Няма налични native backends - използва се Python fallback")
@@ -92,7 +101,7 @@ def _check_status(status: int, operation: str) -> None:
                 error_details = LIB.ZharGetStatusString(status)
                 if error_details:
                     error_msg += f": {error_details.decode('utf-8')}"
-            except:
+            except (AttributeError, OSError, UnicodeDecodeError):
                 pass
                 
         raise ZharFFIException(ZharStatus(status), error_msg)
@@ -146,10 +155,10 @@ if LIB:
         LIB.ZharGetStatusString.argtypes = [c_int]
         LIB.ZharGetStatusString.restype = c_char_p
         
-        logger.info(f"ЖАР Native FFI API успешно инициализиран ({BACKEND} backend)")
+        logger.info("ЖАР Native FFI API успешно инициализиран (%s backend)", BACKEND)
         
-    except Exception as e:
-        logger.warning(f"Някои advanced функции не са налични: {e}")
+    except (AttributeError, OSError, ImportError) as e:
+        logger.warning("Някои advanced функции не са налични: %s", e)
 else:
     logger.info("ЖАР Native FFI работи в Python-only режим")
 
@@ -187,7 +196,7 @@ def matmul_f32(A: np.ndarray, B: np.ndarray) -> np.ndarray:
         raise ValueError(f"Несъвместими размери: {A.shape} @ {B.shape}")
     
     M, K = A.shape
-    K2, N = B.shape
+    _, N = B.shape
     
     # Подготовка на резултата
     C = np.zeros((M, N), dtype=np.float32)
@@ -297,7 +306,7 @@ def batch_matmul_f32(A: np.ndarray, B: np.ndarray) -> np.ndarray:
         raise ValueError(f"Несъвместими batch размери: {A.shape} @ {B.shape}")
     
     batch_size, M, K = A.shape
-    _, K2, N = B.shape
+    _, _, N = B.shape
     
     C = np.zeros((batch_size, M, N), dtype=np.float32)
     
@@ -348,7 +357,7 @@ def get_backend_info() -> dict:
                 )
                 if status == 0:
                     info["version"] = f"{major.value}.{minor.value}.{patch.value}"
-            except:
+            except (AttributeError, OSError, ValueError):
                 pass
     
     return info
@@ -371,9 +380,9 @@ def configure_backend(num_threads: Optional[int] = None) -> bool:
         try:
             status = LIB.ZharSetNumThreads(num_threads)
             _check_status(status, f"set_num_threads({num_threads})")
-            logger.info(f"Конфигурирани {num_threads} нишки за native backend")
+            logger.info("Конфигурирани %d нишки за native backend", num_threads)
         except ZharFFIException as e:
-            logger.warning(f"Не може да конфигурира нишки: {e}")
+            logger.warning("Не може да конфигурира нишки: %s", e)
             return False
     
     return True

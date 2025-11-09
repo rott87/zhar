@@ -1,0 +1,10 @@
+[MASTER]
+extension-pkg-whitelist=numpy,pytest,flask,flask_cors,psutil
+
+[MESSAGES CONTROL]
+disable=import-error,
+        no-name-in-module,
+        import-outside-toplevel
+
+[TYPECHECK]
+ignored-modules=numpy,pytest,flask,flask_cors,psutil

@@ -19,23 +19,25 @@ Environment Variables:
 """
 
 import os
-import sys
 import time
 import json
 import argparse
 import platform
-import subprocess
-from typing import Dict, List, Any, Optional, Tuple
+from typing import Dict, List, Any, Optional, TYPE_CHECKING
 from dataclasses import dataclass, asdict
 import logging
 
-# ЖАР imports
+# Условни imports за optional dependencies
 try:
     import numpy as np
     HAS_NUMPY = True
 except ImportError:
     HAS_NUMPY = False
+    np = None
     print("Warning: NumPy не е инсталиран - някои тестове ще бъдат пропуснати")
+
+if TYPE_CHECKING:
+    import numpy as np
 
 # Setup logging
 logging.basicConfig(level=getattr(logging, os.getenv("ZHAR_LOG_LEVEL", "INFO")))
@@ -90,20 +92,20 @@ class EnvironmentInfo:
             
         try:
             # Опит да получим BLAS информация от NumPy
-            import numpy.core._multiarray_umath as np_core
-            blas_info["available"] = True
+            if HAS_NUMPY and np is not None:
+                blas_info["available"] = True
             
             # Опция 1: numpy.show_config() (по-старо API)
-            if hasattr(np, "show_config"):
+            if np is not None and hasattr(np, "show_config"):
                 config = np.show_config()
                 blas_info["details"] = str(config)
             
             # Опция 2: __config__ (по-ново API)  
-            if hasattr(np, "__config__"):
+            if np is not None and hasattr(np, "__config__"):
                 config = np.__config__.show()
                 blas_info["config"] = config
                 
-        except Exception as e:
+        except (AttributeError, ImportError, RuntimeError) as e:
             blas_info["error"] = str(e)
             
         return blas_info
@@ -121,9 +123,10 @@ class ZharBenchmark:
     def __init__(self, seed: int = DEFAULT_SEED):
         self.seed = seed
         self.env_info = EnvironmentInfo()
+        self._last_result: Optional[BenchmarkResult] = None
         
         # Set random seed за reproducibility
-        if HAS_NUMPY:
+        if HAS_NUMPY and np is not None:
             np.random.seed(seed)
             
         # Проверка за ЖАР kernels
@@ -131,14 +134,14 @@ class ZharBenchmark:
             from core.rt.kernels import KERNELS_INSTANCE
             self.kernels = KERNELS_INSTANCE
             self.has_kernels = True
-            logger.info(f"ЖАР kernels заредени: {self.kernels.backend}")
+            logger.info("ЖАР kernels заредени: %s", self.kernels.backend)
         except ImportError:
             self.has_kernels = False
             logger.warning("ЖАР kernels не са налични")
     
     def _warmup(self, func, *args, **kwargs) -> None:
         """Затопляне преди benchmark"""
-        logger.debug(f"Затопляне с {self.WARMUP_RUNS} runs...")
+        logger.debug("Затопляне с %d runs...", self.WARMUP_RUNS)
         for _ in range(self.WARMUP_RUNS):
             func(*args, **kwargs)
     
@@ -166,7 +169,7 @@ class ZharBenchmark:
     
     def benchmark_matmul(self, size: int, runs: int = DEFAULT_RUNS) -> BenchmarkResult:
         """Benchmark на матрично умножение"""
-        if not self.has_kernels or not HAS_NUMPY:
+        if not self.has_kernels or not HAS_NUMPY or np is None:
             raise RuntimeError("Matmul benchmark изисква ЖАР kernels и NumPy")
         
         # Генериране на тестови данни
@@ -174,15 +177,15 @@ class ZharBenchmark:
         A = np.random.randn(size, size).astype(np.float32)
         B = np.random.randn(size, size).astype(np.float32)
         
-        logger.info(f"Benchmark matmul {size}x{size}, {runs} runs")
+        logger.info("Benchmark matmul %dx%d, %d runs", size, size, runs)
         
         times = self._time_function(self.kernels.matmul, A, B, runs=runs)
         
         # Статистики
-        mean_time = np.mean(times)
-        std_time = np.std(times)
-        min_time = np.min(times)
-        max_time = np.max(times)
+        mean_time = float(np.mean(times))
+        std_time = float(np.std(times))
+        min_time = float(np.min(times))
+        max_time = float(np.max(times))
         
         # Throughput (FLOPS)
         flops = 2.0 * size**3  # Матрично умножение complexity
@@ -190,7 +193,7 @@ class ZharBenchmark:
         
         return BenchmarkResult(
             test_name="matmul",
-            backend=self.kernels.backend,
+            backend=self.kernels.backend or "unknown",
             size=size,
             mean_time_ms=mean_time,
             std_dev_ms=std_time,
@@ -202,22 +205,22 @@ class ZharBenchmark:
     
     def benchmark_relu(self, size: int, runs: int = DEFAULT_RUNS) -> BenchmarkResult:
         """Benchmark на ReLU активация"""
-        if not self.has_kernels or not HAS_NUMPY:
+        if not self.has_kernels or not HAS_NUMPY or np is None:
             raise RuntimeError("ReLU benchmark изисква ЖАР kernels и NumPy")
         
         # Генериране на тестови данни
         np.random.seed(self.seed)
         X = np.random.randn(size, size).astype(np.float32)
         
-        logger.info(f"Benchmark ReLU {size}x{size}, {runs} runs")
+        logger.info("Benchmark ReLU %dx%d, %d runs", size, size, runs)
         
         times = self._time_function(self.kernels.relu, X, runs=runs)
         
         # Статистики
-        mean_time = np.mean(times)
-        std_time = np.std(times)
-        min_time = np.min(times)
-        max_time = np.max(times)
+        mean_time = float(np.mean(times))
+        std_time = float(np.std(times))
+        min_time = float(np.min(times))
+        max_time = float(np.max(times))
         
         # Throughput (elements/sec)
         elements = size**2
@@ -225,7 +228,7 @@ class ZharBenchmark:
         
         return BenchmarkResult(
             test_name="relu",
-            backend=self.kernels.backend,
+            backend=self.kernels.backend or "unknown",
             size=size,
             mean_time_ms=mean_time,
             std_dev_ms=std_time,
@@ -235,7 +238,7 @@ class ZharBenchmark:
             throughput_ops_sec=throughput
         )
     
-    def run_all_benchmarks(self, sizes: List[int] = None, runs: int = DEFAULT_RUNS) -> List[BenchmarkResult]:
+    def run_all_benchmarks(self, sizes: Optional[List[int]] = None, runs: int = DEFAULT_RUNS) -> List[BenchmarkResult]:
         """Стартира всички benchmark тестове"""
         if sizes is None:
             sizes = self.STANDARD_SIZES
@@ -253,8 +256,8 @@ class ZharBenchmark:
                     result = self.benchmark_relu(size, runs)
                     results.append(result)
                     
-            except Exception as e:
-                logger.error(f"Грешка при benchmark размер {size}: {e}")
+            except (RuntimeError, ImportError, ValueError) as e:
+                logger.error("Грешка при benchmark размер %d: %s", size, e)
                 continue
                 
         return results
@@ -275,7 +278,7 @@ class ZharBenchmark:
         if output_file:
             with open(output_file, 'w', encoding='utf-8') as f:
                 json.dump(report, f, indent=2, ensure_ascii=False)
-            logger.info(f"Доклад записан в {output_file}")
+            logger.info("Доклад записан в %s", output_file)
             
         return report
 
@@ -325,7 +328,7 @@ def main():
             results.append(result)
     
     # Генериране на доклад
-    report = benchmark.generate_report(results, args.output)
+    benchmark.generate_report(results, args.output)
     
     # Кратък изход в конзолата
     print("\n🚀 ЖАР Benchmark Резултати:")

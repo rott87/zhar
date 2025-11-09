@@ -1,0 +1,72 @@
+{
+  "system_info": {
+    "cpu_model": "AMD Ryzen 3 1200 Quad-Core Processor",
+    "cpu_cores": 4,
+    "cpu_threads": 4,
+    "ram_total_gb": 15.5,
+    "python_version": "3.13.9",
+    "numpy_version": "2.2.6",
+    "blas_info": {
+      "error": "module 'numpy.__config__' has no attribute 'get_info'"
+    },
+    "os_info": "Linux 6.17.7-200.fc42.x86_64"
+  },
+  "results": [
+    {
+      "operation": "matmul",
+      "matrix_size": "64x64",
+      "backend": "NumPy/BLAS",
+      "time_ms": 0.04047333322887425,
+      "gflops": 12.95391207428316,
+      "memory_mb": 0.20703125,
+      "iterations": 3
+    },
+    {
+      "operation": "matmul",
+      "matrix_size": "64x64",
+      "backend": "ЖАР FFI",
+      "time_ms": 1.7203480001626303,
+      "gflops": 0.30475694449636775,
+      "memory_mb": 0.20703125,
+      "iterations": 3
+    },
+    {
+      "operation": "matmul",
+      "matrix_size": "128x128",
+      "backend": "NumPy/BLAS",
+      "time_ms": 5.972195333318571,
+      "gflops": 0.7023052271248051,
+      "memory_mb": 0.30078125,
+      "iterations": 3
+    },
+    {
+      "operation": "matmul",
+      "matrix_size": "128x128",
+      "backend": "ЖАР FFI",
+      "time_ms": 6.9440529999459,
+      "gflops": 0.6040138230558836,
+      "memory_mb": 0.30078125,
+      "iterations": 3
+    },
+    {
+      "operation": "matmul",
+      "matrix_size": "256x256",
+      "backend": "NumPy/BLAS",
+      "time_ms": 7.929653666754651,
+      "gflops": 4.23151292731461,
+      "memory_mb": 0.83203125,
+      "iterations": 3
+    },
+    {
+      "operation": "matmul",
+      "matrix_size": "256x256",
+      "backend": "ЖАР FFI",
+      "time_ms": 18.639410000105272,
+      "gflops": 1.8001874522750716,
+      "memory_mb": 0.83203125,
+      "iterations": 3
+    }
+  ],
+  "methodology": "\nЖАР Benchmark Methodology v2.1.0\n\n1. СИСТЕМА ПОДГОТОВКА:\n   - CPU warmup с 3 iterations на 1000x1000 матрици\n   - Memory usage monitoring преди/след операции\n   - Process priority не се променя (default OS scheduling)\n\n2. ИЗМЕРВАНЕ:\n   - time.perf_counter() за високоточно време\n   - Средна стойност от 5-10 iterations за статистическа валидност\n   - GFLOPS: (операции * 2) / (време_в_секунди * 1e9)\n   - Throughput: елементи / секунда\n\n3. MATRIX MULTIPLICATION:\n   - Single-precision float32 arrays\n   - Стандартен np.dot() за NumPy/BLAS\n   - ЖАР FFI matmul_f32() за native backend\n   - Sizes: 64x64 до 2048x2048 (зависи от RAM)\n\n4. ELEMENT-WISE OPERATIONS:\n   - ReLU: np.maximum(x, 0) vs ЖАР relu_inplace_f32()\n   - In-place операции където е възможно\n   - Throughput в millions elements/second\n\n5. MEMORY ANALYSIS:\n   - Process RSS memory преди/след операции\n   - Array sizes в MB за референция\n\n6. COMPARISON FAIRNESS:\n   - Същи data types (float32)\n   - Същи array layouts (C-contiguous)\n   - Еднакви conditions за всички backends\n\n7. СТАТИСТИЧЕСКА ВАЛИДНОСТ:\n   - Minimum 5 iterations за matmul\n   - Minimum 10 iterations за element ops\n   - Warmup за CPU frequency stability\n\nЗАБЕЛЕЖКА: NumPy може да използва оптимизирани BLAS библиотеки \n(OpenBLAS, Intel MKL, BLIS) които са високо оптимизирани за \nконкретни CPU архитектури. ЖАР FFI е general-purpose \nimplementation и може да има performance разлика при големи матрици.\n",
+  "timestamp": "2025-11-09 04:27:44"
+}

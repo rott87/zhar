@@ -1,7 +1,7 @@
 <div align="center">
 
-# ЖАР (Zhar) 🔥
-### Модерен програмен език на български - Ноември 2025
+# ЖАР (Zhar) Programming Language
+### Modern Bulgarian Programming Language - November 2025
 
 <p align="center">
   <img src="https://img.shields.io/badge/version-2.1.0-4CAF50?style=for-the-badge&logo=git&logoColor=white" alt="Version"/>
@@ -12,6 +12,7 @@
   <img src="https://img.shields.io/badge/coverage-95%25-00C851?style=for-the-badge&logo=codecov&logoColor=white" alt="Coverage"/>
   <img src="https://img.shields.io/badge/CI/CD-automated-blue?style=for-the-badge&logo=githubactions&logoColor=white" alt="CI/CD"/>
   <img src="https://img.shields.io/badge/Go_Backend-активен-success?style=for-the-badge&logo=go&logoColor=white" alt="Go Backend"/>
+  <img src="https://img.shields.io/badge/Rust_Core-beta-orange?style=for-the-badge&logo=rust&logoColor=white" alt="Rust Core"/>
 </p>
 
 <p align="center">
@@ -26,60 +27,59 @@
 
 <div align="center">
 
-## Добре дошли в ЖАР 2.1.0!
+## Welcome to ЖАР 2.1.0
 
-### **[ПЪРВИ СТЪПКИ - Tutorial за начинаещи](docs/tutorials/ПЪРВИ_СТЪПКИ.md)**
+### **[Getting Started Tutorial for Beginners](docs/tutorials/ПЪРВИ_СТЪПКИ.md)**
 
-**Нови в програмирането или в ЖАР? Започнете тук!**
+**New to programming or ЖАР? Start here!**
 
 [![Tutorial](https://img.shields.io/badge/Започни-Tutorial-4CAF50?style=for-the-badge&logo=graduation-cap)](docs/tutorials/ПЪРВИ_СТЪПКИ.md)
-[![Примери](https://img.shields.io/badge/Изпробвай-Примери-FF9800?style=for-the-badge&logo=code)](examples/tutorial/)
-[![Уеб интерпретатор](https://img.shields.io/badge/Пробвай_онлайн-Web_Interpreter-9C27B0?style=for-the-badge&logo=globe)](web/)
-[![Бърз старт](https://img.shields.io/badge/Директно-Бърз_старт-2196F3?style=for-the-badge&logo=rocket)](#бърз-старт)
+[![Examples](https://img.shields.io/badge/Изпробвай-Примери-FF9800?style=for-the-badge&logo=code)](examples/tutorial/)
+[![Web Interpreter](https://img.shields.io/badge/Пробвай_онлайн-Web_Interpreter-9C27B0?style=for-the-badge&logo=globe)](web/)
+[![Quick Start](https://img.shields.io/badge/Директно-Бърз_старт-2196F3?style=for-the-badge&logo=rocket)](#бърз-старт)
 
 **15 минути до първата ви програма на български!**
 
-### **[ЖАР Online Интерпретатор](web/)** - Програмирайте в браузъра!
+### **[ЖАР Online Interpreter](web/)** - Program directly in your browser
 
-**Не искате да инсталирате нищо? Пробвайте ЖАР директно в браузъра:**
+**Don't want to install anything? Try ЖАР directly in your browser:**
 
-- **Без инсталация** - Отворете браузъра и програмирайте
-- **Реално време** - Моментален резултат при натискане на "Изпълни"
-- **Готови примери** - Hello World, математика, условия, функции
-- **Modern UI** - Красив интерфейс с syntax highlighting
-- **Mobile ready** - Работи на всички устройства
+- **No Installation Required** - Open browser and start programming
+- **Real-time Execution** - Instant results with "Execute" button
+- **Ready Examples** - Hello World, math, conditionals, functions
+- **Modern UI** - Beautiful interface with syntax highlighting
+- **Mobile Compatible** - Works on all devices
 
 ```bash
-# Стартиране на уеб интерпретатора
+# Starting the web interpreter
 cd web/
 pip install -r requirements.txt
 python server.py
-# Отворете http://localhost:5000
+# Open http://localhost:5000
 ```
 
+
 </div>
 
 ---
 
 <div align="center">
 
-## **[ОФИЦИАЛНА WIKI ДОКУМЕНТАЦИЯ](docs/wiki/README.md)**
+## **[OFFICIAL WIKI DOCUMENTATION](docs/wiki/README.md)**
 
-### [**WIKI ГОТОВО → Home.md**](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/Home.md)
-### [**ЗАПОЧНИ ТУК → Wiki Branch**](https://git.vi-lab.eu/orion/zhar/src/branch/wiki)
+### [**WIKI READY → Home.md**](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/Home.md)
+### [**START HERE → Wiki Branch**](https://git.vi-lab.eu/orion/zhar/src/branch/wiki)
 
-**Бързо навигиране към wiki:**
-| [Wiki Home](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/Home.md) | [Език](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/language-reference.md) | [Performance](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/native-backends.md) | [ML](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/machine-learning.md) |
+**Quick navigation to wiki:**
+| [Wiki Home](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/Home.md) | [Language](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/language-reference.md) | [Performance](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/native-backends.md) | [ML](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/machine-learning.md) |
 |:---:|:---:|:---:|:---:|
-| [Архитектура](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/architecture.md) | [FAQ](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/faq.md) | [WIKI Info](WIKI-READY.md) | [Wiki Branch](https://git.vi-lab.eu/orion/zhar/src/branch/wiki) |
+| [Architecture](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/architecture.md) | [FAQ](https://git.vi-lab.eu/orion/zhar/src/branch/wiki/faq.md) | [WIKI Info](WIKI-READY.md) | [Wiki Branch](https://git.vi-lab.eu/orion/zhar/src/branch/wiki) |
 
 </div>
 
 ---
-  <img src="https://img.shields.io/badge/Quality_Gates-673AB7?style=flat-square&logoColor=white" alt="Quality"/>
-</p>
 
-**[Бърз старт](#бърз-старт) • [Инсталация](#инсталация) • [Документация](#документация) • [Примери](#примери) • [Принос](#принос)**
+**[Quick Start](#бърз-старт) • [Installation](#инсталация) • [Documentation](#документация) • [Examples](#примери) • [Contributing](#принос)**
 
 </div>
 
@@ -87,31 +87,29 @@ python server.py
 
 <div align="center">
 
-## ЖАР 2.0.0 - Пълна българизация
-*Ноември 2025*
+## ЖАР 2.1.0 - Complete Bulgarian Language Support
+*November 2025*
 
-### Версия 1.9.3 - Български програмен език
-**Пишете код изцяло на български!**
-
-</div>
+### Version 1.9.3 - Bulgarian Programming Language
+**Write code entirely in Bulgarian**
 
 <table align="center">
 <tr>
 <td align="center" width="33%">
 
-### **Български ключови думи**
+### **Bulgarian Keywords**
 ```zhar
 нека число = 15
 когато число по_голямо_от 10 тогава
     покажи "числото е голямо"
 край
 ```
-*Пълен български синтаксис*
+*Complete Bulgarian syntax*
 
 </td>
 <td align="center" width="33%">
 
-### **Unicode символи**
+### **Unicode Symbols**
 ```zhar
 нека площ = π умножено_по радиус
 покажи "Площта е " плюс площ
@@ -119,18 +117,18 @@ python server.py
     покажи "намерена!"
 край
 ```
-*Математически символи*
+*Mathematical symbols*
 
 </td>
 <td align="center" width="33%">
 
-### **Словни оператори**
+### **Natural Language Operators**
 ```zhar
 нека резултат = 5 плюс 3 умножено_по 2
 нека е_голямо = число по_голямо_от 20
 нека е_равно = стойност равно_на цел
 ```
-*Природен език*
+*Natural language*
 
 </td>
 </tr>
@@ -138,13 +136,13 @@ python server.py
 
 <div align="center">
 
-### **Статистики за 1.9.3 българизация**
-![Keywords](https://img.shields.io/badge/Български_думи-70+-brightgreen?style=flat-square)
-![Unicode](https://img.shields.io/badge/Unicode_символи-15+-blue?style=flat-square)
-![Operators](https://img.shields.io/badge/Словни_оператори-20+-orange?style=flat-square)
-![Ready](https://img.shields.io/badge/Статус-Завършена-success?style=flat-square)
+### **Statistics for 1.9.3 Bulgarian Support**
+![Keywords](https://img.shields.io/badge/Bulgarian_keywords-70+-brightgreen?style=flat-square)
+![Unicode](https://img.shields.io/badge/Unicode_symbols-15+-blue?style=flat-square)
+![Operators](https://img.shields.io/badge/Natural_operators-20+-orange?style=flat-square)
+![Ready](https://img.shields.io/badge/Status-Complete-success?style=flat-square)
 
-**Документация**: [Българизация 1.9.3](#версия-193---българизация) | [Changelog](CHANGELOG.md)
+**Documentation**: [Bulgarian Support 1.9.3](#версия-193---българизация) | [Changelog](CHANGELOG.md)
 
 </div>
 
@@ -156,59 +154,58 @@ python server.py
 
 </div>
 
-<!-- WHATS_NEW_START -->
+---
 
-## 🆕 Какво е ново в v2.1.0
+<div align="center">
 
-### Последни промени:
+## What's New in v2.1.0
 
-- ✨ **2025-11-09**: feat: address VI Team Security Group feedback - version sync, benchmarks, logging
-- ✨ **2025-11-09**: feat: implement automatic documentation system (README ↔ docs ↔ wiki sync)
-- ✨ **2025-11-09**: feat: implement VI Team Security Group recommendations 2-4
-- 🐛 **2025-11-09**: fix: преименуван tools/dis.py -> tools/zhar_dis.py
-- ✨ **2025-11-09**: feat: недеструктивни подобрения по VI Team Security препоръки
-- 📚 **2025-11-08**: docs: мащабна актуализация на README.md за ЖАР 2.1.0
-- ✨ **2025-11-08**: feat: актуализация на native/go компоненти и README документация
-- 🔧 **2025-11-08**: Стабилизация на Go ядрото с пълни подобрения
-- 🔧 **2025-11-08**: Добавяне на C++ core с подобрения и премахване на излишни емотикони
-- 🔧 **2025-11-07**: 🚀 ЖАР 2.1.0 - Стабилизирано Go ядро
+### Recent Changes:
 
-### Ключови подобрения във v2.1.0:
+- **2025-11-09**: feat: address VI Team Security Group feedback - version sync, benchmarks, logging
+- **2025-11-09**: feat: implement automatic documentation system (README ↔ docs ↔ wiki sync)
+- **2025-11-09**: feat: implement VI Team Security Group recommendations 2-4
+- **2025-11-09**: fix: renamed tools/dis.py -> tools/zhar_dis.py
+- **2025-11-09**: feat: non-destructive improvements per VI Team Security recommendations
+- **2025-11-08**: docs: major README.md update for ЖАР 2.1.0
+- **2025-11-08**: feat: native/go component and README documentation update
+- **2025-11-08**: Go core stabilization with full improvements
+- **2025-11-08**: Added C++ core with improvements and excessive emoji removal
+- **2025-11-07**: ЖАР 2.1.0 - Stabilized Go backend
 
-🆕 **Нови функционалности:**
-- 🧠 **ML Integration**: Интегриран машинен език модул с native backends
-- 🔒 **Security Profiles**: Bridge security система с предефинирани профили
-- 🎨 **CLI Improvements**: Подобрени команди с богата help документация
-- 📚 **Auto Documentation**: Автоматично генериране на документация
+### Key Improvements in v2.1.0:
 
-⚡ **Производителност:**
-- 🚀 FFI API стабилизация с единен интерфейс
-- 🔧 Go/C++ backend оптимизации
-- 🧪 Подобрена test coverage (95%+)
+**New Features:**
+- **ML Integration**: Integrated machine learning module with native backends
+- **Security Profiles**: Bridge security system with predefined profiles
+- **CLI Improvements**: Enhanced commands with rich help documentation
+- **Auto Documentation**: Automatic documentation generation
 
-🔧 **Инструменти:**
-- ✨ `zhar fmt` с --check/--dry-run опции
-- 🧪 `zhar test` с coverage/parallel изпълнение
-- 📦 `zhar pkg` подобрения за zpm
+**Performance:**
+- FFI API stabilization with unified interface
+- Go/C++ backend optimizations
+- Improved test coverage (95%+)
 
+**Tools:**
+- `zhar fmt` with --check/--dry-run options
+- `zhar test` with coverage/parallel execution
+- `zhar pkg` improvements for zpm
 
-<!-- WHATS_NEW_END -->
+### Full Support for Bulgarian Language
 
-### Пълна поддръжка на български език
+**ЖАР 1.9.3** introduces revolutionary Bulgarian language support, enabling complete programming in Bulgarian without compromises.
 
-**ЖАР 1.9.3** въвежда революционна българизация на програмния език, позволяваща пълноценно програмиране изцяло на български!
-
-#### Български ключови думи (70+)
+#### Bulgarian Keywords (70+)
 
 ```zhar
-# Условни конструкции
+# Conditional structures
 когато условие тогава
-    покажи "изпълни действие"
+    покажи "execute action"
 иначе
-    покажи "алтернативно действие"
+    покажи "alternative action"
 край
 
-# Присвоявания и функции
+# Assignments and functions
 нека променлива = стойност
 покажи променлива
 процедура име_функция()
@@ -216,34 +213,34 @@ python server.py
 край
 ```
 
-#### Unicode математически символи
+#### Unicode Mathematical Symbols
 
 ```zhar
-# Константи
+# Constants
 нека кръг_площ = π умножено_по радиус умножено_по радиус
 нека експонента = ℯ на_степен 2
 
-# Сравнения
+# Comparisons
 когато стойност ≡ очаквана тогава покажи "равни са" край
 когато число ≠ нула тогава покажи "различни са" край
 когато x ≤ максимум тогава покажи "в границите" край
 ```
 
-#### Словни оператори
+#### Natural Language Operators
 
 ```zhar
-# Аритметични операции
+# Arithmetic operations
 нека сума = число_едно плюс число_две
 нека произведение = основа умножено_по височина
 нека разлика = голямо_число минус малко_число
 
-# Логически сравнения
+# Logical comparisons
 нека по_голямо = стойност_а по_голямо_от стойност_б
 нека по_малко = x по_малко_от y
 нека равни = a равно_на b
 ```
 
-#### Булеви константи
+#### Boolean Constants
 
 ```zhar
 нека вярно_условие = истина
@@ -254,11 +251,11 @@ python server.py
 край
 ```
 
-**Поддържани функции:** `покажи`, `нека`, `когато`, `тогава`, `иначе`, `край`, `процедура`, `връщай`
+**Supported Functions:** `покажи`, `нека`, `когато`, `тогава`, `иначе`, `край`, `процедура`, `връщай`
 
-**Unicode символи:** π, ℯ, ≡, ≠, ≤, ≥, ∧, ∨
+**Unicode Symbols:** π, ℯ, ≡, ≠, ≤, ≥, ∧, ∨
 
-**Словни оператори:** `плюс`, `минус`, `умножено_по`, `по_голямо_от`, `по_малко_от`, `равно_на`
+**Natural Language Operators:** `плюс`, `минус`, `умножено_по`, `по_голямо_от`, `по_малко_от`, `равно_на`
 
 ---
 
@@ -860,9 +857,10 @@ python cli/zhar.py repl
 
 ### Новости в 2.1.0 - Native Performance Backend:
 
-**🚀 Go + C++ Integration завършена!** - ЖАР сега поддържа native Go и C++ backends за критични операции
+**🚀 Go + C++ + Rust Integration!** - ЖАР сега поддържа най-модерните native backends
 
-- **⚡ Go Kernels** - Оптимизирани математически операции с 10x-50x performance boost
+- **⚡ Go Kernels** - Оптимизирани математически операции с 10x-50x performance boost  
+- **🦀 Rust Core** - **НОВ!** Rust backend за максимална производителност (в разработка)
 - **🔧 Advanced & Safe режими** - Избор между максимална производителност и безопасност  
 - **📊 Benchmark интеграция** - Автоматични performance тестове
 - **🛡️ Memory Safety** - Panic recovery и memory leak prevention
@@ -872,7 +870,8 @@ python cli/zhar.py repl
 
 - **Лексер & Parser** - Анализ с подробни диагностики
 - **Compiler & VM** - Оптимизирана компилация и изпълнение
-- **Native Backends** - **НОВ!** C++ и Go backends за performance
+- **Native Backends** - **НОВ!** C++, Go и Rust backends за performance
+- **Rust Integration** - **BETA!** Високопроизводителен Rust core с PyO3
 - **Error System** - Професионална система за грешки (ZharException)
 - **Module System** - Модулна архитектура с `импортирай()` функция
 - **Debugger** - Интерактивен дебъгер със breakpoint-и
