@@ -6,6 +6,7 @@
 """
 
 import logging
+import os
 import time
 from typing import Any
 
@@ -125,6 +126,10 @@ def get_optimization_status() -> dict[str, Any]:
 # Utility функции за логиране на производителност
 def log_performance_info():
     """Логва информация за производителността."""
+    # Only log if explicitly requested via environment variable
+    if os.environ.get("ZHAR_RUST_LOG", "WARNING").upper() != "INFO":
+        return
+    
     info = rust_integration.rust_info
     logger.info("🐍 ЖАР Performance Status:")
     logger.info(f"   Backend: {info.get('backend', 'unknown')}")
@@ -137,6 +142,8 @@ def log_performance_info():
         logger.info(f"   Python performance: {bench['python_time']:.6f}s за 1000 итерации")
 
 
-# Инициализиране при импортиране
+# Инициализиране при импортиране (only if explicitly enabled)
 if __name__ != "__main__":
-    log_performance_info()
+    # Only log if explicitly requested
+    if os.environ.get("ZHAR_RUST_LOG", "WARNING").upper() == "INFO":
+        log_performance_info()

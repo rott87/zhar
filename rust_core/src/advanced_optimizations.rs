@@ -356,12 +356,15 @@ impl JITCompiler {
             let opcode = bytecode[i];
             
             // Peephole optimization: LOAD_CONST 0 + BINARY_ADD -> NOP (optimize away)
-            if i + 1 < bytecode.len() {
-                if opcode == 0x01 && bytecode[i + 1] == 0 && i + 2 < bytecode.len() && bytecode[i + 2] == 0x02 {
-                    // Skip LOAD_CONST 0 + BINARY_ADD
-                    i += 3;
-                    continue;
-                }
+            if i + 1 < bytecode.len()
+                && opcode == 0x01
+                && bytecode[i + 1] == 0
+                && i + 2 < bytecode.len()
+                && bytecode[i + 2] == 0x02
+            {
+                // Skip LOAD_CONST 0 + BINARY_ADD
+                i += 3;
+                continue;
             }
             
             optimized.push(opcode);

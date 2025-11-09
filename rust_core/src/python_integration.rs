@@ -1,8 +1,7 @@
 /// Python integration for advanced optimizations
-/// 
+///
 /// This module provides Python bindings for the advanced optimization features
 /// using PyO3
-
 use pyo3::prelude::*;
 use crate::advanced_optimizations::*;
 use std::collections::HashMap;

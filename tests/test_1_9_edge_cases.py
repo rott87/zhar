@@ -19,6 +19,7 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from core.compiler import compile_to_vm
+from core.convert import convert_to_vm_tuple
 from core.syntax.parser import parse
 from core.vm import VM
 
@@ -32,9 +33,20 @@ class TestAlgebraEdgeCases:
 
     def run_zhar_code(self, code: str):
         """Помощна функция за изпълнение на ЖАР код"""
-        ast = parse(code)
-        bytecode = compile_to_vm(ast)
-        return self.vm.run(bytecode)
+        import io
+        import sys
+        # Захващаме stdout за да видим изхода от Печат
+        captured_output = io.StringIO()
+        sys.stdout = captured_output
+        try:
+            ast = parse(code)
+            # Конвертираме Program обект към tuple формат за компилатора
+            prog_tuples = convert_to_vm_tuple(ast)
+            bytecode = compile_to_vm(prog_tuples)
+            self.vm.run(bytecode)
+            return captured_output.getvalue()
+        finally:
+            sys.stdout = sys.__stdout__
 
     def test_polynomial_zero_coefficients(self):
         """Тест с нулеви коефициенти в полиноми"""
@@ -59,7 +71,7 @@ class TestAlgebraEdgeCases:
         code = """
         # Прост тест за математическа операция
         нека висок = [1,2,3,4,5,6,7,8,9,10,11]
-        нека дължина = Брой(висок)
+        нека дължина = Дължина(висок)
 
         # Дължината трябва да е 11
         ако дължина != 11 тогава
@@ -70,7 +82,7 @@ class TestAlgebraEdgeCases:
         """
 
         result = self.run_zhar_code(code)
-        self.assertIn("УСПЕХ", result)
+        assert "УСПЕХ" in str(result)
 
     def test_gcd_edge_cases(self):
         """Тест за НОД гранични случаи"""
@@ -125,9 +137,20 @@ class TestMathematicsEdgeCases:
 
     def run_zhar_code(self, code: str):
         """Помощна функция за изпълнение на ЖАР код"""
-        ast = parse(code)
-        bytecode = compile_to_vm(ast)
-        return self.vm.run(bytecode)
+        import io
+        import sys
+        # Захващаме stdout за да видим изхода от Печат
+        captured_output = io.StringIO()
+        sys.stdout = captured_output
+        try:
+            ast = parse(code)
+            # Конвертираме Program обект към tuple формат за компилатора
+            prog_tuples = convert_to_vm_tuple(ast)
+            bytecode = compile_to_vm(prog_tuples)
+            self.vm.run(bytecode)
+            return captured_output.getvalue()
+        finally:
+            sys.stdout = sys.__stdout__
 
     def test_singular_matrix_determinant(self):
         """Тест с вироддени матрици"""
@@ -286,9 +309,20 @@ class TestPerformanceEdgeCases:
 
     def run_zhar_code(self, code: str):
         """Помощна функция за изпълнение на ЖАР код"""
-        ast = parse(code)
-        bytecode = compile_to_vm(ast)
-        return self.vm.run(bytecode)
+        import io
+        import sys
+        # Захващаме stdout за да видим изхода от Печат
+        captured_output = io.StringIO()
+        sys.stdout = captured_output
+        try:
+            ast = parse(code)
+            # Конвертираме Program обект към tuple формат за компилатора
+            prog_tuples = convert_to_vm_tuple(ast)
+            bytecode = compile_to_vm(prog_tuples)
+            self.vm.run(bytecode)
+            return captured_output.getvalue()
+        finally:
+            sys.stdout = sys.__stdout__
 
     def test_large_polynomial_operations(self):
         """Тест с операции върху големи полиноми"""

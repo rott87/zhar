@@ -8,6 +8,18 @@ import random
 import time
 from typing import Any
 
+from .bytecode import Code
+from .exceptions import (
+    ZharException,
+    ZharIndexError,
+    ZharKeyError,
+    ZharRuntimeError,
+    ZharSourceLocation,
+    ZharStackFrame,
+    ZharTypeError,
+)
+from .optimizer import ProfileData, bytecode_optimizer, instruction_cache
+
 # Logger за VM операции
 vm_logger = logging.getLogger("zhar.vm")
 vm_logger.setLevel(getattr(logging, os.environ.get("ZHAR_VM_LOG", "WARNING").upper()))
@@ -30,18 +42,6 @@ try:
 except ImportError:
     RUST_ENABLED = False
     vm_logger.debug("ℹ️ ЖАР Rust Core не е наличен - използва се Python fallback")
-
-from .bytecode import Code
-from .exceptions import (
-    ZharException,
-    ZharIndexError,
-    ZharKeyError,
-    ZharRuntimeError,
-    ZharSourceLocation,
-    ZharStackFrame,
-    ZharTypeError,
-)
-from .optimizer import ProfileData, bytecode_optimizer, instruction_cache
 
 
 class Frame:
@@ -135,10 +135,14 @@ def create_name_error(name: str, available_names: list[str] | None = None) -> Zh
         # Намираме близки имена за предложения
         close_matches = []
         for available in available_names:
-            if abs(len(available) - len(name)) <= 2:
-                # Проста проверка за близки имена
-                if available.lower().startswith(name[0].lower()) or name.lower() in available.lower():
-                    close_matches.append(available)
+            if (
+                abs(len(available) - len(name)) <= 2
+                and (
+                    available.lower().startswith(name[0].lower())
+                    or name.lower() in available.lower()
+                )
+            ):
+                close_matches.append(available)
 
         if close_matches:
             error.add_hint(f"Имахте предвид: {', '.join(close_matches[:3])}?")
@@ -147,6 +151,22 @@ def create_name_error(name: str, available_names: list[str] | None = None) -> Zh
 
 
 class VM:
+    """Виртуална машина за изпълнение на ЖАР bytecode.
+
+    Това е професионална стекова виртуална машина с:
+    - Пълна поддръжка на всички ЖАР инструкции
+    - Професионална обработка на грешки със stack traces
+    - Интеграция с Rust backend за висока производителност
+    - Профилиране и оптимизации
+    - Debug режим и трасинг
+
+    Примери:
+        >>> vm = VM()
+        >>> code = compile_zhar("печат 'Здравей'")
+        >>> vm.run(code)
+        Здравей
+    """
+
     def __init__(self):
         self.frames: list[Frame] = []
         self.iterators: list = []  # Stack за итератори
@@ -275,7 +295,7 @@ class VM:
                 "Премахни": lambda xs, i: xs.pop(int(i)),
                 "Слей": lambda a, b: list(a) + list(b),
                 "Клонирай": list,
-                "Сортирай": lambda xs: sorted(xs),
+                "Сортирай": sorted,
                 "Уникални": lambda xs: list(dict.fromkeys(list(xs))),
                 "Реверсирай": lambda xs: (
                     list(reversed(list(xs)))
@@ -915,6 +935,17 @@ class VM:
             self.frames.pop()
 
     def _exec_frame(self, fr: Frame) -> Any:
+        """Изпълнява frame с bytecode инструкции.
+
+        Args:
+            fr: Frame с код, stack и променливи
+
+        Returns:
+            Резултат от изпълнението (или None)
+
+        Raises:
+            ZharException: При грешки по време на изпълнение
+        """
         instrs = fr.code.instrs
         consts = fr.code.consts
         names = fr.code.names
@@ -958,43 +989,133 @@ class VM:
             if op == "STORE_NAME":
                 if arg is None:
                     raise RuntimeError("STORE_NAME: arg не може да бъде None")
+                if not fr.stack:
+                    raise self._create_runtime_error(
+                        "Stack underflow: очаквана стойност за запис",
+                        "runtime"
+                    )
                 name = names[arg]
                 val = fr.stack.pop()
                 fr.locals[name] = val
                 continue
 
             if op == "BINARY_ADD":
+                if len(fr.stack) < 2:
+                    raise self._create_runtime_error(
+                        "Stack underflow: очаквани 2 операнда за събиране",
+                        "runtime"
+                    )
                 b = fr.stack.pop()
                 a = fr.stack.pop()
-                fr.stack.append(a + b)
+                try:
+                    fr.stack.append(a + b)
+                except TypeError as e:
+                    type_error = create_type_error(
+                        "число/низ",
+                        f"{type(a).__name__} и {type(b).__name__}",
+                        (a, b)
+                    )
+                    type_error.location = fr.get_location()
+                    self._add_stack_trace(type_error)
+                    raise type_error from e
                 continue
             if op == "BINARY_SUB":
+                if len(fr.stack) < 2:
+                    raise self._create_runtime_error(
+                        "Stack underflow: очаквани 2 операнда за изваждане",
+                        "runtime"
+                    )
                 b = fr.stack.pop()
                 a = fr.stack.pop()
-                fr.stack.append(a - b)
+                try:
+                    fr.stack.append(a - b)
+                except TypeError as e:
+                    type_error = create_type_error("число", f"{type(a).__name__} и {type(b).__name__}", (a, b))
+                    type_error.location = fr.get_location()
+                    self._add_stack_trace(type_error)
+                    raise type_error from e
                 continue
             if op == "BINARY_MUL":
+                if len(fr.stack) < 2:
+                    raise self._create_runtime_error(
+                        "Stack underflow: очаквани 2 операнда за умножение",
+                        "runtime"
+                    )
                 b = fr.stack.pop()
                 a = fr.stack.pop()
-                fr.stack.append(a * b)
+                try:
+                    fr.stack.append(a * b)
+                except TypeError as e:
+                    type_error = create_type_error("число", f"{type(a).__name__} и {type(b).__name__}", (a, b))
+                    type_error.location = fr.get_location()
+                    self._add_stack_trace(type_error)
+                    raise type_error from e
                 continue
             if op == "BINARY_DIV":
+                if len(fr.stack) < 2:
+                    raise self._create_runtime_error(
+                        "Stack underflow: очаквани 2 операнда за деление",
+                        "runtime"
+                    )
                 b = fr.stack.pop()
                 a = fr.stack.pop()
-                fr.stack.append(a / b)
+                try:
+                    if b == 0:
+                        div_error = self._create_runtime_error("Деление на нула", "runtime")
+                        div_error.location = fr.get_location()
+                        self._add_stack_trace(div_error)
+                        raise div_error
+                    fr.stack.append(a / b)
+                except TypeError as e:
+                    type_error = create_type_error("число", f"{type(a).__name__} и {type(b).__name__}", (a, b))
+                    type_error.location = fr.get_location()
+                    self._add_stack_trace(type_error)
+                    raise type_error from e
                 continue
             if op == "BINARY_MOD":
+                if len(fr.stack) < 2:
+                    raise self._create_runtime_error(
+                        "Stack underflow: очаквани 2 операнда за остатък",
+                        "runtime"
+                    )
                 b = fr.stack.pop()
                 a = fr.stack.pop()
-                fr.stack.append(a % b)
+                try:
+                    if b == 0:
+                        mod_error = self._create_runtime_error("Остатък при деление на нула", "runtime")
+                        mod_error.location = fr.get_location()
+                        self._add_stack_trace(mod_error)
+                        raise mod_error
+                    fr.stack.append(a % b)
+                except TypeError as e:
+                    type_error = create_type_error("число", f"{type(a).__name__} и {type(b).__name__}", (a, b))
+                    type_error.location = fr.get_location()
+                    self._add_stack_trace(type_error)
+                    raise type_error from e
                 continue
             if op == "BINARY_POW":
+                if len(fr.stack) < 2:
+                    raise self._create_runtime_error(
+                        "Stack underflow: очаквани 2 операнда за степенуване",
+                        "runtime"
+                    )
                 b = fr.stack.pop()
                 a = fr.stack.pop()
-                fr.stack.append(a**b)
+                try:
+                    fr.stack.append(a**b)
+                except TypeError as e:
+                    type_error = create_type_error("число", f"{type(a).__name__} и {type(b).__name__}", (a, b))
+                    type_error.location = fr.get_location()
+                    self._add_stack_trace(type_error)
+                    raise type_error from e
                 continue
 
             if op == "COMPARE_OP":
+                if len(fr.stack) < 2:
+                    raise self._create_runtime_error(
+                        "Stack underflow: очаквани 2 операнда за сравнение",
+                        "runtime"
+                    )
                 b = fr.stack.pop()
                 a = fr.stack.pop()
                 if arg == "==":
@@ -1002,18 +1123,69 @@ class VM:
                 elif arg == "!=":
                     fr.stack.append(a != b)
                 elif arg == "<":
-                    fr.stack.append(a < b)
+                    try:
+                        fr.stack.append(a < b)
+                    except TypeError as e:
+                        cmp_error = self._create_runtime_error(
+                            f"Несъвместими типове за сравнение: {type(a).__name__} и {type(b).__name__}",
+                            "type"
+                        )
+                        cmp_error.location = fr.get_location()
+                        cmp_error.cause = e
+                        self._add_stack_trace(cmp_error)
+                        raise cmp_error from e
                 elif arg == "<=":
-                    fr.stack.append(a <= b)
+                    try:
+                        fr.stack.append(a <= b)
+                    except TypeError as e:
+                        cmp_error = self._create_runtime_error(
+                            f"Несъвместими типове за сравнение: {type(a).__name__} и {type(b).__name__}",
+                            "type"
+                        )
+                        cmp_error.location = fr.get_location()
+                        cmp_error.cause = e
+                        self._add_stack_trace(cmp_error)
+                        raise cmp_error from e
                 elif arg == ">":
-                    fr.stack.append(a > b)
+                    try:
+                        fr.stack.append(a > b)
+                    except TypeError as e:
+                        cmp_error = self._create_runtime_error(
+                            f"Несъвместими типове за сравнение: {type(a).__name__} и {type(b).__name__}",
+                            "type"
+                        )
+                        cmp_error.location = fr.get_location()
+                        cmp_error.cause = e
+                        self._add_stack_trace(cmp_error)
+                        raise cmp_error from e
                 elif arg == ">=":
-                    fr.stack.append(a >= b)
+                    try:
+                        fr.stack.append(a >= b)
+                    except TypeError as e:
+                        cmp_error = self._create_runtime_error(
+                            f"Несъвместими типове за сравнение: {type(a).__name__} и {type(b).__name__}",
+                            "type"
+                        )
+                        cmp_error.location = fr.get_location()
+                        cmp_error.cause = e
+                        self._add_stack_trace(cmp_error)
+                        raise cmp_error from e
                 else:
-                    raise RuntimeError(f"неподдържан CMP {arg}")
+                    cmp_error = self._create_runtime_error(
+                        f"Неподдържан оператор за сравнение: {arg}",
+                        "runtime"
+                    )
+                    cmp_error.location = fr.get_location()
+                    self._add_stack_trace(cmp_error)
+                    raise cmp_error
                 continue
 
             if op == "UNARY_NOT":
+                if not fr.stack:
+                    raise self._create_runtime_error(
+                        "Stack underflow: очакван операнд за логическо отрицание",
+                        "runtime"
+                    )
                 a = fr.stack.pop()
                 fr.stack.append(not self.truth(a))
                 continue
@@ -1021,14 +1193,37 @@ class VM:
             if op == "JUMP":
                 if arg is None:
                     raise RuntimeError("JUMP: arg не може да бъде None")
-                fr.ip = int(arg)
+                target = int(arg)
+                if target < 0 or target >= len(instrs):
+                    jump_error = self._create_runtime_error(
+                        f"Невалидна цел за скок: {target} (граници: 0-{len(instrs)-1})",
+                        "runtime"
+                    )
+                    jump_error.location = fr.get_location()
+                    self._add_stack_trace(jump_error)
+                    raise jump_error
+                fr.ip = target
                 continue
             if op == "JUMP_IF_FALSE":
+                if not fr.stack:
+                    raise self._create_runtime_error(
+                        "Stack underflow: очаквана стойност за условен скок",
+                        "runtime"
+                    )
                 a = fr.stack.pop()
                 if not self.truth(a):
                     if arg is None:
                         raise RuntimeError("JUMP_IF_FALSE: arg не може да бъде None")
-                    fr.ip = int(arg)
+                    target = int(arg)
+                    if target < 0 or target >= len(instrs):
+                        jump_error = self._create_runtime_error(
+                            f"Невалидна цел за скок: {target} (граници: 0-{len(instrs)-1})",
+                            "runtime"
+                        )
+                        jump_error.location = fr.get_location()
+                        self._add_stack_trace(jump_error)
+                        raise jump_error
+                    fr.ip = target
                 continue
 
             if op == "MAKE_FUNCTION":
@@ -1042,8 +1237,19 @@ class VM:
                 if arg is None:
                     raise RuntimeError("CALL: arg не може да бъде None")
                 nargs = int(arg)
+                # Валидация на stack преди pop операции
+                if len(fr.stack) < nargs + 1:
+                    stack_error = self._create_runtime_error(
+                        f"Stack underflow: очаквани {nargs + 1} елемента, налични {len(fr.stack)}",
+                        "runtime"
+                    )
+                    stack_error.location = fr.get_location()
+                    self._add_stack_trace(stack_error)
+                    raise stack_error
+
                 args = [fr.stack.pop() for _ in range(nargs)][::-1]
                 fn = fr.stack.pop()
+
                 if isinstance(fn, Function):
                     lcls = {}
                     for i, name in enumerate(fn.code.argnames or []):
@@ -1057,7 +1263,27 @@ class VM:
                         self.frames.pop()
                     fr.stack.append(retval)
                 elif callable(fn):
-                    fr.stack.append(fn(*args))
+                    try:
+                        result = fn(*args)
+                        # Print функциите не връщат стойност която трябва да се използва
+                        if fn in (
+                            print,
+                            self.builtins.get("Печат"),
+                            self.builtins.get("Печати"),
+                            self.builtins.get("покажи"),
+                        ):
+                            fr.stack.append(None)
+                        else:
+                            fr.stack.append(result)
+                    except Exception as e:
+                        call_exc_error = self._create_runtime_error(
+                            f"Грешка при извикване на функция: {e}",
+                            "runtime"
+                        )
+                        call_exc_error.location = fr.get_location()
+                        call_exc_error.cause = e
+                        self._add_stack_trace(call_exc_error)
+                        raise call_exc_error from e
                 else:
                     call_error: ZharTypeError = create_type_error("function", type(fn).__name__, fn)
                     call_error.message = f"Обектът не е функция: {fn}"
@@ -1070,52 +1296,24 @@ class VM:
                 continue
 
             if op == "PRINT":
+                if not fr.stack:
+                    stack_error = self._create_runtime_error(
+                        "Stack underflow: няма стойност за печат",
+                        "runtime"
+                    )
+                    stack_error.location = fr.get_location()
+                    self._add_stack_trace(stack_error)
+                    raise stack_error
                 v = fr.stack.pop()
                 print(v)
                 continue
 
-            if op == "CALL":
-                if arg is None:
-                    raise RuntimeError("CALL: arg не може да бъде None")
-                nargs = int(arg)
-                args = [fr.stack.pop() for _ in range(nargs)][::-1]
-                fn = fr.stack.pop()
-                if isinstance(fn, Function):
-                    lcls = {}
-                    for i, name in enumerate(fn.code.argnames or []):
-                        if i < len(args):
-                            lcls[name] = args[i]
-                    nfr = Frame(fn.code, fn.globals, lcls)
-                    self.frames.append(nfr)
-                    try:
-                        retval = self._exec_frame(nfr)
-                    finally:
-                        self.frames.pop()
-                    fr.stack.append(retval)
-                elif callable(fn):
-                    result = fn(*args)
-                    if fn in (
-                        print,
-                        self.builtins["Печат"],
-                        self.builtins["Печати"],
-                        self.builtins["покажи"],
-                    ):
-                        # Print функциите не връщат стойност която трябва да се използва
-                        fr.stack.append(None)
-                    else:
-                        fr.stack.append(result)
-                else:
-                    call_func_error: ZharTypeError = create_type_error("function", type(fn).__name__, fn)
-                    call_func_error.message = f"Обектът не е функция: {fn}"
-                    call_func_error.location = fr.get_location()
-                    self._add_stack_trace(call_func_error)
-                    call_func_error.add_hint(
-                        "Проверете дали обектът е функция преди да го извикате"
-                    )
-                    raise call_func_error
-                continue
-
             if op == "BINARY_SUBSCR":
+                if len(fr.stack) < 2:
+                    raise self._create_runtime_error(
+                        "Stack underflow: очаквани обект и индекс за индексация",
+                        "runtime"
+                    )
                 index = fr.stack.pop()
                 obj = fr.stack.pop()
                 try:
@@ -1172,6 +1370,11 @@ class VM:
 
             if op == "SLICE_SUBSCR":
                 # Стекът: obj start end step
+                if len(fr.stack) < 4:
+                    raise self._create_runtime_error(
+                        "Stack underflow: очаквани обект, начало, край и стъпка за срез",
+                        "runtime"
+                    )
                 step = fr.stack.pop()
                 end = fr.stack.pop()
                 start = fr.stack.pop()
@@ -1195,8 +1398,15 @@ class VM:
                         raise TypeError(
                             f"Обектът от тип {type(obj).__name__} не поддържа срезове"
                         )
-                except (ValueError, TypeError) as _:
-                    raise RuntimeError(str(e)) from e
+                except (ValueError, TypeError) as e:
+                    slice_error = self._create_runtime_error(
+                        f"Грешка при срез: {e}",
+                        "runtime"
+                    )
+                    slice_error.location = fr.get_location()
+                    slice_error.cause = e
+                    self._add_stack_trace(slice_error)
+                    raise slice_error from e
                 continue
 
             if op == "BUILD_LIST":
@@ -1223,6 +1433,11 @@ class VM:
                 continue
 
             if op == "GET_ITER":
+                if not fr.stack:
+                    raise self._create_runtime_error(
+                        "Stack underflow: очакван обект за итерация",
+                        "runtime"
+                    )
                 obj = fr.stack.pop()
                 try:
                     if isinstance(obj, (list, tuple, str)):
@@ -1262,8 +1477,15 @@ class VM:
                         if arg is None:
                             raise RuntimeError("FOR_ITER: arg не може да бъде None")
                         fr.ip = int(arg)
-                except (KeyError, IndexError) as _:
-                    raise RuntimeError(f"Грешка в итератора: {e}") from e
+                except (KeyError, IndexError) as e:
+                    iter_error = self._create_runtime_error(
+                        f"Грешка в итератора: {e}",
+                        "runtime"
+                    )
+                    iter_error.location = fr.get_location()
+                    iter_error.cause = e
+                    self._add_stack_trace(iter_error)
+                    raise iter_error from e
                 continue
 
             if op == "DUP_TOP":
@@ -1278,7 +1500,18 @@ class VM:
 
             if op == "RETURN":
                 return fr.stack.pop() if fr.stack else None
-            raise RuntimeError(f"Неизвестна инструкция: {op}")
+
+            # Неизвестна инструкция
+            unknown_error = self._create_runtime_error(
+                f"Неизвестна инструкция: {op}",
+                "runtime"
+            )
+            unknown_error.location = fr.get_location()
+            unknown_error.context["instruction"] = op
+            unknown_error.context["argument"] = arg
+            unknown_error.add_hint(f"Проверете дали инструкцията '{op}' е поддържана")
+            self._add_stack_trace(unknown_error)
+            raise unknown_error
         return None
 
     # ---- Sprint 4: Unified Bridge API ----

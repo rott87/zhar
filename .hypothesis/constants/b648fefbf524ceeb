@@ -1,0 +1,4 @@
+# file: /home/Ghost/.local/bin/pytest
+# hypothesis_version: 6.144.1
+
+['.exe', '__main__']
