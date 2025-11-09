@@ -122,3 +122,15 @@ docs-readme:  ## Обновява само README.md
 
 docs-wiki:  ## Обновява само Wiki страници
 	@python tools/doc_generator.py --wiki
+
+benchmark:  ## Изпълнява пълен performance benchmark
+	@echo "🚀 Стартиране на ЖАР performance benchmark..."
+	@python tools/benchmark.py
+
+benchmark-quick:  ## Бърз benchmark с малки матрици
+	@echo "🏃 Бърз benchmark режим..."
+	@python tools/benchmark.py --quick
+
+benchmark-custom:  ## Custom benchmark със зададени размери
+	@echo "🎯 Custom benchmark (използвайте: make benchmark-custom SIZES='64 128 256')"
+	@python tools/benchmark.py --sizes ${SIZES}

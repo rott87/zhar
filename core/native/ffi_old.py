@@ -11,9 +11,14 @@
 """
 
 import ctypes
+import logging
 import os
 from ctypes import POINTER, c_float, c_int, c_char_p, c_void_p
 from typing import Optional, Tuple, Union
+
+# Logger за FFI операции
+ffi_logger = logging.getLogger("zhar.ffi_old")
+ffi_logger.setLevel(getattr(logging, os.environ.get("ZHAR_FFI_LOG", "WARNING").upper()))
 from enum import IntEnum
 import logging
 
@@ -254,7 +259,7 @@ def relu_inplace_f32(X: np.ndarray) -> np.ndarray:
         LIB.ZharNotifyGCCycle.argtypes = []
         
     except AttributeError as e:
-        print(f"Warning: Some advanced functions not available: {e}")
+        ffi_logger.warning(f"Some advanced functions not available: {e}")
     
     # по избор за go backend:
     try:
@@ -572,8 +577,8 @@ def initialize_zhar_backend(heap_size: int = 1024 * 1024, num_threads: int = 0):
     if LIB:
         version = get_version()
         backend_name = BACKEND if BACKEND else "none"
-        print(f"ЖАР Native Backend: {backend_name} v{version[0]}.{version[1]}.{version[2]}")
+        ffi_logger.info(f"ЖАР Native Backend: {backend_name} v{version[0]}.{version[1]}.{version[2]}")
         return True
     
-    print("ЖАР Native Backend: не е зареден, използва се fallback")
+    ffi_logger.warning("ЖАР Native Backend: не е зареден, използва се fallback")
     return False

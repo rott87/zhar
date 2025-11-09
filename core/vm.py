@@ -1,10 +1,19 @@
 import cmath
+import logging
 import math
 import os
 import pathlib
 import random
 import time
 from typing import Any, Dict, List, Optional
+
+# Logger за VM операции
+vm_logger = logging.getLogger("zhar.vm")
+vm_logger.setLevel(getattr(logging, os.environ.get("ZHAR_VM_LOG", "WARNING").upper()))
+if not vm_logger.handlers:
+    handler = logging.StreamHandler()
+    handler.setFormatter(logging.Formatter("[%(name)s] %(message)s"))
+    vm_logger.addHandler(handler)
 
 from core.bridges.ruby_bridge import get_ruby_bridge
 
@@ -802,15 +811,15 @@ class VM:
         self.trace_enabled = enabled
         if enabled:
             self.trace_instructions = 0
-            print("[TRACE] VM трасинг включен")
+            vm_logger.info("VM трасинг включен")
         else:
-            print("[TRACE] VM трасинг изключен")
+            vm_logger.info("VM трасинг изключен")
 
     def trace(self, message: str):
         """Принтира трасинг съобщение ако е включен"""
         if self.trace_enabled:
             self.trace_instructions += 1
-            print(f"[TRACE #{self.trace_instructions:04d}] {message}")
+            vm_logger.debug(f"[TRACE #{self.trace_instructions:04d}] {message}")
 
     def run(self, code: Code) -> Any:
         # Трасинг започва (ЖАР 1.9)

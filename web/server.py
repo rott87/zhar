@@ -173,7 +173,7 @@ def api_status():
     """API endpoint за статус на сървъра"""
     return jsonify({
         'status': 'online',
-        'version': '2.0.0',
+        'version': '2.1.0',
         'interpreter': 'ЖАР Web Interpreter',
         'features': [
             'Real-time execution',
