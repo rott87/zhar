@@ -1,4 +1,5 @@
 from __future__ import annotations
+from typing import Union
 
 from .lexer import Tok, lex
 from .zhar_ast import *
@@ -9,25 +10,30 @@ class Parser:
         self.toks = tokens
         self.i = 0
 
-    def _at(self, k):
+    def _at(self, k: str) -> bool:
         return self.i < len(self.toks) and self.toks[self.i].kind == k
 
-    def _sym(self, ch: str):
+    def _sym(self, ch: str) -> Tok:
         if not (self._at("SYM") and self.toks[self.i].value == ch):
             raise SyntaxError(f"Очаквах символ {ch!r} при токен {self.i}")
         t = self.toks[self.i]
         self.i += 1
         return t
 
-    def _take(self, k):
+    def _take(self, k: str) -> Tok:
         if not self._at(k):
             raise SyntaxError(f"Очаквах {k} при токен {self.i}")
         t = self.toks[self.i]
         self.i += 1
         return t
 
-    def _peek(self):
+    def _peek(self) -> Tok | None:
         return self.toks[self.i] if self.i < len(self.toks) else None
+
+    def _peek_value(self) -> str:
+        """Safely get the value of the current token, or empty string if None."""
+        token = self._peek()
+        return token.value if token else ""
 
     def parse(self) -> Program:
         stmts = []

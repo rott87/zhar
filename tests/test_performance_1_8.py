@@ -47,16 +47,16 @@ class TestPerformanceBenchmarks:
 
         # Time optimization
         start_time = time.time()
-        optimized_bytecode = self.optimizer.optimize(constant_heavy_bytecode)
+        self.optimizer.optimize(constant_heavy_bytecode)
         optimization_time = time.time() - start_time
 
         # Optimization should complete quickly
         assert optimization_time < 1.0, "Optimization took too long"
 
         # Should reduce instruction count
-        print(f"Original: {len(constant_heavy_bytecode)} instructions")
-        print(f"Optimized: {len(optimized_bytecode)} instructions")
-        print(f"Optimization time: {optimization_time:.4f}s")
+        print("Original: {len(constant_heavy_bytecode)} instructions")
+        print("Optimized: {len(optimized_bytecode)} instructions")
+        print("Optimization time: {optimization_time:.4f}s")
 
     def test_instruction_cache_performance(self):
         """Test instruction caching performance benefit"""
@@ -76,7 +76,7 @@ class TestPerformanceBenchmarks:
             assert result == cached_result
         cache_time = time.time() - start_time
 
-        print(f"10000 cache lookups: {cache_time:.4f}s")
+        print("10000 cache lookups: {cache_time:.4f}s")
         assert cache_time < 0.1, "Cache lookups too slow"
 
     def test_profiling_overhead(self):
@@ -89,7 +89,7 @@ class TestPerformanceBenchmarks:
             profile_data.record_function_call(f"function_{i % 10}", 0.001)
         profiling_time = time.time() - start_time
 
-        print(f"1000 profile recordings: {profiling_time:.4f}s")
+        print("1000 profile recordings: {profiling_time:.4f}s")
 
         # Profiling should have minimal overhead
         assert profiling_time < 0.1, "Profiling overhead too high"
@@ -123,7 +123,7 @@ class TestPerformanceBenchmarks:
         )
 
         # Specific optimizations should be applied
-        const_loads = [inst for inst in optimized if inst[0] == "LOAD_CONST"]
+        [inst for inst in optimized if inst[0] == "LOAD_CONST"]
         dead_pops = [inst for inst in optimized if inst[0] == "POP"]
 
         # Should have fewer dead POPs
@@ -149,7 +149,7 @@ class TestMemoryOptimizations:
             try:
                 # Try to load non-existent modules
                 loader.load_module(f"nonexistent_module_{i}")
-            except:
+            except Exception:
                 pass  # Expected to fail
 
         # Cache size should be controlled
@@ -175,7 +175,7 @@ class TestMemoryOptimizations:
                     handler.handle_error(f"ГрешкаИндекс: index error {i}")
                 else:
                     handler.handle_error(f"ГрешкаКлюч: key error {i}")
-            except:
+            except Exception:
                 pass
 
         # Error handler should not accumulate unbounded state
@@ -239,11 +239,11 @@ class TestConcurrencyAndStability:
         # Should handle large programs without crashing
         start_time = time.time()
         try:
-            optimized = optimizer.optimize(large_bytecode)
+            optimizer.optimize(large_bytecode)
             optimization_time = time.time() - start_time
 
-            print(f"Large program optimization: {optimization_time:.4f}s")
-            print(f"Instructions: {len(large_bytecode)} -> {len(optimized)}")
+            print("Large program optimization: {optimization_time:.4f}s")
+            print("Instructions: {len(large_bytecode)} -> {len(optimized)}")
 
             # Should complete in reasonable time
             assert optimization_time < 5.0, "Large program optimization too slow"
@@ -289,12 +289,12 @@ class TestRegressionTests:
 
         for malformed_bytecode in malformed_cases:
             try:
-                result = optimizer.optimize(malformed_bytecode)
+                optimizer.optimize(malformed_bytecode)
                 # Should either handle gracefully or raise appropriate error
-                print(f"Malformed bytecode handled: {malformed_bytecode} -> {result}")
+                print("Malformed bytecode handled: {malformed_bytecode} -> {result}")
             except Exception as e:
                 # Should raise appropriate error, not crash
-                print(f"Malformed bytecode error (expected): {e}")
+                print("Malformed bytecode error (expected): {e}")
                 assert "optimization" in str(e).lower() or "bytecode" in str(e).lower()
 
 

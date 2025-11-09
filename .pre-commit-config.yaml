@@ -1,10 +1,7 @@
-# ЖАР 1.9.2 - Автоматични проверки при commit
-# See https://pre-commit.com for more information
-
 repos:
   # Основни проверки за файлове
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.5.0
+    rev: v4.6.0
     hooks:
       - id: trailing-whitespace
         name: "Премахване на излишни интервали"
@@ -15,64 +12,100 @@ repos:
       - id: check-yaml
         name: "Проверка на YAML файлове"
       - id: check-toml
-        name: "Проверка на TOML файлове"
+        name: "Проверка на TOML файлове"  
       - id: check-json
         name: "Проверка на JSON файлове"
       - id: check-added-large-files
         name: "Проверка за големи файлове"
         args: ['--maxkb=1000']
+      - id: debug-statements
+        name: "Проверка за debug statements"
+      - id: check-docstring-first
+        name: "Проверка за docstring positioning"
 
-  # Форматиране на Python код
+  # Ruff - модерен Python linter и formatter
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.6.9
+    hooks:
+      - id: ruff
+        name: "Ruff linter"
+        args: [--fix, --exit-non-zero-on-fix]
+      - id: ruff-format
+        name: "Ruff formatter"
+
+  # Форматиране на Python код (backup за compatibility)
   - repo: https://github.com/psf/black
-    rev: 23.11.0
+    rev: 24.8.0
     hooks:
       - id: black
         name: "Black code formatter"
-        language_version: python3
-        args: [--line-length=88, --target-version=py310]
+        language_version: python3.11
+        args: [--line-length=88, --target-version=py311]
 
   # Сортиране на imports
   - repo: https://github.com/pycqa/isort
-    rev: 5.12.0
+    rev: 5.13.2
     hooks:
       - id: isort
         name: "isort import sorter"
         args: [--profile=black, --line-length=88]
 
-  # Linting на Python код
-  - repo: https://github.com/pycqa/flake8
-    rev: 6.1.0
-    hooks:
-      - id: flake8
-        name: "Flake8 linter"
-        args: [
-          --max-line-length=88,
-          --extend-ignore=E203,W503,E501,
-          --exclude=.git,__pycache__,venv,env,.venv,.env
-        ]
-
-  # Проверка на типове
+  # Проверка на типове (enhanced)
   - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v1.7.1
+    rev: v1.11.2
     hooks:
       - id: mypy
         name: "MyPy type checker"
-        args: [--ignore-missing-imports, --no-strict-optional]
-        additional_dependencies: [types-requests]
+        args: [--strict, --ignore-missing-imports]
+        additional_dependencies: 
+          - types-requests
+          - types-psutil
+          - typing_extensions
+        exclude: |
+          (?x)^(
+            tests/.*|
+            examples/.*|
+            archive/.*|
+            tools/.*|
+            scripts/.*
+          )$
 
-  # ЖАР специфични проверки
+  # Security scanning
+  - repo: https://github.com/PyCQA/bandit
+    rev: 1.7.5
+    hooks:
+      - id: bandit
+        name: "Security vulnerability scanner"
+        args: [-c, pyproject.toml, -r, .]
+        exclude: tests/
+
+  # ЖАР специфични проверки (enhanced)
   - repo: local
     hooks:
-      - id: zhar-tests
-        name: "ЖАР тестове"
-        entry: python -m pytest tests/ -x --tb=short
+      - id: zhar-core-tests
+        name: "ЖАР Core тестове"
+        entry: python -m pytest core/test_enhanced_*.py -x --tb=short -v
         language: system
         pass_filenames: false
-        always_run: true
+        stages: [pre-commit]
+        
+      - id: zhar-integration-tests
+        name: "ЖАР Integration тестове"
+        entry: python -m pytest tests/ -k "not slow" -x --tb=short
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
         
       - id: zhar-syntax-check
         name: "ЖАР синтактична проверка"
-        entry: bash -c 'for file in $(find examples/ -name "*.zhar" 2>/dev/null || true); do echo "Checking $file..."; python cli/zhar.py run "$file" >/dev/null 2>&1 || echo "❌ Syntax error in $file"; done'
+        entry: bash -c 'for file in $(find examples/ -name "*.zhar" 2>/dev/null || true); do echo "Checking $file..."; timeout 5 python cli/zhar.py run "$file" >/dev/null 2>&1 || echo "❌ Syntax error in $file"; done'
         language: system
         files: '\.zhar$'
         pass_filenames: false
+
+      - id: zhar-performance-check
+        name: "ЖАР Performance regression check"
+        entry: python benchmark_real.py --quick --threshold=0.1
+        language: system
+        pass_filenames: false
+        stages: [pre-push]

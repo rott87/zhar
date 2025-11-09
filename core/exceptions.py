@@ -241,11 +241,11 @@ def create_syntax_error(
     location = ZharSourceLocation(file=file, line=line, column=column)
     error = ZharSyntaxError(message, location=location)
     error.add_hint("Проверете синтаксиса на българските ключови думи")
-    error.add_hint("Уверете се, че имате правилни отстъпи и празни редове")
+    error.add_hint("Уверете се, че имате правилни отстъпи и правилно форматиране")
     return error
 
 
-def create_name_error(name: str, available_names: List[str] = None) -> ZharNameError:
+def create_name_error(name: str, available_names: List[str] | None = None) -> ZharNameError:
     """Създава грешка за неизвестно име с предложения"""
     error = ZharNameError(name)
     if available_names:

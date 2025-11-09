@@ -1,7 +1,6 @@
-# -*- coding: utf-8 -*-
-import os
 import logging
-from typing import Dict, Any, Optional, TYPE_CHECKING
+import os
+from typing import TYPE_CHECKING, Any
 
 # Условен import за NumPy
 if TYPE_CHECKING:
@@ -33,14 +32,14 @@ except (ImportError, OSError, RuntimeError) as e:
 
 
 class Kernels:
-    """ЖАР Native Kernels - ускорени математически операции"""
+    """ЖАР Native Kernels - ускорени математически операции."""
 
-    def __init__(self, workers: Optional[int] = None):
+    def __init__(self, workers: int | None = None):
         self.workers = workers
         self.backend = BACKEND
 
     def matmul(self, A: np.ndarray, B: np.ndarray) -> np.ndarray:
-        """Матрично умножение с native ускорение"""
+        """Матрично умножение с native ускорение."""
         if _HAVE_NATIVE:
             return _native_matmul(A, B)
         # Python fallback
@@ -49,7 +48,7 @@ class Kernels:
         return A @ B
 
     def relu(self, X: np.ndarray) -> np.ndarray:
-        """ReLU активация с native ускорение"""
+        """ReLU активация с native ускорение."""
         if _HAVE_NATIVE:
             return _native_relu(np.asarray(X, dtype=np.float32))
         # Python fallback
@@ -57,8 +56,8 @@ class Kernels:
         X[X < 0] = 0
         return X
 
-    def info(self) -> Dict[str, Any]:
-        """Информация за текущия backend"""
+    def info(self) -> dict[str, Any]:
+        """Информация за текущия backend."""
         return {
             "backend": self.backend,
             "native_available": _HAVE_NATIVE,

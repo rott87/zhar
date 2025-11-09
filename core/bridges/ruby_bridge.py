@@ -6,9 +6,7 @@ import pathlib
 import queue
 import shutil
 import subprocess
-import sys
 import threading
-import time
 
 # Конфигурация през ENV:
 #  ZHAR_BRIDGE_TIMEOUT_SECS   (default 45)
@@ -94,7 +92,7 @@ class RubyBridge:
             try:
                 self.proc.stdin.write(line)
                 self.proc.stdin.flush()
-            except Exception as e:
+            except Exception as _:
                 # процесът е умрял — опитай един рестарт
                 self.restart()
                 self.proc.stdin.write(line)
@@ -105,8 +103,11 @@ class RubyBridge:
 
             def reader():
                 try:
-                    resp = self.proc.stdout.readline()
-                    q.put(resp)
+                    if self.proc and self.proc.stdout:
+                        resp = self.proc.stdout.readline()
+                        q.put(resp)
+                    else:
+                        q.put("")
                 except Exception:
                     q.put("")
 
@@ -160,4 +161,4 @@ def available() -> bool:
     return shutil.which("ruby") is not None
 
 
-__all__ = ["RubyBridge", "get_ruby_bridge", "get_bridge", "available"]
+__all__ = ["RubyBridge", "available", "get_bridge", "get_ruby_bridge"]

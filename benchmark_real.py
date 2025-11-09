@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 
-"""
-ЖАР Реални Benchmark Тестове
+"""ЖАР Реални Benchmark Тестове.
 ===========================
 
 Честно измерване на производителността на ЖАР компонентите
@@ -12,25 +10,27 @@
 Дата: Ноември 9, 2025
 """
 
-import time
-import sys
+import json
 import os
 import statistics
-import json
-from typing import Dict, Any, Callable
-import psutil
+import sys
+import time
 import traceback
+from collections.abc import Callable
+from typing import Any
+
+import psutil
 
 
 class ZharBenchmark:
-    """Клас за реални, честни benchmark измервания"""
+    """Клас за реални, честни benchmark измервания."""
 
     def __init__(self):
         self.results = []
         self.system_info = self._get_system_info()
 
-    def _get_system_info(self) -> Dict[str, Any]:
-        """Събира информация за системата за контекст"""
+    def _get_system_info(self) -> dict[str, Any]:
+        """Събира информация за системата за контекст."""
         return {
             "cpu_count": psutil.cpu_count(),
             "cpu_freq": str(psutil.cpu_freq()) if psutil.cpu_freq() else None,
@@ -41,9 +41,8 @@ class ZharBenchmark:
 
     def measure_function(
         self, func: Callable, name: str, iterations: int = 10, warm_up: int = 2
-    ) -> Dict[str, Any]:
-        """
-        Измерва производителността на функция
+    ) -> dict[str, Any]:
+        """Измерва производителността на функция.
 
         Args:
             func: Функцията за измерване
@@ -54,21 +53,21 @@ class ZharBenchmark:
         Returns:
             Резултати от измерването
         """
-        print(f"🔍 Измерване: {name}")
+        print("🔍 Измерване: {name}")
 
         # Warm-up измервания
         for _ in range(warm_up):
             try:
                 func()
             except (RuntimeError, ValueError) as e:
-                print(f"❌ Warm-up грешка: {e}")
+                print("❌ Warm-up грешка: {e}")
                 return {"name": name, "error": str(e), "status": "failed"}
 
         # Реални измервания
         times = []
         memory_usage = []
 
-        for i in range(iterations):
+        for _i in range(iterations):
             # Памет преди
             process = psutil.Process()
             memory_before = process.memory_info().rss
@@ -79,10 +78,10 @@ class ZharBenchmark:
             try:
                 result = func()
                 success = True
-                error = None
-            except (RuntimeError, ValueError) as e:
+                # error = None  # Unused for now
+            except (RuntimeError, ValueError):
                 success = False
-                error = str(e)
+                # error = str(e)  # Temporarily unused
                 result = None
 
             # Време след
@@ -96,9 +95,9 @@ class ZharBenchmark:
             if success:
                 times.append(execution_time)
                 memory_usage.append(memory_diff)
-                print(f"   Итерация {i+1}: {execution_time:.6f}s")
+                print("   Итерация {i+1}: {execution_time:.6f}s")
             else:
-                print(f"   Итерация {i+1}: ГРЕШКА - {error}")
+                print("   Итерация {i+1}: ГРЕШКА - {error}")
 
         if not times:
             return {
@@ -131,8 +130,8 @@ class ZharBenchmark:
         self.results.append(result)
         return result
 
-    def benchmark_rust_integration(self) -> Dict[str, Any]:
-        """Измерва Rust FFI интеграцията"""
+    def benchmark_rust_integration(self) -> dict[str, Any]:
+        """Измерва Rust FFI интеграцията."""
 
         def rust_test():
             # Зареждаме Rust модула
@@ -155,8 +154,8 @@ class ZharBenchmark:
 
         return self.measure_function(rust_test, "Rust FFI Integration", iterations=5)
 
-    def benchmark_python_interpreter(self) -> Dict[str, Any]:
-        """Измерва Python интерпретатора на ЖАР"""
+    def benchmark_python_interpreter(self) -> dict[str, Any]:
+        """Измерва Python интерпретатора на ЖАР."""
 
         def python_interp_test():
             # Симулираме изпълнение на ЖАР код
@@ -176,8 +175,8 @@ class ZharBenchmark:
             python_interp_test, "Python ЖАР Interpreter", iterations=20
         )
 
-    def benchmark_file_operations(self) -> Dict[str, Any]:
-        """Измерва операции с файлове"""
+    def benchmark_file_operations(self) -> dict[str, Any]:
+        """Измерва операции с файлове."""
 
         def file_test():
             # Четене на ЖАР файлове
@@ -187,18 +186,18 @@ class ZharBenchmark:
                     if file.endswith(".zhar"):
                         file_path = os.path.join(root, file)
                         try:
-                            with open(file_path, "r", encoding="utf-8") as f:
+                            with open(file_path, encoding="utf-8") as f:
                                 content = f.read()
                                 zhar_files.append(len(content))
-                        except (IOError, OSError):
+                        except OSError:
                             # Skip files that can't be read
                             pass
             return sum(zhar_files)
 
         return self.measure_function(file_test, "ЖАР File Reading", iterations=10)
 
-    def benchmark_compilation_simulation(self) -> Dict[str, Any]:
-        """Симулира компилация на ЖАР код"""
+    def benchmark_compilation_simulation(self) -> dict[str, Any]:
+        """Симулира компилация на ЖАР код."""
 
         def compile_test():
             # Симулираме компилиране чрез парсиране
@@ -221,14 +220,13 @@ class ZharBenchmark:
             compile_test, "ЖАР Compilation Simulation", iterations=50
         )
 
-    def run_all_benchmarks(self) -> Dict[str, Any]:
-        """Изпълнява всички benchmark тестове"""
-
+    def run_all_benchmarks(self) -> dict[str, Any]:
+        """Изпълнява всички benchmark тестове."""
         print("🚀 СТАРТИРАНЕ НА РЕАЛНИ BENCHMARK ТЕСТОВЕ")
         print("=" * 50)
-        print(f"🖥️ Система: {self.system_info['cpu_count']} CPU cores")
-        print(f"💾 Памет: {self.system_info['memory_total'] // (1024**3):.1f} GB")
-        print(f"🐍 Python: {self.system_info['python_version'].split()[0]}")
+        print("🖥️ Система: {self.system_info['cpu_count']} CPU cores")
+        print("💾 Памет: {self.system_info['memory_total'] // (1024**3):.1f} GB")
+        print("🐍 Python: {self.system_info['python_version'].split()[0]}")
         print()
 
         # Изпълняваме тестовете
@@ -256,12 +254,12 @@ class ZharBenchmark:
                     print(
                         f"❌ {result['name']}: {result.get('error', 'Неизвестна грешка')}"
                     )
-            except (RuntimeError, ValueError) as e:
+            except (RuntimeError, ValueError):
                 failed += 1
-                print(f"❌ Грешка при {benchmark.__name__}: {e}")
+                print("❌ Грешка при {benchmark.__name__}")
 
         print()
-        print(f"📊 Резултати: {successful} успешни, {failed} неуспешни")
+        print("📊 Резултати: {successful} успешни, {failed} неуспешни")
 
         # Обобщение
         summary = {
@@ -286,8 +284,7 @@ class ZharBenchmark:
 
 
 def main():
-    """Главна функция за изпълнение на benchmark тестовете"""
-
+    """Главна функция за изпълнение на benchmark тестовете."""
     # Проверяваме дали сме в правилната директория
     if not os.path.exists("rust_core"):
         print("❌ Моля, изпълнете скрипта от root директорията на ЖАР проекта")
@@ -305,25 +302,25 @@ def main():
         with open(results_file, "w", encoding="utf-8") as f:
             json.dump(results, f, indent=2, ensure_ascii=False)
 
-        print(f"💾 Резултатите са записани в {results_file}")
+        print("💾 Резултатите са записани в {results_file}")
 
         # Показваме честна оценка
         assessment = results["honest_assessment"]
         print("\n🎯 ЧЕСТНА ОЦЕНКА:")
-        print(f"   Надеждност: {assessment['reliability']}")
-        print(f"   Ограничения: {len(assessment['limitations'])} идентифицирани")
+        print("   Надеждност: {assessment['reliability']}")
+        print("   Ограничения: {len(assessment['limitations'])} идентифицирани")
 
-        for limitation in assessment["limitations"]:
-            print(f"      • {limitation}")
+        for _limitation in assessment["limitations"]:
+            print("      • {limitation}")
 
         print("✅ Benchmark тестовете завършиха успешно!")
         return 0
 
-    except (RuntimeError, ValueError) as e:
-        print(f"❌ Критична грешка: {e}")
+    except (RuntimeError, ValueError):
+        print("❌ Критична грешка")
         traceback.print_exc()
         return 1
 
 
 if __name__ == "__main__":
-    exit(main())
+    sys.exit(main())

@@ -1,11 +1,14 @@
 from dataclasses import dataclass
-from typing import Any, Dict, Iterable, Optional
+from typing import TYPE_CHECKING, Any, Optional
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 
 # ===== Среда (chain) =====
 @dataclass
 class Env:
-    values: Dict[str, Any]
+    values: dict[str, Any]
     parent: Optional["Env"] = None
 
     def get(self, name: str) -> Any:
@@ -37,7 +40,6 @@ class Env:
 def _builtins():
     def Печат(x):
         print(stringify(x))
-        return None
 
     def Дължина(x):
         if isinstance(x, (str, list, tuple, dict)):
@@ -95,34 +97,34 @@ def eval_expr(node, env: Env):
 
     if t in ("binop",):
         op = _get(node, "op")
-        l = eval_expr(_get(node, "left"), env)
-        r = eval_expr(_get(node, "right"), env)
+        left = eval_expr(_get(node, "left"), env)
+        right = eval_expr(_get(node, "right"), env)
         if op == "+":
-            if isinstance(l, (int, float)) and isinstance(r, (int, float)):
-                return l + r
-            if isinstance(l, str) or isinstance(r, str):
-                return str(l) + str(r)
+            if isinstance(left, (int, float)) and isinstance(right, (int, float)):
+                return left + right
+            if isinstance(left, str) or isinstance(right, str):
+                return str(left) + str(right)
             raise TypeError("Оператор + изисква числа или съдържа низ")
         if op == "-":
-            return _num(l) - _num(r)
+            return _num(left) - _num(right)
         if op == "*":
-            return _num(l) * _num(r)
+            return _num(left) * _num(right)
         if op == "/":
-            return _num(l) / _num(r)
+            return _num(left) / _num(right)
         if op == "%":
-            return _num(l) % _num(r)
+            return _num(left) % _num(right)
         if op == "==":
-            return l == r
+            return left == right
         if op == "!=":
-            return l != r
+            return left != right
         if op == "<":
-            return _num(l) < _num(r)
+            return _num(left) < _num(right)
         if op == "<=":
-            return _num(l) <= _num(r)
+            return _num(left) <= _num(right)
         if op == ">":
-            return _num(l) > _num(r)
+            return _num(left) > _num(right)
         if op == ">=":
-            return _num(l) >= _num(r)
+            return _num(left) >= _num(right)
         raise RuntimeError(f"Неподдържан оператор: {op}")
 
     raise RuntimeError(f"Непознат израз: {typ}")

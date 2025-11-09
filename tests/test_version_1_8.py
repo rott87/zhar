@@ -14,7 +14,6 @@ import pytest
 project_root = Path(__file__).parent.parent
 sys.path.insert(0, str(project_root))
 
-from core.compiler import Compiler as ZharCompiler
 from core.debugger import Debugger
 from core.exceptions import (
     ErrorHandler,
@@ -111,7 +110,7 @@ __exports__ = ["тест_функция", "константа"]
         """Test module search paths"""
         paths = self.loader.search_paths
         assert any("std" in str(p) for p in paths)
-        assert Path(".") in paths or Path.cwd() in paths
+        assert Path() in paths or Path.cwd() in paths
 
     @pytest.mark.skipif(
         not os.path.exists("std/математика.zhar"),
@@ -123,7 +122,6 @@ __exports__ = ["тест_функция", "константа"]
             module = self.loader.load_module("математика")
             assert module is not None
             # Should have standard math functions
-            expected_exports = ["Факториел", "Фибоначи", "НОД", "НОК"]
             # This test might need adjustment based on actual implementation
         except Exception as e:
             pytest.skip(f"Module loading not fully implemented: {e}")
@@ -252,13 +250,13 @@ class TestEnhancedVM:
     def test_vm_with_optimization(self):
         """Test VM with optimization enabled"""
         self.vm.optimization_enabled = True
-        assert self.vm.optimization_enabled == True
+        assert self.vm.optimization_enabled is True
         assert hasattr(self.vm, "optimizer")
 
     def test_vm_with_profiling(self):
         """Test VM with profiling enabled"""
         self.vm.profiling_enabled = True
-        assert self.vm.profiling_enabled == True
+        assert self.vm.profiling_enabled is True
         assert hasattr(self.vm, "profiler")
 
     def test_vm_error_handling(self):

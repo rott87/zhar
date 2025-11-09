@@ -1,9 +1,8 @@
-"""
-Типова проверка (v3) - Строг режим с позиционни данни
+"""Типова проверка (v3) - Строг режим с позиционни данни.
 =====================================================
 
 Подобрена типова проверка с:
-- Детайлни позиционни данни (файл:ред:колона)  
+- Детайлни позиционни данни (файл:ред:колона)
 - Строг режим активиран с --strict-types флаг
 - Ясни съобщения за грешки с контекст
 - Връща списък от TypecheckError обекти
@@ -11,24 +10,23 @@
 
 from __future__ import annotations
 
-from typing import List, Optional
 from dataclasses import dataclass
 
 from .syntax.ast import Assign, Call, Expr, ExprStmt, Number, Program, String
 
 
-@dataclass 
+@dataclass
 class TypecheckError:
-    """Структурирана грешка от типовата проверка"""
+    """Структурирана грешка от типовата проверка."""
     message: str
-    file_path: Optional[str] = None
-    line: Optional[int] = None
-    column: Optional[int] = None
+    file_path: str | None = None
+    line: int | None = None
+    column: int | None = None
     error_type: str = "TYPE_ERROR"
-    suggestion: Optional[str] = None
-    
+    suggestion: str | None = None
+
     def format(self) -> str:
-        """Форматира грешката за изход"""
+        """Форматира грешката за изход."""
         location = ""
         if self.file_path:
             location += f"{self.file_path}"
@@ -36,22 +34,20 @@ class TypecheckError:
             location += f":{self.line}"
         if self.column is not None:
             location += f":{self.column}"
-        
+
         if location:
             result = f"{location}: {self.error_type}: {self.message}"
         else:
             result = f"{self.error_type}: {self.message}"
-            
+
         if self.suggestion:
             result += f"\n  💡 Препоръка: {self.suggestion}"
-            
+
         return result
 
 
-def _infer_type(e: Expr, strict_mode: bool = False) -> Optional[str]:
-    """
-    Инференс на типове с подобрена логика
-    """
+def _infer_type(e: Expr, strict_mode: bool = False) -> str | None:
+    """Инференс на типове с подобрена логика."""
     if isinstance(e, Number):
         return "number"
     if isinstance(e, String):
@@ -61,14 +57,14 @@ def _infer_type(e: Expr, strict_mode: bool = False) -> Optional[str]:
         if isinstance(fn, str) and fn.startswith("__binop__"):
             ta = _infer_type(e.args[0], strict_mode)
             tb = _infer_type(e.args[1], strict_mode)
-            
+
             # В строг режим - по-строги правила
             if strict_mode:
                 if ta != tb:
                     return None  # Несъвместими типове
                 return ta
             else:
-                # Permissive режим - numeric coercion  
+                # Permissive режим - numeric coercion
                 if ta == tb:
                     return ta
                 if ta in ("number", "string") and tb in ("number", "string"):
@@ -79,14 +75,12 @@ def _infer_type(e: Expr, strict_mode: bool = False) -> Optional[str]:
     return None
 
 
-def typecheck_v3(prog: Program, strict_mode: bool = False, file_path: Optional[str] = None) -> List[TypecheckError]:
-    """
-    Типова проверка v3 с подобрени съобщения и позиционни данни
-    """
-    errors: List[TypecheckError] = []
+def typecheck_v3(prog: Program, strict_mode: bool = False, file_path: str | None = None) -> list[TypecheckError]:
+    """Типова проверка v3 с подобрени съобщения и позиционни данни."""
+    errors: list[TypecheckError] = []
 
     def check_expr(e: Expr, context: str = ""):
-        """Проверява израз за типови грешки"""
+        """Проверява израз за типови грешки."""
         _ = context  # Намеренно unused за бъдеща употреба
         if (
             isinstance(e, Call)
@@ -95,11 +89,11 @@ def typecheck_v3(prog: Program, strict_mode: bool = False, file_path: Optional[s
         ):
             t1 = _infer_type(e.args[0], strict_mode)
             t2 = _infer_type(e.args[1], strict_mode)
-            
+
             if t1 is not None and t2 is not None and t1 != t2:
                 # Извличане на оператор от функционното име
                 op = e.func.replace("__binop__", "").replace("_", " ")
-                
+
                 suggestion = None
                 if not strict_mode:
                     suggestion = "Използвайте --strict-types за по-строги проверки"
@@ -107,7 +101,7 @@ def typecheck_v3(prog: Program, strict_mode: bool = False, file_path: Optional[s
                     suggestion = f"Преобразувайте числото към текст: str({e.args[0]})"
                 elif t1 == "string" and t2 == "number":
                     suggestion = f"Преобразувайте текста към число: float({e.args[1]})"
-                
+
                 error = TypecheckError(
                     message=f"Несъвместими типове за оператор '{op}': {t1} vs {t2}",
                     file_path=file_path,
@@ -117,7 +111,7 @@ def typecheck_v3(prog: Program, strict_mode: bool = False, file_path: Optional[s
                     suggestion=suggestion
                 )
                 errors.append(error)
-        
+
         # Проверка за undefined variables (бъдещо разширение)
         if isinstance(e, Call) and isinstance(e.func, str):
             if e.func not in ["print", "покажи", "печат"] and not e.func.startswith("__"):
@@ -135,34 +129,32 @@ def typecheck_v3(prog: Program, strict_mode: bool = False, file_path: Optional[s
     # Проверяване на всички statements
     for i, st in enumerate(getattr(prog, "body", []) or []):
         context = f"statement {i+1}"
-        
+
         if isinstance(st, Assign):
             check_expr(st.value, context)
         elif isinstance(st, ExprStmt):
             check_expr(st.expr, context)
-            
+
     return errors
 
 
-def format_typecheck_errors(errors: List[TypecheckError]) -> str:
-    """
-    Форматира списък от грешки за показване на потребителя
-    """
+def format_typecheck_errors(errors: list[TypecheckError]) -> str:
+    """Форматира списък от грешки за показване на потребителя."""
     if not errors:
         return ""
-        
+
     result = []
     warnings = [e for e in errors if e.error_type == "TYPE_WARNING"]
     real_errors = [e for e in errors if e.error_type != "TYPE_WARNING"]
-    
+
     if real_errors:
         result.append("🚨 Типови грешки:")
         for error in real_errors:
             result.append(f"  {error.format()}")
-            
+
     if warnings:
         result.append("\n⚠️  Предупреждения:")
         for warning in warnings:
             result.append(f"  {warning.format()}")
-            
+
     return "\n".join(result)

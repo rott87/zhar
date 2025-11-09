@@ -101,5 +101,12 @@ fn zhar_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<ZharFFIAdapter>()?;
     m.add_function(wrap_pyfunction!(version, m)?)?;
     m.add_function(wrap_pyfunction!(create_adapter, m)?)?;
+    
+    // Advanced optimizations
+    m.add_class::<crate::python_integration::PyAdvancedSIMD>()?;
+    m.add_class::<crate::python_integration::PyAdvancedOptimizer>()?;
+    m.add_function(wrap_pyfunction!(crate::python_integration::create_advanced_optimizer, m)?)?;
+    m.add_function(wrap_pyfunction!(crate::python_integration::create_simd, m)?)?;
+    
     Ok(())
 }

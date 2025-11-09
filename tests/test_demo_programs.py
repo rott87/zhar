@@ -15,7 +15,7 @@ class TestDemoPrograms(unittest.TestCase):
 
     def setUp(self):
         self.demo_dir = os.path.join(
-            os.path.dirname(__file__), "..", "examples", "algebra_math_1_9"
+            os.path.dirname(__file__), "..", "examples", "1_9_algebra_mathematics"
         )
 
     def test_all_demo_programs_exist(self):
@@ -102,7 +102,7 @@ class TestDemoPrograms(unittest.TestCase):
     def test_demo_session_exists(self):
         """Проверяваме че демо сесията съществува"""
         demo_session_path = os.path.join(
-            os.path.dirname(__file__), "..", "examples", "demo_session_1_9.zhar"
+            os.path.dirname(__file__), "..", "examples", "1_9_demos", "demo_session_1_9.zhar"
         )
         self.assertTrue(os.path.exists(demo_session_path), "Демо сесията липсва")
 

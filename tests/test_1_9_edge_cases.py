@@ -94,7 +94,7 @@ class TestAlgebraEdgeCases:
         Печат("НОД(15,-10) =", нод5)
         """
 
-        result = self.run_zhar_code(code)
+        _ = self.run_zhar_code(code)
 
     def test_modular_arithmetic_edge_cases(self):
         """Тест за модулна аритметика гранични случаи"""
@@ -113,7 +113,7 @@ class TestAlgebraEdgeCases:
         Печат("Обратна на 2 mod 4:", обратна)
         """
 
-        result = self.run_zhar_code(code)
+        _ = self.run_zhar_code(code)
 
 
 class TestMathematicsEdgeCases:
@@ -151,7 +151,7 @@ class TestMathematicsEdgeCases:
         }
         """
 
-        result = self.run_zhar_code(code)
+        _ = self.run_zhar_code(code)
 
     def test_empty_matrices(self):
         """Тест с празни и 1x1 матрици"""
@@ -171,7 +171,7 @@ class TestMathematicsEdgeCases:
         Печат("Детерминанта на нулева 3x3:", детНул)
         """
 
-        result = self.run_zhar_code(code)
+        _ = self.run_zhar_code(code)
 
     def test_incompatible_matrix_multiplication(self):
         """Тест за несъвместими матрици при умножение"""
@@ -191,7 +191,7 @@ class TestMathematicsEdgeCases:
         }
         """
 
-        result = self.run_zhar_code(code)
+        _ = self.run_zhar_code(code)
 
     def test_linear_system_no_solution(self):
         """Тест със система без решение"""
@@ -216,7 +216,7 @@ class TestMathematicsEdgeCases:
         }
         """
 
-        result = self.run_zhar_code(code)
+        _ = self.run_zhar_code(code)
 
     def test_numerical_stability(self):
         """Тест за числова стабилност"""
@@ -248,7 +248,7 @@ class TestMathematicsEdgeCases:
         }
         """
 
-        result = self.run_zhar_code(code)
+        _ = self.run_zhar_code(code)
 
 
 class TestREPLEdgeCases:
@@ -271,10 +271,10 @@ class TestREPLEdgeCases:
 
         # Тестваме включване/изключване на трасинг
         vm.set_trace(True)
-        assert vm.trace_enabled == True, "Трасинг трябва да е включен"
+        assert vm.trace_enabled is True, "Трасинг трябва да е включен"
 
         vm.set_trace(False)
-        assert vm.trace_enabled == False, "Трасинг трябва да е изключен"
+        assert vm.trace_enabled is False, "Трасинг трябва да е изключен"
 
 
 class TestPerformanceEdgeCases:
@@ -319,7 +319,7 @@ class TestPerformanceEdgeCases:
         import time
 
         start_time = time.time()
-        result = self.run_zhar_code(code)
+        _ = self.run_zhar_code(code)
         execution_time = time.time() - start_time
 
         # Проверяваме че изпълнението е под разумно време (< 5 секунди)
@@ -348,7 +348,7 @@ class TestPerformanceEdgeCases:
         import time
 
         start_time = time.time()
-        result = self.run_zhar_code(code)
+        _ = self.run_zhar_code(code)
         execution_time = time.time() - start_time
 
         # 5x5 детерминанта трябва да се изчисли бързо

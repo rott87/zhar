@@ -1,24 +1,20 @@
-"""
-ЖАР 1.8 - Професионална debug и profiling система
-Интерактивен дебъгер, breakpoints, step-by-step изпълнение
+"""ЖАР 1.8 - Професионална debug и profiling система
+Интерактивен дебъгер, breakpoints, step-by-step изпълнение.
 """
 
 import sys
 import time
 from dataclasses import dataclass
-from typing import Any, Callable, Dict, List, Optional, Set
-
-from .bytecode import Code, Instruction
-from .exceptions import ZharException, ZharSourceLocation
+from typing import Any
 
 
 @dataclass
 class Breakpoint:
-    """Breakpoint в кода"""
+    """Breakpoint в кода."""
 
     file: str
     line: int
-    condition: Optional[str] = None
+    condition: str | None = None
     hit_count: int = 0
     enabled: bool = True
 
@@ -29,58 +25,58 @@ class Breakpoint:
 
 
 class Debugger:
-    """Интерактивен дебъгер за ЖАР"""
+    """Интерактивен дебъгер за ЖАР."""
 
     def __init__(self):
-        self.breakpoints: List[Breakpoint] = []
+        self.breakpoints: list[Breakpoint] = []
         self.is_debugging = False
         self.step_mode = False
         self.step_into = False
         self.step_over = False
-        self.current_frame: Optional[Any] = None
-        self.watch_expressions: Dict[str, str] = {}
-        self.command_history: List[str] = []
+        self.current_frame: Any | None = None
+        self.watch_expressions: dict[str, str] = {}
+        self.command_history: list[str] = []
 
     def add_breakpoint(
-        self, file: str, line: int, condition: Optional[str] = None
+        self, file: str, line: int, condition: str | None = None
     ) -> int:
-        """Добавя breakpoint"""
+        """Добавя breakpoint."""
         bp = Breakpoint(file=file, line=line, condition=condition)
         self.breakpoints.append(bp)
         return len(self.breakpoints) - 1
 
     def remove_breakpoint(self, index: int) -> bool:
-        """Премахва breakpoint по индекс"""
+        """Премахва breakpoint по индекс."""
         if 0 <= index < len(self.breakpoints):
             del self.breakpoints[index]
             return True
         return False
 
     def enable_breakpoint(self, index: int) -> bool:
-        """Включва breakpoint"""
+        """Включва breakpoint."""
         if 0 <= index < len(self.breakpoints):
             self.breakpoints[index].enabled = True
             return True
         return False
 
     def disable_breakpoint(self, index: int) -> bool:
-        """Изключва breakpoint"""
+        """Изключва breakpoint."""
         if 0 <= index < len(self.breakpoints):
             self.breakpoints[index].enabled = False
             return True
         return False
 
-    def list_breakpoints(self) -> List[str]:
-        """Списък с breakpoints"""
+    def list_breakpoints(self) -> list[str]:
+        """Списък с breakpoints."""
         result = []
         for i, bp in enumerate(self.breakpoints):
             result.append(f"{i}: {bp}")
         return result
 
     def should_break(
-        self, file: str, line: int, locals_dict: Dict[str, Any] = None
+        self, file: str, line: int, locals_dict: dict[str, Any] | None = None
     ) -> bool:
-        """Проверява дали трябва да спре на тази позиция"""
+        """Проверява дали трябва да спре на тази позиция."""
         for bp in self.breakpoints:
             if not bp.enabled:
                 continue
@@ -95,14 +91,14 @@ class Debugger:
                         # В реална имплементация би трябвало да парсираме и изчисляваме
                         result = self._evaluate_condition(bp.condition, locals_dict)
                         return bool(result)
-                    except:
+                    except Exception:
                         return True  # Ако има грешка в условието, спирай
 
                 return True
         return False
 
-    def _evaluate_condition(self, condition: str, locals_dict: Dict[str, Any]) -> Any:
-        """Опростено оценяване на условие"""
+    def _evaluate_condition(self, condition: str, locals_dict: dict[str, Any]) -> Any:
+        """Опростено оценяване на условие."""
         # За демо цели - в реалността би трябвало пълен expression evaluator
         if "==" in condition:
             parts = condition.split("==")
@@ -114,18 +110,18 @@ class Debugger:
         return True
 
     def add_watch(self, name: str, expression: str):
-        """Добавя watch expression"""
+        """Добавя watch expression."""
         self.watch_expressions[name] = expression
 
     def remove_watch(self, name: str) -> bool:
-        """Премахва watch expression"""
+        """Премахва watch expression."""
         if name in self.watch_expressions:
             del self.watch_expressions[name]
             return True
         return False
 
-    def evaluate_watches(self, locals_dict: Dict[str, Any]) -> Dict[str, Any]:
-        """Оценява всички watch expressions"""
+    def evaluate_watches(self, locals_dict: dict[str, Any]) -> dict[str, Any]:
+        """Оценява всички watch expressions."""
         results = {}
         for name, expr in self.watch_expressions.items():
             try:
@@ -134,8 +130,8 @@ class Debugger:
                 results[name] = f"<error: {e}>"
         return results
 
-    def _evaluate_expression(self, expr: str, locals_dict: Dict[str, Any]) -> Any:
-        """Опростено оценяване на израз"""
+    def _evaluate_expression(self, expr: str, locals_dict: dict[str, Any]) -> Any:
+        """Опростено оценяване на израз."""
         expr = expr.strip()
 
         # Проста променлива
@@ -167,7 +163,7 @@ class Debugger:
         return f"<unknown: {expr}>"
 
     def interactive_debug(self, frame, file: str, line: int):
-        """Интерактивна debug сесия"""
+        """Интерактивна debug сесия."""
         self.current_frame = frame
         print(f"\n>>> Breakpoint hit at {file}:{line}")
 
@@ -214,7 +210,7 @@ class Debugger:
                     # Add watch
                     expr = command[6:].strip()
                     self.add_watch(f"watch_{len(self.watch_expressions)}", expr)
-                    print(f"Watch added: {expr}")
+                    print("Watch added: {expr}")
                 elif command == "watches":
                     # Show watches
                     watches = self.evaluate_watches(
@@ -227,7 +223,7 @@ class Debugger:
                 elif command == "help":
                     self._show_help()
                 else:
-                    print(f"Unknown command: {command}. Type 'help' for commands.")
+                    print("Unknown command: {command}. Type 'help' for commands.")
 
             except KeyboardInterrupt:
                 print("\nUse 'q' or 'quit' to exit debugger")
@@ -235,7 +231,7 @@ class Debugger:
                 break
 
     def _show_context(self, frame, current_line: int, context_lines: int = 3):
-        """Показва контекст около текущия ред"""
+        """Показва контекст около текущия ред."""
         if hasattr(frame, "code") and hasattr(frame.code, "source_lines"):
             lines = frame.code.source_lines
             start = max(0, current_line - context_lines - 1)
@@ -250,18 +246,18 @@ class Debugger:
             print("No source context available")
 
     def _print_variable(self, frame, var_name: str):
-        """Принтира стойността на променлива"""
+        """Принтира стойността на променлива."""
         if hasattr(frame, "locals") and var_name in frame.locals:
             value = frame.locals[var_name]
-            print(f"{var_name} = {repr(value)} ({type(value).__name__})")
+            print(f"{var_name} = {value!r} ({type(value).__name__})")
         elif hasattr(frame, "globals") and var_name in frame.globals:
             value = frame.globals[var_name]
-            print(f"{var_name} = {repr(value)} ({type(value).__name__}) [global]")
+            print(f"{var_name} = {value!r} ({type(value).__name__}) [global]")
         else:
             print(f"Variable '{var_name}' not found")
 
     def _show_help(self):
-        """Показва помощ за командите"""
+        """Показва помощ за командите."""
         help_text = """
 Debug Commands:
   c, continue       Continue execution
@@ -281,27 +277,27 @@ Debug Commands:
 
 
 class PerformanceProfiler:
-    """Профилер за производителност"""
+    """Профилер за производителност."""
 
     def __init__(self):
-        self.function_stats: Dict[str, Dict[str, Any]] = {}
-        self.call_stack: List[Dict[str, Any]] = []
+        self.function_stats: dict[str, dict[str, Any]] = {}
+        self.call_stack: list[dict[str, Any]] = []
         self.total_time = 0.0
         self.enabled = False
 
     def enable(self):
-        """Включва профилирането"""
+        """Включва профилирането."""
         self.enabled = True
         self.function_stats.clear()
         self.call_stack.clear()
         self.total_time = 0.0
 
     def disable(self):
-        """Изключва профилирането"""
+        """Изключва профилирането."""
         self.enabled = False
 
     def function_enter(self, function_name: str):
-        """Записва влизане в функция"""
+        """Записва влизане в функция."""
         if not self.enabled:
             return
 
@@ -324,7 +320,7 @@ class PerformanceProfiler:
             }
 
     def function_exit(self, function_name: str):
-        """Записва излизане от функция"""
+        """Записва излизане от функция."""
         if not self.enabled or not self.call_stack:
             return
 
@@ -345,7 +341,7 @@ class PerformanceProfiler:
             self.call_stack[-1]["children_time"] += elapsed
 
     def get_report(self) -> str:
-        """Генерира профилиращ доклад"""
+        """Генерира профилиращ доклад."""
         if not self.function_stats:
             return "No profiling data available"
 
@@ -373,28 +369,27 @@ class PerformanceProfiler:
 
 
 class MemoryProfiler:
-    """Профилер за памет"""
+    """Профилер за памет."""
 
     def __init__(self):
-        self.memory_snapshots: List[Dict[str, Any]] = []
+        self.memory_snapshots: list[dict[str, Any]] = []
         self.enabled = False
 
     def enable(self):
-        """Включва memory profiling"""
+        """Включва memory profiling."""
         self.enabled = True
         self.memory_snapshots.clear()
 
     def disable(self):
-        """Изключва memory profiling"""
+        """Изключва memory profiling."""
         self.enabled = False
 
     def take_snapshot(self, label: str = ""):
-        """Прави snapshot на текущата памет"""
+        """Прави snapshot на текущата памет."""
         if not self.enabled:
             return
 
         import gc
-        import sys
 
         # Направи garbage collection
         gc.collect()
@@ -411,7 +406,7 @@ class MemoryProfiler:
         self.memory_snapshots.append(snapshot)
 
     def get_report(self) -> str:
-        """Генерира memory доклад"""
+        """Генерира memory доклад."""
         if not self.memory_snapshots:
             return "No memory profiling data available"
 

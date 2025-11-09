@@ -1,5 +1,6 @@
 import pathlib
 import subprocess
+import sys
 
 
 def run(cmd):
@@ -11,5 +12,6 @@ def test_hello():
     f = root / "examples" / "hello.zhar"
     f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text('Печат("Здравей")\n', encoding="utf-8")
-    out = run(["zhar", str(f)])
+    # Use python -m cli.zhar run instead of zhar command
+    out = run([sys.executable, "-m", "cli.zhar", "run", str(f)])
     assert "Здравей" in out.stdout

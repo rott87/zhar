@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 
-"""
-ЖАР Central FFI Adapter - Демо скрипт
+"""ЖАР Central FFI Adapter - Демо скрипт.
 =====================================
 
 Този скрипт демонстрира как Rust служи като централен FFI адаптер
@@ -12,8 +10,8 @@
 Версия: 2.1.0
 """
 
-import sys
 import os
+import sys
 
 
 def main():
@@ -30,7 +28,7 @@ def main():
         import zhar_core  # type: ignore
 
         print("✅ ЖАР Rust модул зареден успешно!")
-        print(f"📝 {zhar_core.version()}")
+        print("📝 {zhar_core.version()}")
         print()
 
         # Създаване на FFI адаптер
@@ -78,7 +76,7 @@ def main():
 
         for op in math_ops:
             result = adapter.execute(op, "cpp")
-            print(f"   → {result}")
+            print("   → {result}")
         print()
 
         # Мрежови операции в Go
@@ -92,7 +90,7 @@ def main():
 
         for op in network_ops:
             result = adapter.execute(op, "go")
-            print(f"   → {result}")
+            print("   → {result}")
         print()
 
         # ML/AI операции в Python
@@ -106,7 +104,7 @@ def main():
 
         for op in ml_ops:
             result = adapter.execute(op, "python")
-            print(f"   → {result}")
+            print("   → {result}")
         print()
 
         # Безопасни операции в Rust
@@ -136,17 +134,17 @@ def main():
         print()
         print("🚀 ЖАР е готов за многоядрена разработка! 🎉")
 
-    except ImportError as e:
-        print(f"❌ Грешка при импортиране: {e}")
+    except ImportError:
+        print("❌ Грешка при импортиране: {e}")
         print("💡 Уверете се, че сте компилирали Rust модула с ./build_rust.sh")
         return 1
 
-    except (RuntimeError, ValueError, OSError) as e:
-        print(f"❌ Грешка при изпълнение: {e}")
+    except (RuntimeError, ValueError, OSError) as _:
+        print("❌ Грешка при изпълнение: {e}")
         return 1
 
     return 0
 
 
 if __name__ == "__main__":
-    exit(main())
+    sys.exit(main())

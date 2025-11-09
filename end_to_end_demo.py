@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 
-"""
-ЖАР End-to-End Pipeline Демонстрация
+"""ЖАР End-to-End Pipeline Демонстрация.
 ===================================
 
 Честна демонстрация на цялостния pipeline от ЖАР код до изпълнение
@@ -12,24 +10,24 @@
 Дата: Ноември 9, 2025
 """
 
+import json
 import os
 import subprocess
-import json
+import sys
 import time
-from typing import Dict, Any
 import traceback
+from typing import Any
 
 
 class ZharEndToEndDemo:
-    """End-to-end демонстрация на ЖАР pipeline"""
+    """End-to-end демонстрация на ЖАР pipeline."""
 
     def __init__(self):
         self.demo_results = []
         self.errors = []
 
     def create_demo_zhar_file(self) -> str:
-        """Създава демо ЖАР файл за тестване"""
-
+        """Създава демо ЖАР файл за тестване."""
         zhar_code = """// Демо ЖАР програма за end-to-end тестване
 функция главна() {
     печат("Здравей от ЖАР!");
@@ -76,13 +74,12 @@ class ZharEndToEndDemo:
 
         return demo_file
 
-    def step_1_lexical_analysis(self, zhar_file: str) -> Dict[str, Any]:
-        """Стъпка 1: Лексикален анализ на ЖАР кода"""
-
+    def step_1_lexical_analysis(self, zhar_file: str) -> dict[str, Any]:
+        """Стъпка 1: Лексикален анализ на ЖАР кода."""
         print("🔍 Стъпка 1: Лексикален анализ...")
 
         try:
-            with open(zhar_file, "r", encoding="utf-8") as f:
+            with open(zhar_file, encoding="utf-8") as f:
                 content = f.read()
 
             # Симулираме токенизацията
@@ -122,22 +119,21 @@ class ZharEndToEndDemo:
                 "execution_time": 0.001,  # Симулирано време
             }
 
-            print(f"   ✅ Намерени {len(tokens)} tokens")
+            print("   ✅ Намерени {len(tokens)} tokens")
             return result
 
-        except (IOError, OSError) as e:
+        except OSError as e:
             error_result = {
                 "step": "lexical_analysis",
                 "status": "error",
                 "error": str(e),
             }
             self.errors.append(error_result)
-            print(f"   ❌ Грешка: {e}")
+            print("   ❌ Грешка: {e}")
             return error_result
 
-    def step_2_parsing(self, lexical_result: Dict[str, Any]) -> Dict[str, Any]:
-        """Стъпка 2: Парсиране и AST генериране"""
-
+    def step_2_parsing(self, lexical_result: dict[str, Any]) -> dict[str, Any]:
+        """Стъпка 2: Парсиране и AST генериране."""
         print("🌳 Стъпка 2: Парсиране и AST...")
 
         try:
@@ -177,20 +173,19 @@ class ZharEndToEndDemo:
                 "execution_time": 0.003,
             }
 
-            print(f"   ✅ AST с {len(ast_nodes)} главни възела")
+            print("   ✅ AST с {len(ast_nodes)} главни възела")
             return result
 
         except ValueError as e:
             error_result = {"step": "parsing", "status": "error", "error": str(e)}
             self.errors.append(error_result)
-            print(f"   ❌ Грешка: {e}")
+            print("   ❌ Грешка: {e}")
             return error_result
 
     def step_3_semantic_analysis(
-        self, parsing_result: Dict[str, Any]
-    ) -> Dict[str, Any]:
-        """Стъпка 3: Семантичен анализ и type checking"""
-
+        self, parsing_result: dict[str, Any]
+    ) -> dict[str, Any]:
+        """Стъпка 3: Семантичен анализ и type checking."""
         print("🔬 Стъпка 3: Семантичен анализ...")
 
         try:
@@ -225,7 +220,7 @@ class ZharEndToEndDemo:
                 "execution_time": 0.002,
             }
 
-            print(f"   ✅ Анализирани {result['functions_analyzed']} функции")
+            print("   ✅ Анализирани {result['functions_analyzed']} функции")
             return result
 
         except ValueError as e:
@@ -235,14 +230,13 @@ class ZharEndToEndDemo:
                 "error": str(e),
             }
             self.errors.append(error_result)
-            print(f"   ❌ Грешка: {e}")
+            print("   ❌ Грешка: {e}")
             return error_result
 
     def step_4_rust_compilation(
-        self, semantic_result: Dict[str, Any]
-    ) -> Dict[str, Any]:
-        """Стъпка 4: Компилиране към Rust/bytecode"""
-
+        self, semantic_result: dict[str, Any]
+    ) -> dict[str, Any]:
+        """Стъпка 4: Компилиране към Rust/bytecode."""
         print("🦀 Стъпка 4: Rust компилация...")
 
         try:
@@ -312,14 +306,13 @@ class ZharEndToEndDemo:
                 "error": str(e),
             }
             self.errors.append(error_result)
-            print(f"   ❌ Грешка: {e}")
+            print("   ❌ Грешка: {e}")
             return error_result
 
     def step_5_execution_simulation(
-        self, compilation_result: Dict[str, Any]
-    ) -> Dict[str, Any]:
-        """Стъпка 5: Симулация на изпълнение"""
-
+        self, compilation_result: dict[str, Any]
+    ) -> dict[str, Any]:
+        """Стъпка 5: Симулация на изпълнение."""
         print("⚡ Стъпка 5: Изпълнение...")
 
         try:
@@ -354,8 +347,8 @@ class ZharEndToEndDemo:
 
             print("   ✅ Симулацията на изпълнение успешна")
             print("   📝 Изход от програмата:")
-            for line in program_output:
-                print(f"      > {line}")
+            for _line in program_output:
+                print("      > {line}")
 
             return result
 
@@ -366,12 +359,11 @@ class ZharEndToEndDemo:
                 "error": str(e),
             }
             self.errors.append(error_result)
-            print(f"   ❌ Грешка: {e}")
+            print("   ❌ Грешка: {e}")
             return error_result
 
-    def run_full_pipeline(self) -> Dict[str, Any]:
-        """Изпълнява цялостния end-to-end pipeline"""
-
+    def run_full_pipeline(self) -> dict[str, Any]:
+        """Изпълнява цялостния end-to-end pipeline."""
         print("🚀 СТАРТИРАНЕ НА END-TO-END ДЕМОНСТРАЦИЯ")
         print("=" * 60)
         print("🎯 Цел: Демонстрация на пълния ЖАР pipeline от код до изпълнение")
@@ -383,7 +375,7 @@ class ZharEndToEndDemo:
             # Създаваме демо файл
             print("📝 Създаване на демо ЖАР файл...")
             demo_file = self.create_demo_zhar_file()
-            print(f"   ✅ Файл създаден: {demo_file}")
+            print("   ✅ Файл създаден: {demo_file}")
             print()
 
             # Изпълняваме стъпките от pipeline-а
@@ -442,18 +434,18 @@ class ZharEndToEndDemo:
             }
 
             print("📊 РЕЗУЛТАТИ ОТ END-TO-END ДЕМОНСТРАЦИЯТА:")
-            print(f"   ⏱️ Общо време: {total_time:.3f} секунди")
-            print(f"   ✅ Успешни стъпки: {successful_steps}/{total_steps}")
-            print(f"   📈 Процент успех: {summary['success_rate']}")
-            print(f"   ⚠️ Грешки: {len(self.errors)}")
+            print("   ⏱️ Общо време: {total_time:.3f} секунди")
+            print("   ✅ Успешни стъпки: {successful_steps}/{total_steps}")
+            print("   📈 Процент успех: {summary['success_rate']}")
+            print("   ⚠️ Грешки: {len(self.errors)}")
             print()
 
             print("🎯 ЧЕСТНА ОЦЕНКА:")
             assessment = summary["realistic_assessment"]
-            print(f"   📍 Текущо състояние: {assessment['current_state']}")
-            print(f"   ⚠️ Ограничения: {len(assessment['limitations'])}")
-            for limitation in assessment["limitations"]:
-                print(f"      • {limitation}")
+            print("   📍 Текущо състояние: {assessment['current_state']}")
+            print("   ⚠️ Ограничения: {len(assessment['limitations'])}")
+            for _limitation in assessment["limitations"]:
+                print("      • {limitation}")
             print()
 
             # Почистваме temp файла
@@ -461,21 +453,20 @@ class ZharEndToEndDemo:
 
             return summary
 
-        except (IOError, OSError, ValueError) as e:
+        except (OSError, ValueError) as e:
             error_summary = {
                 "demo_type": "end_to_end_pipeline",
                 "status": "critical_error",
                 "error": str(e),
                 "completed_steps": len(self.demo_results),
             }
-            print(f"💥 КРИТИЧНА ГРЕШКА: {e}")
+            print("💥 КРИТИЧНА ГРЕШКА: {e}")
             traceback.print_exc()
             return error_summary
 
 
 def main():
-    """Главна функция за end-to-end демонстрацията"""
-
+    """Главна функция за end-to-end демонстрацията."""
     print("🌟 ЖАР End-to-End Pipeline Демонстрация")
     print("======================================")
     print()
@@ -490,17 +481,17 @@ def main():
         with open(results_file, "w", encoding="utf-8") as f:
             json.dump(results, f, indent=2, ensure_ascii=False)
 
-        print(f"💾 Резултатите са записани в {results_file}")
+        print("💾 Резултатите са записани в {results_file}")
         print()
         print("✅ End-to-end демонстрацията завърши успешно!")
         print("🔍 Това е честна демонстрация на текущите възможности на ЖАР.")
 
         return 0
 
-    except (IOError, OSError, ValueError) as e:
-        print(f"❌ Демонстрацията не можа да завърши: {e}")
+    except (OSError, ValueError):
+        print("❌ Демонстрацията не можа да завърши: {e}")
         return 1
 
 
 if __name__ == "__main__":
-    exit(main())
+    sys.exit(main())

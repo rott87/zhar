@@ -1,5 +1,6 @@
 import argparse
 import os
+
 # Премахнат unused import
 # import pathlib
 import sys
@@ -14,7 +15,7 @@ from core.semantic import semantic_check
 from core.syntax import ast
 from core.syntax.parser import parse
 from core.typecheck import typecheck_quick
-from core.typecheck_v3 import typecheck_v3, format_typecheck_errors
+from core.typecheck_v3 import format_typecheck_errors, typecheck_v3
 from core.vm import VM
 
 PKG_NAME = "zhar"
@@ -65,16 +66,16 @@ def run_source(src, engine="vm", verbose=False, strict_types=False, filename=Non
 
         # Проверка за strict режим
         is_strict = bool(strict_types) or _is_strict_from_env()
-        
+
         # Семантика + типове (v3)
         sem_errs = semantic_check(prog)
         typ_errs = typecheck_v3(prog, strict_mode=is_strict, file_path=filename)
-        
+
         # Форматиране на типови грешки
         if typ_errs:
             formatted_errors = format_typecheck_errors(typ_errs)
             print_warning(formatted_errors)
-        
+
         # Обединени грешки за проверка
         all_errs = list(sem_errs) + [e for e in typ_errs if e.error_type != "TYPE_WARNING"]
         if all_errs and is_strict:
@@ -203,8 +204,8 @@ def __zhar_inline_eval(prog):
             fn = _fname(getattr(e, "func", None))
             if isinstance(fn, str) and fn.startswith("__binop__"):
                 op = fn[len("__binop__") :]
-                a = ev(getattr(e, "args")[0])
-                b = ev(getattr(e, "args")[1])
+                a = ev(e.args[0])
+                b = ev(e.args[1])
                 return binops[op](a, b)
             args = [ev(a) for a in getattr(e, "args", [])]
             if fn in ("Печат", "Печати", "Print"):
@@ -264,7 +265,7 @@ def _cmd_run(args):
     if args.file:
         file_path = os.path.abspath(args.file)
         try:
-            with open(file_path, "r", encoding="utf-8") as f:
+            with open(file_path, encoding="utf-8") as f:
                 src = f.read()
             return run_source(
                 src,
@@ -423,7 +424,7 @@ def _cmd_repl(args):
             continue
 
         buf.append(line)
-    
+
     return 0  # REPL завършен успешно
 
 
@@ -433,7 +434,7 @@ def _cmd_check(args):
         try:
             print_info(f"Проверка на файл '{args.file}'...")
 
-            with open(args.file, "r", encoding="utf-8") as f:
+            with open(args.file, encoding="utf-8") as f:
                 src = f.read()
 
             # Опитваме се само да парснем кода
@@ -460,9 +461,9 @@ def _cmd_compile(args):
     """Компилиране на файл до байткод без изпълнение."""
     if args.file:
         try:
-            with open(args.file, "r", encoding="utf-8") as f:
+            with open(args.file, encoding="utf-8") as f:
                 src = f.read()
-            
+
             # Парсване и компилиране
             prog = parse(src)
             tuple_ast = convert_to_vm_tuple(prog)
@@ -474,7 +475,7 @@ def _cmd_compile(args):
 
             # Определяне на изходния файл
             outfile = args.output or args.file + ".bytecode"
-            
+
             try:
                 with open(outfile, "w", encoding="utf-8") as f:
                     # Запазваме байткода като текстово представяне
@@ -502,14 +503,14 @@ def _cmd_compile(args):
 
                 print(f"Компилиран байткод записан в '{outfile}'")
                 return 0
-                
+
             except PermissionError:
                 print(f"Грешка: няма права за запис в '{outfile}'")
                 return 1
             except OSError as e:
                 print(f"Грешка при запис на '{outfile}': {e}")
                 return 1
-                
+
         except FileNotFoundError:
             print(f"Грешка: файлът '{args.file}' не е намерен")
             return 1
@@ -530,30 +531,30 @@ def _cmd_fmt(args):
         print("Не са посочени файлове за форматиране.")
         print("Използване: zhar fmt <файл1> [файл2...]")
         return 1
-    
+
     for file_path in args.files:
         if not os.path.isfile(file_path):
             print(f"Грешка: файлът '{file_path}' не е намерен")
             continue
-            
+
         try:
-            with open(file_path, "r", encoding="utf-8") as f:
+            with open(file_path, encoding="utf-8") as f:
                 content = f.read()
-            
+
             # Основно форматиране: нормализиране на нови редове и интервали
             lines = content.splitlines()
             formatted_lines = []
-            
+
             for line in lines:
                 # Премахваме trailing whitespace
                 clean_line = line.rstrip()
                 formatted_lines.append(clean_line)
-            
+
             # Добавяме нов ред в края ако няма
             formatted_content = "\n".join(formatted_lines)
             if formatted_content and not formatted_content.endswith("\n"):
                 formatted_content += "\n"
-            
+
             if args.check:
                 # Проверяваме дали файлът е вече форматиран
                 if content == formatted_content:
@@ -563,23 +564,22 @@ def _cmd_fmt(args):
                     print(f"✗ {file_path} (нуждае се от форматиране)")
                     if not args.quiet:
                         return 1
-            else:
-                # Записваме форматирания файл
-                if content != formatted_content:
-                    if args.dry_run:
-                        print(f"Ще се форматира: {file_path}")
-                    else:
-                        with open(file_path, "w", encoding="utf-8") as f:
-                            f.write(formatted_content)
-                        if args.verbose:
-                            print(f"Форматиран: {file_path}")
-                elif args.verbose:
-                    print(f"Без промени: {file_path}")
-        
+            # Записваме форматирания файл
+            elif content != formatted_content:
+                if args.dry_run:
+                    print(f"Ще се форматира: {file_path}")
+                else:
+                    with open(file_path, "w", encoding="utf-8") as f:
+                        f.write(formatted_content)
+                    if args.verbose:
+                        print(f"Форматиран: {file_path}")
+            elif args.verbose:
+                print(f"Без промени: {file_path}")
+
         except (SyntaxError, FileNotFoundError, PermissionError, UnicodeDecodeError, OSError) as e:
             print(f"Грешка при форматиране на '{file_path}': {e}")
             return 1
-    
+
     return 0
 
 
@@ -591,46 +591,45 @@ def _cmd_test(args):
     if not shutil.which("pytest"):
         print("pytest не е инсталиран. Инсталирайте с: pip install pytest")
         return 2
-    
+
     # Построяваме команда за pytest
     cmd = ["pytest"]
-    
+
     if args.verbose:
         cmd.append("-v")
     else:
         cmd.append("-q")
-    
+
     if args.coverage:
         if not shutil.which("pytest-cov"):
             print("pytest-cov не е инсталиран за coverage. Инсталирайте с: pip install pytest-cov")
             return 2
         cmd.extend(["--cov=core", "--cov=cli", "--cov-report=term-missing"])
-    
+
     if args.pattern:
         cmd.extend(["-k", args.pattern])
-    
+
     if args.markers:
         cmd.extend(["-m", args.markers])
-    
+
     if args.files:
         cmd.extend(args.files)
-    else:
-        # По подразбиране тестваме tests/ папката
-        if os.path.exists("tests"):
-            cmd.append("tests/")
-    
+    # По подразбиране тестваме tests/ папката
+    elif os.path.exists("tests"):
+        cmd.append("tests/")
+
     if args.parallel and shutil.which("pytest-xdist"):
         cmd.extend(["-n", "auto"])
     elif args.parallel:
         print("pytest-xdist не е инсталиран за паралелно изпълнение. Инсталирайте с: pip install pytest-xdist")
-    
+
     if args.stop_on_first:
         cmd.append("-x")
-    
+
     if args.dry_run:
         print("Команда за изпълнение:", " ".join(cmd))
         return 0
-    
+
     try:
         return subprocess.call(cmd)
     except KeyboardInterrupt:
@@ -679,21 +678,21 @@ def _cmd_debug(args):
         print("Използвайте 'help' за списък с команди")
 
         # Изчисли и изпълни
-        with open(args.file, "r", encoding="utf-8") as f:
+        with open(args.file, encoding="utf-8") as f:
             src = f.read()
 
         prog = parse(src)
         tuple_ast = convert_to_vm_tuple(prog)
         bytecode = compile_to_vm(tuple_ast)
-        
+
         # Безопасно присвояване на атрибути чрез setattr
         try:
-            setattr(bytecode, 'filename', args.file)
+            bytecode.filename = args.file
         except (AttributeError, TypeError):
             pass  # Атрибутът не може да бъде зададен
-            
+
         try:
-            setattr(bytecode, 'source_lines', src.splitlines())
+            bytecode.source_lines = src.splitlines()
         except (AttributeError, TypeError):
             pass  # Атрибутът не може да бъде зададен
 
@@ -828,12 +827,12 @@ def main() -> int:
     )
     sp.add_argument("file", help="Път до .zhar файл за компилация")
     sp.add_argument(
-        "-o", "--output", 
+        "-o", "--output",
         help="Изходен файл (по подразбиране: input.zhar.bytecode)"
     )
     sp.add_argument(
-        "--check-only", 
-        action="store_true", 
+        "--check-only",
+        action="store_true",
         help="Само проверява за компилационни грешки без да запазва байткод"
     )
     sp.set_defaults(func=_cmd_compile)
@@ -886,23 +885,23 @@ def main() -> int:
     )
     sp.add_argument("files", nargs="+", help="Файлове за форматиране")
     sp.add_argument(
-        "--check", 
-        action="store_true", 
+        "--check",
+        action="store_true",
         help="Проверява дали файловете са форматирани без да ги променя"
     )
     sp.add_argument(
-        "--dry-run", 
-        action="store_true", 
+        "--dry-run",
+        action="store_true",
         help="Показва какво ще се промени без да записва файловете"
     )
     sp.add_argument(
-        "--verbose", 
-        action="store_true", 
+        "--verbose",
+        action="store_true",
         help="Показва подробна информация за обработените файлове"
     )
     sp.add_argument(
-        "--quiet", 
-        action="store_true", 
+        "--quiet",
+        action="store_true",
         help="Потиска съобщенията за грешки при --check"
     )
     sp.set_defaults(func=_cmd_fmt)
@@ -925,41 +924,41 @@ def main() -> int:
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     sp.add_argument(
-        "files", 
-        nargs="*", 
+        "files",
+        nargs="*",
         help="Конкретни тест файлове за изпълнение (по подразбиране: tests/)"
     )
     sp.add_argument(
-        "-k", "--pattern", 
+        "-k", "--pattern",
         help="Изпълнява тестове съдържащи това ключово име/израз"
     )
     sp.add_argument(
-        "-m", "--markers", 
+        "-m", "--markers",
         help="Изпълнява тестове с конкретни pytest markers"
     )
     sp.add_argument(
-        "--coverage", 
-        action="store_true", 
+        "--coverage",
+        action="store_true",
         help="Включва code coverage анализ (изисква pytest-cov)"
     )
     sp.add_argument(
-        "--parallel", 
-        action="store_true", 
+        "--parallel",
+        action="store_true",
         help="Паралелно изпълнение на тестовете (изисква pytest-xdist)"
     )
     sp.add_argument(
-        "-x", "--stop-on-first", 
-        action="store_true", 
+        "-x", "--stop-on-first",
+        action="store_true",
         help="Спира при първа неуспешна проверка"
     )
     sp.add_argument(
-        "--dry-run", 
-        action="store_true", 
+        "--dry-run",
+        action="store_true",
         help="Показва командата която ще се изпълни без да я стартира"
     )
     sp.add_argument(
-        "-v", "--verbose", 
-        action="store_true", 
+        "-v", "--verbose",
+        action="store_true",
         help="Подробен изход от тестовете"
     )
     sp.set_defaults(func=_cmd_test)
@@ -995,8 +994,8 @@ def main() -> int:
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     sp.add_argument(
-        "action", 
-        choices=["init", "add", "lock", "vendor"], 
+        "action",
+        choices=["init", "add", "lock", "vendor"],
         help="Действие: init (иницализация), add (добавяне), lock (заключване), vendor (вендориране)"
     )
     sp.add_argument(
@@ -1017,7 +1016,7 @@ def main() -> int:
 
         def _load_text(p):
             try:
-                with open(p, "r", encoding="utf-8") as f:
+                with open(p, encoding="utf-8") as f:
                     return f.read()
             except FileNotFoundError:
                 return ""
@@ -1032,14 +1031,14 @@ def main() -> int:
             lines = txt.splitlines()
             in_deps = False
             for line in lines:
-                l = line.strip()
-                if not l or l.startswith("#"):
+                line_content = line.strip()
+                if not line_content or line_content.startswith("#"):
                     continue
-                if l.startswith("["):
-                    in_deps = l.strip() == "[deps]"
+                if line_content.startswith("["):
+                    in_deps = line_content.strip() == "[deps]"
                     continue
-                if in_deps and "=" in l:
-                    k, v = [x.strip() for x in l.split("=", 1)]
+                if in_deps and "=" in line_content:
+                    k, v = [x.strip() for x in line_content.split("=", 1)]
                     if v.startswith(('"', "'")) and v.endswith(("'", '"')):
                         v = v[1:-1]
                     deps[k] = v

@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""
-ЖАР Web Interpreter Backend
-Flask сървър за изпълнение на ЖАР код от уеб интерфейса
+"""ЖАР Web Interpreter Backend
+Flask сървър за изпълнение на ЖАР код от уеб интерфейса.
 """
 
 import sys
@@ -10,11 +9,11 @@ from typing import TYPE_CHECKING
 
 # Условни imports за Flask
 if TYPE_CHECKING:
-    from flask import Flask, request, jsonify, send_from_directory
+    from flask import Flask, jsonify, request, send_from_directory
     from flask_cors import CORS
 else:
     try:
-        from flask import Flask, request, jsonify, send_from_directory
+        from flask import Flask, jsonify, request, send_from_directory
         from flask_cors import CORS
         HAS_FLASK = True
     except ImportError:
@@ -28,10 +27,10 @@ sys.path.insert(0, str(zhar_root))
 
 try:
     # Import ЖАР components
-    from core.syntax.parser import parse
-    from core.vm import VM
     from core.compiler_bc import compile_program
     from core.convert import convert_to_vm_tuple
+    from core.syntax.parser import parse
+    from core.vm import VM
 except ImportError as e:
     print(f"⚠️  Грешка при импорт на ЖАР компонентите: {e}")
     print("Уверете се, че стартирате от корена на проекта")
@@ -39,79 +38,81 @@ except ImportError as e:
 app = Flask(__name__)
 CORS(app)
 
+
 class WebInterpreterOutput:
-    """Клас за улавяне на изхода от ЖАР програми"""
-    
+    """Клас за улавяне на изхода от ЖАР програми."""
+
     def __init__(self):
         self.output_lines = []
-    
+
     def write(self, text):
         if text.strip():  # Игнорираме празни редове
             self.output_lines.append(str(text).strip())
-    
+
     def flush(self):
         pass
-    
+
     def get_output(self):
         return '\n'.join(self.output_lines)
 
+
 def execute_zhar_code(code):
-    """
-    Изпълнява ЖАР код и връща резултата
-    """
+    """Изпълнява ЖАР код и връща резултата."""
     try:
         # Създаваме output capturer
         output_capturer = WebInterpreterOutput()
         original_stdout = sys.stdout
         sys.stdout = output_capturer
-        
+
         # Parse the code
         ast = parse(code)
-        
+
         # Convert to VM tuple format
         tuple_ast = convert_to_vm_tuple(ast)
-        
+
         # Compile to bytecode
         bytecode = compile_program(tuple_ast)
-        
+
         # Execute in VM
         vm = VM()
         vm.run(bytecode)
-        
+
         # Restore stdout
         sys.stdout = original_stdout
-        
+
         # Return success result
         return {
             'success': True,
             'output': output_capturer.get_output(),
             'error': None
         }
-        
+
     except (SyntaxError, ValueError, TypeError, RuntimeError, ImportError) as e:
         # Restore stdout in case of error
         sys.stdout = original_stdout
-        
+
         # Format error message
         error_message = str(e)
         if hasattr(e, '__class__'):
             error_type = e.__class__.__name__
             error_message = f"{error_type}: {error_message}"
-        
+
         return {
             'success': False,
             'output': '',
             'error': error_message
         }
 
+
 @app.route('/')
 def index():
-    """Serve the main web interface"""
+    """Serve the main web interface."""
     return send_from_directory(Path(__file__).parent, 'index.html')
+
 
 @app.route('/api/execute', methods=['POST'])
 def api_execute():
-    """API endpoint за изпълнение на ЖАР код"""
+    """API endpoint за изпълнение на ЖАР код."""
     try:
         data = request.get_json()
         if not data or 'code' not in data:
@@ -119,28 +120,29 @@ def api_execute():
                 'success': False,
                 'error': 'Няма код за изпълнение'
             }), 400
-        
+
         code = data['code'].strip()
         if not code:
             return jsonify({
                 'success': False,
                 'error': 'Празен код'
             }), 400
-        
+
         # Execute the code
         result = execute_zhar_code(code)
-        
+
         return jsonify(result)
-        
+
     except (ValueError, TypeError, RuntimeError) as e:
         return jsonify({
             'success': False,
-            'error': f'Сървърна грешка: {str(e)}'
+            'error': f'Сървърна грешка: {e!s}'
         }), 500
+
 
 @app.route('/api/examples')
 def api_examples():
-    """API endpoint за получаване на примери"""
+    """API endpoint за получаване на примери."""
     examples = {
         'hello': {
             'title': 'Hello World',
@@ -176,12 +178,13 @@ def api_examples():
 край'''
         }
     }
-    
+
     return jsonify(examples)
+
 
 @app.route('/api/status')
 def api_status():
-    """API endpoint за статус на сървъра"""
+    """API endpoint за статус на сървъра."""
     return jsonify({
         'status': 'online',
         'version': '2.1.0',
@@ -194,24 +197,26 @@ def api_status():
         ]
     })
 
+
 def run_development_server():
-    """Стартира development сървъра"""
+    """Стартира development сървъра."""
     print("🚀 Стартиране на ЖАР Web Interpreter...")
     print("📍 URL: http://localhost:5000")
     print("📝 API: http://localhost:5000/api/status")
     print("⚡ Готов за изпълнение на ЖАР код!")
     print("-" * 50)
-    
+
     app.run(debug=True, host='0.0.0.0', port=5000)
+
 
 if __name__ == '__main__':
     # Check if we can import ЖАР components
     try:
-        from core.syntax.parser import parse
+        # parse is already imported above
         print("✅ ЖАР компонентите са заредени успешно")
     except ImportError:
         print("❌ Не могат да се заредят ЖАР компонентите")
         print("Моля, стартирайте от root директорията на проекта")
         sys.exit(1)
-    
+
     run_development_server()

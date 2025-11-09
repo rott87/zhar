@@ -1,16 +1,14 @@
-"""
-ЖАР 1.8 - Професионален оптимизатор за байткод
-Оптимизации като constant folding, dead code elimination, и instruction combining
+"""ЖАР 1.8 - Професионален оптимизатор за байткод
+Оптимизации като constant folding, dead code elimination, и instruction combining.
 """
 
-import math
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any
 
 from .bytecode import Code, Instruction
 
 
 class BytecodeOptimizer:
-    """Оптимизатор за Zhar байткод"""
+    """Оптимизатор за Zhar байткод."""
 
     def __init__(self):
         self.optimizations_enabled = {
@@ -22,7 +20,7 @@ class BytecodeOptimizer:
         }
 
     def optimize(self, code: Code) -> Code:
-        """Прилага всички оптимизации върху байткод"""
+        """Прилага всички оптимизации върху байткод."""
         optimized_code = Code(
             consts=code.consts.copy(),
             names=code.names.copy(),
@@ -50,7 +48,7 @@ class BytecodeOptimizer:
         return optimized_code
 
     def _constant_folding(self, code: Code) -> Code:
-        """Constant folding - изчислява константни изрази по време на компилация"""
+        """Constant folding - изчислява константни изрази по време на компилация."""
         new_instrs = []
         i = 0
 
@@ -81,7 +79,7 @@ class BytecodeOptimizer:
                         new_instrs.append(Instruction("LOAD_CONST", const_idx))
                         i += 3  # Пропусни трите инструкции
                         continue
-                except:
+                except Exception:
                     pass
 
             new_instrs.append(instr)
@@ -91,7 +89,7 @@ class BytecodeOptimizer:
         return code
 
     def _evaluate_binary_op(self, a: Any, b: Any, op: str) -> Any:
-        """Изчислява бинарна операция между константи"""
+        """Изчислява бинарна операция между константи."""
         try:
             if op == "BINARY_ADD":
                 return a + b
@@ -111,12 +109,12 @@ class BytecodeOptimizer:
                     and abs(b) <= 100
                 ):
                     return a**b
-        except:
+        except Exception:
             pass
         return None
 
     def _peephole_optimizations(self, code: Code) -> Code:
-        """Peephole оптимизации - малки локални подобрения"""
+        """Peephole оптимизации - малки локални подобрения."""
         new_instrs = []
         i = 0
 
@@ -165,7 +163,7 @@ class BytecodeOptimizer:
         return code
 
     def _combine_instructions(self, code: Code) -> Code:
-        """Комбинира чести patterns от инструкции"""
+        """Комбинира чести patterns от инструкции."""
         new_instrs = []
         i = 0
 
@@ -192,7 +190,7 @@ class BytecodeOptimizer:
         return code
 
     def _optimize_jumps(self, code: Code) -> Code:
-        """Оптимизира jump инструкции"""
+        """Оптимизира jump инструкции."""
         # Намери всички jump targets
         jump_targets = set()
         for instr in code.instrs:
@@ -226,7 +224,7 @@ class BytecodeOptimizer:
         return code
 
     def _eliminate_dead_code(self, code: Code) -> Code:
-        """Премахва недостижим код"""
+        """Премахва недостижим код."""
         # За простота, само премахваме очевидно мъртъв код
         # В пълна имплементация би трябвало да правим data flow анализ
 
@@ -272,16 +270,16 @@ class BytecodeOptimizer:
 
 
 class InstructionCache:
-    """Кеш за често използвани инструкции"""
+    """Кеш за често използвани инструкции."""
 
     def __init__(self, max_size: int = 1000):
-        self.cache: Dict[str, Any] = {}
+        self.cache: dict[str, Any] = {}
         self.max_size = max_size
         self.hit_count = 0
         self.miss_count = 0
 
-    def get(self, key: str) -> Optional[Any]:
-        """Търси в кеша"""
+    def get(self, key: str) -> Any | None:
+        """Търси в кеша."""
         if key in self.cache:
             self.hit_count += 1
             return self.cache[key]
@@ -290,7 +288,7 @@ class InstructionCache:
             return None
 
     def put(self, key: str, value: Any):
-        """Добавя в кеша"""
+        """Добавя в кеша."""
         if len(self.cache) >= self.max_size:
             # LRU eviction (опростено)
             oldest_key = next(iter(self.cache))
@@ -299,13 +297,13 @@ class InstructionCache:
         self.cache[key] = value
 
     def clear(self):
-        """Изчиства кеша"""
+        """Изчиства кеша."""
         self.cache.clear()
         self.hit_count = 0
         self.miss_count = 0
 
-    def get_stats(self) -> Dict[str, Any]:
-        """Статистики на кеша"""
+    def get_stats(self) -> dict[str, Any]:
+        """Статистики на кеша."""
         total = self.hit_count + self.miss_count
         hit_rate = self.hit_count / total if total > 0 else 0
         return {
@@ -317,33 +315,33 @@ class InstructionCache:
 
 
 class ProfileData:
-    """Събира профилиращи данни за изпълнението"""
+    """Събира профилиращи данни за изпълнението."""
 
     def __init__(self):
-        self.instruction_counts: Dict[str, int] = {}
-        self.function_calls: Dict[str, int] = {}
+        self.instruction_counts: dict[str, int] = {}
+        self.function_calls: dict[str, int] = {}
         self.execution_time: float = 0.0
         self.total_instructions: int = 0
 
     def record_instruction(self, op: str):
-        """Записва изпълнена инструкция"""
+        """Записва изпълнена инструкция."""
         self.instruction_counts[op] = self.instruction_counts.get(op, 0) + 1
         self.total_instructions += 1
 
     def record_function_call(self, name: str):
-        """Записва извикване на функция"""
+        """Записва извикване на функция."""
         self.function_calls[name] = self.function_calls.get(name, 0) + 1
 
-    def get_hottest_instructions(self, limit: int = 10) -> List[Tuple[str, int]]:
-        """Връща най-често използваните инструкции"""
+    def get_hottest_instructions(self, limit: int = 10) -> list[tuple[str, int]]:
+        """Връща най-често използваните инструкции."""
         return sorted(
             self.instruction_counts.items(), key=lambda x: x[1], reverse=True
         )[:limit]
 
     def get_report(self) -> str:
-        """Генерира профилиращ доклад"""
+        """Генерира профилиращ доклад."""
         lines = [
-            f"=== Профилиращ доклад ===",
+            "=== Профилиращ доклад ===",
             f"Общо инструкции: {self.total_instructions}",
             f"Време за изпълнение: {self.execution_time:.3f}s",
             (

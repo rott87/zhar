@@ -1,11 +1,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import List, Optional, Union
-
-
-class Node:
-    ...
 
 
 @dataclass
@@ -25,7 +20,7 @@ class Statement(Node):
 
 @dataclass
 class Program(Node):
-    statements: List[Statement]
+    statements: list[Statement]
 
 
 @dataclass
@@ -70,37 +65,37 @@ class Print(Statement):
 @dataclass
 class If(Statement):
     condition: Expression
-    then_body: List[Statement]
-    else_body: Optional[List[Statement]] = None
+    then_body: list[Statement]
+    else_body: list[Statement] | None = None
 
 
 @dataclass
 class While(Statement):
     condition: Expression
-    body: List[Statement]
+    body: list[Statement]
 
 
 @dataclass
 class Function(Statement):
     name: str
-    params: List[str]
-    body: List[Statement]
+    params: list[str]
+    body: list[Statement]
 
 
 @dataclass
 class Return(Statement):
-    value: Optional[Expression] = None
+    value: Expression | None = None
 
 
 @dataclass
 class Call(Expression):
     name: str
-    args: List[Expression]
+    args: list[Expression]
 
 
 @dataclass
 class Index(Expression):
-    """Индексация: obj[index]"""
+    """Индексация: obj[index]."""
 
     obj: Expression
     index: Expression
@@ -108,9 +103,9 @@ class Index(Expression):
 
 @dataclass
 class Slice(Expression):
-    """Срез: obj[start:end:step]"""
+    """Срез: obj[start:end:step]."""
 
     obj: Expression
-    start: Optional[Expression] = None
-    end: Optional[Expression] = None
-    step: Optional[Expression] = None
+    start: Expression | None = None
+    end: Expression | None = None
+    step: Expression | None = None

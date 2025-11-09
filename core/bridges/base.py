@@ -1,28 +1,28 @@
-"""
-ЖАР 1.8 - Стабилизирана bridge система
-Унифициран интерфейс и error handling за всички bridges
+"""ЖАР 1.8 - Стабилизирана bridge система
+Унифициран интерфейс и error handling за всички bridges.
 """
 
 import logging
+import re
 import threading
 import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional, Protocol, Union
+from typing import Any, Protocol
 
 from ..exceptions import ZharBridgeError, ZharSecurityError, ZharTimeoutError
 
 
 @dataclass
 class BridgeConfig:
-    """Конфигурация за bridge"""
+    """Конфигурация за bridge."""
 
     timeout: float = 5.0
     safe_mode: bool = True
     max_memory_mb: int = 128
     max_calls_per_second: int = 100
-    allowed_modules: List[str] = None
-    denied_modules: List[str] = None
+    allowed_modules: list[str] | None = None
+    denied_modules: list[str] | None = None
     sandbox_enabled: bool = True
 
     def __post_init__(self):
@@ -33,64 +33,64 @@ class BridgeConfig:
 
 
 class BridgeProtocol(Protocol):
-    """Протокол за всички bridges"""
+    """Протокол за всички bridges."""
 
-    def call(self, name: str, args: List[Any]) -> Any:
-        """Извиква функция/метод в външния език"""
+    def call(self, name: str, args: list[Any]) -> Any:
+        """Извиква функция/метод в външния език."""
         ...
 
     def import_module(self, module_name: str) -> Any:
-        """Импортира модул"""
+        """Импортира модул."""
         ...
 
     def eval_code(self, code: str) -> Any:
-        """Изпълнява код"""
+        """Изпълнява код."""
         ...
 
     def is_available(self) -> bool:
-        """Проверява дали bridge-а е наличен"""
+        """Проверява дали bridge-а е наличен."""
         ...
 
     def cleanup(self):
-        """Почиства ресурсите"""
+        """Почиства ресурсите."""
         ...
 
 
 class BaseBridge(ABC):
-    """Базов клас за всички bridges"""
+    """Базов клас за всички bridges."""
 
-    def __init__(self, config: BridgeConfig = None):
+    def __init__(self, config: BridgeConfig | None = None):
         self.config = config or BridgeConfig()
         self.logger = logging.getLogger(f"zhar.bridge.{self.name}")
         self.is_initialized = False
         self.call_count = 0
         self.last_call_time = 0.0
-        self.imported_modules: Dict[str, Any] = {}
+        self.imported_modules: dict[str, Any] = {}
         self._lock = threading.Lock()
 
     @property
     @abstractmethod
     def name(self) -> str:
-        """Име на bridge-а"""
+        """Име на bridge-а."""
         pass
 
     @abstractmethod
     def _initialize(self) -> bool:
-        """Инициализира bridge-а"""
+        """Инициализира bridge-а."""
         pass
 
     @abstractmethod
-    def _call_impl(self, name: str, args: List[Any]) -> Any:
-        """Имплементация на извикването"""
+    def _call_impl(self, name: str, args: list[Any]) -> Any:
+        """Имплементация на извикването."""
         pass
 
     @abstractmethod
     def _import_impl(self, module_name: str) -> Any:
-        """Имплементация на импортирането"""
+        """Имплементация на импортирането."""
         pass
 
     def initialize(self) -> bool:
-        """Публичен метод за инициализация"""
+        """Публичен метод за инициализация."""
         if self.is_initialized:
             return True
 
@@ -112,7 +112,7 @@ class BaseBridge(ABC):
             )
 
     def _check_rate_limit(self):
-        """Проверява rate limiting"""
+        """Проверява rate limiting."""
         current_time = time.time()
 
         if current_time - self.last_call_time < 1.0:
@@ -127,14 +127,14 @@ class BaseBridge(ABC):
 
         self.call_count += 1
 
-    def _check_security(self, module_name: str = None, function_name: str = None):
-        """Проверява сигурносни ограничения"""
+    def _check_security(self, module_name: str | None = None, function_name: str | None = None):
+        """Проверява сигурносни ограничения."""
         if not self.config.safe_mode:
             return
 
         if module_name:
             # Проверка за забранени модули
-            if module_name in self.config.denied_modules:
+            if self.config.denied_modules and module_name in self.config.denied_modules:
                 raise ZharSecurityError(
                     f"Модулът '{module_name}' е забранен за {self.name} bridge"
                 )
@@ -168,8 +168,8 @@ class BaseBridge(ABC):
                         f"Функцията '{function_name}' е потенциално опасна"
                     )
 
-    def call(self, name: str, args: List[Any] = None) -> Any:
-        """Извиква функция с timeout и error handling"""
+    def call(self, name: str, args: list[Any] | None = None) -> Any:
+        """Извиква функция с timeout и error handling."""
         if not self.initialize():
             raise ZharBridgeError(
                 f"Bridge {self.name} не е инициализиран", bridge_type=self.name
@@ -203,7 +203,7 @@ class BaseBridge(ABC):
             )
 
     def import_module(self, module_name: str) -> Any:
-        """Импортира модул с проверки"""
+        """Импортира модул с проверки."""
         if not self.initialize():
             raise ZharBridgeError(
                 f"Bridge {self.name} не е инициализиран", bridge_type=self.name
@@ -238,9 +238,9 @@ class BaseBridge(ABC):
             )
 
     def _execute_with_timeout(self, func, timeout: float) -> Any:
-        """Изпълнява функция с timeout"""
+        """Изпълнява функция с timeout."""
         result = [None]
-        exception = [None]
+        exception: list[Exception | None] = [None]
 
         def target():
             try:
@@ -259,27 +259,30 @@ class BaseBridge(ABC):
                 timeout=timeout,
             )
 
-        if exception[0]:
-            raise exception[0]
+        # Проверка за exception и raise само ако не е None
+        if exception[0] is not None:
+            exc = exception[0]
+            # Type annotation вече гарантира че exc не е None
+            raise exc
 
         return result[0]
 
     def is_available(self) -> bool:
-        """Проверява наличността на bridge-а"""
+        """Проверява наличността на bridge-а."""
         try:
             return self.initialize()
-        except:
+        except Exception:
             return False
 
     def cleanup(self):
-        """Почиства ресурсите"""
+        """Почиства ресурсите."""
         with self._lock:
             self.imported_modules.clear()
             self.is_initialized = False
             self.logger.debug(f"Bridge {self.name} cleaned up")
 
-    def get_stats(self) -> Dict[str, Any]:
-        """Връща статистики за bridge-а"""
+    def get_stats(self) -> dict[str, Any]:
+        """Връща статистики за bridge-а."""
         return {
             "name": self.name,
             "initialized": self.is_initialized,
@@ -294,48 +297,48 @@ class BaseBridge(ABC):
 
 
 class BridgeManager:
-    """Управлява всички bridges"""
+    """Управлява всички bridges."""
 
     def __init__(self):
-        self.bridges: Dict[str, BaseBridge] = {}
+        self.bridges: dict[str, BaseBridge] = {}
         self.default_config = BridgeConfig()
         self.logger = logging.getLogger("zhar.bridge.manager")
 
     def register_bridge(self, bridge: BaseBridge):
-        """Регистрира нов bridge"""
+        """Регистрира нов bridge."""
         self.bridges[bridge.name] = bridge
         self.logger.info(f"Registered bridge: {bridge.name}")
 
-    def get_bridge(self, name: str) -> Optional[BaseBridge]:
-        """Връща bridge по име"""
+    def get_bridge(self, name: str) -> BaseBridge | None:
+        """Връща bridge по име."""
         return self.bridges.get(name)
 
-    def list_available_bridges(self) -> List[str]:
-        """Списък с налични bridges"""
+    def list_available_bridges(self) -> list[str]:
+        """Списък с налични bridges."""
         return [name for name, bridge in self.bridges.items() if bridge.is_available()]
 
     def call_bridge(
-        self, bridge_name: str, function_name: str, args: List[Any] = None
+        self, bridge_name: str, function_name: str, args: list[Any] | None = None
     ) -> Any:
-        """Извиква функция в определен bridge"""
+        """Извиква функция в определен bridge."""
         bridge = self.get_bridge(bridge_name)
         if not bridge:
             raise ZharBridgeError(
                 f"Bridge '{bridge_name}' не е намерен", bridge_type=bridge_name
             )
 
-        return bridge.call(function_name, args)
+        return bridge.call(function_name, args or [])
 
     def cleanup_all(self):
-        """Почиства всички bridges"""
+        """Почиства всички bridges."""
         for bridge in self.bridges.values():
             try:
                 bridge.cleanup()
             except Exception as e:
                 self.logger.error(f"Error cleaning up bridge {bridge.name}: {e}")
 
-    def get_all_stats(self) -> Dict[str, Dict[str, Any]]:
-        """Връща статистики за всички bridges"""
+    def get_all_stats(self) -> dict[str, dict[str, Any]]:
+        """Връща статистики за всички bridges."""
         return {name: bridge.get_stats() for name, bridge in self.bridges.items()}
 
 

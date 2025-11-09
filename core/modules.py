@@ -1,58 +1,49 @@
-"""
-ЖАР 1.8 - Професионална модулна система
-Управление на импорти, пакети и зависимости
+"""ЖАР 1.8 - Професионална модулна система
+Управление на импорти, пакети и зависимости.
 """
 
-import json
 import os
-import sys
-from dataclasses import dataclass
-from pathlib import Path
-from typing import Any, Dict, List, Optional, Set
+from dataclasses import dataclass, field
+from typing import Any
 
 from .bytecode import Code
 from .compiler import compile_to_vm
 from .convert import convert_to_vm_tuple
 from .exceptions import (
-    ZharException,
     ZharFileError,
     ZharRuntimeError,
-    ZharSourceLocation,
 )
 from .syntax.parser import parse
 
 
 @dataclass
 class ModuleInfo:
-    """Информация за модул"""
+    """Информация за модул."""
 
     name: str
     path: str
     version: str = "1.0.0"
     description: str = ""
     author: str = ""
-    dependencies: List[str] = None
-    exports: List[str] = None
+    dependencies: list[str] = field(default_factory=list)
+    exports: list[str] = field(default_factory=list)
     is_stdlib: bool = False
     is_cached: bool = False
 
     def __post_init__(self):
-        if self.dependencies is None:
-            self.dependencies = []
-        if self.exports is None:
-            self.exports = []
+        pass
 
 
 class ModuleLoader:
-    """Система за зареждане на модули"""
+    """Система за зареждане на модули."""
 
     def __init__(self):
-        self.loaded_modules: Dict[str, Dict[str, Any]] = {}
-        self.module_cache: Dict[str, Code] = {}
-        self.search_paths: List[str] = []
-        self.stdlib_path: Optional[str] = None
-        self.current_module: Optional[str] = None
-        self._loading_stack: Set[str] = set()  # Защита от циклични импорти
+        self.loaded_modules: dict[str, dict[str, Any]] = {}
+        self.module_cache: dict[str, Code] = {}
+        self.search_paths: list[str] = []
+        self.stdlib_path: str | None = None
+        self.current_module: str | None = None
+        self._loading_stack: set[str] = set()  # Защита от циклични импорти
 
         # Автоматично намери stdlib
         self._find_stdlib()
@@ -61,7 +52,7 @@ class ModuleLoader:
         self.add_search_path(os.getcwd())
 
     def _find_stdlib(self):
-        """Намира стандартната библиотека"""
+        """Намира стандартната библиотека."""
         # Опит да намерим std/ директорията
         possible_paths = [
             os.path.join(os.path.dirname(__file__), "..", "std"),
@@ -80,13 +71,13 @@ class ModuleLoader:
             self.add_search_path(self.stdlib_path)
 
     def add_search_path(self, path: str):
-        """Добавя път за търсене на модули"""
+        """Добавя път за търсене на модули."""
         abs_path = os.path.abspath(path)
         if abs_path not in self.search_paths:
             self.search_paths.append(abs_path)
 
-    def find_module(self, name: str) -> Optional[str]:
-        """Намира файла на модул по име"""
+    def find_module(self, name: str) -> str | None:
+        """Намира файла на модул по име."""
         # Конвертирай име.подмодул -> име/подмодул.zhar
         path_parts = name.split(".")
 
@@ -112,17 +103,17 @@ class ModuleLoader:
         return None
 
     def load_module_info(self, module_path: str) -> ModuleInfo:
-        """Зарежда информация за модул от коментарите в началото"""
+        """Зарежда информация за модул от коментарите в началото."""
         info = ModuleInfo(
             name=os.path.basename(module_path).replace(".zhar", ""), path=module_path
         )
 
         try:
-            with open(module_path, "r", encoding="utf-8") as f:
+            with open(module_path, encoding="utf-8") as f:
                 lines = f.readlines()
 
             # Търси метаданни в коментари в първите 20 реда
-            for i, line in enumerate(lines[:20]):
+            for _i, line in enumerate(lines[:20]):
                 line = line.strip()
                 if line.startswith("# @"):
                     # Парсира метаданни като # @version: 1.2.0
@@ -148,19 +139,19 @@ class ModuleLoader:
             if self.stdlib_path and module_path.startswith(self.stdlib_path):
                 info.is_stdlib = True
 
-        except Exception as e:
+        except Exception as _:
             # Ако има грешка при четене, използва default стойности
             pass
 
         return info
 
     def compile_module(self, module_path: str) -> Code:
-        """Компилира модул до bytecode"""
+        """Компилира модул до bytecode."""
         if module_path in self.module_cache:
             return self.module_cache[module_path]
 
         try:
-            with open(module_path, "r", encoding="utf-8") as f:
+            with open(module_path, encoding="utf-8") as f:
                 source = f.read()
 
             # Парсира и компилира
@@ -169,8 +160,17 @@ class ModuleLoader:
             bytecode = compile_to_vm(tuple_ast)
 
             # Добави метаданни към bytecode
-            bytecode.filename = module_path
-            bytecode.source_lines = source.splitlines()
+            if hasattr(bytecode, 'filename'):
+                bytecode.filename = module_path
+            elif hasattr(bytecode, 'metadata'):
+                if not hasattr(bytecode, 'metadata'):
+                    bytecode.metadata = {}
+                bytecode.metadata['filename'] = module_path
+            # Store source lines as metadata if the Code class supports it
+            if hasattr(bytecode, 'metadata'):
+                if not hasattr(bytecode, 'metadata'):
+                    bytecode.metadata = {}
+                bytecode.metadata['source_lines'] = source.splitlines()
 
             # Кешира
             self.module_cache[module_path] = bytecode
@@ -183,8 +183,8 @@ class ModuleLoader:
                 operation="compile",
             )
 
-    def import_module(self, name: str, vm=None) -> Dict[str, Any]:
-        """Импортира модул и връща неговите експорти"""
+    def import_module(self, name: str, vm=None) -> dict[str, Any]:
+        """Импортира модул и връща неговите експорти."""
         # Проверка за циклични импорти
         if name in self._loading_stack:
             raise ZharRuntimeError(f"Цикличен импорт на модул '{name}'")
@@ -209,7 +209,7 @@ class ModuleLoader:
                     stdlib_suggestions = [
                         m for m in stdlib_modules if name.lower() in m.lower()
                     ]
-                except:
+                except Exception:
                     pass
 
             error = ZharFileError(
@@ -276,8 +276,8 @@ class ModuleLoader:
         self.loaded_modules[name] = filtered_namespace
         return filtered_namespace
 
-    def reload_module(self, name: str, vm=None) -> Dict[str, Any]:
-        """Презарежда модул (за разработка)"""
+    def reload_module(self, name: str, vm=None) -> dict[str, Any]:
+        """Презарежда модул (за разработка)."""
         # Изчисти кеша
         if name in self.loaded_modules:
             del self.loaded_modules[name]
@@ -290,8 +290,8 @@ class ModuleLoader:
         # Зареди отново
         return self.import_module(name, vm)
 
-    def list_available_modules(self) -> List[ModuleInfo]:
-        """Показва всички налични модули"""
+    def list_available_modules(self) -> list[ModuleInfo]:
+        """Показва всички налични модули."""
         modules = []
 
         for search_path in self.search_paths:
@@ -319,8 +319,8 @@ class ModuleLoader:
 
         return modules
 
-    def get_module_info(self, name: str) -> Optional[ModuleInfo]:
-        """Връща информация за модул без да го зарежда"""
+    def get_module_info(self, name: str) -> ModuleInfo | None:
+        """Връща информация за модул без да го зарежда."""
         module_path = self.find_module(name)
         if module_path:
             return self.load_module_info(module_path)
@@ -332,21 +332,21 @@ module_loader = ModuleLoader()
 
 
 # Convenience функции за използване във VM
-def импортирай(module_name: str, vm=None) -> Dict[str, Any]:
-    """Основната функция за импортиране на модули"""
+def импортирай(module_name: str, vm=None) -> dict[str, Any]:
+    """Основната функция за импортиране на модули."""
     return module_loader.import_module(module_name, vm)
 
 
-def презареди(module_name: str, vm=None) -> Dict[str, Any]:
-    """Презарежда модул (за debug)"""
+def презареди(module_name: str, vm=None) -> dict[str, Any]:
+    """Презарежда модул (за debug)."""
     return module_loader.reload_module(module_name, vm)
 
 
-def модули() -> List[ModuleInfo]:
-    """Показва всички налични модули"""
+def модули() -> list[ModuleInfo]:
+    """Показва всички налични модули."""
     return module_loader.list_available_modules()
 
 
-def инфо_модул(module_name: str) -> Optional[ModuleInfo]:
-    """Показва информация за модул"""
+def инфо_модул(module_name: str) -> ModuleInfo | None:
+    """Показва информация за модул."""
     return module_loader.get_module_info(module_name)

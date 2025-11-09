@@ -6,7 +6,6 @@ Tests exception hierarchy, error context, and debugging features
 
 import sys
 from pathlib import Path
-from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -116,8 +115,8 @@ class TestErrorHandler:
     def test_error_handler_creation(self):
         """Test ErrorHandler instantiation"""
         assert isinstance(self.handler, ErrorHandler)
-        assert self.handler.debug_mode == False
-        assert self.debug_handler.debug_mode == True
+        assert self.handler.debug_mode is False
+        assert self.debug_handler.debug_mode is True
 
     def test_handle_syntax_error(self):
         """Test handling of syntax errors"""
@@ -278,8 +277,8 @@ class TestErrorHandler:
             )
 
             if not found_any:
-                print(f"Expected: {case['expected_suggestions']}")
-                print(f"Got: {suggestions}")
+                print("Expected: {case['expected_suggestions']}")
+                print("Got: {suggestions}")
                 # Don't fail the test, just log for debugging
                 # assert found_any, f"No relevant recovery suggestions found"
 
@@ -404,7 +403,7 @@ class TestErrorPerformance:
         for i in range(100):
             try:
                 handler.handle_error(f"ГрешкаТест: Тестова грешка {i}")
-            except:
+            except Exception:
                 pass  # Ignore any exceptions in test
 
         processing_time = time.time() - start_time
@@ -412,7 +411,7 @@ class TestErrorPerformance:
         # Should process errors quickly
         assert processing_time < 1.0, f"Error handling too slow: {processing_time}s"
 
-        print(f"100 error processings: {processing_time:.4f}s")
+        print("100 error processings: {processing_time:.4f}s")
 
     def test_suggestion_generation_performance(self):
         """Test suggestion generation performance"""
@@ -441,7 +440,7 @@ class TestErrorPerformance:
             suggestion_time < 2.0
         ), f"Suggestion generation too slow: {suggestion_time}s"
 
-        print(f"100 suggestion generations: {suggestion_time:.4f}s")
+        print("100 suggestion generations: {suggestion_time:.4f}s")
 
 
 if __name__ == "__main__":

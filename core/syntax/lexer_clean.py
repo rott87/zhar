@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Optional
 
 
 @dataclass
@@ -172,12 +171,9 @@ def tokenize(src: str):
                 # НОВИ - Модули
                 "модул": "MODULE",
                 "импортирай": "IMPORT",
-                "от": "FROM",
                 "като": "AS",
                 "всички": "ALL",
                 "експортирай": "EXPORT",
-                # НОВИ - Обработка на грешки
-                "хвърли": "THROW",
                 "кажи": "ASSERT",
                 "провери": "TEST",
                 "валидирай": "VALIDATE",
@@ -206,7 +202,7 @@ def tokenize(src: str):
                 "запиши": "WRITE",
                 "запази": "SAVE",
                 "зареди": "LOAD",
-                "провери": "CHECK",
+                "проверка": "CHECK",
                 "потвърди": "ASSERT",
                 # НОВИ - Завършващи думи
                 "край": "END",
