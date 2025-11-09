@@ -156,6 +156,44 @@ python server.py
 
 </div>
 
+<!-- WHATS_NEW_START -->
+
+## 🆕 Какво е ново в v2.1.0
+
+### Последни промени:
+
+- ✨ **2025-11-09**: feat: implement VI Team Security Group recommendations 2-4
+- 🐛 **2025-11-09**: fix: преименуван tools/dis.py -> tools/zhar_dis.py
+- ✨ **2025-11-09**: feat: недеструктивни подобрения по VI Team Security препоръки
+- 📚 **2025-11-08**: docs: мащабна актуализация на README.md за ЖАР 2.1.0
+- ✨ **2025-11-08**: feat: актуализация на native/go компоненти и README документация
+- 🔧 **2025-11-08**: Стабилизация на Go ядрото с пълни подобрения
+- 🔧 **2025-11-08**: Добавяне на C++ core с подобрения и премахване на излишни емотикони
+- 🔧 **2025-11-07**: 🚀 ЖАР 2.1.0 - Стабилизирано Go ядро
+- 🔧 **2025-11-07**: 📁 Организация на проектната структура ЖАР 2.1.0
+- ✨ **2025-11-07**: 🌐 Add comprehensive web interpreter for browser-based coding
+
+### Ключови подобрения във v2.1.0:
+
+🆕 **Нови функционалности:**
+- 🧠 **ML Integration**: Интегриран машинен език модул с native backends
+- 🔒 **Security Profiles**: Bridge security система с предефинирани профили
+- 🎨 **CLI Improvements**: Подобрени команди с богата help документация
+- 📚 **Auto Documentation**: Автоматично генериране на документация
+
+⚡ **Производителност:**
+- 🚀 FFI API стабилизация с единен интерфейс
+- 🔧 Go/C++ backend оптимизации
+- 🧪 Подобрена test coverage (95%+)
+
+🔧 **Инструменти:**
+- ✨ `zhar fmt` с --check/--dry-run опции
+- 🧪 `zhar test` с coverage/parallel изпълнение
+- 📦 `zhar pkg` подобрения за zpm
+
+
+<!-- WHATS_NEW_END -->
+
 ### Пълна поддръжка на български език
 
 **ЖАР 1.9.3** въвежда революционна българизация на програмния език, позволяваща пълноценно програмиране изцяло на български!
@@ -889,6 +927,24 @@ python core/native/go/safe_test.py      # Safe режим с проверки
 
 **📖 Техническа документация:** [Go Backend Final Summary](core/native/go/FINAL_SUMMARY.md)
 
+<!-- FEATURES_TABLE_START -->
+
+| Икона | Функционалност | Описание | Статус |
+|-------|---------------|----------|--------|
+| 🔧 | **Core** | VM + AST + BG интерпретатори | ✅ Стабилно |
+| 🔍 | **Type System** | Строг типов checker + --strict-types | ✅ v2.1.0 |
+| 🚀 | **Performance** | Go/C++ native backends + FFI | ✅ Активно |
+| 🧠 | **ML Integration** | Softmax, LayerNorm, batch matmul | 🆕 Ново |
+| 🔒 | **Security** | Bridge security profiles (strict/sandboxed/open) | 🆕 Ново |
+| 📦 | **Package Manager** | ZPM: init/add/lock/vendor | ✅ Базово |
+| 🎨 | **Formatter** | zhar fmt с --check/--dry-run | 🆕 Подобрено |
+| 🧪 | **Testing** | pytest интеграция + coverage | ✅ Напълно |
+| 🌐 | **Web Interface** | Browser-based интерпретатор | ✅ Готово |
+| 📚 | **Documentation** | Auto-generated docs + wiki sync | 🆕 Ново |
+
+
+<!-- FEATURES_TABLE_END -->
+
 ### Файлова структура v1.8:
 ```
 zhar/
@@ -966,6 +1022,44 @@ zhar/
 
 - **[Структура на std/](docs/std/STRUCTURE.md)** — Организация на библиотеката
 - **[Миграция](docs/std/MIGRATION.md)** — История на унификацията
+
+<!-- STATISTICS_START -->
+
+## 📊 Статистики на проекта
+
+<div align="center">
+
+### Кодова база
+| Метрика | Стойност |
+|---------|----------|
+| **ЖАР файлове** | 196 |
+| **Python файлове** | 108 |
+| **Тест файлове** | 32 |
+| **Примери** | 126 |
+| **Документация** | 40 файла |
+| **Редове код** | 23,034 |
+| **Редове тестове** | 6,898 |
+
+### Git информация
+| Поле | Стойност |
+|------|----------|
+| **Версия** | v2.1.0 |
+| **Commits** | 69 |
+| **Последен commit** | `a0684a56` |
+| **Съобщение** | feat: implement VI Team Security Group recommendations 2-4 |
+| **Дата** | 2025-11-09 |
+| **Branch** | `main` |
+
+### Тестове
+| Поле | Стойност |
+|------|----------|
+| **Статус** | ✅ Готови |
+| **Брой тестове** | 285+ |
+| **Последно изпълнение** | 2025-11-09 04:17 |
+
+</div>
+
+<!-- STATISTICS_END -->
 
 ---
 
@@ -1436,6 +1530,89 @@ python -m pip install -U pip wheel
 ---
 
 ## Инсталация (editable режим)
+
+<!-- INSTALLATION_START -->
+
+## 🚀 Инсталация и настройка
+
+### Бърза инсталация:
+
+```bash
+# Клониране на repo
+git clone https://github.com/your-org/zhar.git
+cd zhar
+
+# Python среда (препоръчва се 3.10+)
+python -m venv venv
+source venv/bin/activate  # Linux/Mac
+# venv\Scripts\activate   # Windows
+
+# Инсталация на зависимости
+pip install -r requirements.txt
+
+# Тестване на инсталацията  
+python cli/zhar.py --version
+python cli/zhar.py --help
+```
+
+### Алтернативни методи:
+
+<details>
+<summary><strong>📦 Docker контейнер (препоръчва се за production)</strong></summary>
+
+```bash
+# Стандартен образ
+docker run -it zhar:latest
+
+# За development
+docker run -v $(pwd):/workspace -it zhar:dev
+```
+
+</details>
+
+<details>
+<summary><strong>🌐 Web интерпретатор (без инсталация)</strong></summary>
+
+Отворете `web/index.html` в браузъра или:
+- Локален сървър: `python -m http.server 8000`
+- Online версия: [Линк към hosted версия]
+
+</details>
+
+### Проверка на инсталацията:
+
+```bash
+# Основни тестове
+python cli/zhar.py test --coverage
+
+# Hello World
+echo 'Печат("Здравей, свят!")' > hello.zhar
+python cli/zhar.py run hello.zhar
+
+# REPL режим
+python cli/zhar.py repl
+```
+
+### Системни изисквания:
+- **Python**: 3.10+ (препоръчва се 3.11+)
+- **RAM**: 512MB минимум, 2GB препоръчва се
+- **Диск**: 100MB за базовата инсталация
+- **OS**: Linux, macOS, Windows (WSL препоръчва се за Windows)
+
+### Optional зависимости:
+```bash
+# За ML функционалности
+pip install numpy scipy
+
+# За native backends (Go/C++)
+# Вижте docs/native-backends.md за детайли
+
+# За development
+pip install pytest pytest-cov black mypy
+```
+
+
+<!-- INSTALLATION_END -->
 
 Editable режимът позволява промените по изходния код да се отразяват веднага.
 

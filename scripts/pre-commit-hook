@@ -1,0 +1,27 @@
+#!/bin/bash
+# 
+# Git pre-commit hook за автоматично обновяване на документацията
+# Инсталация: cp scripts/pre-commit-hook .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+#
+
+echo "🔄 Обновяване на документацията преди commit..."
+
+# Проверяваме дали имаме Python и нужните модули
+if ! python -c "from tools.doc_generator import DocGenerator" 2>/dev/null; then
+    echo "⚠️  doc_generator не е наличен, прескачаме обновяването на документацията"
+    exit 0
+fi
+
+# Изпълняваме автоматичното обновяване
+python scripts/update_docs.py
+
+# Проверяваме дали има промени в документацията
+if git diff --quiet README.md docs/wiki/Home.md; then
+    echo "✅ Няма промени в документацията"
+else
+    echo "📝 Добавяме обновената документация към commit..."
+    git add README.md docs/wiki/Home.md
+    echo "✅ Документацията е обновена и добавена към commit"
+fi
+
+echo "🔥 Pre-commit hook завършен успешно!"

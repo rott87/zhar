@@ -1,10 +1,10 @@
 # ЖАР 1.9.2 - Makefile за автоматизирано управление
 .DEFAULT_GOAL := help
 
-.PHONY: help install install-dev clean test test-cov lint format type-check pre-commit examples bridges-test ci quality release
+.PHONY: help install install-dev clean test test-cov lint format type-check pre-commit examples bridges-test ci quality release docs docs-auto
 
 help:  ## Показва помощ за наличните команди
-	@echo "🔥 ЖАР 1.9.2 - Команди за разработка"
+	@echo "🔥 ЖАР 2.1.0 - Команди за разработка"
 	@echo "=================================="
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
 
@@ -105,3 +105,20 @@ test-native:  ## Тества native backends
 	@echo "🧪 Тестване на native backends..."
 	@python -m pytest tests/test_native_backend.py -v
 	@python -m pytest tests/test_zhar_cpp_integration.py -v
+
+docs:  ## Генерира документацията ръчно
+	@echo "📚 Генериране на документацията..."
+	@python tools/doc_generator.py --full
+
+docs-auto:  ## Автоматично обновяване на документацията
+	@echo "🔄 Автоматично обновяване на документацията..."
+	@python scripts/update_docs.py
+
+docs-stats:  ## Показва статистики на проекта
+	@python tools/doc_generator.py --stats
+
+docs-readme:  ## Обновява само README.md
+	@python tools/doc_generator.py --readme
+
+docs-wiki:  ## Обновява само Wiki страници
+	@python tools/doc_generator.py --wiki
