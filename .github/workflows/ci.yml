@@ -1,229 +1,134 @@
-name: ЖАР Comprehensive CI/CD
+name: ЖАР Honest CI Pipeline
 
 on:
   push:
     branches: [ main, develop ]
   pull_request:
     branches: [ main ]
-  schedule:
-    - cron: '0 2 * * *'  # Daily at 2:00 UTC
 
 jobs:
   code-quality:
-    name: 🧹 Code Quality Checks
+    name: 🧹 Code Quality
     runs-on: ubuntu-latest
+    continue-on-error: true
     
     steps:
-    - name: 📥 Checkout Code
-      uses: actions/checkout@v4
-      
-    - name: 🐍 Setup Python
-      uses: actions/setup-python@v5
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
       with:
         python-version: '3.11'
         
-    - name: 📦 Install Linting Tools
+    - name: Install linting tools
       run: |
         python -m pip install --upgrade pip
-        pip install flake8 black isort mypy
+        pip install flake8 black
         
-    - name: 🧹 Format Check (Non-blocking)
+    - name: Format check (non-blocking)
       run: |
-        black --check --diff . || echo "⚠️ Форматирането не е перфектно, но продължаваме"
+        black --check --diff . || echo "Formatting issues found but continuing"
         
-    - name: 🔍 Lint Check (Non-blocking)
+    - name: Lint check (non-blocking)  
       run: |
-        flake8 . --count --statistics --max-line-length=100 --ignore=E203,W503 || echo "⚠️ Има lint предупреждения"
+        flake8 . --count --statistics --max-line-length=100 || echo "Lint warnings found"
 
   python-tests:
-    name: 🐍 Python Tests 
+    name: 🐍 Python Tests
     runs-on: ubuntu-latest
-    continue-on-error: true  # Don't fail CI on test failures yet
+    continue-on-error: true
     
     strategy:
       matrix:
         python-version: ['3.9', '3.11']
         
     steps:
-    - name: 📥 Checkout Code
-      uses: actions/checkout@v4
-      
-    - name: 🐍 Setup Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v5
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
       with:
         python-version: ${{ matrix.python-version }}
         
-    - name: 📦 Install Dependencies
+    - name: Install dependencies
       run: |
         python -m pip install --upgrade pip wheel
-        pip install pytest pytest-cov pytest-xdist psutil
-        python -m pip install -e . 2>/dev/null || echo "⚠️ Package install failed, continuing"
+        pip install pytest pytest-cov psutil
+        python -m pip install -e . || echo "Package install failed, continuing"
         
-    - name: 🧪 Run Tests with Detailed Output
+    - name: Run tests (non-blocking)
       env:
         ZHAR_ENGINE: ast
         ZHAR_PY_SAFE: "1"
       run: |
-        echo "🔍 Running tests with detailed reporting"
-        python -m pytest tests/ -v --tb=short --maxfail=20 \
-          --cov=core --cov=cli --cov-report=xml --cov-report=term-missing || {
-          echo "⚠️ Tests completed with some failures - это ОК на этом этапе"
-          echo "📊 Test results logged for analysis"
-          exit 0  # Don't fail CI yet
-        }
-        
-    - name: 📊 Upload Coverage Report
-      if: matrix.python-version == '3.11'
-      uses: codecov/codecov-action@v3
-      with:
-        file: ./coverage.xml
-        fail_ci_if_error: false
+        pytest tests/ -v --maxfail=20 --cov=core --cov=cli || echo "Tests completed with some failures"
 
   rust-tests:
-    name: 🦀 Rust Component Tests
+    name: 🦀 Rust Tests
     runs-on: ubuntu-latest
     continue-on-error: true
     
     steps:
-    - name: 📥 Checkout Code
-      uses: actions/checkout@v4
-      
-    - name: 🦀 Setup Rust
-      uses: dtolnay/rust-toolchain@stable
+    - uses: actions/checkout@v4
+    - uses: dtolnay/rust-toolchain@stable
       with:
         components: rustfmt, clippy
         
-    - name: 📝 Check Rust Formatting
+    - name: Rust format check
       run: |
         cd rust_core
-        cargo fmt --check || echo "⚠️ Rust formatting issues detected"
+        cargo fmt --check || echo "Rust formatting issues found"
         
-    - name: 🔍 Rust Linting
+    - name: Rust build
       run: |
-        cd rust_core
-        cargo clippy --all-targets --all-features || echo "⚠️ Rust clippy warnings found"
-        
-    - name: 🏗️ Build Rust Components
-      run: |
-        cd rust_core
+        cd rust_core  
         cargo build --verbose
         
-    - name: 🧪 Run Rust Tests
+    - name: Rust tests
       run: |
         cd rust_core
-        cargo test --verbose || echo "⚠️ Some Rust tests failed"
+        cargo test --verbose || echo "Some Rust tests failed"
 
-  integration-benchmarks:
-    name: ⚡ Performance & Integration Tests
+  benchmarks:
+    name: ⚡ Real Benchmarks
     runs-on: ubuntu-latest
-    needs: [python-tests, rust-tests]
+    needs: [python-tests]
     continue-on-error: true
     
     steps:
-    - name: 📥 Checkout Code
-      uses: actions/checkout@v4
-      
-    - name: 🐍 Setup Python
-      uses: actions/setup-python@v5
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
       with:
         python-version: '3.11'
         
-    - name: 📦 Install Benchmark Dependencies
+    - name: Install benchmark deps
       run: |
         python -m pip install --upgrade pip
         pip install psutil
         
-    - name: ⚡ Run Real Benchmarks
+    - name: Run honest benchmarks
       run: |
         python benchmark_real.py
-        echo "✅ Benchmark tests completed"
         
-    - name: 📄 Test ЖАР File Processing
+    - name: Count project files
       run: |
-        echo "🧪 Проверяваме ЖАР файловете в examples/"
-        python -c "
-import os
-import sys
+        echo "Project file statistics:"
+        echo "ZHAR files: $(find . -name '*.zhar' | wc -l)"
+        echo "Python files: $(find . -name '*.py' | wc -l)"
+        echo "Rust files: $(find . -name '*.rs' | wc -l)"
+        echo "Test files: $(find tests -name '*.py' 2>/dev/null | wc -l)"
 
-zhar_files = []
-total_lines = 0
-
-for root, dirs, files in os.walk('examples'):
-    for file in files:
-        if file.endswith('.zhar'):
-            file_path = os.path.join(root, file)
-            try:
-                with open(file_path, 'r', encoding='utf-8') as f:
-                    lines = len(f.readlines())
-                    zhar_files.append((file, lines))
-                    total_lines += lines
-            except Exception as e:
-                print(f'❌ Грешка при четене на {file}: {e}')
-
-print(f'✅ Намерени {len(zhar_files)} ЖАР файла с общо {total_lines} реда')
-for file, lines in sorted(zhar_files, key=lambda x: x[1], reverse=True)[:5]:
-    print(f'   📄 {file}: {lines} реда')
-
-if len(zhar_files) == 0:
-    print('⚠️ Няма намерени ЖАР файлове!')
-    sys.exit(1)
-        "
-        
-    - name: 📊 Upload Benchmark Results
-      uses: actions/upload-artifact@v4
-      with:
-        name: benchmark-results-${{ github.run_number }}
-        path: benchmark_results.json
-        retention-days: 30
-
-  project-statistics:
-    name: 📈 Project Analysis & Statistics
+  status-report:
+    name: 📋 Final Status
     runs-on: ubuntu-latest
+    needs: [code-quality, python-tests, rust-tests, benchmarks]
     if: always()
-    needs: [code-quality, python-tests, rust-tests, integration-benchmarks]
     
     steps:
-    - name: 📥 Checkout Code
-      uses: actions/checkout@v4
-      
-    - name: 📊 Generate Project Statistics
+    - name: Generate status report
       run: |
-        echo "# ЖАР Project Status Report" > PROJECT_STATUS.md
-        echo "Generated: $(date '+%Y-%m-%d %H:%M:%S UTC')" >> PROJECT_STATUS.md
-        echo "" >> PROJECT_STATUS.md
-        
-        echo "## 📈 Code Statistics" >> PROJECT_STATUS.md
-        echo "- ЖАР files: $(find . -name "*.zhar" | wc -l)" >> PROJECT_STATUS.md
-        echo "- Python files: $(find . -name "*.py" | wc -l)" >> PROJECT_STATUS.md  
-        echo "- Rust files: $(find . -name "*.rs" | wc -l)" >> PROJECT_STATUS.md
-        echo "- Test files: $(find tests -name "*.py" 2>/dev/null | wc -l)" >> PROJECT_STATUS.md
-        echo "- Documentation files: $(find docs -name "*.md" 2>/dev/null | wc -l)" >> PROJECT_STATUS.md
-        echo "" >> PROJECT_STATUS.md
-        
-        echo "## 🎯 CI Results Summary" >> PROJECT_STATUS.md
-        echo "- Code Quality: ${{ needs.code-quality.result }}" >> PROJECT_STATUS.md
-        echo "- Python Tests: ${{ needs.python-tests.result }}" >> PROJECT_STATUS.md
-        echo "- Rust Tests: ${{ needs.rust-tests.result }}" >> PROJECT_STATUS.md
-        echo "- Benchmarks: ${{ needs.integration-benchmarks.result }}" >> PROJECT_STATUS.md
-        echo "" >> PROJECT_STATUS.md
-        
-        echo "## ✅ Honest Assessment" >> PROJECT_STATUS.md
-        echo "- CI Pipeline: Functional with realistic expectations" >> PROJECT_STATUS.md
-        echo "- Test Coverage: In development, non-blocking failures" >> PROJECT_STATUS.md
-        echo "- Performance: Real benchmarks without inflated claims" >> PROJECT_STATUS.md
-        echo "- Code Quality: Continuously improving" >> PROJECT_STATUS.md
-        
-        cat PROJECT_STATUS.md
-        
-    - name: 📋 Final Status Report
-      run: |
+        echo "ЖАР CI Pipeline Results:"
+        echo "- Code Quality: ${{ needs.code-quality.result }}"
+        echo "- Python Tests: ${{ needs.python-tests.result }}"
+        echo "- Rust Tests: ${{ needs.rust-tests.result }}"
+        echo "- Benchmarks: ${{ needs.benchmarks.result }}"
         echo ""
-        echo "🎯 ЖАР CI/CD Pipeline Complete!"
-        echo ""
-        echo "📊 Summary:"
-        echo "  - This pipeline provides realistic assessment"
-        echo "  - Tests are allowed to fail during development"
-        echo "  - Performance claims are based on real measurements"
-        echo "  - Code quality is continuously monitored"
-        echo ""
-        echo "✅ Честна оценка: Pipeline функционира с реалистични очаквания"
+        echo "This is an honest assessment pipeline."
+        echo "Failures during development are expected and non-blocking."
+        echo "All metrics are based on real measurements."

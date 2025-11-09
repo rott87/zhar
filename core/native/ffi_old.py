@@ -243,17 +243,15 @@ def relu_inplace_f32(X: np.ndarray) -> np.ndarray:
     return X
 
 
-# Advanced functions setup
-    
-    # по избор за go backend:
-    if hasattr(LIB, 'ZharSetProcs'):
-        try:
-            LIB.ZharSetProcs.argtypes = [c_int]
-            procs = int(os.getenv("ZHAR_WORKERS", "0"))
-            if procs > 0:
-                LIB.ZharSetProcs(procs)
-        except (AttributeError, ValueError):
-            pass
+# Advanced functions setup - Optional Go backend configuration
+if hasattr(LIB, 'ZharSetProcs') and LIB is not None:
+    try:
+        LIB.ZharSetProcs.argtypes = [c_int]  # type: ignore
+        procs = int(os.getenv("ZHAR_WORKERS", "0"))
+        if procs > 0:
+            LIB.ZharSetProcs(procs)  # type: ignore
+    except (AttributeError, ValueError):
+        pass
 
 
 # Нови разширени функции
