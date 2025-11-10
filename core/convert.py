@@ -15,14 +15,44 @@ from .syntax.ast import (
     While,
 )
 
+# Импорт на типове от zhar_ast за поддръжка на новите statement типове
+try:
+    from .zhar_ast import (
+        Let,
+        Import,
+        Print,
+        Return,
+        Function,
+        Assignment,
+    )
+except ImportError:
+    # Fallback ако zhar_ast не е наличен
+    Let = None
+    Import = None
+    Print = None
+    Return = None
+    Function = None
+    Assignment = None
+
 
 def convert_to_vm_tuple(ast):
     """Конвертира AST обект към tuple формат за VM компилатора."""
     if isinstance(ast, Program):
-        return [convert_stmt(stmt) for stmt in ast.body]
+        # Поддръжка и за 'body' и за 'statements'
+        statements = getattr(ast, "statements", None) or getattr(ast, "body", None)
+        if statements:
+            # Филтрираме None стойности (неподдържани statements като Import)
+            converted = [convert_stmt(stmt) for stmt in statements]
+            return [c for c in converted if c is not None]
+        return []
     if hasattr(ast, "body"):
-        return [convert_stmt(stmt) for stmt in ast.body]
-    return [convert_stmt(ast)]
+        converted = [convert_stmt(stmt) for stmt in ast.body]
+        return [c for c in converted if c is not None]
+    if hasattr(ast, "statements"):
+        converted = [convert_stmt(stmt) for stmt in ast.statements]
+        return [c for c in converted if c is not None]
+    result = convert_stmt(ast)
+    return [result] if result is not None else []
 
 
 def convert_stmt(stmt):
@@ -58,17 +88,78 @@ def convert_stmt(stmt):
             then_block,
             else_block,
         )
+    # Поддръжка за новите statement типове от zhar_ast
+    if Let and isinstance(stmt, Let):
+        return ("ASSIGN", stmt.name, convert_expr(stmt.value))
+    if Assignment and isinstance(stmt, Assignment):
+        return ("ASSIGN", stmt.name, convert_expr(stmt.value))
+    if Print and isinstance(stmt, Print):
+        return ("PRINT", convert_expr(stmt.expr))
+    if Import and isinstance(stmt, Import):
+        # Import statements не се поддържат в tuple формат, пропускаме ги
+        return None
+    if Return and isinstance(stmt, Return):
+        if stmt.value:
+            return ("RETURN", convert_expr(stmt.value))
+        return ("RETURN", None)
+    if Function and isinstance(stmt, Function):
+        # Function definitions не се поддържат в tuple формат, пропускаме ги
+        return None
     raise ValueError(f"Неподдържан statement тип: {type(stmt)}")
 
 
 def convert_expr(expr):
     """Конвертира expression към tuple формат."""
+    # Поддръжка за типове от syntax.ast
     if isinstance(expr, Number):
         return ("NUM", expr.value)
     if isinstance(expr, String):
         return ("STR", expr.value)
     if isinstance(expr, Name):
-        return ("VAR_REF", expr.id)
+        # Name може да има 'id' или 'value' атрибут
+        name = getattr(expr, "id", None) or getattr(expr, "value", None)
+        return ("VAR_REF", name)
+    
+    # Поддръжка за типове от zhar_ast
+    try:
+        from .zhar_ast import (
+            Number as ZharNumber,
+            String as ZharString,
+            Name as ZharName,
+            BinaryOp as ZharBinaryOp,
+            UnaryOp as ZharUnaryOp,
+            Call as ZharCall,
+            Index as ZharIndex,
+            Slice as ZharSlice,
+        )
+        if isinstance(expr, ZharNumber):
+            return ("NUM", expr.value)
+        if isinstance(expr, ZharString):
+            return ("STR", expr.value)
+        if isinstance(expr, ZharName):
+            return ("VAR_REF", expr.value)
+        if isinstance(expr, ZharBinaryOp):
+            return (
+                "BIN_OP",
+                expr.op,
+                convert_expr(expr.left),
+                convert_expr(expr.right),
+            )
+        if isinstance(expr, ZharUnaryOp):
+            return ("UNARY", expr.op, convert_expr(expr.expr))
+        if isinstance(expr, ZharCall):
+            return ("CALL", expr.name, [convert_expr(arg) for arg in expr.args])
+        if isinstance(expr, ZharIndex):
+            return ("INDEX", convert_expr(expr.obj), convert_expr(expr.index))
+        if isinstance(expr, ZharSlice):
+            start = convert_expr(expr.start) if expr.start is not None else None
+            end = convert_expr(expr.end) if expr.end is not None else None
+            step = convert_expr(expr.step) if expr.step is not None else None
+            return ("SLICE", convert_expr(expr.obj), start, end, step)
+    except ImportError:
+        pass
+    
+    # Поддръжка за типове от syntax.ast
     if isinstance(expr, Call):
         # Специална обработка за __binop__
         if (

@@ -1,5 +1,4 @@
 from __future__ import annotations
-from typing import Union
 
 from .lexer import Tok
 from .zhar_ast import (
@@ -35,14 +34,28 @@ class Parser:
 
     def _sym(self, ch: str) -> Tok:
         if not (self._at("SYM") and self.toks[self.i].value == ch):
-            raise SyntaxError(f"Очаквах символ {ch!r} при токен {self.i}")
+            error = SyntaxError(f"Очаквах символ {ch!r} при токен {self.i}")
+            # Автоматично докладване на грешки
+            try:
+                from zhar_lib import report_error
+                report_error(error, {"component": "Parser", "operation": "_sym", "expected": ch, "token_index": self.i})
+            except Exception:
+                pass
+            raise error
         t = self.toks[self.i]
         self.i += 1
         return t
 
     def _take(self, k: str) -> Tok:
         if not self._at(k):
-            raise SyntaxError(f"Очаквах {k} при токен {self.i}")
+            error = SyntaxError(f"Очаквах {k} при токен {self.i}")
+            # Автоматично докладване на грешки
+            try:
+                from zhar_lib import report_error
+                report_error(error, {"component": "Parser", "operation": "_take", "expected": k, "token_index": self.i})
+            except Exception:
+                pass
+            raise error
         t = self.toks[self.i]
         self.i += 1
         return t
@@ -190,7 +203,7 @@ class Parser:
         self._take("KW_END")
         return For(variable, iterable, body)
 
-    def assignment_or_call(self) -> Union[Assignment, Call]:
+    def assignment_or_call(self) -> Statement:
         name = self._take("ID").value
         if self._at("OP") and self._peek_safe().value == "=":
             self._take("OP")
