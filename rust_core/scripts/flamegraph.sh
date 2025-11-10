@@ -1,41 +1,36 @@
 #!/bin/bash
-# Generate flamegraph for Rust profiling
-# Usage: ./scripts/flamegraph.sh [target]
+# Generate flamegraph for profiling hot paths
 
 set -e
 
-TARGET="${1:-release}"
-OUTPUT="${2:-flamegraph.svg}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+RUST_CORE_DIR="$PROJECT_ROOT/rust_core"
 
-echo "🔥 Generating flamegraph for target: $TARGET"
-
-# Check if perf is available
-if ! command -v perf &> /dev/null; then
-    echo "❌ perf is not installed. Please install it first:"
-    echo "   sudo apt-get install linux-perf  # Ubuntu/Debian"
-    echo "   sudo yum install perf            # RHEL/CentOS"
-    exit 1
-fi
+cd "$RUST_CORE_DIR"
 
 # Check if cargo-flamegraph is installed
 if ! command -v cargo-flamegraph &> /dev/null; then
-    echo "📦 Installing cargo-flamegraph..."
-    cargo install flamegraph
+    echo "Installing cargo-flamegraph..."
+    cargo install flamegraph || true
 fi
 
-# Set environment variables for profiling
+# Set up environment for profiling
 export RUSTFLAGS="-C force-frame-pointers=yes"
-export CARGO_PROFILE_BENCH_DEBUG=true
+export CARGO_PROFILE_RELEASE_DEBUG=true
 
-# Generate flamegraph
-echo "📊 Running benchmark with profiling..."
-cargo flamegraph \
-    --bench simd_bench \
-    -- \
-    --bench \
-    --output "$OUTPUT"
+# Generate flamegraph for benchmarks
+echo "Generating flamegraph for hot path benchmarks..."
+cargo flamegraph --bench hot_paths_bench -- --bench
 
-echo "✅ Flamegraph generated: $OUTPUT"
-echo "   Open with: xdg-open $OUTPUT  # Linux"
-echo "   Open with: open $OUTPUT      # macOS"
+# Generate flamegraph for specific hot paths
+echo "Generating flamegraph for SIMD operations..."
+cargo flamegraph --bench hot_paths_bench --bench simd_vector_add
 
+echo "Generating flamegraph for Bulgarian keywords..."
+cargo flamegraph --bench hot_paths_bench --bench bulgarian_keywords
+
+echo "Generating flamegraph for memory allocation..."
+cargo flamegraph --bench hot_paths_bench --bench memory_allocation
+
+echo "Flamegraphs generated in rust_core/flamegraph.svg"
