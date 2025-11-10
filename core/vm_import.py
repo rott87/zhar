@@ -7,7 +7,10 @@ from __future__ import annotations
 
 from typing import Any, Dict
 
-from .std_loader import get_std_loader
+try:
+    from .std_loader_v1 import get_std_loader_v1 as get_std_loader
+except ImportError:
+    from .std_loader import get_std_loader
 from .vm import VM
 
 
