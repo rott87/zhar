@@ -33,7 +33,9 @@ performance = [
     "psutil>=5.9.0",
     "memory_profiler>=0.60.0",
     "line_profiler>=4.0.0",
-    "py-spy>=0.3.0"
+    "py-spy>=0.3.0",
+    "pytest-benchmark>=4.0.0",
+    "asv>=0.6.0"
 ]
 
 rust = [
@@ -129,6 +131,15 @@ exclude_lines = [
 ]
 show_missing = true
 precision = 2
+fail_under = 80
+
+# Critical paths coverage thresholds
+[tool.coverage.report.critical_paths]
+# Core VM and parser (critical paths)
+core_vm = 90
+core_parser = 90
+core_compiler = 85
+core_bridges = 80
 
 [tool.coverage.html]
 directory = "htmlcov"
@@ -207,7 +218,7 @@ addopts = [
     "--cov=cli", 
     "--cov-report=term-missing",
     "--cov-report=html",
-    "--cov-fail-under=70"
+    "--cov-fail-under=80"
 ]
 testpaths = ["tests", "core"]
 python_files = ["test_*.py", "*_test.py"]

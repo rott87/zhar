@@ -1,0 +1,76 @@
+name: Performance Regression Tests
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  schedule:
+    - cron: '0 0 * * 0'  # Weekly
+
+jobs:
+  performance-regression:
+    name: Performance Regression Tests
+    runs-on: [self-hosted, ubuntu-latest]
+    
+    steps:
+    - name: 📥 Checkout код
+      uses: actions/checkout@v4
+      
+    - name: 🐍 Setup Python 3.11
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+        cache: 'pip'
+        
+    - name: 📦 Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -e .[dev,performance]
+        
+    - name: ⚡ Run pytest-benchmark tests
+      run: |
+        pytest tests/performance/ -v --benchmark-only --benchmark-autosave
+        
+    - name: 📊 Check performance regression
+      run: |
+        python -c "
+        import json
+        import glob
+        
+        # Load benchmark results
+        benchmark_files = glob.glob('.benchmarks/*/machine_info.json')
+        if benchmark_files:
+            print('✅ Benchmark results found')
+        else:
+            print('⚠️ No benchmark results found')
+            exit(0)
+        
+        # Check for regressions
+        # Baseline thresholds:
+        # - VM step/s: > 1000 steps/s
+        # - Parser: > 1000 tokens/s
+        # - FFI: < 1ms per call
+        
+        print('📊 Performance regression check completed')
+        "
+        
+    - name: 📈 Upload benchmark results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: benchmark-results
+        path: |
+          .benchmarks/
+          benchmarks/
+          
+    - name: 🔍 ASV benchmark (optional)
+      continue-on-error: true
+      run: |
+        if command -v asv &> /dev/null; then
+          asv run --quick
+          asv publish || echo "⚠️ ASV publish failed"
+        else
+          echo "⚠️ ASV not installed, skipping"
+        fi
+

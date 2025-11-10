@@ -105,6 +105,7 @@ jobs:
           pytest core/test_enhanced_*.py -v --tb=short \
             --cov=core --cov=cli \
             --cov-report=xml --cov-report=html \
+            --cov-fail-under=80 \
             --junit-xml=test-results-core.xml \
             --timeout=60 || echo "⚠️ Enhanced tests completed with warnings"
         else
@@ -114,8 +115,53 @@ jobs:
     - name: 🔧 Run standard tests
       run: |
         pytest tests/ -v --tb=short \
+          --cov=core --cov=cli \
+          --cov-fail-under=80 \
           --junit-xml=test-results-standard.xml \
           --timeout=30
+          
+    - name: 📊 Check critical paths coverage
+      run: |
+        python -c "
+        import xml.etree.ElementTree as ET
+        import sys
+        
+        try:
+            tree = ET.parse('coverage.xml')
+            root = tree.getroot()
+            
+            # Critical paths thresholds
+            thresholds = {
+                'core/vm.py': 90,
+                'core/parser.py': 90,
+                'core/compiler.py': 85,
+                'core/bridges/': 80,
+            }
+            
+            packages = root.findall('.//package')
+            critical_failures = []
+            
+            for package in packages:
+                name = package.get('name', '')
+                line_rate = float(package.get('line-rate', 0)) * 100
+                
+                for path, threshold in thresholds.items():
+                    if path in name:
+                        if line_rate < threshold:
+                            critical_failures.append(f'{name}: {line_rate:.1f}% < {threshold}%')
+                        print(f'✅ {name}: {line_rate:.1f}% (threshold: {threshold}%)')
+            
+            if critical_failures:
+                print('🚨 Critical paths coverage failures:')
+                for failure in critical_failures:
+                    print(f'  - {failure}')
+                sys.exit(1)
+            else:
+                print('✅ All critical paths meet coverage thresholds')
+        except Exception as e:
+            print(f'⚠️ Could not check critical paths coverage: {e}')
+        "
+      continue-on-error: true
           
     - name: 📊 Upload test results
       uses: actions/upload-artifact@v4

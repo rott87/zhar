@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "project": "ЖАР",
+  "project_url": "https://git.vi-lab.eu/orion/zhar",
+  "repo": ".",
+  "branches": ["main"],
+  "benchmark_dir": "benchmarks",
+  "env_dir": ".asv/env",
+  "results_dir": ".asv/results",
+  "html_dir": ".asv/html",
+  "build_command": "pip install -e .[dev,performance]",
+  "install_command": "pip install {wheel_file}",
+  "matrix": {
+    "python": ["3.10", "3.11", "3.12"]
+  },
+  "regressions_first_commits": {
+    "main": "HEAD~10"
+  },
+  "threshold": 1.2,
+  "show_stderr": true,
+  "publish": false
+}
+
