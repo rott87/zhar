@@ -58,6 +58,7 @@ go.sum linguist-language=Go
 
 # Bytecode и генерирани файлове
 *.bytecode linguist-generated=true
+*.zbc linguist-generated=true
 *.pyc linguist-generated=true
 *.pyo linguist-generated=true
 __pycache__/ linguist-generated=true
@@ -75,6 +76,7 @@ backups/ linguist-vendored=true
 
 # Специфични за ЖАР файлове
 *.zhar.bytecode linguist-generated=true
+*.zbc linguist-generated=true
 *.zhar.ast linguist-generated=true
 *.zhar.tokens linguist-generated=true
 

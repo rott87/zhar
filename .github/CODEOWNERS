@@ -1,41 +1,32 @@
-# Code Owners - ЖАР Project
-# Критични директории изискват двоен преглед
+# CODEOWNERS for ЖАР project
+# See: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
 
-# Core модули - изискват двоен преглед
-/core/vm.py @zhar-core-team
-/core/parser.py @zhar-core-team
-/core/compiler_bc.py @zhar-core-team
-/core/lexer.py @zhar-core-team
-/core/exceptions.py @zhar-core-team
+# Core components (highest priority)
+/core/** @orion/zhar-core-team
+/core/bridges/** @orion/zhar-core-team @orion/zhar-bridges-team
 
-# Rust Core - изискват двоен преглед
-/rust_core/src/lib.rs @zhar-rust-team @zhar-core-team
-/rust_core/src/minimal.rs @zhar-rust-team @zhar-core-team
-/rust_core/src/error.rs @zhar-rust-team @zhar-core-team
-/rust_core/src/logging.rs @zhar-rust-team @zhar-core-team
+# Rust core
+/rust_core/** @orion/zhar-rust-team
 
-# Security критични модули
-/core/bridges/security.py @zhar-security-team @zhar-core-team
-/core/bridges/base.py @zhar-security-team @zhar-core-team
+# CLI and tooling
+/cli/** @orion/zhar-core-team
 
-# CLI - изисква преглед
-/cli/zhar.py @zhar-cli-team
+# Standard library
+/std/** @orion/zhar-stdlib-team
 
-# Библиотека - изисква преглед
-/zhar_lib/ @zhar-lib-team
+# Tests
+/tests/** @orion/zhar-core-team
 
-# Тестове - изискват преглед
-/tests/ @zhar-test-team
+# Documentation
+/docs/** @orion/zhar-docs-team
 
-# CI/CD конфигурация
-/.github/workflows/ @zhar-devops-team
-/.github/pull_request_template.md @zhar-devops-team
+# Examples
+/examples/** @orion/zhar-examples-team
 
-# Документация
-/docs/ @zhar-docs-team
+# CI/CD and workflows
+/.github/workflows/** @orion/zhar-devops-team
 
-# Конфигурация
-/pyproject.toml @zhar-core-team
-/pytest.ini @zhar-test-team
-/Cargo.toml @zhar-rust-team
-
+# Configuration files
+/pyproject.toml @orion/zhar-core-team
+/Cargo.toml @orion/zhar-rust-team
+/.github/** @orion/zhar-devops-team
