@@ -50,11 +50,22 @@ smartstring = "1.0"    # Small string optimization
 prost = "0.12"         # Protobuf with code generation
 prost-types = "0.12"   # Protobuf types
 avro-rs = "0.14"       # Apache Avro support
+schema-registry-converter = { version = "4.0", optional = true }  # Confluent Schema Registry
 # NumPy интеграция (съвместима с PyO3 0.22)
 numpy = { version = "0.22", default-features = false }
 
 # Networking за Go ядро комуникация
 reqwest = { version = "0.11", features = ["json"] }
+# Event-driven architecture brokers
+rdkafka = { version = "0.36", optional = true, features = ["cmake-build", "ssl-vendored"] }  # Kafka
+async-nats = { version = "0.33", optional = true }  # NATS
+pulsar = { version = "0.3", optional = true }  # Pulsar
+# State stores for deduplication
+rocksdb = { version = "0.21", optional = true }  # RocksDB
+redis = { version = "0.24", optional = true, features = ["tokio-comp"] }  # Redis
+# Observability
+metrics = "0.23"       # Metrics collection
+metrics-prometheus = { version = "0.6", optional = true }  # Prometheus exporter
 # JSON за комуникация между ядрата
 serde_yaml = "0.9"     # YAML конфигурация за multi-core setup
 lazy_static = "1.4"    # За глобални статични променливи
@@ -89,6 +100,15 @@ jemalloc = ["dep:jemallocator"]
 # Testing features
 loom-test = ["dep:loom"]
 fuzz = ["dep:arbitrary", "dep:proptest", "dep:libfuzzer-sys"]
+# Event-driven architecture
+kafka = ["dep:rdkafka"]
+nats = ["dep:async-nats"]
+pulsar = ["dep:pulsar"]
+schema-registry = ["dep:schema-registry-converter"]
+rocksdb-store = ["dep:rocksdb"]
+redis-store = ["dep:redis"]
+prometheus = ["dep:metrics-prometheus"]
+otlp = ["dep:opentelemetry-otlp"]
 
 [profile.release]
 # Максимални оптимизации за production

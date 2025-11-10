@@ -89,6 +89,9 @@ pub mod tracing_logging;
 // Stable API types
 pub mod stable_api;
 
+// Event-Driven Architecture
+pub mod eda;
+
 // Basic functionality (maintained for compatibility)
 mod minimal;
 
