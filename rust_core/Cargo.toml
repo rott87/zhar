@@ -121,6 +121,8 @@ lto = "thin"              # Thin LTO за по-бързо компилиране
 codegen-units = 1         # Един codegen unit за максимална оптимизация
 panic = "abort"           # По-малък binary размер
 strip = true              # Strip symbols за по-малък binary
+# Target CPU optimization (native for best performance on build machine)
+# Note: For distribution, use "generic" or specific target via RUSTFLAGS
 
 [profile.release-io]
 # Оптимизации за I/O тежки бинарници (по-малък размер)
@@ -174,3 +176,8 @@ harness = false
 [[bench]]
 name = "hot_paths_bench"
 harness = false
+
+[[bin]]
+name = "profile_weekly"
+path = "src/bin/profile_weekly.rs"
+required-features = ["profiling"]

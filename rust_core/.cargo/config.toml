@@ -7,7 +7,12 @@ rustflags = ["-C", "force-frame-pointers=yes"]
 # Target CPU optimization (native for best performance on build machine)
 # For distribution, use "generic" or specific target
 [target.'cfg(target_arch = "x86_64")']
-rustflags = ["-C", "target-cpu=native"]
+rustflags = ["-C", "target-cpu=native", "-C", "force-frame-pointers=yes"]
+
+# Release profile optimizations
+[profile.release]
+# Ensure target-cpu=native is used in release builds
+# This is set via RUSTFLAGS in .cargo/config.toml
 
 [profile.bench]
 # Optimize benchmarks for performance
