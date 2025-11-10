@@ -119,74 +119,21 @@ python cli/zhar.py hello.zhar
 
 За подробности: `pyproject.toml`, `CHANGELOG.md`, `docs/`.
 
-## Native backends
-
-- **C++** — VM интеграции, SIMD където е уместно
-- **Go** — паралелни числови/масивни изчисления
-- **Rust** — високопроизводителен core (PyO3/C-ABI), tracing/OTel
-
-**Rust Core Build:** [Rust Build Guide](docs/RUST_BUILD.md)
-
-## Пакетен мениджър (`zpm`)
-
-```bash
-zhar pkg init
-zhar pkg add std/math/Математика
-zhar pkg install
-zhar pkg lock
-zhar pkg vendor
-```
-
-## Качество и CI
-
-Инструменти и quality gates, активни за проекта:
-
-| Инструмент | Роля | Минимални изисквания |
-|---|---|---|
-| **pre-commit** | Автоматични проверки при commit | активен |
-| **ruff, black, isort** | Lint/форматиране | без грешки |
-| **pytest + coverage** | Unit тестове | ≥ 85% покритие |
-| **mypy** | Type checking | препоръчително |
-| **ЖАР syntax check** | Валидация на `.zhar` | без грешки |
-| **cargo fmt / clippy** | Rust формат/линт | без warnings |
-| **cargo test / llvm-cov** | Rust тестове/покритие | ≥ 70% линии |
-| **cargo audit / deny** | Rust SCA | без критични уязвимости |
-
-**Локално изпълнение:**
-```bash
-# Python
-ruff check .
-black --check .
-pytest -v --cov=core --cov=cli
-
-# Rust Core
-cd rust_core
-cargo fmt -- --check
-cargo clippy --all-targets --all-features -- -D warnings
-cargo test --all-features
-```
-
-## Производителност и Rust интеграция
-
-- **Rust Core**: високопроизводителни модули (PyO3/C-ABI), `tracing` + OpenTelemetry/Prometheus
-- **Профилиране**: `cargo flamegraph`, `criterion`, `pprof-rs` endpoint
-- **Оптимизации**: LTO, panic=abort, target-cpu=native в release профила
-- **Безопасен паралелизъм**: `tokio` с ограничени канали, `spawn_blocking` за CPU-интензивни задачи
-
-**Повече детайли:** [Rust Build Guide](docs/RUST_BUILD.md)
-
 ## Документация
 
 - **Хъб:** [docs/README.md](docs/README.md)
 - **Бърз старт:** [docs/QUICK_START.md](docs/QUICK_START.md)
 - **Примери:** [docs/EXAMPLES.md](docs/EXAMPLES.md)
+- **Ключови особености:** [docs/FEATURES.md](docs/FEATURES.md)
+- **FFI мостове:** [docs/BRIDGES.md](docs/BRIDGES.md) | [Пълно ръководство](docs/FFI_BRIDGES_COMPLETE.md)
+- **Roadmap:** [docs/ROADMAP.md](docs/ROADMAP.md)
+- **Статистики:** [docs/STATISTICS.md](docs/STATISTICS.md)
 - **Първи стъпки:** [docs/tutorials/ПЪРВИ_СТЪПКИ.md](docs/tutorials/ПЪРВИ_СТЪПКИ.md)
 - **Спецификация:** [docs/SPEC.md](docs/SPEC.md)
 - **VM инструкции:** [docs/vm/INSTR.md](docs/vm/INSTR.md)
 - **Стандартна библиотека:** [std/README.md](std/README.md)
-- **FFI мостове:** [docs/BRIDGES.md](docs/BRIDGES.md)
 - **Performance:** [docs/PERFORMANCE.md](docs/PERFORMANCE.md)
-- **Rust Core Guide:** [rust_core/README.md](rust_core/README.md)
+- **Rust Core Guide:** [rust_core/README.md](rust_core/README.md) | [Rust Build](docs/RUST_BUILD.md)
 
 ## Как да допринесеш
 
