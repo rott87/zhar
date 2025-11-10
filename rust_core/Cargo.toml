@@ -170,3 +170,7 @@ harness = false
 [[bench]]
 name = "bulgarian_keywords_bench"
 harness = false
+
+[[bench]]
+name = "hot_paths_bench"
+harness = false

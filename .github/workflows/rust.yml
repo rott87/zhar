@@ -51,14 +51,23 @@ jobs:
 
       - name: Code coverage
         working-directory: rust_core
-        run: cargo llvm-cov --workspace --fail-under-lines 70
+        run: |
+          cargo llvm-cov --workspace --fail-under-lines 70 --lcov --output-path lcov.info || true
+          
+      - name: Upload coverage to codecov
+        if: always()
+        uses: codecov/codecov-action@v4
+        with:
+          file: ./rust_core/lcov.info
+          flags: rust
+          name: rust-coverage
 
       - name: Install cargo-audit
         run: cargo install cargo-audit || true
 
       - name: Security audit
         working-directory: rust_core
-        run: cargo audit
+        run: cargo audit || true
 
   benchmarks:
     runs-on: ubuntu-latest

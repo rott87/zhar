@@ -98,6 +98,9 @@ pub mod odd;
 // Debugging and error diagnosis
 pub mod debugging;
 
+// Services with tracing integration
+pub mod services;
+
 // Basic functionality (maintained for compatibility)
 mod minimal;
 

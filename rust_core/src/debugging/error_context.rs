@@ -47,26 +47,46 @@ pub fn init_error_handler() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 /// Add error context to result
+#[cfg(feature = "color-eyre")]
 pub fn add_error_context<T, E: std::error::Error + Send + Sync + 'static>(
     result: Result<T, E>,
     context: &str,
-) -> Result<T, eyre::Report> {
-    use eyre::Context;
+) -> Result<T, color_eyre::eyre::Report> {
+    use color_eyre::eyre::Context;
     result.context(context)
 }
 
+#[cfg(not(feature = "color-eyre"))]
+/// Placeholder when color-eyre is not enabled
+pub fn add_error_context<T, E: std::error::Error + Send + Sync + 'static>(
+    result: Result<T, E>,
+    _context: &str,
+) -> Result<T, E> {
+    result
+}
+
 /// Add error context with tracing
+#[cfg(feature = "color-eyre")]
 pub fn add_tracing_context<T, E: std::error::Error + Send + Sync + 'static>(
     result: Result<T, E>,
     context: &str,
-) -> Result<T, eyre::Report> {
-    use eyre::Context;
+) -> Result<T, color_eyre::eyre::Report> {
+    use color_eyre::eyre::Context;
     use tracing_error::SpanTrace;
     
     let span_trace = SpanTrace::capture();
     result
         .context(context)
         .context(format!("Span trace: {:?}", span_trace))
+}
+
+#[cfg(not(feature = "color-eyre"))]
+/// Placeholder when color-eyre is not enabled
+pub fn add_tracing_context<T, E: std::error::Error + Send + Sync + 'static>(
+    result: Result<T, E>,
+    _context: &str,
+) -> Result<T, E> {
+    result
 }
 
 #[cfg(test)]
