@@ -4,7 +4,8 @@
 //! като гарантира memory safety и предотвратява data races.
 
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex, RwLock};
+use std::sync::Arc;
+use parking_lot::{Mutex, RwLock};
 use std::alloc::{alloc, dealloc, Layout};
 use std::ptr::NonNull;
 use serde::{Serialize, Deserialize};

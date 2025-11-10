@@ -71,6 +71,14 @@ pub mod serialization;
 #[cfg(feature = "async")]
 pub mod async_optimized;
 
+// Alternative allocator support
+#[cfg(any(feature = "mimalloc", feature = "jemalloc"))]
+mod allocator;
+
+// Concurrency testing
+#[cfg(feature = "loom-test")]
+pub mod concurrency_test;
+
 // Basic functionality (maintained for compatibility)
 mod minimal;
 

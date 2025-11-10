@@ -4,10 +4,15 @@
 # Enable frame pointers for better profiling
 rustflags = ["-C", "force-frame-pointers=yes"]
 
+# Target CPU optimization (native for best performance on build machine)
+# For distribution, use "generic" or specific target
+[target.'cfg(target_arch = "x86_64")']
+rustflags = ["-C", "target-cpu=native"]
+
 [profile.bench]
 # Optimize benchmarks for performance
 opt-level = 3
-lto = true
+lto = "thin"
 codegen-units = 1
 
 [profile.profiling]
@@ -15,4 +20,3 @@ codegen-units = 1
 opt-level = 2
 debug = true
 incremental = false
-
