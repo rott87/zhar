@@ -23,6 +23,7 @@ tracing = "0.1"          # Structured logging
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json", "chrono"] }
 tracing-opentelemetry = "0.23"  # OpenTelemetry integration
 opentelemetry = "0.23"          # OpenTelemetry SDK
+opentelemetry-otlp = { version = "0.18", optional = true }  # OTLP exporter
 
 # FFI Адаптери за ядрата
 libc = "0.2"           # C/C++ FFI support

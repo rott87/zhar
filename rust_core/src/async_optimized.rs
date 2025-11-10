@@ -187,10 +187,23 @@ impl AsyncTaskExecutor {
     }
 
     /// Execute async task with timeout
+    #[tracing::instrument(
+        name = "AsyncTaskExecutor::execute_timeout",
+        skip(self, future),
+        fields(
+            correlation_id = tracing::field::Empty,
+        )
+    )]
     pub async fn execute_timeout<F, T>(&self, future: F, timeout_duration: Option<Duration>) -> ZharResult<T>
     where
         F: std::future::Future<Output = ZharResult<T>>,
     {
+        // Inject correlation_id from current span
+        let span = tracing::Span::current();
+        // Generate correlation_id if not present
+        let correlation_id = uuid::Uuid::new_v4().to_string();
+        span.record("correlation_id", correlation_id.as_str());
+
         let timeout_duration = timeout_duration.unwrap_or(self.default_timeout);
         timeout(timeout_duration, future)
             .await
@@ -198,15 +211,35 @@ impl AsyncTaskExecutor {
     }
 
     /// Execute CPU-intensive task
+    #[tracing::instrument(
+        name = "AsyncTaskExecutor::execute_cpu",
+        skip(self, task),
+        fields(
+            correlation_id = tracing::field::Empty,
+        )
+    )]
     pub async fn execute_cpu<F, R>(&self, task: F) -> ZharResult<R>
     where
         F: FnOnce() -> R + Send + 'static,
         R: Send + 'static,
     {
+        // Inject correlation_id from current span
+        let span = tracing::Span::current();
+        // Generate correlation_id if not present
+        let correlation_id = uuid::Uuid::new_v4().to_string();
+        span.record("correlation_id", correlation_id.as_str());
+
         self.cpu_pool.spawn_blocking(task).await
     }
 
     /// Execute CPU-intensive task with timeout
+    #[tracing::instrument(
+        name = "AsyncTaskExecutor::execute_cpu_timeout",
+        skip(self, task),
+        fields(
+            correlation_id = tracing::field::Empty,
+        )
+    )]
     pub async fn execute_cpu_timeout<F, R>(
         &self,
         task: F,
@@ -216,6 +249,12 @@ impl AsyncTaskExecutor {
         F: FnOnce() -> R + Send + 'static,
         R: Send + 'static,
     {
+        // Inject correlation_id from current span
+        let span = tracing::Span::current();
+        // Generate correlation_id if not present
+        let correlation_id = uuid::Uuid::new_v4().to_string();
+        span.record("correlation_id", correlation_id.as_str());
+
         let timeout_duration = timeout_duration.unwrap_or(self.default_timeout);
         self.cpu_pool.spawn_blocking_timeout(task, timeout_duration).await
     }

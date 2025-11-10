@@ -92,6 +92,9 @@ pub mod stable_api;
 // Event-Driven Architecture
 pub mod eda;
 
+// Observability-Driven Development
+pub mod odd;
+
 // Basic functionality (maintained for compatibility)
 mod minimal;
 
