@@ -9,8 +9,6 @@
 
 ![MIT](https://img.shields.io/badge/license-MIT-brightgreen)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
-![CI](https://git.vi-lab.eu/orion/zhar/-/badges/main/pipeline.svg)
-![Coverage](https://git.vi-lab.eu/orion/zhar/-/badges/main/coverage.svg)
 ![Version](https://img.shields.io/static/v1?label=version&message=2.1.0&color=blue)
 
 **ЖАР** е модерен експериментален програмен език с акцент върху писането на код на български език. Подходящ е за обучение, прототипиране и интеграция с native backends и FFI мостове.
@@ -153,13 +151,14 @@ python -m cli.zhar
 
 ---
 
-## FFI мостове
+Native backends (in-process – висока производителност)
 
-| Език  | Пример |
-|------|--------|
-| **Python** | `нека корен = PythonВикай("math.sqrt", 16)` |
-| **Ruby**   | `нека текст = RubyВикай("'hello'.upcase")` |
-| **PHP**    | `нека главни = PHPВикай("strtoupper", "жар")` |
+C++ – VM интеграции, SIMD където е уместно.
+
+Go – паралелни числови/масивни изчисления.
+
+Rust – високопроизводителен core (PyO3/C-ABI), tracing/OTel.
+
 
 ---
 
