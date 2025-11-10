@@ -134,6 +134,7 @@ python cli/zhar.py hello.zhar
 - **Стандартна библиотека:** [std/README.md](std/README.md)
 - **Performance:** [docs/PERFORMANCE.md](docs/PERFORMANCE.md)
 - **Rust Core Guide:** [rust_core/README.md](rust_core/README.md) | [Rust Build](docs/RUST_BUILD.md)
+- **Native Backends:** [docs/NATIVE_BACKENDS.md](docs/NATIVE_BACKENDS.md) | Rust/Go/C++ Integration
 
 ## Как да допринесеш
 
