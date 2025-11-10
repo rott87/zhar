@@ -270,10 +270,10 @@ python cli/zhar.py repl
 
 ## Контакти
 
-- Имейл: **zhar@vi-lab.eu**
-- Репо: **https://git.vi-lab.eu/orion/zhar**
+- Имейл: **rott@mail.bg**
+- Gitea: **https://git.vi-lab.eu/orion/zhar**
 - Discord: **ЖАР Community** (`discord.gg/zhar-bg`)
-- GitHub (mirror): `github.com/zhar-lang/zhar`
+- 
 
 ---
 
