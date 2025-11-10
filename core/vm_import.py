@@ -74,7 +74,10 @@ def vm_import(vm: VM, module_name: str) -> Dict[str, Any]:
 
 # Register import function in VM
 def register_import_in_vm(vm: VM):
-    """Register import function in VM."""
-    vm.globals['импортирай'] = lambda name: vm_import(vm, name)
-    vm.globals['import'] = lambda name: vm_import(vm, name)
+    """Register import function in VM builtins."""
+    # Register in builtins (not globals) for global access
+    if not hasattr(vm, 'builtins'):
+        vm.builtins = {}
+    vm.builtins['импортирай'] = lambda name: vm_import(vm, name)
+    vm.builtins['import'] = lambda name: vm_import(vm, name)
 

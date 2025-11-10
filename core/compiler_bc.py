@@ -4,7 +4,7 @@ from .bytecode import Code, Instruction
 
 # Очаква tuple-AST:
 # NUM, STR, VAR_REF, UNARY, BIN_OP, CMP, NOT, AND, OR, CALL
-# VAR, VAR_ANN, ASSIGN, PRINT, IF, WHILE, BLOCK, FUNC_DEF, RETURN
+# VAR, VAR_ANN, ASSIGN, PRINT, IF, WHILE, BLOCK, FUNC_DEF, RETURN, IMPORT
 
 
 class Emitter:
