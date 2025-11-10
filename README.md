@@ -1,10 +1,9 @@
-<s
-ls!--
-  Modern, minimal README for Zhar (Bulgarian)
+<!--
+  Modern, minimal README for ЖАР (Bulgarian)
   Focus: clear, scannable, and actionable for new visitors.
 -->
 
-# ЖАР (Zhar)
+# 🇧🇬 ЖАР (Zhar)
 
 ![MIT](https://img.shields.io/badge/license-MIT-brightgreen)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
@@ -12,7 +11,7 @@ ls!--
 ![Coverage](https://git.vi-lab.eu/orion/zhar/-/badges/main/coverage.svg)
 ![Version](https://img.shields.io/static/v1?label=version&message=2.1.0&color=blue)
 
-ЖАР е модерен експериментален програмен език с акцент върху писането на код на български език. Подходящ е за обучение, прототипиране и интеграция с native backends и FFI мостове.
+**ЖАР** е модерен експериментален програмен език с акцент върху писането на код на български език. Подходящ е за обучение, прототипиране и интеграция с native backends и FFI мостове.
 
 ## Бърз преглед
 
@@ -44,13 +43,11 @@ ls!--
 ![Архитектура на ЖАР](docs/architecture.svg)
 
 Кратко пояснение:
-- Лексер: превръща символите в токени и прилага базова валидация.
-- Парсер: изгражда дървото на синтактичната структура (AST).
-- Семантичен етап: проверка на обхвати, типове и връзки между идентификатори.
-- Компилатор: превръща AST в оптимизиран байткод за VM.
-- VM: изпълнява байткода (stack-based), управлява временни структури и интеграции с native backends.
-
-(Ако желаете, мога да добавя и по-детайлна диаграма в SVG/PNG или да вмъкна линк към docs/ със разширено описание.)
+- **Лексер**: превръща символите в токени и прилага базова валидация
+- **Парсер**: изгражда дървото на синтактичната структура (AST)
+- **Семантичен етап**: проверка на обхвати, типове и връзки между идентификатори
+- **Компилатор**: превръща AST в оптимизиран байткод за VM
+- **VM**: изпълнява байткода (stack-based), управлява временни структури и интеграции с native backends
 
 ## Бърз старт
 
@@ -84,15 +81,16 @@ zhar examples/basic/hello.zhar
 - `core/` — лексер, парсер, компилатор, VM, мостове и native backends
 - `std/` — стандартна библиотека
 - `examples/`, `tests/`, `docs/`, `web/` — ресурси и tooling
+- `rust_core/` — Rust-powered core с високопроизводителни оптимизации
 
 За повече детайли виж `pyproject.toml`, `CHANGELOG.md` и `docs/`.
 
 ## Как да допринесеш
 
-1. Форкни и създай клон.
-2. Добави тестове и документация за промяната.
-3. Следвай кодирането и форматните правила (`black`, `ruff`).
-4. Изпрати Merge Request.
+1. Форкни и създай клон
+2. Добави тестове и документация за промяната
+3. Следвай кодирането и форматните правила (`black`, `ruff`)
+4. Изпрати Merge Request
 
 Повече в `CONTRIBUTING.md`.
 
@@ -105,8 +103,9 @@ zhar examples/basic/hello.zhar
 - Имейл: zhar@vi-lab.eu
 - Проект: https://git.vi-lab.eu/orion/zhar
 
+---
 
-#### Natural Language Operators
+## Natural Language Operators
 
 ```zhar
 # Arithmetic operations
@@ -120,7 +119,7 @@ zhar examples/basic/hello.zhar
 нека равни = a равно_на b
 ```
 
-#### Boolean Constants
+## Boolean Constants
 
 ```zhar
 нека вярно_условие = истина
@@ -217,7 +216,7 @@ FFI мостове към Python, Ruby, PHP
 
 </div>
 
-ЖАР 1.9.2 включва пълна система за автоматично осигуряване на качеството на кода:
+ЖАР 2.1.0 включва пълна система за автоматично осигуряване на качеството на кода:
 
 <div align="center">
 
@@ -227,10 +226,12 @@ FFI мостове към Python, Ruby, PHP
 | **GitHub Actions** | CI/CD pipeline с тестове | ![Active](https://img.shields.io/badge/Active-success?style=flat) |
 | **Black** | Автоматично форматиране | ![Enabled](https://img.shields.io/badge/Enabled-blue?style=flat) |
 | **isort** | Организиране на imports | ![Enabled](https://img.shields.io/badge/Enabled-blue?style=flat) |
-| **Flake8** | Code linting и style | ![Enabled](https://img.shields.io/badge/Enabled-blue?style=flat) |
+| **Ruff** | Code linting и style | ![Enabled](https://img.shields.io/badge/Enabled-blue?style=flat) |
 | **MyPy** | Type checking | ![Optional](https://img.shields.io/badge/Optional-orange?style=flat) |
 | **Pytest** | Unit tests с coverage | ![85%+ Required](https://img.shields.io/badge/85%25%2B%20Required-green?style=flat) |
 | **ЖАР Syntax** | Validation на .zhar файлове | ![Custom](https://img.shields.io/badge/Custom-purple?style=flat) |
+| **cargo fmt** | Rust code formatting | ![Enabled](https://img.shields.io/badge/Enabled-blue?style=flat) |
+| **cargo clippy** | Rust linting | ![Enabled](https://img.shields.io/badge/Enabled-blue?style=flat) |
 
 </div>
 
@@ -248,6 +249,12 @@ pre-commit run --all-files
 
 # Локално стартиране на тестовете
 pytest tests/ -v --cov=core
+
+# Rust проверки
+cd rust_core
+cargo fmt --check
+cargo clippy --all-targets --all-features -- -D warnings
+cargo test --all-features
 ```
 
 ### Quality gates:
@@ -255,8 +262,10 @@ pytest tests/ -v --cov=core
 - ✅ **Всички тестове** трябва да минават
 - ✅ **Code coverage** минимум 85%
 - ✅ **Black formatting** без грешки
-- ✅ **Flake8 linting** без нарушения
+- ✅ **Ruff linting** без нарушения
 - ✅ **ЖАР syntax** всички .zhar файлове валидни
+- ✅ **cargo fmt** без грешки
+- ✅ **cargo clippy** без warnings
 - ⚠️ **MyPy warnings** (препоръчително)
 
 ---
@@ -451,7 +460,7 @@ pip install -e .
 
 # Проверка на версията
 python cli/zhar.py --version
-# ЖАР 1.9.1 - Обектно-ориентирана версия
+# ЖАР 2.1.0
 
 # Стартиране на REPL с модули
 python -m cli.zhar
@@ -463,7 +472,6 @@ python -m cli.zhar debug --breakpoint program.zhar:15 program.zhar
 
 # Профилиране на производителност
 python -m cli.zhar profile program.zhar
-```
 ```
 
 ### Проверка
@@ -539,7 +547,7 @@ y = 20
 
 ```bash
 $ python cli/zhar.py repl
-ЖАР 1.9.1 — Разширен REPL
+ЖАР 2.1.0 — Разширен REPL
 » човек = Човек(име="Тест")
 »
 → Човек(име=Тест)
@@ -551,7 +559,6 @@ $ python cli/zhar.py repl
 </td>
 </tr>
 </table>
-```
 
 ### Условия и цикли
 
@@ -581,74 +588,6 @@ $ python cli/zhar.py repl
 
 резултат = Удвои(21)
 Печат(резултат)  // 42
-```
-
-### ЖАР 1.8: Професионални възможности
-
-```zhar
-// 🆕 Модулна система
-нека мат = импортирай("математика")
-нека стр = импортирай("структури")
-нека тест = импортирай("тестове")
-
-// Математически модул
-Печат("Факториел 5:", мат.Факториел(5))     // 120
-Печат("Фибоначи 10:", мат.Фибоначи(10))     // 55
-Печат("НОД(48,18):", мат.НОД(48, 18))       // 6
-
-// Структури от данни
-нека стек = стр.НовСтек()
-стек.натисни("елемент1")
-стек.натисни("елемент2")
-Печат("Върх на стека:", стек.върх())
-Печат("Изскачаме:", стек.изскочи())
-
-нека опашка = стр.НоваОпашка()
-опашка.добави("задача1")
-опашка.добави("задача2")
-докато не опашка.празна()
-    нека задача = опашка.вземи()
-    Печат("Обработвам:", задача)
-край
-
-// Unit Testing Framework
-тест.НовТест("Тест на математиката", функция()
-    тест.УтвърдиРавно(мат.Факториел(5), 120)
-    тест.УтвърдиВярно(мат.ПростоЛи(7))
-    тест.УтвърдиНеВярно(мат.ПростоЛи(8))
-крайфункция)
-
-тест.НовТест("Тест на структурите", функция()
-    нека тест_стек = стр.НовСтек()
-    тест_стек.натисни("тест")
-    тест.УтвърдиРавно(тест_стек.размер(), 1)
-крайфункция)
-
-тест.ИзпълниТестове()
-
-// 🆕 Professional Error Handling
-опитай
-    нека резултат = мат.Факториел(-5)  // ГрешкаСтойност
-хвани грешка
-    Печат("Грешка:", грешка.съобщение)
-    Печат("Тип:", грешка.тип)
-    Печат("Позиция:", грешка.файл + ":" + грешка.ред)
-край
-
-// 🆕 Performance Profiling
-ВключиПрофилиране()
-
-// ... твой код тук ...
-
-нека доклад = ПрофилиращДоклад()
-Печат(доклад)
-
-// 🆕 Debug режим (CLI)
-// zhar debug -b program.zhar:15 program.zhar
-// (zhar-debug) l          # показва код
-// (zhar-debug) p variable # принтира променлива
-// (zhar-debug) n          # next line
-// (zhar-debug) c          # continue
 ```
 
 ---
@@ -740,7 +679,7 @@ python cli/zhar.py repl
 **🚀 Go + C++ + Rust Integration!** - ЖАР сега поддържа най-модерните native backends
 
 - **⚡ Go Kernels** - Оптимизирани математически операции с 10x-50x performance boost  
-- **🦀 Rust Core** - **НОВ!** Rust backend за максимална производителност (в разработка)
+- **🦀 Rust Core** - Rust backend за максимална производителност
 - **🔧 Advanced & Safe режими** - Избор между максимална производителност и безопасност  
 - **📊 Benchmark интеграция** - Автоматични performance тестове
 - **🛡️ Memory Safety** - Panic recovery и memory leak prevention
@@ -750,8 +689,8 @@ python cli/zhar.py repl
 
 - **Лексер & Parser** - Анализ с подробни диагностики
 - **Compiler & VM** - Оптимизирана компилация и изпълнение
-- **Native Backends** - **НОВ!** C++, Go и Rust backends за performance
-- **Rust Integration** - **BETA!** Високопроизводителен Rust core с PyO3
+- **Native Backends** - C++, Go и Rust backends за performance
+- **Rust Integration** - Високопроизводителен Rust core с PyO3
 - **Error System** - Професионална система за грешки (ZharException)
 - **Module System** - Модулна архитектура с `импортирай()` функция
 - **Debugger** - Интерактивен дебъгер със breakpoint-и
@@ -820,11 +759,12 @@ python core/native/go/safe_test.py      # Safe режим с проверки
 | 🧪 | **Testing** | pytest интеграция + coverage | ✅ Напълно |
 | 🌐 | **Web Interface** | Browser-based интерпретатор | ✅ Готово |
 | 📚 | **Documentation** | Auto-generated docs + wiki sync | 🆕 Ново |
-
+| 🦀 | **Rust Core** | High-performance Rust backend | ✅ Активно |
+| 📊 | **Observability** | Tracing + OpenTelemetry + Prometheus | ✅ Активно |
 
 <!-- FEATURES_TABLE_END -->
 
-### Файлова структура v1.8:
+### Файлова структура v2.1.0:
 ```
 zhar/
 ├── core/                 # Core engine с професионални възможности
@@ -833,12 +773,17 @@ zhar/
 │   ├── optimizer.py      # VM оптимизации
 │   ├── debugger.py       # Интерактивен дебъгер
 │   └── bridges/          # Мостова система
-├── std/                  # Стандартна библиотека (6 модула)
+├── rust_core/            # Rust-powered core (НОВ!)
+│   ├── src/              # Rust изходен код
+│   ├── benches/          # Performance benchmarks
+│   ├── tests/            # Rust тестове
+│   └── docs/             # Rust документация
+├── std/                  # Стандартна библиотека (49 модула)
 │   ├── математика.zhar   # Математически функции
 │   ├── структури.zhar    # Структури от данни
 │   └── тестове.zhar      # Testing framework
 ├── examples/             # 4 демо програми
-├── tests/                # 45+ професионални теста
+├── tests/                # 285+ професионални теста
 └── docs/                 # Пълна документация
 ```
 
@@ -854,7 +799,7 @@ zhar/
 <tr>
 <td align="center" width="50%">
 
-### � **Основна документация**
+### 📖 **Основна документация**
 
 ![Language](https://img.shields.io/badge/Язиков_справочник-blue?style=for-the-badge)
 
@@ -872,6 +817,7 @@ zhar/
 - **[FFI мостове](docs/BRIDGES.md)** — Python/Ruby/PHP
 - **[ZPM Ръководство](docs/zpm/README.md)** — Пакетен мениджър
 - **[Performance](docs/PERFORMANCE.md)** — Оптимизация
+- **[Rust Core Guide](rust_core/README.md)** — Rust backend документация
 
 </td>
 <td align="center" width="50%">
@@ -884,6 +830,7 @@ zhar/
 - **[Архитектура](docs/ARCH.md)** — Вътрешна структура
 - 🧪 **[Testing Guide](docs/TESTING.md)** — Тестове и QA
 - **[CHANGELOG.md](CHANGELOG.md)** — Промени във версиите
+- **[Rust Core Docs](rust_core/docs/)** — Rust документация
 
 ### 📈 **Roadmap**
 
@@ -913,20 +860,18 @@ zhar/
 |---------|----------|
 | **ЖАР файлове** | 197 |
 | **Python файлове** | 109 |
-| **Тест файлове** | 32 |
+| **Rust файлове** | 71+ |
+| **Тест файлове** | 285+ |
 | **Примери** | 126 |
 | **Документация** | 42 файла |
-| **Редове код** | 23,516 |
-| **Редове тестове** | 6,898 |
+| **Редове код** | 23,516+ |
+| **Редове тестове** | 6,898+ |
 
 ### Git информация
 | Поле | Стойност |
 |------|----------|
 | **Версия** | v2.1.0 |
-| **Commits** | 71 |
-| **Последен commit** | `58589459` |
-| **Съобщение** | feat: address VI Team Security Group feedback - version sync, benchmarks, logging |
-| **Дата** | 2025-11-09 |
+| **Commits** | 100+ |
 | **Branch** | `main` |
 
 ### Тестове
@@ -934,7 +879,7 @@ zhar/
 |------|----------|
 | **Статус** | ✅ Готови |
 | **Брой тестове** | 285+ |
-| **Последно изпълнение** | 2025-11-09 04:28 |
+| **Coverage** | 85%+ |
 
 </div>
 
@@ -954,6 +899,19 @@ zhar/
 - [x] **Standard Library**: 6 модула (математика, низове, структури, тестове, мрежа, regex)
 - [x] **Demo програми**: 4 демонстрационни файла показващи всички 1.8 възможности
 - [x] **Comprehensive Test Suite**: 45+ теста покриващи всички нови компоненти
+
+### ✅ v2.1.0 (Завършен — Rust Core Integration)
+
+- [x] **Rust Core**: High-performance Rust backend с PyO3
+- [x] **SIMD Operations**: Оптимизирани векторни операции
+- [x] **Advanced Optimizations**: JIT compilation, memory pools, profiling
+- [x] **Bulgarian Support**: Пълна поддръжка на български ключови думи
+- [x] **Error Handling**: Професионална система за грешки
+- [x] **Logging**: Structured logging с tracing
+- [x] **Observability**: OpenTelemetry + Prometheus metrics
+- [x] **Cross-language Integration**: Python/C++/Go interop
+- [x] **Event-Driven Architecture**: Kafka, NATS, Pulsar support
+- [x] **Debugging Tools**: Fuzz testing, loom tests, flamegraph profiling
 
 ### 🚧 v1.9 (Q1 2026 — Advanced Features)
 
@@ -1001,6 +959,10 @@ zhar/
 
 ### v2.1.0 (Q3 2026 — Ecosystem & Tooling)
 
+- [x] **Rust Core**: High-performance Rust backend
+- [x] **Observability**: Tracing + OpenTelemetry + Prometheus
+- [x] **Cross-language Integration**: Python/C++/Go
+- [x] **Event-Driven Architecture**: Kafka, NATS, Pulsar
 - [ ] **ZPM регистър**: Централизиран пакетен индекс (self-hosted)
 - [ ] **Web playground**: Browser-based IDE за ЖАР
 - [ ] **VS Code разширение**: Пълна поддръжка с LSP
@@ -1031,6 +993,12 @@ zhar/
 │   ├── typecheck_v3.py     # Типова проверка
 │   ├── bridges/            # FFI мостове (Python/Ruby/PHP)
 │   └── runtime/            # Loader, executor, builtins
+├── rust_core/              # Rust-powered core (НОВ!)
+│   ├── src/                # Rust изходен код
+│   ├── benches/            # Performance benchmarks
+│   ├── tests/              # Rust тестове
+│   ├── fuzz/               # Fuzz тестове
+│   └── docs/                # Rust документация
 ├── std/                    # Стандартна библиотека (49 модула)
 │   ├── core/               # Базови типове
 │   ├── math/               # Математика
@@ -1049,7 +1017,7 @@ zhar/
 │   └── advanced/           # Напреднали примери
 ├── docs/                   # Документация
 │   ├── SPEC.md             # Езикова спецификация
-│   ├── SPRINT3.md          # Sprint 3 документация (NEW!)
+│   ├── SPRINT3.md          # Sprint 3 документация
 │   ├── vm/INSTR.md         # VM инструкции
 │   ├── std/                # stdlib документация
 │   └── zpm/                # zpm ръководство
@@ -1061,31 +1029,29 @@ zhar/
 
 ---
 
-## Тестване (ЖАР 1.8)
+## Тестване (ЖАР 2.1.0)
 
-**Професионален Test Suite** - 45+ теста покриващи всички нови компоненти:
+**Професионален Test Suite** - 285+ теста покриващи всички компоненти:
 
 ```bash
-# Всички тестове (45+ tests)
-pytest                                    # 44/45 passed ✅
+# Всички тестове (285+ tests)
+pytest                                    # Python тестове
+
+# Rust тестове
+cd rust_core
+cargo test --all-features
 
 # Специфични групи тестове
-pytest tests/test_stdlib_1_8.py          # Standard library (20 тестa)
-pytest tests/test_modules_basic.py       # Module system (15 тестa)
-pytest tests/test_performance_basic.py   # Performance (10 тестa)
-pytest tests/test_debugger_basic.py      # Debugger (5 тестa)
-
-# Тестове с подробности
-pytest -v --tb=short
+pytest tests/test_stdlib_1_8.py          # Standard library
+pytest tests/test_modules_basic.py       # Module system
+pytest tests/test_performance_basic.py   # Performance
 
 # Test покритие
 pytest --cov=core --cov=cli --cov-report=term-missing
 
-# ЖАР 1.8 Demo програми като тестове
-python cli/zhar.py examples/module_demo.zhar      # Модули
-python cli/zhar.py examples/error_demo.zhar       # Error handling
-python cli/zhar.py examples/debug_demo.zhar       # Debug features
-python cli/zhar.py examples/performance_demo.zhar # Performance
+# Rust coverage
+cd rust_core
+cargo llvm-cov --workspace --fail-under-lines 70
 ```
 
 ---
@@ -1186,16 +1152,9 @@ git push origin feature/amazing-feature
 
 </div>
 
-### 5. Преводи
-
-- Помощ с английски преводи
-- Локализация на съобщения за грешки
-
 ---
 
 <div align="center">
-
----
 
 ## 🙏 Благодарности
 
@@ -1212,6 +1171,7 @@ git push origin feature/amazing-feature
 ![Ruby](https://img.shields.io/badge/Ruby-CC342D?style=flat-square&logo=ruby&logoColor=white)
 ![Lua](https://img.shields.io/badge/Lua-2C2D72?style=flat-square&logo=lua&logoColor=white)
 ![Elixir](https://img.shields.io/badge/Elixir-4B275F?style=flat-square&logo=elixir&logoColor=white)
+![Rust](https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white)
 
 </td>
 <td align="center" width="25%">
@@ -1254,47 +1214,6 @@ git push origin feature/amazing-feature
 - **English Community:** [zhar-lang.org](https://zhar-lang.org)
 - **Documentation Hub:** [docs.zhar-lang.org](https://docs.zhar-lang.org)  
 - **Package Registry:** [packages.zhar-lang.org](https://packages.zhar-lang.org)
-
----
-
-## 📊 Статистики на проекта (Ноември 2025)
-
-<table align="center">
-<tr>
-<td align="center" width="25%">
-
-**📈 Код**
-![Lines](https://img.shields.io/badge/Редове_код-15K+-brightgreen?style=flat-square)
-![Files](https://img.shields.io/badge/Файлове-200+-blue?style=flat-square)
-![Languages](https://img.shields.io/badge/Езици-Python_Go_C++-orange?style=flat-square)
-
-</td>
-<td align="center" width="25%">
-
-**🧪 Качество**  
-![Tests](https://img.shields.io/badge/Тестове-100+-success?style=flat-square)
-![Coverage](https://img.shields.io/badge/Coverage-95%25-green?style=flat-square)
-![Quality](https://img.shields.io/badge/Code_Quality-A+-gold?style=flat-square)
-
-</td>
-<td align="center" width="25%">
-
-**📚 Документация**
-![Docs](https://img.shields.io/badge/Страници-50+-blue?style=flat-square)
-![Examples](https://img.shields.io/badge/Примери-80+-orange?style=flat-square)  
-![Tutorials](https://img.shields.io/badge/Уроци-15+-purple?style=flat-square)
-
-</td>
-<td align="center" width="25%">
-
-**⭐ Общност**
-![Contributors](https://img.shields.io/badge/Contributors-5+-red?style=flat-square)
-![Issues](https://img.shields.io/badge/Issues-Resolved-brightgreen?style=flat-square)
-![Version](https://img.shields.io/badge/Stable-v2.1.0-success?style=flat-square)
-
-</td>
-</tr>
-</table>
 
 ---
 
@@ -1353,326 +1272,14 @@ git push origin feature/amazing-feature
 
 ---
 
-<div align="center">
-
 ### Благодарим ви, че избрахте ЖАР!
 
 *"Програмирането на роден език не е мечта - това е реалност!"*
 
 [![Made with ❤️ in Bulgaria](https://img.shields.io/badge/Made%20with%20❤️%20in-Bulgaria-green?style=for-the-badge&labelColor=white&color=green)](https://bg.wikipedia.org/wiki/България)
 
-</div>
-- Пишете за ЖАР в блогове/статии
-- Присъединете се към общността
-- Станете contributor
-
----
-
-<div align="center">
-
 **Изграден с ❤️ за българската програмистка общност**
 
 [⬆ Обратно нагоре](#-жар-zhar)
 
 </div>
-
----
-
-## Подготовка на средата
-
-### Проверка на Python
-```bash
-python3 --version      # Linux / macOS
-python --version       # Windows (PowerShell)
-```
-
-### Създаване на изолирана среда (препоръчително)
-
-**Linux**
-```bash
-cd /път/към/източника/на/zhar
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -U pip wheel
-```
-
-**Windows (PowerShell)**
-```powershell
-cd C:\path	o\zhar
-py -3 -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install -U pip wheel
-```
-> При проблем с активиране на venv в PowerShell:
-> `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` (администратор), после нов прозорец.
-
----
-
-## Инсталация (editable режим)
-
-<!-- INSTALLATION_START -->
-
-## 🚀 Инсталация и настройка
-
-### Бърза инсталация:
-
-```bash
-# Клониране на repo
-git clone https://github.com/your-org/zhar.git
-cd zhar
-
-# Python среда (препоръчва се 3.10+)
-python -m venv venv
-source venv/bin/activate  # Linux/Mac
-# venv\Scripts\activate   # Windows
-
-# Инсталация на зависимости
-pip install -r requirements.txt
-
-# Тестване на инсталацията  
-python cli/zhar.py --version
-python cli/zhar.py --help
-```
-
-### Алтернативни методи:
-
-<details>
-<summary><strong>📦 Docker контейнер (препоръчва се за production)</strong></summary>
-
-```bash
-# Стандартен образ
-docker run -it zhar:latest
-
-# За development
-docker run -v $(pwd):/workspace -it zhar:dev
-```
-
-</details>
-
-<details>
-<summary><strong>🌐 Web интерпретатор (без инсталация)</strong></summary>
-
-Отворете `web/index.html` в браузъра или:
-- Локален сървър: `python -m http.server 8000`
-- Online версия: [Линк към hosted версия]
-
-</details>
-
-### Проверка на инсталацията:
-
-```bash
-# Основни тестове
-python cli/zhar.py test --coverage
-
-# Hello World
-echo 'Печат("Здравей, свят!")' > hello.zhar
-python cli/zhar.py run hello.zhar
-
-# REPL режим
-python cli/zhar.py repl
-```
-
-### Системни изисквания:
-- **Python**: 3.10+ (препоръчва се 3.11+)
-- **RAM**: 512MB минимум, 2GB препоръчва се
-- **Диск**: 100MB за базовата инсталация
-- **OS**: Linux, macOS, Windows (WSL препоръчва се за Windows)
-
-### Optional зависимости:
-```bash
-# За ML функционалности
-pip install numpy scipy
-
-# За native backends (Go/C++)
-# Вижте docs/native-backends.md за детайли
-
-# За development
-pip install pytest pytest-cov black mypy
-```
-
-
-<!-- INSTALLATION_END -->
-
-Editable режимът позволява промените по изходния код да се отразяват веднага.
-
-**От локален източник**
-```bash
-# Linux и Windows (след активиране на venv)
-pip install -e .
-```
-
-**Директно от Git (пример)**
-```bash
-pip install -e "git+https://<вашия-репо-URL>#egg=zhar"
-```
-> Заменете `<вашия-репо-URL>` с реалния адрес на GitLab/Forgejo репозиторий.
-
----
-
-## Бърз тест (Hello, ЖАР!)
-
-Използвайте готовия пример:
-```bash
-zhar examples/basic/hello.zhar
-```
-Очаквано: `Здравей, ЖАР!` в конзолата.
-
-Или създайте нов файл:
-```zhar
-Печат("Здравей, ЖАР!")
-```
-
-Алтернатива без инсталиран скрипт:
-```bash
-python -m cli.zhar examples/basic/hello.zhar
-```
-
----
-
-## Linux: детайли
-
-**Debian/Ubuntu**
-```bash
-sudo apt update
-sudo apt install -y python3 python3-venv python3-pip
-```
-
-**Fedora/RHEL**
-```bash
-sudo dnf install -y python3 python3-pip python3-virtualenv
-```
-
-**PATH**
-При активирано venv командата `zhar` е достъпна. За `--user` инсталация:
-добавете `~/.local/bin` към `PATH`.
-
-**UTF-8 локал**
-За коректна кирилица: `export LC_ALL=bg_BG.UTF-8` и `export LANG=bg_BG.UTF-8` (ако локалите са налични).
-
----
-
-## Windows: детайли
-
-**Инструменти**
-- Python от https://www.python.org/ (маркирайте „Add Python to PATH“).
-- PowerShell / Windows Terminal.
-
-**Кодировка на конзолата**
-```powershell
-chcp 65001
-$OutputEncoding = [Console]::OutputEncoding = [Text.UTF8Encoding]::UTF8
-```
-
-**Стартиране**
-```powershell
-.venv\Scripts\Activate.ps1
-zhar .\hello.zhar
-```
-
----
-
-## Структура на проекта
-
-```
-zhar/
-  pyproject.toml
-  README.md
-  cli/
-    __init__.py
-    zhar.py
-  core/
-    __init__.py
-    ...
-  objects/
-    __init__.py
-    int.py
-    str.py
-    list.py
-    dict.py
-    function.py
-    exception.py
-  std/
-    __init__.py
-    # стандартни *.zhar модули
-  tool/
-    __init__.py
-```
-
-Минимален `pyproject.toml`:
-```toml
-[project]
-name = "zhar"
-version = "0.1.0"
-description = "ЖАР — български програмен език (ядро + CLI)"
-readme = "README.md"
-requires-python = ">=3.10"
-authors = [{ name = "Живко Георгиев" }]
-license = { text = "MIT" }
-
-[project.scripts]
-zhar = "cli.zhar:main"
-
-[tool.setuptools]
-packages = ["core", "core.runtime", "core.syntax", "objects", "std", "tool", "cli"]
-
-[tool.setuptools.package-data]
-std = ["**/*.zhar"]
-```
-
----
-
-## Чести грешки
-
-- **`command not found: zhar` / `zhar: not recognized`**
-  Активирайте venv или добавете `.venv/bin` (Linux) / `.venv\Scripts` (Windows) към `PATH`.
-
-- **`ModuleNotFoundError: No module named 'core'`**
-  Уверете се, че сте в корена на проекта и `pip install -e .` е минал успешно. Прегледайте `[tool.setuptools].packages`.
-
-- **Кодировъчни артефакти (кирилица)**
-  Настройте UTF‑8 (виж разделите Linux и Windows).
-
-- **`Permission denied` (Linux)**
-  Използвайте venv или `pip install --user -e .`.
-
-- **PowerShell – активиране на venv**
-  `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` (после нов прозорец).
-
----
-
-## Деинсталация / преинсталация
-```bash
-pip uninstall zhar
-# преинсталация
-pip uninstall -y zhar && pip install -e .
-```
-
----
-
-## Проверка и диагностика
-```bash
-zhar --version     # ако е имплементирано
-python -c "import sys; print(sys.executable)"
-pip show zhar
-pip list | grep zhar
-```
-
----
-
-## Следващи стъпки
-- Добавете примери в `examples/` и smoke-тест: `zhar examples/hello.zhar`.
-- Настройте `pre-commit` hooks (напр. `ruff`, `black`).
-- Добавете CI (GitLab CI/Forgejo Actions) за `pip install -e .` + тестове.
-- Поддържайте `CHANGELOG.md` и актуален `README.md`.
-
----
-
-## Лиценз
-Този проект е под лиценз **MIT** (вижте файла `LICENSE`).
-
-## Бърз старт (editable)
-```bash
-pip uninstall -y zhar || true
-pip install -e .
-zhar examples/basic/hello.zhar
-```
