@@ -62,6 +62,13 @@ def run_source(src, engine="vm", verbose=False, strict_types=False, filename=Non
         if verbose:
             print_info("Стартиране на анализ...")
 
+        # Initialize std loader if available
+        try:
+            from core.vm_import import get_std_loader
+            get_std_loader()  # Initialize std loader
+        except ImportError:
+            pass
+
         prog = parse(src)
 
         # Проверка за strict режим

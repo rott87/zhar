@@ -135,11 +135,14 @@ fail_under = 80
 
 # Critical paths coverage thresholds
 [tool.coverage.report.critical_paths]
-# Core VM and parser (critical paths)
+# Core VM and parser (critical paths) - ≥85-90% for critical paths
 core_vm = 90
 core_parser = 90
+core_grammar = 90  # Grammar module (tokenizer/parser)
 core_compiler = 85
+core_optimizer = 85  # Optimizer (critical for performance)
 core_bridges = 80
+core_std_loader = 85  # Std loader (critical for DX)
 
 [tool.coverage.html]
 directory = "htmlcov"
@@ -232,7 +235,8 @@ markers = [
     "contract: marks tests as contract tests",
     "property: marks tests as property-based tests",
     "fuzz: marks tests as fuzz tests",
-    "eda: marks tests as EDA (Event-Driven Architecture) tests"
+    "eda: marks tests as EDA (Event-Driven Architecture) tests",
+    "critical: marks tests as critical path tests"
 ]
 timeout = 60
 filterwarnings = [

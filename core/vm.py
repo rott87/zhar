@@ -149,6 +149,13 @@ def create_name_error(name: str, available_names: list[str] | None = None) -> Zh
 class VM:
     def __init__(self):
         self.frames: list[Frame] = []
+        # Initialize std loader integration
+        try:
+            from .vm_import import register_import_in_vm
+            register_import_in_vm(self)
+        except ImportError:
+            # Fallback if vm_import not available
+            pass
         self.iterators: list = []  # Stack за итератори
         self.debug_mode = False
         self.optimization_enabled = True
