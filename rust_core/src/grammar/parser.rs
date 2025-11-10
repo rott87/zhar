@@ -89,9 +89,15 @@ impl<'a> Parser<'a> {
         {
             let operator = self.previous().kind;
             let right = self.term()?;
+            let span = Span::new(
+                min(expr.span.start_line, right.span.start_line),
+                min(expr.span.start_column, right.span.start_column),
+                max(expr.span.end_line, right.span.end_line),
+                max(expr.span.end_column, right.span.end_column),
+            );
             expr = AstNode::new(
                 AstKind::Binary,
-                expr.span,
+                span,
                 vec![expr, right],
             );
         }
