@@ -1,0 +1,37 @@
+# Makefile for cross-language integration
+
+.PHONY: all cpp go python clean
+
+all: cpp go python
+
+# Generate C ABI header with cbindgen
+cbindgen:
+	cbindgen --config cbindgen.toml --crate zhar_core --output include/zhar_core_abi.h
+
+# Build C++ integration
+cpp: cbindgen
+	@echo "Building C++ integration..."
+	@echo "C ABI header generated at include/zhar_core_abi.h"
+	@echo "Link with: -Ltarget/release -lzhar_core"
+
+# Build Go integration
+go: cbindgen
+	@echo "Building Go integration..."
+	@echo "C ABI header generated at include/zhar_core_abi.h"
+	@echo "Use cgo to link with: -Ltarget/release -lzhar_core"
+
+# Build Python extension with maturin
+python:
+	@echo "Building Python extension with maturin..."
+	maturin build --release --features python-bindings
+	@echo "Python wheel generated in target/wheels/"
+
+# Install Python extension
+python-install:
+	maturin develop --release --features python-bindings
+
+# Clean generated files
+clean:
+	rm -f include/zhar_core_abi.h
+	rm -rf target/wheels/
+

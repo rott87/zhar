@@ -101,6 +101,9 @@ pub mod debugging;
 // Services with tracing integration
 pub mod services;
 
+// Cross-language integration
+pub mod interop;
+
 // Basic functionality (maintained for compatibility)
 mod minimal;
 

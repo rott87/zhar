@@ -7,11 +7,16 @@ authors = ["ЖАР Team <dev@zhar.bg>"]
 
 [lib]
 name = "zhar_core"
-crate-type = ["cdylib", "rlib"]
+crate-type = ["cdylib", "rlib", "staticlib"]
+
+[build-dependencies]
+cbindgen = "0.26"  # Generate C ABI headers
 
 [dependencies]
 # PyO3 за Python интеграция
-pyo3 = { version = "0.22", features = ["extension-module"] }
+pyo3 = { version = "0.22", features = ["extension-module", "auto-initialize"] }
+# Maturin за Python разширения
+# Note: maturin се използва отделно за build на Python wheels
 # Serde за сериализация
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"

@@ -1,0 +1,26 @@
+# Maturin configuration for Python extensions
+# This builds Python wheels without GIL in hot sections
+
+[build-system]
+requires = ["maturin>=1.0,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "zhar-core"
+requires-python = ">=3.8"
+classifiers = [
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Python :: Implementation :: PyPy",
+]
+
+[tool.maturin]
+features = ["python-bindings"]
+release = true
+strip = true
+compatibility = "linux"
+
+# Python bindings without GIL in hot sections
+[tool.maturin.sdist]
+include = ["Cargo.toml", "Cargo.lock", "src/**/*.rs", "pyproject.toml"]
+
