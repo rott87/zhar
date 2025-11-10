@@ -3,10 +3,9 @@
 //! This module provides clear FFI points for Python integration.
 
 use pyo3::prelude::*;
-use pyo3::types::PyDict;
-use crate::grammar::tokenizer::{Tokenizer, Token, TokenKind};
+use pyo3::types::{PyDict, PyList};
+use crate::grammar::tokenizer::Tokenizer;
 use crate::grammar::errors::GrammarError;
-use std::sync::Arc;
 
 /// FFI tokenizer wrapper
 #[pyclass]
