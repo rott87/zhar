@@ -1,0 +1,53 @@
+# MANIFEST.in - контрол на source distribution
+# Изключване на backup файлове и временни файлове
+
+# Exclude backup files
+global-exclude *.bak
+global-exclude *.bak.*
+global-exclude *.*.bak
+global-exclude *backup*
+global-exclude *.autofix_backup*
+
+# Exclude cache и временни файлове
+global-exclude __pycache__
+global-exclude *.pyc
+global-exclude *.pyo
+global-exclude *.pyd
+global-exclude .DS_Store
+global-exclude Thumbs.db
+
+# Exclude IDE файлове
+global-exclude .vscode/
+global-exclude .idea/
+global-exclude *.swp
+global-exclude *.swo
+global-exclude *~
+
+# Exclude build artifacts
+global-exclude build/
+global-exclude dist/
+global-exclude *.egg-info/
+
+# Exclude test artifacts
+global-exclude .pytest_cache/
+global-exclude .coverage
+global-exclude htmlcov/
+global-exclude .mypy_cache/
+
+# Exclude logs
+global-exclude *.log
+global-exclude logs/
+
+# Include важни файлове
+include README.md
+include LICENSE
+include CHANGELOG.md
+include pyproject.toml
+include MANIFEST.in
+
+# Include std библиотека
+recursive-include std *.zhar
+
+# Include Rust core документация
+recursive-include rust_core/docs *.md
+

@@ -15,6 +15,8 @@ temp/
 archive/
 *.tmp
 *.bak
+*.bak.*
+*.*.bak
 *.coverage
 *pyproject.toml.bak
 *~

@@ -41,6 +41,14 @@ zhar = "cli.zhar:main"
 
 [tool.setuptools.packages.find]
 include = ["core*", "objects*", "std*", "tool*", "cli*"]
+exclude = [
+    "*.bak*",
+    "*.*.bak",
+    "*.bak.*",
+    "*_test.py.bak*",
+    "*_backup*",
+    "*.autofix_backup*"
+]
 namespaces = false
 
 [tool.setuptools.package-data]
