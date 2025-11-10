@@ -9,7 +9,7 @@ on:
 jobs:
   code-quality:
     name: 🧹 Code Quality
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ubuntu-latest]
     continue-on-error: true
 
     steps:
@@ -33,7 +33,7 @@ jobs:
 
   python-tests:
     name: 🐍 Python Tests
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ubuntu-latest]
     continue-on-error: true
 
     strategy:
@@ -61,7 +61,7 @@ jobs:
 
   rust-tests:
     name: 🦀 Rust Tests
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ubuntu-latest]
     continue-on-error: true
 
     steps:
@@ -87,9 +87,9 @@ jobs:
 
   benchmarks:
     name: ⚡ Real Benchmarks
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ubuntu-latest]
     needs: [python-tests]
-    if: always() && (needs.python-tests.result == 'success' || needs.python-tests.result == 'failure')
+    if: always()
     continue-on-error: true
 
     steps:
@@ -162,7 +162,7 @@ jobs:
 
   status-report:
     name: 📋 Final Status
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ubuntu-latest]
     needs: [code-quality, python-tests, rust-tests, benchmarks]
     if: always()
 
