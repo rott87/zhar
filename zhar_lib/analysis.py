@@ -5,9 +5,11 @@
 """
 
 import time
+import hashlib
 from typing import Dict, Optional, Any
 from dataclasses import dataclass
 from pathlib import Path
+from functools import lru_cache
 
 from core.parser import Parser
 from core.lexer import lex
@@ -40,16 +42,98 @@ class PerformanceMetrics:
 
 
 class CodeAnalyzer:
-    """Анализатор на код"""
+    """Анализатор на код с подобрена скорост и точност"""
 
     def __init__(self):
         self.analysis_cache: Dict[str, Dict[str, Any]] = {}
+        self.cache_ttl = 300  # 5 минути TTL за кеша
 
-    def analyze_code(self, code: str, file_path: Optional[str] = None) -> Dict[str, Any]:
-        """Анализира ЖАР код и връща метрики"""
-        cache_key = file_path or hash(code)
+    def _get_cache_key(self, code: str, file_path: Optional[str] = None) -> str:
+        """Генерира cache key за кода"""
+        if file_path:
+            return file_path
+        return hashlib.md5(code.encode()).hexdigest()
+
+    @lru_cache(maxsize=500)
+    def _quick_syntax_check(self, code: str) -> Dict[str, Any]:
+        """Бърза синтактична проверка без пълно парсване"""
+        issues = []
+        lines = code.split('\n')
+        
+        # Бързи проверки
+        parens_diff = code.count('(') - code.count(')')
+        braces_diff = code.count('{') - code.count('}')
+        brackets_diff = code.count('[') - code.count(']')
+        
+        if parens_diff != 0:
+            issues.append({
+                "type": "syntax",
+                "severity": "error",
+                "message": f"Несъответствие в скобите: {parens_diff} незатворени '('"
+            })
+        
+        if braces_diff != 0:
+            issues.append({
+                "type": "syntax",
+                "severity": "error",
+                "message": f"Несъответствие в фигурни скоби: {braces_diff} незатворени '{{'"
+            })
+        
+        if brackets_diff != 0:
+            issues.append({
+                "type": "syntax",
+                "severity": "error",
+                "message": f"Несъответствие в квадратни скоби: {brackets_diff} незатворени '['"
+            })
+        
+        return {
+            "has_issues": len(issues) > 0,
+            "issues": issues,
+            "quick_check": True
+        }
+
+    def analyze_code(self, code: str, file_path: Optional[str] = None, quick: bool = False) -> Dict[str, Any]:
+        """Анализира ЖАР код и връща метрики
+        
+        Args:
+            code: Кодът за анализ
+            file_path: Път към файла (за кеширане)
+            quick: Ако е True, прави само бърза проверка без пълно парсване
+        """
+        cache_key = self._get_cache_key(code, file_path)
+        
+        # Проверка на кеша
         if cache_key in self.analysis_cache:
-            return self.analysis_cache[cache_key]
+            cached = self.analysis_cache[cache_key]
+            if time.time() - cached.get("timestamp", 0) < self.cache_ttl:
+                return cached
+        
+        # Бърза проверка първо
+        quick_check = self._quick_syntax_check(code)
+        if quick_check["has_issues"] and quick:
+            return {
+                "success": False,
+                "error": quick_check["issues"][0]["message"],
+                "error_type": "SyntaxError",
+                "issues": quick_check["issues"],
+                "quick_check": True,
+                "timestamp": time.time()
+            }
+        
+        # Ако има критични синтактични проблеми, не правим пълно парсване
+        if quick_check["has_issues"]:
+            critical_issues = [i for i in quick_check["issues"] if i["severity"] == "error"]
+            if critical_issues:
+                result = {
+                    "success": False,
+                    "error": critical_issues[0]["message"],
+                    "error_type": "SyntaxError",
+                    "issues": quick_check["issues"],
+                    "quick_check": True,
+                    "timestamp": time.time()
+                }
+                self.analysis_cache[cache_key] = result
+                return result
 
         try:
             # Parse
@@ -87,6 +171,8 @@ class CodeAnalyzer:
                 "metrics": metrics,
                 "performance": performance.__dict__,
                 "result": result,
+                "timestamp": time.time(),
+                "quick_check": False
             }
 
             self.analysis_cache[cache_key] = analysis

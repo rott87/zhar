@@ -21,7 +21,8 @@
 			"**/.*": true,
 			"logs/**": true,
 			"zhar.egg-info/**": true
-		}
+		},
+		"CodeGPT.apiKey": "OpenAI"
 	},
 	"extensions": {
 		"recommendations": [

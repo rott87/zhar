@@ -1,5 +1,5 @@
 use pyo3::prelude::*;
-use crate::types::ZharValue;
+use crate::advanced_optimizations::ZharValue;
 use bumpalo::Bump;
 use std::collections::HashMap;
 
@@ -125,7 +125,6 @@ impl MemoryPool {
                     k.len() + self.estimate_value_size(v)
                 }).sum::<usize>()
             },
-            ZharValue::Function(_) => 256, // Приблизително
         }
     }
     

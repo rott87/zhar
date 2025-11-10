@@ -157,14 +157,13 @@ def exec_stmt(node, env: Env):
 
 # ===== Програма =====
 def run_program(ast_root) -> Env:
-    body: Iterable | None = _get(ast_root, "body")
+    body: Iterable = _get(ast_root, "body")
     if body is None:
         body = ast_root if isinstance(ast_root, (list, tuple)) else [ast_root]
 
     # глобална среда + родител с вградените
     env = Env({}, Env({}, None))
-    if env.parent is not None:
-        env.parent.values.update(_builtins())
+    env.parent.values.update(_builtins())
 
     for node in body:
         exec_stmt(node, env)

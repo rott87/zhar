@@ -3,6 +3,7 @@
 //! Provides structured logging with different log levels, filtering,
 //! and optional integration with Python logging.
 
+use once_cell::sync::Lazy;
 use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -142,10 +143,31 @@ impl Logger {
         }
     }
 
+    /// Create a new logger with a specific log level
+    pub fn with_level(level: LogLevel) -> Self {
+        let mut config = LoggerConfig::default();
+        config.min_level = level;
+        Self::with_config(config)
+    }
+
     /// Set minimum log level
     pub fn set_min_level(&self, level: LogLevel) {
         if let Ok(mut config) = self.config.lock() {
             config.min_level = level;
+        }
+    }
+
+    /// Set log level (alias for set_min_level)
+    pub fn set_level(&self, level: LogLevel) {
+        self.set_min_level(level);
+    }
+
+    /// Get current minimum log level
+    pub fn level(&self) -> LogLevel {
+        if let Ok(config) = self.config.lock() {
+            config.min_level
+        } else {
+            LogLevel::Warn
         }
     }
 
@@ -242,9 +264,7 @@ impl Default for Logger {
 }
 
 // Global logger instance
-lazy_static::lazy_static! {
-    pub static ref GLOBAL_LOGGER: Logger = Logger::new();
-}
+pub static GLOBAL_LOGGER: Lazy<Logger> = Lazy::new(|| Logger::new());
 
 /// Convenience macros for logging
 #[macro_export]

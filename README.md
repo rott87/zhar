@@ -1,4 +1,5 @@
-<!--
+<s
+ls!--
   Modern, minimal README for Zhar (Bulgarian)
   Focus: clear, scannable, and actionable for new visitors.
 -->

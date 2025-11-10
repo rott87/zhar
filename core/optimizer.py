@@ -2,7 +2,7 @@
 Оптимизации като constant folding, dead code elimination, и instruction combining.
 """
 
-from typing import Any, cast
+from typing import Any
 
 from .bytecode import Code, Instruction
 
@@ -64,14 +64,8 @@ class BytecodeOptimizer:
                 and instr.arg is not None
                 and code.instrs[i + 1].arg is not None
             ):
-                # MyPy type narrowing: instr.arg и code.instrs[i + 1].arg са проверени за None
-                assert instr.arg is not None
-                assert code.instrs[i + 1].arg is not None
-                # Cast за MyPy type narrowing
-                arg1 = cast(int, instr.arg)
-                arg2 = cast(int, code.instrs[i + 1].arg)
-                const1 = code.consts[arg1]
-                const2 = code.consts[arg2]
+                const1 = code.consts[instr.arg]
+                const2 = code.consts[code.instrs[i + 1].arg]
                 op = code.instrs[i + 2].op
 
                 # Опит за изчисляване
@@ -261,7 +255,7 @@ class BytecodeOptimizer:
                 to_visit.append(pos + 1)  # Обикновена инструкция
 
         # Създай нов списък само с достижимите инструкции
-        new_instrs: list[Instruction] = []
+        new_instrs = []
         old_to_new = {}
 
         for i, instr in enumerate(code.instrs):

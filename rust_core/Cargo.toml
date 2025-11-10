@@ -7,7 +7,7 @@ authors = ["ЖАР Team <dev@zhar.bg>"]
 
 [lib]
 name = "zhar_core"
-crate-type = ["cdylib"]
+crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 # PyO3 за Python интеграция
@@ -24,6 +24,7 @@ tokio = { version = "1.0", features = ["full"] }  # За Go-подобна async
 # Core производителност
 rayon = "1.7"          # Паралелизъм
 crossbeam = "0.8"      # Lock-free структури за Go-подобна производителност
+crossbeam-utils = "0.8"  # Crossbeam utilities
 # Memory pools
 bumpalo = "3.14"       # Бърз allocator
 # Fast hashing
@@ -38,6 +39,28 @@ reqwest = { version = "0.11", features = ["json"] }
 # JSON за комуникация между ядрата
 serde_yaml = "0.9"     # YAML конфигурация за multi-core setup
 lazy_static = "1.4"    # За глобални статични променливи
+once_cell = "1.19"    # За глобални статични променливи (по-модерен вариант)
+parking_lot = "0.12"  # За по-бързи locks
+dashmap = "5.5"        # Concurrent HashMap
+chrono = "0.4"         # Time and dates
+num_cpus = "1.16"      # System information
+
+[features]
+default = []
+# SIMD optimizations
+simd = []
+# JIT compilation support
+jit = []
+# Async/await support
+async = []
+# Profiling and benchmarking
+profiling = []
+# Multi-core execution
+multi-core = []
+# Full Bulgarian language support
+bulgarian-full = []
+# Python bindings via PyO3
+python-bindings = []
 
 [profile.release]
 # Максимални оптимизации за production

@@ -6,6 +6,7 @@
 - Грешки: Система за обработка и анализ на грешки
 - Анализ: Инструменти за анализ на код и производителност
 - Автоматизация: Скриптове за бърза работа с ЖАР
+- Мониторинг: Автоматично следене на код и бърз анализ
 """
 
 from .examples import ExamplesLibrary
@@ -26,6 +27,15 @@ from .feature_flags import (
     record_canary_metric,
 )
 from .canary import CanaryDeployment, CanaryConfig, canary_deployment, canary_wrapper
+from .code_monitor import (
+    CodeMonitor,
+    FastCodeAnalyzer,
+    CodeIssue,
+    FileSnapshot,
+    get_code_monitor,
+    start_monitoring,
+    stop_monitoring,
+)
 
 __all__ = [
     "ExamplesLibrary",
@@ -43,10 +53,15 @@ __all__ = [
     "FeatureFlagStatus",
     "CanaryDeployment",
     "CanaryConfig",
+    "CodeMonitor",
+    "FastCodeAnalyzer",
+    "CodeIssue",
+    "FileSnapshot",
     "get_error_reporter",
     "get_integration",
     "get_metrics_collector",
     "get_feature_flag_manager",
+    "get_code_monitor",
     "report_error",
     "check_dod",
     "is_feature_enabled",
@@ -54,6 +69,8 @@ __all__ = [
     "canary_deployment",
     "canary_wrapper",
     "auto_report_errors",
+    "start_monitoring",
+    "stop_monitoring",
 ]
 
 __version__ = "1.0.0"
@@ -62,6 +79,9 @@ __version__ = "1.0.0"
 try:
     _reporter = get_error_reporter()
     _integration = get_integration()
+    # Автоматично стартиране на мониторинг (опционално)
+    # _monitor = get_code_monitor()
+    # _monitor.start_monitoring(interval=5.0)  # Проверка на всеки 5 секунди
 except (ImportError, AttributeError, TypeError):
     pass  # Не искаме да блокираме импорта
 
