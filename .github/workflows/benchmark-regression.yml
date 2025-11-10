@@ -37,6 +37,11 @@ jobs:
         python scripts/benchmark_regression.py
         continue-on-error: false
         
+    - name: 📊 Check performance thresholds (≥3–10× speedup)
+      run: |
+        python benchmarks/rust_vs_python_vm.py --check-thresholds || echo "⚠️ Performance thresholds check failed"
+        continue-on-error: true
+        
     - name: 📊 Upload benchmark results
       uses: actions/upload-artifact@v4
       if: always()

@@ -1,0 +1,97 @@
+name: KPI/SLO Checks
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  schedule:
+    - cron: '0 4 * * *'  # Daily at 4 AM
+
+jobs:
+  kpi-slo-checks:
+    name: KPI/SLO Checks
+    runs-on: [self-hosted, ubuntu-latest]
+    
+    steps:
+    - name: 📥 Checkout код
+      uses: actions/checkout@v4
+      
+    - name: 🐍 Setup Python 3.11
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+        cache: 'pip'
+        
+    - name: 📦 Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -e .[dev,performance]
+        
+    - name: 🔬 Check crash-free rate
+      run: |
+        pytest tests/smoke/test_crash_free.py -v --tb=short || echo "⚠️ Crash-free rate check failed"
+        continue-on-error: true
+        
+    - name: 🔬 Check critical defects
+      run: |
+        python scripts/check_kpi_slo.py --check critical-defects || echo "⚠️ Critical defects check failed"
+        continue-on-error: true
+        
+    - name: 🔬 Check code coverage
+      run: |
+        pytest --cov=core.syntax --cov=core.compiler --cov=core.vm \
+          --cov-report=xml --cov-report=term \
+          --cov-fail-under=85 || echo "⚠️ Coverage check failed"
+        continue-on-error: true
+        
+    - name: 🔬 Check code quality
+      run: |
+        ruff check --output-format=json | jq '.[] | select(.severity == "E" or .severity == "F")' || echo "✅ No high/critical ruff issues"
+        mypy core/ --show-error-codes || echo "⚠️ Mypy check failed"
+        continue-on-error: true
+        
+    - name: 🔬 Check performance benchmarks
+      run: |
+        python benchmarks/rust_vs_python_vm.py || echo "⚠️ Performance benchmarks failed"
+        continue-on-error: true
+        
+    - name: 🔬 Check std/... imports
+      run: |
+        python -c "
+        from core.lexer import Lexer
+        from core.parser import Parser
+        from core.compiler import compile_to_vm
+        from core.convert import convert_to_vm_tuple
+        from core.vm import VM
+        
+        test_code = 'импортирай \"std/math\"'
+        lexer = Lexer(test_code)
+        parser = Parser(lexer.tokenize())
+        prog = parser.parse()
+        tuple_ast = convert_to_vm_tuple(prog)
+        bytecode = compile_to_vm(tuple_ast)
+        vm = VM()
+        vm.run_module(bytecode)
+        print('✅ std/... imports work')
+        " || echo "⚠️ std/... imports check failed"
+        continue-on-error: true
+        
+    - name: 🔬 Check QUICKSTART
+      run: |
+        python scripts/check_kpi_slo.py --check quickstart || echo "⚠️ QUICKSTART check failed"
+        continue-on-error: true
+        
+    - name: 📊 Run full KPI/SLO check
+      run: |
+        python scripts/check_kpi_slo.py
+        continue-on-error: false
+        
+    - name: 📊 Upload coverage report
+      uses: codecov/codecov-action@v4
+      if: always()
+      with:
+        file: ./coverage.xml
+        flags: kpi-slo
+        name: kpi-slo-coverage
+

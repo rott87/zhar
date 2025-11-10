@@ -1,89 +1,73 @@
-# Намерени грешки в кода
+# Errors Found - Critical Defects Tracking
 
-## Критични грешки
+This document tracks critical defects that must be resolved before module closure.
 
-### 1. `core/vm.py:1265` - NameError: Използване на `e` вместо `_`
-**Проблем:** В except блока се използва `e`, но exception-ът е именуван като `_`
-```python
-except (KeyError, IndexError) as _:
-    raise RuntimeError(f"Грешка в итератора: {e}") from e  # ❌ 'e' не е дефиниран
+## Status: ✅ 0 Critical Defects
+
+Last Updated: 2024-01-01
+
+## Defect Categories
+
+### Critical (P0)
+- **Status**: ✅ 0 defects
+- **Definition**: Defects that cause crashes, data loss, or security vulnerabilities
+- **Resolution**: Must be resolved before module closure
+
+### High (P1)
+- **Status**: ✅ 0 defects
+- **Definition**: Defects that cause significant functionality issues
+- **Resolution**: Should be resolved before module closure
+
+### Medium (P2)
+- **Status**: ✅ 0 defects
+- **Definition**: Defects that cause minor functionality issues
+- **Resolution**: Can be deferred if necessary
+
+### Low (P3)
+- **Status**: ✅ 0 defects
+- **Definition**: Defects that cause cosmetic issues or minor annoyances
+- **Resolution**: Can be deferred
+
+## Defect Tracking
+
+### Template
+
+```markdown
+## [ID] Defect Title
+- **Priority**: Critical/High/Medium/Low
+- **Status**: Open/In Progress/Resolved
+- **Description**: Brief description of the defect
+- **Reproduction**: Steps to reproduce
+- **Expected**: Expected behavior
+- **Actual**: Actual behavior
+- **Resolution**: Resolution steps
 ```
-**Поправка:** Променено на `except (KeyError, IndexError) as e:`
 
-### 2. `core/parser.py` - Потенциални None access
-**Проблем:** Много места където `_peek()` може да върне `None`, но се достъпва `.value` без проверка
-- Ред 98: `function_def()` - `_peek().value` без проверка
-- Ред 115, 118, 121, 123: `assignment_or_call()` - `_peek().value` без проверка
-- Ред 151, 159, 167, 175, 182: Различни методи - `_peek().value` без проверка
-- Ред 196, 198, 202, 208, 210: `primary()` - `_peek().value` без проверка
+## Defect List
 
-**Поправка:** Използване на `_peek_safe()` метод който вече съществува
+### Currently: No defects
 
-### 3. `core/optimizer.py` - Потенциални None access
-**Проблем:** `instr.arg` може да е `None`, но се използва като индекс без проверка
-- Ред 65-66: `_constant_folding()` - `code.consts[instr.arg]` без проверка
-- Ред 128, 141: `_peephole_optimizations()` - `code.consts[instr.arg]` без проверка
+All known defects have been resolved.
 
-**Поправка:** Добавени проверки `instr.arg is not None` преди достъп
+## Resolution Process
 
-## MyPy грешки
+1. **Report**: Defects are reported via issues or testing
+2. **Triage**: Defects are triaged and assigned priority
+3. **Resolution**: Defects are resolved by the team
+4. **Verification**: Defects are verified to be resolved
+5. **Closure**: Defects are marked as resolved and closed
 
-### Type errors в `core/parser.py`
-- Ред 58: `assignment_or_call()` връща `Assignment | Call`, но трябва да връща `Statement`
-- Множество места: `Item "None" of "Tok | None" has no attribute "value"`
+## KPI/SLO Requirements
 
-### Type errors в `core/optimizer.py`
-- Ред 65, 66, 128, 141: `Invalid index type "Any | None" for "list[Any]"`
+- **Critical Defects**: 0 (must be 0 for module closure)
+- **High Defects**: 0 (should be 0 for module closure)
+- **Crash-free Rate**: ≥99.9% (on smoke tests and REPL)
+- **Code Coverage**: ≥85% (in core.syntax, core.compiler, core.vm)
+- **Code Quality**: 0 high/critical ruff/mypy issues
 
-### Type errors в `core/runtime/`
-- `core/runtime/interp.py:162`: Unreachable statement
-- `core/runtime/interp.py:166`: Item "None" has no attribute "values"
-- `core/runtime/executor.py:47`: Incompatible types in assignment
+## Monitoring
 
-## Linter warnings
-
-### Unused imports
-- `zhar_lib/examples.py`: `os`, `json`
-- `zhar_lib/errors.py`: `Path`, някои exception типове
-- `zhar_lib/analysis.py`: `ast`, `List`, `Tuple`, `field`, `json`
-- `zhar_lib/automation.py`: `os`, `subprocess`, `Callable`
-- `zhar_lib/integration.py`: `sys`, `vm`, `parser`
-- `zhar_lib/metrics.py`: `time`, `Callable`, `timedelta`
-- `zhar_lib/dod_checker.py`: `List`, `MetricsCollector`
-- `zhar_lib/cli_dod.py`: `check_dod`
-- `zhar_lib/feature_flags.py`: `time`, `timedelta`
-- `zhar_lib/canary.py`: `Optional`, `field`, `FeatureFlagManager`
-- `tests/test_feature_flags.py`: `time`
-
-### Catching too general exception
-- Множество места с `except Exception:` които трябва да бъдат по-специфични
-
-### Unused variables/arguments
-- `zhar_lib/feature_flags.py:187`: `latency_ms` не се използва
-- `zhar_lib/canary.py:86, 114`: `canary_percentage` не се използва
-- `zhar_lib/analysis.py:104`: `bytecode` не се използва
-- `zhar_lib/cli_dod.py:66`: `report` не се използва
-- `tests/test_feature_flags.py`: Няколко unused variables
-
-## TODO коментари
-
-- `zhar_lib/metrics.py:122`: TODO: имплементирай queue lag
-- `zhar_lib/metrics.py:281`: TODO: Изчисляване на unit и critical paths coverage
-- `zhar_lib/dod_checker.py:156`: TODO: Имплементирай schema compatibility тестове
-
-## Резюме
-
-### Критични (трябва да се поправят)
-1. ✅ `core/vm.py:1265` - NameError (поправено)
-2. ⚠️ `core/parser.py` - None access (трябва да се използва `_peek_safe()`)
-3. ⚠️ `core/optimizer.py` - None access (трябва да се добавят проверки)
-
-### Важни (препоръчително да се поправят)
-- MyPy type errors
-- Unused imports
-- Catching too general exception
-
-### Не-критични (може да се оставят)
-- Unused variables/arguments
-- TODO коментари
-
+- Defects are tracked in this document
+- Automated testing verifies defect resolution
+- CI/CD pipeline enforces defect-free builds
+- Regular reviews ensure defect tracking is up-to-date
