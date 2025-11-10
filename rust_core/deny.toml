@@ -1,0 +1,92 @@
+# Cargo deny configuration for ЖАР Rust Core
+# Policy for licenses and security advisories
+
+[licenses]
+# Default license policy: allow all licenses, but require explicit approval for copyleft
+default = "allow"
+# Copyleft licenses require explicit approval
+copyleft = "warn"
+# Unknown licenses are denied
+unknown = "deny"
+# Unlicensed crates are denied
+unlicensed = "deny"
+
+# Allowed licenses (MIT, Apache-2.0, BSD variants, etc.)
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unlicense",
+    "Zlib",
+    "0BSD",
+    "CC0-1.0",
+]
+
+# Explicitly denied licenses (GPL, AGPL, etc.)
+deny = [
+    "GPL-2.0",
+    "GPL-3.0",
+    "AGPL-3.0",
+    "LGPL-2.0",
+    "LGPL-2.1",
+    "LGPL-3.0",
+]
+
+# Licenses that require explicit approval
+warn = [
+    "MPL-2.0",
+    "EPL-2.0",
+]
+
+# License exceptions (specific crates with special licenses)
+[[licenses.exceptions]]
+# Example: if we need a crate with GPL license, add it here
+# name = "some-crate"
+# allow = ["GPL-3.0"]
+
+[advisories]
+# Check for security advisories
+vulnerability = "deny"  # Deny known vulnerabilities
+unmaintained = "warn"   # Warn about unmaintained crates
+unsound = "deny"       # Deny unsound crates
+notice = "warn"        # Warn about notices
+yanked = "deny"        # Deny yanked crates
+
+# Ignore specific advisories (if needed)
+# ignore = [
+#   "RUSTSEC-2021-0001",
+# ]
+
+# Vulnerability database configuration
+db-path = ".cargo/advisory-db"
+db-urls = ["https://github.com/rustsec/advisory-db"]
+
+# Check frequency (days)
+check-frequency = 1
+
+[bans]
+# Multiple versions of the same crate
+multiple-versions = "warn"
+
+# Skip specific crates from duplicate detection
+skip = [
+    # Test-only dependencies
+    "mockall",
+    "proptest",
+]
+
+[source]
+# Registry sources
+registry = ["https://github.com/rust-lang/crates.io-index"]
+
+# Git sources
+git = "allow"
+
+# Local path sources
+path = "allow"
+
+# Unknown sources
+unknown-registry = "deny"
+

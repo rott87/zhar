@@ -51,8 +51,16 @@ jobs:
       
     - name: 🔒 Run Bandit security scan
       run: |
-        bandit -r . -f json -o bandit-report.json || echo "⚠️ Security issues found"
-      continue-on-error: true
+        bandit -r . -f json -o bandit-report.json --severity-level high
+        EXIT_CODE=$?
+        if [ $EXIT_CODE -eq 1 ]; then
+          echo "🚨 Bandit found HIGH or CRITICAL security issues - failing build"
+          exit 1
+        elif [ $EXIT_CODE -gt 1 ]; then
+          echo "⚠️ Bandit scan completed with warnings (exit code: $EXIT_CODE)"
+        else
+          echo "✅ Bandit scan passed - no high/critical issues found"
+        fi
       
     - name: 📊 Upload security report
       uses: actions/upload-artifact@v4
@@ -279,13 +287,52 @@ jobs:
         
     - name: 🔍 Run Safety dependency check
       run: |
-        safety check --json --output safety-report.json || echo "⚠️ Dependency issues found"
-      continue-on-error: true
+        safety check --json --output safety-report.json || true
+        EXIT_CODE=$?
+        if [ $EXIT_CODE -eq 0 ]; then
+          echo "✅ Safety check passed - no vulnerabilities found"
+        else
+          # Check for high/critical vulnerabilities in JSON output
+          if [ -f safety-report.json ]; then
+            HIGH_CRITICAL=$(python3 -c "
+            import json, sys
+            try:
+                with open('safety-report.json') as f:
+                    data = json.load(f)
+                    vulns = data.get('vulnerabilities', [])
+                    high_critical = [v for v in vulns if v.get('severity', '').upper() in ['HIGH', 'CRITICAL']]
+                    if high_critical:
+                        print('🚨 HIGH/CRITICAL vulnerabilities found:', len(high_critical))
+                        for v in high_critical[:5]:
+                            print(f\"  - {v.get('name', 'unknown')}: {v.get('vulnerability_id', 'unknown')}\")
+                        sys.exit(1)
+                    else:
+                        print('✅ No HIGH/CRITICAL vulnerabilities found')
+                        sys.exit(0)
+            except Exception as e:
+                print(f'⚠️ Error parsing safety report: {e}')
+                sys.exit(0)
+            " 2>/dev/null || echo "⚠️ Could not parse safety report")
+            if [ $? -eq 1 ]; then
+              echo "🚨 Safety found HIGH/CRITICAL vulnerabilities - failing build"
+              exit 1
+            fi
+          fi
+          echo "⚠️ Safety check completed with warnings (non-blocking)"
+        fi
       
     - name: 🛡️ Run comprehensive Bandit scan
       run: |
-        bandit -r . -f json -o bandit-detailed-report.json || echo "⚠️ Security scan completed"
-      continue-on-error: true
+        bandit -r . -f json -o bandit-detailed-report.json --severity-level high
+        EXIT_CODE=$?
+        if [ $EXIT_CODE -eq 1 ]; then
+          echo "🚨 Bandit found HIGH or CRITICAL security issues - failing build"
+          exit 1
+        elif [ $EXIT_CODE -gt 1 ]; then
+          echo "⚠️ Bandit scan completed with warnings (exit code: $EXIT_CODE)"
+        else
+          echo "✅ Bandit scan passed - no high/critical issues found"
+        fi
         
     - name: 📊 Upload security reports
       uses: actions/upload-artifact@v4

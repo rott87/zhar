@@ -65,9 +65,35 @@ jobs:
       - name: Install cargo-audit
         run: cargo install cargo-audit || true
 
-      - name: Security audit
+      - name: Security audit (cargo-audit)
         working-directory: rust_core
         run: cargo audit || true
+
+      - name: Install cargo-deny
+        run: cargo install cargo-deny || true
+
+      - name: Cargo deny - licenses check
+        working-directory: rust_core
+        run: |
+          cargo deny check licenses || {
+            echo "🚨 Cargo deny licenses check failed"
+            exit 1
+          }
+
+      - name: Cargo deny - advisories check
+        working-directory: rust_core
+        run: |
+          cargo deny check advisories || {
+            echo "🚨 Cargo deny advisories check failed - vulnerabilities found"
+            exit 1
+          }
+
+      - name: Cargo deny - bans check
+        working-directory: rust_core
+        run: |
+          cargo deny check bans || {
+            echo "⚠️ Cargo deny bans check found issues (non-blocking)"
+          }
 
   benchmarks:
     runs-on: [self-hosted, ubuntu-latest]
