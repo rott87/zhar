@@ -124,11 +124,29 @@ otlp = ["dep:opentelemetry-otlp"]
 # Максимални оптимизации за production
 opt-level = 3
 lto = "thin"              # Thin LTO за по-бързо компилиране с подобрена производителност
+target-cpu = "native"     # Native CPU optimizations
 codegen-units = 1         # Един codegen unit за максимална оптимизация
 panic = "abort"           # По-малък binary размер
-strip = true              # Strip symbols за по-малък binary
+strip = "symbols"         # Strip symbols за по-малък binary
 # Target CPU optimization (native for best performance on build machine)
 # Note: For distribution, use "generic" or specific target via RUSTFLAGS
+
+[profile.release-lto]
+inherits = "release"
+lto = "fat"
+strip = true
+
+[profile.release-size]
+inherits = "release"
+opt-level = "z"
+target-cpu = "generic"
+strip = true
+
+[profile.release-debug]
+inherits = "release"
+panic = "unwind"
+strip = false
+debug = true
 
 [profile.release-io]
 # Оптимизации за I/O тежки бинарници (по-малък размер)

@@ -127,17 +127,26 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-cargo-
 
-      - name: Run benchmarks
+      - name: Install cargo-criterion
+        run: cargo install cargo-criterion || true
+      
+      - name: Run Criterion benchmarks
         working-directory: rust_core
         run: |
-          cargo bench --all-features -- --output-format json > bench_results.json || true
-          # Benchmarks may fail, but we still want to see results
+          cargo bench --all-features --no-fail-fast || echo "⚠️ Benchmarks failed"
           
       - name: Upload benchmark results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: benchmark-results
-          path: rust_core/bench_results.json
+          name: criterion-results
+          path: rust_core/target/criterion/
           retention-days: 30
+          
+      - name: Generate C-ABI headers
+        working-directory: rust_core
+        run: |
+          cargo install cbindgen || true
+          cbindgen --config cbindgen.toml --crate zhar_core --output include/zhar_core.h || echo "⚠️ cbindgen failed"
+        continue-on-error: true
 

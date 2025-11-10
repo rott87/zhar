@@ -29,16 +29,19 @@ class StdLoaderV1:
     - Smoke tests
     """
     
-    def __init__(self, std_path: Optional[Path] = None, zharlibs_path: Optional[Path] = None):
+    def __init__(self, std_path: Optional[Path] = None, zharlibs_path: Optional[Path] = None, root_path: Optional[Path] = None):
         """Initialize std loader v1."""
         # Find paths automatically if not provided
         if std_path is None:
             std_path = self._find_std_path()
         if zharlibs_path is None:
             zharlibs_path = self._find_zharlibs_path()
+        if root_path is None:
+            root_path = Path.cwd()
         
         self.std_path = std_path
         self.zharlibs_path = zharlibs_path
+        self.root_path = root_path
         self.cwd_path = Path.cwd()
         
         # Cache for resolved paths
@@ -84,7 +87,7 @@ class StdLoaderV1:
         """
         Resolve module path using deterministic loader order.
         
-        Order: cwd → std → zharlibs
+        Order: cwd → std → zharlibs → zpm vendor
         
         Args:
             name: Module name
@@ -102,19 +105,27 @@ class StdLoaderV1:
             self._path_cache[name] = cwd_path
             return cwd_path
         
-        # Try std
+        # Try std (standard library)
         if self.std_path:
             std_path = self._find_module_in_path(self.std_path, name)
             if std_path:
                 self._path_cache[name] = std_path
                 return std_path
         
-        # Try zharlibs
+        # Try zharlibs (vendor packages)
         if self.zharlibs_path:
             zharlibs_path = self._find_module_in_path(self.zharlibs_path, name)
             if zharlibs_path:
                 self._path_cache[name] = zharlibs_path
                 return zharlibs_path
+        
+        # Try zpm vendor cache
+        zpm_vendor_path = self.root_path / ".zpm" / "vendor"
+        if zpm_vendor_path.exists():
+            zpm_vendor_module = self._find_module_in_path(zpm_vendor_path, name)
+            if zpm_vendor_module:
+                self._path_cache[name] = zpm_vendor_module
+                return zpm_vendor_module
         
         # Not found
         self._path_cache[name] = None

@@ -67,6 +67,10 @@ pub mod std_math;
 #[cfg(feature = "python-bindings")]
 pub use std_math::MathBuiltins;
 
+// C-ABI layer for native backends
+#[cfg(feature = "c-abi")]
+pub mod c_abi;
+
 // Memory management
 mod memory;
 pub use memory::*;

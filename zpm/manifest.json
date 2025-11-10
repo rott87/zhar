@@ -1,0 +1,44 @@
+{
+  "$schema": "https://zhar.bg/schemas/zpm-manifest-v1.json",
+  "name": "zpm-manifest",
+  "version": "1.0.0",
+  "description": "ZPM (ЖАР Package Manager) manifest specification v1",
+  "manifest_version": 1,
+  "specification": {
+    "manifest": {
+      "file": "zpm.toml",
+      "format": "toml",
+      "required_fields": ["name", "version"],
+      "optional_fields": ["description", "authors", "license", "repository", "dependencies", "dev-dependencies", "build-dependencies"]
+    },
+    "semver": {
+      "version": "2.0.0",
+      "rules": [
+        "MAJOR.MINOR.PATCH",
+        "MAJOR: incompatible API changes",
+        "MINOR: backwards-compatible functionality",
+        "PATCH: backwards-compatible bug fixes"
+      ]
+    },
+    "vendor_cache": {
+      "location": ".zpm/vendor",
+      "structure": {
+        "packages": "{name}-{version}",
+        "metadata": "metadata.json",
+        "signatures": "signatures.sig",
+        "hashes": "hashes.sha256"
+      }
+    },
+    "signatures": {
+      "algorithm": "ed25519",
+      "format": "base64",
+      "verification": "required"
+    },
+    "hashes": {
+      "algorithm": "sha256",
+      "format": "hex",
+      "verification": "required"
+    }
+  }
+}
+

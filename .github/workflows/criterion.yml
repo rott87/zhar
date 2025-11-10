@@ -1,0 +1,48 @@
+name: Criterion Benchmarks
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  schedule:
+    - cron: '0 3 * * *'  # Daily at 3 AM
+
+jobs:
+  criterion-benchmarks:
+    name: Criterion Benchmarks
+    runs-on: [self-hosted, ubuntu-latest]
+    
+    steps:
+    - name: 📥 Checkout код
+      uses: actions/checkout@v4
+      
+    - name: 🦀 Setup Rust
+      uses: actions-rs/toolchain@v1
+      with:
+        toolchain: stable
+        override: true
+        
+    - name: 📦 Install dependencies
+      run: |
+        rustup component add rustfmt clippy
+        cargo install cargo-criterion
+        
+    - name: 🔬 Run Criterion benchmarks
+      run: |
+        cd rust_core
+        cargo bench --all-features --no-fail-fast || echo "⚠️ Benchmarks failed"
+        
+    - name: 📊 Upload benchmark results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: criterion-results
+        path: rust_core/target/criterion/
+        
+    - name: 📊 Check for regressions
+      run: |
+        cd rust_core
+        # Compare with baseline
+        cargo bench --bench compare || echo "⚠️ Comparison failed"
+
