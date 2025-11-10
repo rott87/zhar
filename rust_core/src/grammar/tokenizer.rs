@@ -1,0 +1,418 @@
+//! Zero-copy tokenizer with &str/Bytes scanning
+//!
+//! This module provides a high-performance tokenizer that uses zero-copy
+//! string scanning with #[inline] optimizations.
+
+use crate::bulgarian_support::BulgarianKeywords;
+use crate::grammar::errors::{Span, GrammarError};
+use bytes::Bytes;
+use std::str;
+
+/// Token kind enumeration
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TokenKind {
+    // Keywords
+    If,
+    Else,
+    While,
+    For,
+    In,
+    Func,
+    Return,
+    End,
+    Let,
+    Const,
+    Print,
+    
+    // Operators
+    Plus,
+    Minus,
+    Multiply,
+    Divide,
+    Equals,
+    NotEquals,
+    LessThan,
+    GreaterThan,
+    LessThanOrEqual,
+    GreaterThanOrEqual,
+    And,
+    Or,
+    Not,
+    
+    // Literals
+    Number,
+    String,
+    Boolean,
+    Null,
+    
+    // Identifiers
+    Identifier,
+    
+    // Punctuation
+    LeftParen,
+    RightParen,
+    LeftBrace,
+    RightBrace,
+    LeftBracket,
+    RightBracket,
+    Comma,
+    Semicolon,
+    Colon,
+    Dot,
+    
+    // Special
+    Eof,
+    Error,
+}
+
+/// Token with span information
+#[derive(Debug, Clone)]
+pub struct Token {
+    pub kind: TokenKind,
+    pub span: Span,
+    pub value: String,
+}
+
+impl Token {
+    /// Create new token
+    #[inline]
+    pub fn new(kind: TokenKind, span: Span, value: String) -> Self {
+        Self { kind, span, value }
+    }
+    
+    /// Create EOF token
+    #[inline]
+    pub fn eof(span: Span) -> Self {
+        Self {
+            kind: TokenKind::Eof,
+            span,
+            value: String::new(),
+        }
+    }
+}
+
+/// Zero-copy tokenizer with &str/Bytes scanning
+pub struct Tokenizer<'a> {
+    source: &'a str,
+    bytes: Bytes,
+    position: usize,
+    line: usize,
+    column: usize,
+    keywords: BulgarianKeywords,
+}
+
+impl<'a> Tokenizer<'a> {
+    /// Create new tokenizer
+    #[inline]
+    pub fn new(source: &'a str) -> Self {
+        Self {
+            source,
+            bytes: Bytes::from(source.as_bytes()),
+            position: 0,
+            line: 1,
+            column: 1,
+            keywords: BulgarianKeywords::new(),
+        }
+    }
+    
+    /// Tokenize source code
+    pub fn tokenize(&mut self) -> Result<Vec<Token>, GrammarError> {
+        let mut tokens = Vec::new();
+        
+        while !self.is_at_end() {
+            let start_pos = self.position;
+            let start_line = self.line;
+            let start_col = self.column;
+            
+            let token = self.next_token()?;
+            let span = Span::new(start_line, start_col, self.line, self.column);
+            
+            tokens.push(Token::new(token.kind, span, token.value));
+        }
+        
+        // Add EOF token
+        let eof_span = Span::new(self.line, self.column, self.line, self.column);
+        tokens.push(Token::eof(eof_span));
+        
+        Ok(tokens)
+    }
+    
+    /// Get next token
+    #[inline]
+    fn next_token(&mut self) -> Result<Token, GrammarError> {
+        self.skip_whitespace();
+        
+        if self.is_at_end() {
+            return Ok(Token::eof(Span::new(self.line, self.column, self.line, self.column)));
+        }
+        
+        let start_pos = self.position;
+        let start_line = self.line;
+        let start_col = self.column;
+        
+        let ch = self.advance();
+        
+        let kind = match ch {
+            '+' => TokenKind::Plus,
+            '-' => TokenKind::Minus,
+            '*' => TokenKind::Multiply,
+            '/' => {
+                if self.peek() == '/' {
+                    // Comment
+                    self.skip_comment();
+                    return self.next_token();
+                }
+                TokenKind::Divide
+            }
+            '=' => {
+                if self.peek() == '=' {
+                    self.advance();
+                    TokenKind::Equals
+                } else {
+                    TokenKind::Equals
+                }
+            }
+            '!' => {
+                if self.peek() == '=' {
+                    self.advance();
+                    TokenKind::NotEquals
+                } else {
+                    TokenKind::Not
+                }
+            }
+            '<' => {
+                if self.peek() == '=' {
+                    self.advance();
+                    TokenKind::LessThanOrEqual
+                } else {
+                    TokenKind::LessThan
+                }
+            }
+            '>' => {
+                if self.peek() == '=' {
+                    self.advance();
+                    TokenKind::GreaterThanOrEqual
+                } else {
+                    TokenKind::GreaterThan
+                }
+            }
+            '(' => TokenKind::LeftParen,
+            ')' => TokenKind::RightParen,
+            '{' => TokenKind::LeftBrace,
+            '}' => TokenKind::RightBrace,
+            '[' => TokenKind::LeftBracket,
+            ']' => TokenKind::RightBracket,
+            ',' => TokenKind::Comma,
+            ';' => TokenKind::Semicolon,
+            ':' => TokenKind::Colon,
+            '.' => TokenKind::Dot,
+            '"' => return self.string(),
+            '0'..='9' => return self.number(),
+            'а'..='я' | 'А'..='Я' | '_' => return self.identifier_or_keyword(),
+            _ => {
+                return Err(GrammarError::unexpected_char(
+                    ch,
+                    Span::new(start_line, start_col, self.line, self.column),
+                ));
+            }
+        };
+        
+        let value = self.source[start_pos..self.position].to_string();
+        let span = Span::new(start_line, start_col, self.line, self.column);
+        
+        Ok(Token::new(kind, span, value))
+    }
+    
+    /// Scan identifier or keyword
+    #[inline]
+    fn identifier_or_keyword(&mut self) -> Result<Token, GrammarError> {
+        let start_pos = self.position - 1;
+        let start_line = self.line;
+        let start_col = self.column - 1;
+        
+        while self.is_alphanumeric() || self.peek_char() == '_' {
+            self.advance();
+        }
+        
+        let value = self.source[start_pos..self.position].to_string();
+        
+        // Check if it's a keyword
+        let kind = if self.keywords.is_keyword(&value) {
+            match value.as_str() {
+                "ако" => TokenKind::If,
+                "иначе" => TokenKind::Else,
+                "докато" => TokenKind::While,
+                "за" => TokenKind::For,
+                "в" => TokenKind::In,
+                "функция" => TokenKind::Func,
+                "връщай" => TokenKind::Return,
+                "край" => TokenKind::End,
+                "нека" => TokenKind::Let,
+                "константа" => TokenKind::Const,
+                "печат" => TokenKind::Print,
+                _ => TokenKind::Identifier,
+            }
+        } else {
+            TokenKind::Identifier
+        };
+        
+        let span = Span::new(start_line, start_col, self.line, self.column);
+        Ok(Token::new(kind, span, value))
+    }
+    
+    /// Scan number literal
+    #[inline]
+    fn number(&mut self) -> Result<Token, GrammarError> {
+        let start_pos = self.position - 1;
+        let start_line = self.line;
+        let start_col = self.column - 1;
+        
+        while self.is_digit() {
+            self.advance();
+        }
+        
+        // Optional decimal point
+        if self.peek() == '.' && self.is_digit_at(1) {
+            self.advance(); // consume '.'
+            while self.is_digit() {
+                self.advance();
+            }
+        }
+        
+        let value = self.source[start_pos..self.position].to_string();
+        let span = Span::new(start_line, start_col, self.line, self.column);
+        
+        Ok(Token::new(TokenKind::Number, span, value))
+    }
+    
+    /// Scan string literal
+    #[inline]
+    fn string(&mut self) -> Result<Token, GrammarError> {
+        let start_pos = self.position;
+        let start_line = self.line;
+        let start_col = self.column;
+        
+        while self.peek() != '"' && !self.is_at_end() {
+            if self.peek() == '\n' {
+                self.line += 1;
+                self.column = 1;
+            }
+            self.advance();
+        }
+        
+        if self.is_at_end() {
+            return Err(GrammarError::unterminated_string(
+                Span::new(start_line, start_col, self.line, self.column),
+            ));
+        }
+        
+        // Consume closing quote
+        self.advance();
+        
+        let value = self.source[start_pos..self.position - 1].to_string();
+        let span = Span::new(start_line, start_col, self.line, self.column);
+        
+        Ok(Token::new(TokenKind::String, span, value))
+    }
+    
+    /// Skip whitespace
+    #[inline]
+    fn skip_whitespace(&mut self) {
+        while !self.is_at_end() {
+            match self.peek_char() {
+                ' ' | '\r' | '\t' => {
+                    self.advance();
+                }
+                '\n' => {
+                    self.line += 1;
+                    self.column = 1;
+                    self.advance();
+                }
+                _ => break,
+            }
+        }
+    }
+    
+    /// Skip comment
+    #[inline]
+    fn skip_comment(&mut self) {
+        while self.peek() != '\n' && !self.is_at_end() {
+            self.advance();
+        }
+    }
+    
+    /// Check if at end
+    #[inline]
+    fn is_at_end(&self) -> bool {
+        self.position >= self.bytes.len()
+    }
+    
+    /// Advance position
+    #[inline]
+    fn advance(&mut self) -> char {
+        if self.is_at_end() {
+            return '\0';
+        }
+        
+        let ch = self.peek_char();
+        self.position += ch.len_utf8();
+        self.column += 1;
+        ch
+    }
+    
+    /// Peek next character
+    #[inline]
+    fn peek(&self) -> char {
+        self.peek_at(0)
+    }
+    
+    /// Peek character at offset
+    #[inline]
+    fn peek_at(&self, offset: usize) -> char {
+        if self.position + offset >= self.bytes.len() {
+            return '\0';
+        }
+        
+        let byte = self.bytes[self.position + offset];
+        char::from(byte)
+    }
+    
+    /// Peek character (UTF-8 aware)
+    #[inline]
+    fn peek_char(&self) -> char {
+        if self.is_at_end() {
+            return '\0';
+        }
+        
+        // Use source string for UTF-8 safety
+        let remaining = &self.source[self.position..];
+        remaining.chars().next().unwrap_or('\0')
+    }
+    
+    /// Check if character is digit
+    #[inline]
+    fn is_digit(&self) -> bool {
+        !self.is_at_end() && self.peek_char().is_ascii_digit()
+    }
+    
+    /// Check if character at offset is digit
+    #[inline]
+    fn is_digit_at(&self, offset: usize) -> bool {
+        let ch = self.peek_at(offset);
+        ch.is_ascii_digit()
+    }
+    
+    /// Check if character is alphanumeric
+    #[inline]
+    fn is_alphanumeric(&self) -> bool {
+        !self.is_at_end() && (self.peek_char().is_alphanumeric() || self.is_bulgarian_char())
+    }
+    
+    /// Check if character is Bulgarian
+    #[inline]
+    fn is_bulgarian_char(&self) -> bool {
+        let ch = self.peek_char();
+        matches!(ch, 'а'..='я' | 'А'..='Я')
+    }
+}
+

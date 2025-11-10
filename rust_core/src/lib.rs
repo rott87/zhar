@@ -49,6 +49,9 @@ pub mod logging;
 // Language support
 pub mod bulgarian_support;
 
+// Grammar module (tokenizer, parser, AST builders)
+pub mod grammar;
+
 // Memory management
 mod memory;
 pub use memory::*;

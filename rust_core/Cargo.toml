@@ -47,6 +47,7 @@ crossbeam = "0.8"      # Lock-free структури за Go-подобна п�
 crossbeam-utils = "0.8"  # Crossbeam utilities
 # Memory pools
 bumpalo = "3.14"       # Бърз allocator
+bytes = "1.5"          # Zero-copy byte buffers for tokenizer
 # Fast hashing
 ahash = "0.8"
 # SIMD операции
