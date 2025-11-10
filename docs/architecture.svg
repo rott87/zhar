@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="220" viewBox="0 0 780 220" role="img" aria-label="Zhar architecture diagram">
+  <style>
+    .box { fill:#ffffff; stroke:#2b6cb0; stroke-width:2; rx:6; }
+    .label { font: 14px/1.2 'Segoe UI', Roboto, Arial, sans-serif; fill:#0b2545; }
+    .small { font-size:12px; fill:#234; }
+    .arrow { stroke:#2b6cb0; stroke-width:2; fill:none; marker-end: url(#arrowhead); }
+  </style>
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2b6cb0" />
+    </marker>
+  </defs>
+
+  <!-- Boxes -->
+  <rect class="box" x="20" y="30" width="140" height="50" />
+  <text class="label" x="90" y="60" text-anchor="middle">Source (.zhar)</text>
+
+  <rect class="box" x="190" y="20" width="140" height="70" />
+  <text class="label" x="260" y="50" text-anchor="middle">Lexer</text>
+  <text class="small" x="260" y="66" text-anchor="middle">(tokens)</text>
+
+  <rect class="box" x="360" y="20" width="140" height="70" />
+  <text class="label" x="430" y="50" text-anchor="middle">Parser</text>
+  <text class="small" x="430" y="66" text-anchor="middle">(AST)</text>
+
+  <rect class="box" x="530" y="20" width="140" height="70" />
+  <text class="label" x="600" y="50" text-anchor="middle">Semantic / Typecheck</text>
+
+  <rect class="box" x="190" y="120" width="200" height="60" />
+  <text class="label" x="290" y="150" text-anchor="middle">Compiler → Bytecode (.zbc)</text>
+
+  <rect class="box" x="430" y="120" width="240" height="60" />
+  <text class="label" x="550" y="150" text-anchor="middle">VM / Runtime</text>
+  <text class="small" x="550" y="166" text-anchor="middle">(stack-based, bridges, native backends)</text>
+
+  <!-- Arrows -->
+  <path class="arrow" d="M160 55 L190 55" />
+  <path class="arrow" d="M330 55 L360 55" />
+  <path class="arrow" d="M500 55 L530 55" />
+  <path class="arrow" d="M430 90 L290 120" />
+  <path class="arrow" d="M390 150 L430 150" />
+
+  <!-- Notes -->
+  <text class="small" x="120" y="95">(source → lexer → parser → AST)</text>
+  <text class="small" x="620" y="95">(semantic checks, optimizations)</text>
+
+</svg>

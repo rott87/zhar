@@ -7,9 +7,9 @@
 
 ![MIT](https://img.shields.io/badge/license-MIT-brightgreen)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
-![CI](https://img.shields.io/badge/CI-passing-brightgreen)
-![Coverage](https://img.shields.io/badge/coverage-—%25-lightgrey)
-![Version](https://img.shields.io/badge/version-2.1.0-blue)
+![CI](https://git.vi-lab.eu/orion/zhar/-/badges/main/pipeline.svg)
+![Coverage](https://git.vi-lab.eu/orion/zhar/-/badges/main/coverage.svg)
+![Version](https://img.shields.io/static/v1?label=version&message=2.1.0&color=blue)
 
 ЖАР е модерен експериментален програмен език с акцент върху писането на код на български език. Подходящ е за обучение, прототипиране и интеграция с native backends и FFI мостове.
 
@@ -39,6 +39,8 @@
         ↓
        VM / Изпълнение
 ```
+
+![Архитектура на ЖАР](docs/architecture.svg)
 
 Кратко пояснение:
 - Лексер: превръща символите в токени и прилага базова валидация.
