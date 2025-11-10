@@ -104,26 +104,6 @@ zhar examples/basic/hello.zhar
 - Имейл: zhar@vi-lab.eu
 - Проект: https://git.vi-lab.eu/orion/zhar
 
----
-
-Ако искаш, мога да добавя:
-
-- кратка секция "Как работи" (lexer → parser → compiler → VM)
-- визуални badges (CI, coverage, version)
-- английска версия `README.en.md`
-
-Кажи коя от тези опции предпочиташ.
-
-Искаш ли да:
-
-1. Направя по-подробен **секция „Как работи“** (lexer → parser → compiler → VM) с диаграма?
-2. Добавя визуални badges (CI, coverage, version) и кратка „What's new“ секция от `CHANGELOG.md`?
-3. Създам `README.en.md` (английска версия)?
-
-Кажи коя опция предпочиташ и продължавам.
-когато число ≠ нула тогава покажи "различни са" край
-когато x ≤ максимум тогава покажи "в границите" край
-```
 
 #### Natural Language Operators
 
