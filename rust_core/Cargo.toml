@@ -31,6 +31,16 @@ bumpalo = "3.14"       # Бърз allocator
 ahash = "0.8"
 # SIMD операции
 wide = "0.7"
+# Zero-allocation collections
+smallvec = "1.11"      # Stack-allocated vectors for small sizes
+arrayvec = "0.7"       # Fixed-capacity vectors
+bytes = "1.5"          # Zero-copy byte buffers
+# Efficient string types
+smartstring = "1.0"    # Small string optimization
+# Efficient serialization
+prost = "0.12"         # Protobuf with code generation
+prost-types = "0.12"   # Protobuf types
+avro-rs = "0.14"       # Apache Avro support
 # NumPy интеграция (съвместима с PyO3 0.22)
 numpy = { version = "0.22", default-features = false }
 

@@ -224,11 +224,11 @@ pub struct HotPath {
 impl ProfileData {
     pub fn new() -> Self {
         Self {
-            function_calls: HashMap::new(),
-            instruction_counts: HashMap::new(),
-            hot_paths: Vec::new(),
-            type_feedback: HashMap::new(),
-            execution_times: HashMap::new(),
+            function_calls: HashMap::with_capacity(100),
+            instruction_counts: HashMap::with_capacity(50),
+            hot_paths: Vec::with_capacity(20),
+            type_feedback: HashMap::with_capacity(50),
+            execution_times: HashMap::with_capacity(100),
         }
     }
 
@@ -305,7 +305,7 @@ impl JITCompiler {
     pub fn new(compilation_threshold: u64) -> Self {
         Self {
             profile_data: Arc::new(Mutex::new(ProfileData::new())),
-            compiled_functions: HashMap::new(),
+            compiled_functions: HashMap::with_capacity(100),
             compilation_threshold,
         }
     }
@@ -349,7 +349,7 @@ impl JITCompiler {
         let _profile = self.profile_data.lock().unwrap();
 
         // Simple optimization: remove redundant instructions
-        let mut optimized = Vec::new();
+        let mut optimized = Vec::with_capacity(instructions.len());
         let mut i = 0;
 
         while i < bytecode.len() {
@@ -388,7 +388,7 @@ impl JITCompiler {
 
     /// Get compilation statistics
     pub fn get_stats(&self) -> HashMap<String, usize> {
-        let mut stats = HashMap::new();
+        let mut stats = HashMap::with_capacity(10);
         stats.insert(
             "compiled_functions".to_string(),
             self.compiled_functions.len(),
@@ -473,7 +473,7 @@ impl AdvancedMemoryPool {
 
     /// Get statistics
     pub fn get_stats(&self) -> HashMap<String, usize> {
-        let mut stats = HashMap::new();
+        let mut stats = HashMap::with_capacity(10);
         stats.insert("pools".to_string(), self.pools.len());
         stats.insert("allocations".to_string(), self.allocations);
         stats.insert("total_allocated".to_string(), self.total_allocated);
@@ -534,7 +534,7 @@ impl AdvancedOptimizer {
 
     /// Get comprehensive statistics
     pub fn get_stats(&self) -> HashMap<String, String> {
-        let mut stats = HashMap::new();
+        let mut stats = HashMap::with_capacity(10);
 
         stats.insert(
             "simd_avx2".to_string(),

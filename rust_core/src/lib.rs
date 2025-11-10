@@ -63,6 +63,10 @@ pub mod multithreading;
 #[cfg(feature = "profiling")]
 pub mod profiling;
 
+// Optimized types for hot paths
+pub mod optimized_types;
+pub mod serialization;
+
 // Basic functionality (maintained for compatibility)
 mod minimal;
 
@@ -95,7 +99,9 @@ pub const GIT_SHA: &str = "unknown"; // env!("VERGEN_GIT_SHA");
 
 /// Get comprehensive version information
 pub fn version_info() -> std::collections::HashMap<String, String> {
-    let mut info = std::collections::HashMap::new();
+    use crate::optimized_types::string_with_capacity;
+    
+    let mut info = std::collections::HashMap::with_capacity(10);
     info.insert("version".to_string(), VERSION.to_string());
     info.insert("edition".to_string(), "Professional".to_string());
     info.insert("build_timestamp".to_string(), BUILD_TIMESTAMP.to_string());
@@ -129,7 +135,16 @@ pub fn version_info() -> std::collections::HashMap<String, String> {
     let features = if features_list.is_empty() {
         "None".to_string()
     } else {
-        features_list.join(", ")
+        // Pre-allocate capacity for string join
+        let estimated_len = features_list.iter().map(|s| s.len() + 2).sum();
+        let mut result = string_with_capacity(estimated_len);
+        for (i, feature) in features_list.iter().enumerate() {
+            if i > 0 {
+                result.push_str(", ");
+            }
+            result.push_str(feature);
+        }
+        result
     };
     info.insert("features".to_string(), features);
     info
@@ -192,7 +207,7 @@ impl Default for CoreConfig {
 
 /// Quick system information
 pub fn system_capabilities() -> std::collections::HashMap<String, bool> {
-    let mut caps = std::collections::HashMap::new();
+    let mut caps = std::collections::HashMap::with_capacity(10);
 
     // SIMD capabilities
     let simd = AdvancedSIMD::new();
@@ -228,7 +243,7 @@ pub fn benchmark_system() -> ZharResult<Vec<BenchmarkResult>> {
 
 /// Quick performance test
 pub fn quick_perf_test() -> ZharResult<std::collections::HashMap<String, f64>> {
-    let mut results = std::collections::HashMap::new();
+    let mut results = std::collections::HashMap::with_capacity(10);
 
     // Test SIMD performance
     let simd = AdvancedSIMD::new();
