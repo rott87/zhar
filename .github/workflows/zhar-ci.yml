@@ -134,6 +134,14 @@ jobs:
           --junit-xml=test-results-property.xml \
           --timeout=60
           
+    - name: 🔬 Run semantic check (PR gate)
+      run: |
+        pytest tests/semantic/ -v --tb=short -q \
+          -m semantic \
+          --junit-xml=test-results-semantic.xml \
+          --timeout=30
+        continue-on-error: false
+          
     - name: 📊 Check critical paths coverage
       run: |
         python -c "

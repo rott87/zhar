@@ -1,0 +1,21 @@
+# Profile-Guided Optimization (PGO) profile
+# This file is used for PGO builds
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = true
+debug = 1
+
+# PGO settings
+# Step 1: Build with profile-generate
+# RUSTFLAGS="-C profile-generate=/tmp/pgo-data" cargo build --release
+# 
+# Step 2: Run benchmarks to collect profile data
+# cargo bench --bench hot_paths_bench
+#
+# Step 3: Build with profile-use
+# RUSTFLAGS="-C profile-use=/tmp/pgo-data" cargo build --release
+
