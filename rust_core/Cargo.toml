@@ -72,3 +72,31 @@ panic = "abort"
 [profile.dev]
 # По-бърз debug build
 opt-level = 1
+
+[lints.rust]
+# Allow PyO3 internal cfg conditions
+unexpected-cfgs = "warn"
+
+[dev-dependencies]
+# Benchmarking framework
+criterion = { version = "0.5", features = ["html_reports"] }
+# Production profiling
+pprof = { version = "0.13", features = ["flamegraph", "protobuf"] }
+# Performance profiling utilities
+perf-event = "0.5"
+
+[[bench]]
+name = "simd_bench"
+harness = false
+
+[[bench]]
+name = "memory_bench"
+harness = false
+
+[[bench]]
+name = "multithreading_bench"
+harness = false
+
+[[bench]]
+name = "bulgarian_keywords_bench"
+harness = false

@@ -46,7 +46,7 @@
 pub mod error;
 pub mod logging;
 
-// Language support  
+// Language support
 pub mod bulgarian_support;
 
 // Memory management
@@ -54,10 +54,14 @@ mod memory;
 pub use memory::*;
 
 // Advanced features
-pub mod advanced_optimizations;
 pub mod advanced_memory;
+pub mod advanced_optimizations;
 pub mod benchmarking;
 pub mod multithreading;
+
+// Production profiling
+#[cfg(feature = "profiling")]
+pub mod profiling;
 
 // Basic functionality (maintained for compatibility)
 mod minimal;
@@ -67,13 +71,15 @@ mod minimal;
 pub mod enhanced_python_bindings;
 
 // Re-exports for easy access
-pub use error::{ZharError, ZharResult, ErrorContext};
-pub use logging::{Logger, LogLevel};
-pub use bulgarian_support::BulgarianKeywords;
-pub use advanced_optimizations::{AdvancedOptimizer, AdvancedSIMD, ProfileData, JITCompiler};
 pub use advanced_memory::{AdvancedMemoryManager, AllocationStrategy, ManagedMemory};
-pub use benchmarking::{AdvancedBenchmark, ZharBenchmarkSuite, BenchmarkConfig, BenchmarkResult};
-pub use multithreading::{WorkStealingScheduler, ParallelVMExecutor, Task, TaskPriority, TaskResult};
+pub use advanced_optimizations::{AdvancedOptimizer, AdvancedSIMD, JITCompiler, ProfileData};
+pub use benchmarking::{AdvancedBenchmark, BenchmarkConfig, BenchmarkResult, ZharBenchmarkSuite};
+pub use bulgarian_support::BulgarianKeywords;
+pub use error::{ErrorContext, ZharError, ZharResult};
+pub use logging::{LogLevel, Logger};
+pub use multithreading::{
+    ParallelVMExecutor, Task, TaskPriority, TaskResult, WorkStealingScheduler,
+};
 
 // Python bindings (when feature is enabled)
 #[cfg(feature = "python-bindings")]
@@ -94,9 +100,12 @@ pub fn version_info() -> std::collections::HashMap<String, String> {
     info.insert("edition".to_string(), "Professional".to_string());
     info.insert("build_timestamp".to_string(), BUILD_TIMESTAMP.to_string());
     info.insert("git_sha".to_string(), GIT_SHA.to_string());
-    info.insert("target_arch".to_string(), std::env::consts::ARCH.to_string());
+    info.insert(
+        "target_arch".to_string(),
+        std::env::consts::ARCH.to_string(),
+    );
     info.insert("target_os".to_string(), std::env::consts::OS.to_string());
-    
+
     // Features - collect enabled features
     // Note: Since features are not defined in Cargo.toml, all cfg blocks are disabled
     // This is intentional - features will be added when needed
@@ -116,7 +125,7 @@ pub fn version_info() -> std::collections::HashMap<String, String> {
         #[cfg(feature = "python-bindings")]
         "Python Bindings",
     ];
-    
+
     let features = if features_list.is_empty() {
         "None".to_string()
     } else {
@@ -130,13 +139,13 @@ pub fn version_info() -> std::collections::HashMap<String, String> {
 pub fn init() -> ZharResult<()> {
     // Initialize logging
     let _logger = Logger::new();
-    
+
     // Initialize memory manager
     let _memory_manager = advanced_memory::get_memory_manager();
-    
+
     // Warm up SIMD detection
     let _simd = AdvancedSIMD::new();
-    
+
     Ok(())
 }
 
@@ -147,13 +156,13 @@ pub fn init_with_config(config: CoreConfig) -> ZharResult<()> {
         let logger = Logger::with_level(LogLevel::Debug);
         logger.set_min_level(LogLevel::Debug);
     }
-    
+
     if config.enable_memory_tracking {
         // Enable detailed memory tracking
         let memory_manager = advanced_memory::get_memory_manager();
         memory_manager.set_gc_enabled(config.enable_gc);
     }
-    
+
     Ok(())
 }
 
@@ -184,29 +193,29 @@ impl Default for CoreConfig {
 /// Quick system information
 pub fn system_capabilities() -> std::collections::HashMap<String, bool> {
     let mut caps = std::collections::HashMap::new();
-    
+
     // SIMD capabilities
     let simd = AdvancedSIMD::new();
     caps.insert("simd_avx2".to_string(), simd.avx2_available);
     caps.insert("simd_avx512".to_string(), simd.avx512_available);
     caps.insert("simd_sse4".to_string(), simd.sse4_available);
-    
+
     // Feature capabilities
     #[cfg(feature = "jit")]
     caps.insert("jit_available".to_string(), true);
     #[cfg(not(feature = "jit"))]
     caps.insert("jit_available".to_string(), false);
-    
+
     #[cfg(feature = "async")]
     caps.insert("async_available".to_string(), true);
     #[cfg(not(feature = "async"))]
     caps.insert("async_available".to_string(), false);
-    
+
     #[cfg(feature = "profiling")]
     caps.insert("profiling_available".to_string(), true);
     #[cfg(not(feature = "profiling"))]
     caps.insert("profiling_available".to_string(), false);
-    
+
     caps
 }
 
@@ -220,20 +229,23 @@ pub fn benchmark_system() -> ZharResult<Vec<BenchmarkResult>> {
 /// Quick performance test
 pub fn quick_perf_test() -> ZharResult<std::collections::HashMap<String, f64>> {
     let mut results = std::collections::HashMap::new();
-    
+
     // Test SIMD performance
     let simd = AdvancedSIMD::new();
     let test_data: Vec<f64> = (0..1000).map(|i| i as f64).collect();
     let test_data2: Vec<f64> = (0..1000).map(|i| (i * 2) as f64).collect();
-    
+
     let start = std::time::Instant::now();
     for _ in 0..1000 {
         let _result = simd.vector_add_f64(&test_data, &test_data2);
     }
     let simd_time = start.elapsed();
-    results.insert("simd_ops_per_sec".to_string(), 1000.0 / simd_time.as_secs_f64());
-    
-    // Test memory allocation performance  
+    results.insert(
+        "simd_ops_per_sec".to_string(),
+        1000.0 / simd_time.as_secs_f64(),
+    );
+
+    // Test memory allocation performance
     let memory_manager = advanced_memory::get_memory_manager();
     let start = std::time::Instant::now();
     for _ in 0..1000 {
@@ -242,8 +254,11 @@ pub fn quick_perf_test() -> ZharResult<std::collections::HashMap<String, f64>> {
         }
     }
     let alloc_time = start.elapsed();
-    results.insert("alloc_ops_per_sec".to_string(), 1000.0 / alloc_time.as_secs_f64());
-    
+    results.insert(
+        "alloc_ops_per_sec".to_string(),
+        1000.0 / alloc_time.as_secs_f64(),
+    );
+
     // Test Bulgarian keyword performance
     let keywords = BulgarianKeywords::new();
     let start = std::time::Instant::now();
@@ -251,8 +266,11 @@ pub fn quick_perf_test() -> ZharResult<std::collections::HashMap<String, f64>> {
         let _ = keywords.is_keyword("ако");
     }
     let keyword_time = start.elapsed();
-    results.insert("keyword_ops_per_sec".to_string(), 10000.0 / keyword_time.as_secs_f64());
-    
+    results.insert(
+        "keyword_ops_per_sec".to_string(),
+        10000.0 / keyword_time.as_secs_f64(),
+    );
+
     Ok(results)
 }
 
@@ -286,7 +304,7 @@ mod tests {
         assert!(results.contains_key("simd_ops_per_sec"));
         assert!(results.contains_key("alloc_ops_per_sec"));
         assert!(results.contains_key("keyword_ops_per_sec"));
-        
+
         // Sanity check - should be able to do at least 1000 ops/sec
         assert!(results["keyword_ops_per_sec"] > 1000.0);
     }
@@ -298,7 +316,7 @@ mod tests {
         assert!(config.memory_pressure_threshold > 0);
     }
 
-    #[test] 
+    #[test]
     fn test_custom_initialization() {
         let config = CoreConfig {
             enable_debug_logging: true,
@@ -315,7 +333,7 @@ mod tests {
         let optimizer = AdvancedOptimizer::new();
         let simd = optimizer.simd();
         assert!(simd.avx2_available == true || simd.avx2_available == false); // Just check it's accessible
-        
+
         let memory_manager = AdvancedMemoryManager::new();
         let stats = memory_manager.get_stats();
         assert_eq!(stats.allocation_count, 0); // Should start at 0
@@ -325,16 +343,16 @@ mod tests {
     #[cfg(feature = "profiling")]
     fn test_benchmarking() {
         use crate::benchmarking::BenchmarkConfig;
-        
+
         let config = BenchmarkConfig {
             iterations: 10,
             warmup_iterations: 5,
             ..Default::default()
         };
-        
+
         let benchmark = AdvancedBenchmark::with_config(config);
         let result = benchmark.benchmark("test", || Ok(())).unwrap();
-        
+
         assert_eq!(result.name, "test");
         assert_eq!(result.iterations, 10);
         assert!(result.throughput > 0.0);

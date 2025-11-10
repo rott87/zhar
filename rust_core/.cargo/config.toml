@@ -1,0 +1,18 @@
+# Cargo configuration for performance profiling
+
+[build]
+# Enable frame pointers for better profiling
+rustflags = ["-C", "force-frame-pointers=yes"]
+
+[profile.bench]
+# Optimize benchmarks for performance
+opt-level = 3
+lto = true
+codegen-units = 1
+
+[profile.profiling]
+# Profile build configuration
+opt-level = 2
+debug = true
+incremental = false
+

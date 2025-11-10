@@ -1,5 +1,5 @@
 /// Advanced Memory Management for ЖАР Core
-/// 
+///
 /// This module provides sophisticated memory management with:
 /// - Custom allocators optimized for different use cases
 /// - Garbage collection integration
@@ -7,16 +7,18 @@
 /// - Memory tracking and debugging
 /// - NUMA-aware allocation strategies
 /// - Memory pressure monitoring
-
 use crate::error::{ZharError, ZharResult};
-use std::alloc::{alloc, dealloc, Layout, GlobalAlloc};
-use std::ptr::null_mut;
-use std::sync::{Arc, Mutex, atomic::{AtomicUsize, AtomicBool, Ordering}};
-use std::collections::{HashMap, VecDeque};
-use std::time::{Duration, Instant};
-use std::mem::align_of;
-use parking_lot::RwLock;
 use bumpalo::Bump;
+use parking_lot::RwLock;
+use std::alloc::{alloc, dealloc, GlobalAlloc, Layout};
+use std::collections::{HashMap, VecDeque};
+use std::mem::align_of;
+use std::ptr::null_mut;
+use std::sync::{
+    atomic::{AtomicBool, AtomicUsize, Ordering},
+    Arc, Mutex,
+};
+use std::time::{Duration, Instant};
 
 /// Memory allocation statistics
 #[derive(Debug, Clone)]
@@ -92,12 +94,17 @@ impl AdvancedMemoryManager {
             gc_enabled: Arc::new(AtomicBool::new(true)),
             debug_mode: cfg!(debug_assertions),
             pressure_threshold: Arc::new(AtomicUsize::new(512 * 1024 * 1024)), // 512 MB
-            large_object_threshold: 1024 * 1024,    // 1 MB
+            large_object_threshold: 1024 * 1024,                               // 1 MB
         }
     }
 
     /// Allocate memory with specific strategy
-    pub fn allocate(&self, size: usize, alignment: usize, strategy: AllocationStrategy) -> ZharResult<*mut u8> {
+    pub fn allocate(
+        &self,
+        size: usize,
+        alignment: usize,
+        strategy: AllocationStrategy,
+    ) -> ZharResult<*mut u8> {
         if size == 0 {
             return Err(ZharError::memory("Cannot allocate zero bytes"));
         }
@@ -174,10 +181,13 @@ impl AdvancedMemoryManager {
         unsafe {
             let layout = Layout::from_size_align(size, alignment)
                 .map_err(|e| ZharError::memory(format!("Invalid layout: {}", e)))?;
-            
+
             let ptr = alloc(layout);
             if ptr.is_null() {
-                Err(ZharError::memory_with_size("System allocation failed", size))
+                Err(ZharError::memory_with_size(
+                    "System allocation failed",
+                    size,
+                ))
             } else {
                 // Zero out the memory for security
                 std::ptr::write_bytes(ptr, 0, size);
@@ -190,9 +200,10 @@ impl AdvancedMemoryManager {
     fn allocate_pool(&self, size: usize, alignment: usize) -> ZharResult<*mut u8> {
         // Round up size to nearest power of 2 for better pooling
         let pool_size = size.next_power_of_two().max(64);
-        
+
         let mut pools = self.pool_allocators.write();
-        let pool = pools.entry(pool_size)
+        let pool = pools
+            .entry(pool_size)
             .or_insert_with(|| PoolAllocator::new(pool_size, 64)); // 64 objects per chunk
 
         pool.allocate(size, alignment)
@@ -201,10 +212,10 @@ impl AdvancedMemoryManager {
     /// Bump allocation for temporary objects
     fn allocate_bump(&self, size: usize, alignment: usize) -> ZharResult<*mut u8> {
         let bump = self.bump_allocator.lock().unwrap();
-        
+
         let layout = Layout::from_size_align(size, alignment)
             .map_err(|e| ZharError::memory(format!("Invalid layout: {}", e)))?;
-        
+
         let ptr = bump.alloc_layout(layout).as_ptr().cast::<u8>();
         if ptr.is_null() {
             Err(ZharError::memory_with_size("Bump allocation failed", size))
@@ -245,7 +256,7 @@ impl AdvancedMemoryManager {
         // Ensure size is page-aligned
         let page_size = unsafe { libc::sysconf(libc::_SC_PAGESIZE) } as usize;
         let aligned_size = (size + page_size - 1) & !(page_size - 1);
-        
+
         unsafe {
             let ptr = libc::mmap(
                 null_mut(),
@@ -255,7 +266,7 @@ impl AdvancedMemoryManager {
                 -1,
                 0,
             );
-            
+
             if ptr == libc::MAP_FAILED {
                 Err(ZharError::memory_with_size("mmap allocation failed", size))
             } else {
@@ -269,7 +280,7 @@ impl AdvancedMemoryManager {
         if !self.gc_enabled.load(Ordering::Relaxed) {
             return false;
         }
-        
+
         let stats = self.stats.read();
         stats.total_allocated > self.pressure_threshold.load(Ordering::Relaxed)
     }
@@ -278,15 +289,15 @@ impl AdvancedMemoryManager {
     fn trigger_gc(&self) {
         let start_time = Instant::now();
         let mut stats = self.stats.write();
-        
+
         // Simple mark-and-sweep simulation
         // In a real implementation, this would trace object references
         let freed_bytes = self.sweep_unused_memory();
-        
+
         stats.gc_runs += 1;
         stats.gc_freed_bytes += freed_bytes;
         stats.total_allocated = stats.total_allocated.saturating_sub(freed_bytes);
-        
+
         let gc_time = start_time.elapsed();
         if self.debug_mode {
             println!("🗑️  GC: Freed {} bytes in {:?}", freed_bytes, gc_time);
@@ -311,13 +322,13 @@ impl AdvancedMemoryManager {
         if let Ok(mut bump) = self.bump_allocator.lock() {
             *bump = Bump::new();
         }
-        
+
         // Reset pool allocators
         let mut pools = self.pool_allocators.write();
         for pool in pools.values_mut() {
             pool.reset();
         }
-        
+
         // Reset statistics (but keep peak)
         let mut stats = self.stats.write();
         let peak = stats.peak_usage;
@@ -329,23 +340,26 @@ impl AdvancedMemoryManager {
     pub fn get_stats(&self) -> MemoryStats {
         let stats = self.stats.read();
         let mut result = stats.clone();
-        
+
         // Calculate fragmentation ratio
         if result.total_allocated > 0 {
             let pools = self.pool_allocators.read();
-            let pool_fragmentation: f64 = pools.values()
+            let pool_fragmentation: f64 = pools
+                .values()
                 .map(|pool| pool.fragmentation_ratio())
-                .sum::<f64>() / pools.len().max(1) as f64;
+                .sum::<f64>()
+                / pools.len().max(1) as f64;
             result.fragmentation_ratio = pool_fragmentation;
         }
-        
+
         result
     }
 
     /// Get allocation information for debugging
     pub fn get_allocation_info(&self) -> Vec<(usize, AllocationInfo)> {
         let allocations = self.allocations.read();
-        allocations.iter()
+        allocations
+            .iter()
             .map(|(ptr, info)| (*ptr as usize, info.clone()))
             .collect()
     }
@@ -371,8 +385,9 @@ impl AdvancedMemoryManager {
     pub fn check_memory_leaks(&self) -> Vec<AllocationInfo> {
         let allocations = self.allocations.read();
         let now = Instant::now();
-        
-        allocations.values()
+
+        allocations
+            .values()
             .filter(|info| now.duration_since(info.timestamp) > Duration::from_secs(300)) // 5 minutes
             .cloned()
             .collect()
@@ -382,13 +397,13 @@ impl AdvancedMemoryManager {
     pub fn get_usage_by_thread(&self) -> HashMap<String, (usize, usize)> {
         let allocations = self.allocations.read();
         let mut usage = HashMap::new();
-        
+
         for info in allocations.values() {
             let entry = usage.entry(info.thread_id.clone()).or_insert((0, 0));
             entry.0 += info.size;
             entry.1 += 1;
         }
-        
+
         usage
     }
 }
@@ -435,7 +450,7 @@ impl PoolAllocator {
     pub fn allocate(&mut self, size: usize, _alignment: usize) -> ZharResult<*mut u8> {
         if size > self.object_size {
             return Err(ZharError::memory(format!(
-                "Requested size {} exceeds pool object size {}", 
+                "Requested size {} exceeds pool object size {}",
                 size, self.object_size
             )));
         }
@@ -447,9 +462,10 @@ impl PoolAllocator {
 
         // Need to allocate new chunk
         self.allocate_chunk()?;
-        
+
         // Now we should have something in free list
-        self.free_list.pop_front()
+        self.free_list
+            .pop_front()
             .ok_or_else(|| ZharError::memory("Pool allocation failed after chunk allocation"))
     }
 
@@ -461,14 +477,17 @@ impl PoolAllocator {
     /// Allocate new chunk of objects
     fn allocate_chunk(&mut self) -> ZharResult<()> {
         let chunk_size = self.object_size * self.objects_per_chunk;
-        
+
         unsafe {
             let layout = Layout::from_size_align(chunk_size, align_of::<usize>())
                 .map_err(|e| ZharError::memory(format!("Invalid chunk layout: {}", e)))?;
-            
+
             let chunk_ptr = alloc(layout);
             if chunk_ptr.is_null() {
-                return Err(ZharError::memory_with_size("Chunk allocation failed", chunk_size));
+                return Err(ZharError::memory_with_size(
+                    "Chunk allocation failed",
+                    chunk_size,
+                ));
             }
 
             // Zero the memory
@@ -487,8 +506,10 @@ impl PoolAllocator {
                 layout,
             });
 
-            self.total_allocated.fetch_add(chunk_size, Ordering::Relaxed);
-            self.total_objects.fetch_add(self.objects_per_chunk, Ordering::Relaxed);
+            self.total_allocated
+                .fetch_add(chunk_size, Ordering::Relaxed);
+            self.total_objects
+                .fetch_add(self.objects_per_chunk, Ordering::Relaxed);
         }
 
         Ok(())
@@ -502,7 +523,7 @@ impl PoolAllocator {
                 dealloc(chunk.ptr, chunk.layout);
             }
         }
-        
+
         self.chunks.clear();
         self.free_list.clear();
         self.total_allocated.store(0, Ordering::Relaxed);
@@ -515,7 +536,7 @@ impl PoolAllocator {
         if total_objects == 0 {
             return 0.0;
         }
-        
+
         let free_objects = self.free_list.len();
         free_objects as f64 / total_objects as f64
     }
@@ -541,7 +562,7 @@ struct PoolChunk {
 }
 
 /// Global memory manager instance
-static MEMORY_MANAGER: once_cell::sync::Lazy<AdvancedMemoryManager> = 
+static MEMORY_MANAGER: once_cell::sync::Lazy<AdvancedMemoryManager> =
     once_cell::sync::Lazy::new(|| AdvancedMemoryManager::new());
 
 /// Custom allocator that uses our memory manager
@@ -549,7 +570,8 @@ pub struct ZharAllocator;
 
 unsafe impl GlobalAlloc for ZharAllocator {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        MEMORY_MANAGER.allocate(layout.size(), layout.align(), AllocationStrategy::System)
+        MEMORY_MANAGER
+            .allocate(layout.size(), layout.align(), AllocationStrategy::System)
             .unwrap_or(null_mut())
     }
 
@@ -565,9 +587,9 @@ pub fn get_memory_manager() -> &'static AdvancedMemoryManager {
 
 /// Allocate with specific strategy
 pub fn allocate_with_strategy(
-    size: usize, 
-    alignment: usize, 
-    strategy: AllocationStrategy
+    size: usize,
+    alignment: usize,
+    strategy: AllocationStrategy,
 ) -> ZharResult<*mut u8> {
     MEMORY_MANAGER.allocate(size, alignment, strategy)
 }
@@ -603,7 +625,11 @@ impl ManagedMemory {
     /// Allocate managed memory
     pub fn new(size: usize, alignment: usize, strategy: AllocationStrategy) -> ZharResult<Self> {
         let ptr = allocate_with_strategy(size, alignment, strategy)?;
-        Ok(Self { ptr, size, alignment })
+        Ok(Self {
+            ptr,
+            size,
+            alignment,
+        })
     }
 
     /// Get raw pointer
@@ -649,7 +675,10 @@ pub mod debug {
         println!("   🔢 Allocations: {}", stats.allocation_count);
         println!("   🗑️  Deallocations: {}", stats.deallocation_count);
         println!("   🟢 Active allocations: {}", stats.active_allocations);
-        println!("   📉 Fragmentation: {:.2}%", stats.fragmentation_ratio * 100.0);
+        println!(
+            "   📉 Fragmentation: {:.2}%",
+            stats.fragmentation_ratio * 100.0
+        );
         println!("   🧹 GC runs: {}", stats.gc_runs);
         println!("   🧽 GC freed: {} bytes", stats.gc_freed_bytes);
     }
@@ -658,10 +687,15 @@ pub mod debug {
     pub fn print_allocation_details() {
         let allocations = MEMORY_MANAGER.get_allocation_info();
         println!("🔍 Active Allocations ({}):", allocations.len());
-        
+
         for (i, (addr, info)) in allocations.iter().enumerate() {
-            println!("   {}. 0x{:x} - {} bytes ({})", 
-                i + 1, addr, info.size, info.source_location);
+            println!(
+                "   {}. 0x{:x} - {} bytes ({})",
+                i + 1,
+                addr,
+                info.size,
+                info.source_location
+            );
         }
     }
 
@@ -669,7 +703,7 @@ pub mod debug {
     pub fn print_thread_usage() {
         let usage = MEMORY_MANAGER.get_usage_by_thread();
         println!("🧵 Memory Usage by Thread:");
-        
+
         for (thread_id, (bytes, count)) in usage {
             println!("   {}: {} bytes in {} allocations", thread_id, bytes, count);
         }
@@ -683,9 +717,13 @@ pub mod debug {
         } else {
             println!("⚠️  {} potential memory leaks found:", leaks.len());
             for (i, leak) in leaks.iter().enumerate() {
-                println!("   {}. {} bytes at {} (age: {:?})", 
-                    i + 1, leak.size, leak.source_location, 
-                    leak.timestamp.elapsed());
+                println!(
+                    "   {}. {} bytes at {} (age: {:?})",
+                    i + 1,
+                    leak.size,
+                    leak.source_location,
+                    leak.timestamp.elapsed()
+                );
             }
         }
     }
@@ -706,13 +744,15 @@ mod tests {
     #[test]
     fn test_system_allocation() {
         let manager = AdvancedMemoryManager::new();
-        let ptr = manager.allocate(1024, 8, AllocationStrategy::System).unwrap();
+        let ptr = manager
+            .allocate(1024, 8, AllocationStrategy::System)
+            .unwrap();
         assert!(!ptr.is_null());
-        
+
         let stats = manager.get_stats();
         assert_eq!(stats.total_allocated, 1024);
         assert_eq!(stats.allocation_count, 1);
-        
+
         manager.deallocate(ptr, 1024, 8).unwrap();
         let stats = manager.get_stats();
         assert_eq!(stats.deallocation_count, 1);
@@ -731,7 +771,7 @@ mod tests {
         let mut pool = PoolAllocator::new(64, 16);
         let ptr = pool.allocate(32, 8).unwrap();
         assert!(!ptr.is_null());
-        
+
         pool.deallocate(ptr);
         let fragmentation = pool.fragmentation_ratio();
         assert!(fragmentation > 0.0);
@@ -740,7 +780,7 @@ mod tests {
     #[test]
     fn test_allocation_strategies() {
         let manager = AdvancedMemoryManager::new();
-        
+
         // Test different strategies
         let strategies = [
             AllocationStrategy::System,
@@ -748,7 +788,7 @@ mod tests {
             AllocationStrategy::Bump,
             AllocationStrategy::SmallObject,
         ];
-        
+
         for strategy in &strategies {
             let ptr = manager.allocate(128, 8, *strategy).unwrap();
             assert!(!ptr.is_null());

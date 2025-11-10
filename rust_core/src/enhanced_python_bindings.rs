@@ -1,5 +1,7 @@
+#![allow(unexpected_cfgs)] // PyO3 uses internal cfg conditions like gil-refs
+
 /// Enhanced Python Integration for ЖАР Core
-/// 
+///
 /// This module provides comprehensive Python bindings with:
 /// - Advanced error handling with Bulgarian messages
 /// - Async/await support
@@ -7,14 +9,13 @@
 /// - Bulgarian language features
 /// - Performance monitoring
 /// - Professional logging
-
 use crate::advanced_optimizations::{AdvancedOptimizer, AdvancedSIMD, ProfileData};
 use crate::bulgarian_support::BulgarianKeywords;
 use crate::error::ZharError;
 use crate::logging::Logger;
 
+use pyo3::exceptions::{PyIOError, PyRuntimeError, PyTypeError, PyValueError};
 use pyo3::prelude::*;
-use pyo3::exceptions::{PyRuntimeError, PyValueError};
 use pyo3::types::{PyDict, PyDictMethods};
 use pyo3::{create_exception, wrap_pyfunction};
 use std::collections::HashMap;
@@ -24,8 +25,16 @@ use tokio::runtime::Runtime;
 
 // Custom Python exception for ЖАР errors
 create_exception!(zhar_core, ZharException, pyo3::exceptions::PyException);
-create_exception!(zhar_core, ZharMemoryException, pyo3::exceptions::PyMemoryError);
-create_exception!(zhar_core, ZharSyntaxException, pyo3::exceptions::PySyntaxError);
+create_exception!(
+    zhar_core,
+    ZharMemoryException,
+    pyo3::exceptions::PyMemoryError
+);
+create_exception!(
+    zhar_core,
+    ZharSyntaxException,
+    pyo3::exceptions::PySyntaxError
+);
 
 /// Convert Rust ZharError to Python exception
 impl From<ZharError> for PyErr {
@@ -40,21 +49,13 @@ impl From<ZharError> for PyErr {
             ZharError::Syntax { message, .. } => {
                 ZharSyntaxException::new_err(format!("Синтакс: {}", message))
             }
-            ZharError::Type { message, .. } => {
-                PyTypeError::new_err(format!("Тип: {}", message))
-            }
-            ZharError::IO { message, .. } => {
-                PyIOError::new_err(format!("Вход/Изход: {}", message))
-            }
-            ZharError::JIT { message, .. } => {
-                PyRuntimeError::new_err(format!("JIT: {}", message))
-            }
+            ZharError::Type { message, .. } => PyTypeError::new_err(format!("Тип: {}", message)),
+            ZharError::IO { message, .. } => PyIOError::new_err(format!("Вход/Изход: {}", message)),
+            ZharError::JIT { message, .. } => PyRuntimeError::new_err(format!("JIT: {}", message)),
             ZharError::Concurrency { message, .. } => {
                 PyRuntimeError::new_err(format!("Паралелизъм: {}", message))
             }
-            ZharError::FFI { message, .. } => {
-                PyRuntimeError::new_err(format!("FFI: {}", message))
-            }
+            ZharError::FFI { message, .. } => PyRuntimeError::new_err(format!("FFI: {}", message)),
         }
     }
 }
@@ -91,15 +92,20 @@ impl PyBulgarianKeywords {
 
     /// Get all Bulgarian operators as a list
     fn get_operators(&self) -> Vec<String> {
-        self.inner.get_all_word_operators().keys().cloned().collect()
+        self.inner
+            .get_all_word_operators()
+            .keys()
+            .cloned()
+            .collect()
     }
 
     /// Translate English keyword to Bulgarian
     fn translate_keyword(&self, english: &str) -> Option<String> {
         // Reverse lookup in keywords map
-        self.inner.get_all_keywords()
+        self.inner
+            .get_all_keywords()
             .iter()
-            .find(|(_, v)| v == english)
+            .find(|(_, v)| v.as_str() == english)
             .map(|(k, _)| k.clone())
     }
 
@@ -111,9 +117,9 @@ impl PyBulgarianKeywords {
     /// Validate Bulgarian identifier
     fn is_valid_identifier(&self, name: &str) -> bool {
         // Check if it's not a keyword and contains valid characters
-        !self.inner.is_keyword(name) && 
-        !self.inner.is_word_operator(name) &&
-        name.chars().any(|c| ('\u{0400}'..='\u{04FF}').contains(&c))
+        !self.inner.is_keyword(name)
+            && !self.inner.is_word_operator(name)
+            && name.chars().any(|c| ('\u{0400}'..='\u{04FF}').contains(&c))
     }
 
     /// Get keyword information
@@ -163,7 +169,7 @@ impl PySIMDOperations {
     fn vector_add(&self, a: Vec<f64>, b: Vec<f64>) -> PyResult<Vec<f64>> {
         if a.len() != b.len() {
             return Err(PyValueError::new_err(
-                "Векторите трябва да имат еднаква дължина"
+                "Векторите трябва да имат еднаква дължина",
             ));
         }
         Ok(self.inner.vector_add_f64(&a, &b))
@@ -173,7 +179,7 @@ impl PySIMDOperations {
     fn vector_mul(&self, a: Vec<f64>, b: Vec<f64>) -> PyResult<Vec<f64>> {
         if a.len() != b.len() {
             return Err(PyValueError::new_err(
-                "Векторите трябва да имат еднаква дължина"
+                "Векторите трябва да имат еднаква дължина",
             ));
         }
         Ok(self.inner.vector_mul_f64(&a, &b))
@@ -183,46 +189,45 @@ impl PySIMDOperations {
     fn dot_product(&self, a: Vec<f64>, b: Vec<f64>) -> PyResult<f64> {
         if a.len() != b.len() {
             return Err(PyValueError::new_err(
-                "Векторите трябва да имат еднаква дължина"
+                "Векторите трябва да имат еднаква дължина",
             ));
         }
         Ok(self.inner.dot_product_f64(&a, &b))
     }
 
     /// Benchmark SIMD performance
-    fn benchmark(&self, size: usize, iterations: usize) -> PyResult<PyDict> {
-        Python::with_gil(|py| {
-            let dict = PyDict::new_bound(py);
+    fn benchmark(&self, py: Python, size: usize, iterations: usize) -> PyResult<Py<PyDict>> {
+        let dict = PyDict::new_bound(py);
 
-            // Create test data
-            let a: Vec<f64> = (0..size).map(|i| i as f64).collect();
-            let b: Vec<f64> = (0..size).map(|i| (i * 2) as f64).collect();
+        // Create test data
+        let a: Vec<f64> = (0..size).map(|i| i as f64).collect();
+        let b: Vec<f64> = (0..size).map(|i| (i * 2) as f64).collect();
 
-            // Benchmark SIMD operations
-            let start = Instant::now();
-            for _ in 0..iterations {
-                let _result = self.inner.vector_add_f64(&a, &b);
-            }
-            let simd_time = start.elapsed();
+        // Benchmark SIMD operations
+        let start = Instant::now();
+        for _ in 0..iterations {
+            let _result = self.inner.vector_add_f64(&a, &b);
+        }
+        let simd_time = start.elapsed();
 
-            // Benchmark scalar operations
-            let start = Instant::now();
-            for _ in 0..iterations {
-                let _result: Vec<f64> = a.iter().zip(b.iter()).map(|(x, y)| x + y).collect();
-            }
-            let scalar_time = start.elapsed();
+        // Benchmark scalar operations
+        let start = Instant::now();
+        for _ in 0..iterations {
+            let _result: Vec<f64> = a.iter().zip(b.iter()).map(|(x, y)| x + y).collect();
+        }
+        let scalar_time = start.elapsed();
 
-            let speedup = scalar_time.as_secs_f64() / simd_time.as_secs_f64();
+        let speedup = scalar_time.as_secs_f64() / simd_time.as_secs_f64();
 
-            dict.set_item("size", size).ok();
-            dict.set_item("iterations", iterations).ok();
-            dict.set_item("simd_time_ms", simd_time.as_millis()).ok();
-            dict.set_item("scalar_time_ms", scalar_time.as_millis()).ok();
-            dict.set_item("speedup", speedup).ok();
-            dict.set_item("simd_faster", speedup > 1.0).ok();
+        dict.set_item("size", size).ok();
+        dict.set_item("iterations", iterations).ok();
+        dict.set_item("simd_time_ms", simd_time.as_millis()).ok();
+        dict.set_item("scalar_time_ms", scalar_time.as_millis())
+            .ok();
+        dict.set_item("speedup", speedup).ok();
+        dict.set_item("simd_faster", speedup > 1.0).ok();
 
-            Ok(dict.unbind())
-        })
+        Ok(dict.unbind())
     }
 }
 
@@ -262,21 +267,21 @@ impl PyProfileData {
 
     /// Get statistics as dictionary
     fn get_stats(&self) -> PyResult<Py<PyDict>> {
-        Python::with_gil(|py| {
-            match self.inner.lock() {
-                Ok(profile) => {
-                    let dict = PyDict::new_bound(py);
-                    dict.set_item("total_functions", profile.function_calls.len()).ok();
-                    dict.set_item("total_instructions", profile.instruction_counts.len()).ok();
-                    dict.set_item("hot_paths", profile.hot_paths.len()).ok();
-                    
-                    let total_calls: u64 = profile.function_calls.values().sum();
-                    dict.set_item("total_calls", total_calls).ok();
-                    
-                    Ok(dict.unbind())
-                }
-                Err(_) => Err(PyRuntimeError::new_err("Грешка при заключване на профила")),
+        Python::with_gil(|py| match self.inner.lock() {
+            Ok(profile) => {
+                let dict = PyDict::new_bound(py);
+                dict.set_item("total_functions", profile.function_calls.len())
+                    .ok();
+                dict.set_item("total_instructions", profile.instruction_counts.len())
+                    .ok();
+                dict.set_item("hot_paths", profile.hot_paths.len()).ok();
+
+                let total_calls: u64 = profile.function_calls.values().sum();
+                dict.set_item("total_calls", total_calls).ok();
+
+                Ok(dict.unbind())
             }
+            Err(_) => Err(PyRuntimeError::new_err("Грешка при заключване на профила")),
         })
     }
 
@@ -330,11 +335,11 @@ impl PyAdvancedOptimizer {
         Python::with_gil(|py| {
             let stats = self.inner.get_stats();
             let dict = PyDict::new_bound(py);
-            
+
             for (key, value) in stats {
                 dict.set_item(key, value).ok();
             }
-            
+
             dict.unbind()
         })
     }
@@ -343,18 +348,18 @@ impl PyAdvancedOptimizer {
     fn benchmark_performance(&self, iterations: usize) -> PyResult<Py<PyDict>> {
         Python::with_gil(|py| {
             let dict = PyDict::new_bound(py);
-            
+
             // Test SIMD operations
             let simd = self.inner.simd();
             let test_data: Vec<f64> = (0..1000).map(|i| i as f64).collect();
             let test_data2: Vec<f64> = (0..1000).map(|i| (i * 2) as f64).collect();
-            
+
             let start = Instant::now();
             for _ in 0..iterations {
                 let _result = simd.vector_add_f64(&test_data, &test_data2);
             }
             let simd_time = start.elapsed();
-            
+
             // Test memory allocation
             let memory_pool = self.inner.memory_pool();
             let start = Instant::now();
@@ -364,12 +369,14 @@ impl PyAdvancedOptimizer {
                 }
             }
             let memory_time = start.elapsed();
-            
+
             dict.set_item("iterations", iterations).ok();
             dict.set_item("simd_time_us", simd_time.as_micros()).ok();
-            dict.set_item("memory_time_us", memory_time.as_micros()).ok();
-            dict.set_item("total_time_us", (simd_time + memory_time).as_micros()).ok();
-            
+            dict.set_item("memory_time_us", memory_time.as_micros())
+                .ok();
+            dict.set_item("total_time_us", (simd_time + memory_time).as_micros())
+                .ok();
+
             Ok(dict.unbind())
         })
     }
@@ -390,7 +397,8 @@ impl PyAsyncVM {
                 runtime: Some(runtime),
             }),
             Err(e) => Err(PyRuntimeError::new_err(format!(
-                "Грешка при създаване на async runtime: {}", e
+                "Грешка при създаване на async runtime: {}",
+                e
             ))),
         }
     }
@@ -398,16 +406,14 @@ impl PyAsyncVM {
     /// Execute async operation
     fn execute_async(&self, py: Python, operation: String) -> PyResult<String> {
         if let Some(ref runtime) = self.runtime {
-            match py.allow_threads(|| {
+            let result = py.allow_threads(|| {
                 runtime.block_on(async {
                     // Simulate async work
                     tokio::time::sleep(Duration::from_millis(1)).await;
                     format!("Изпълнена async операция: {}", operation)
                 })
-            }) {
-                Ok(result) => Ok(result),
-                Err(e) => Err(PyRuntimeError::new_err(format!("Async грешка: {:?}", e))),
-            }
+            });
+            Ok(result)
         } else {
             Err(PyRuntimeError::new_err("Async runtime не е инициализиран"))
         }
@@ -429,6 +435,7 @@ pub struct PyZharLogger {
 #[pymethods]
 impl PyZharLogger {
     #[new]
+    #[pyo3(signature = (level=None))]
     fn new(level: Option<String>) -> Self {
         let log_level = match level.as_deref() {
             Some("debug") => crate::logging::LogLevel::Debug,
@@ -437,7 +444,7 @@ impl PyZharLogger {
             Some("error") => crate::logging::LogLevel::Error,
             _ => crate::logging::LogLevel::Info,
         };
-        
+
         Self {
             inner: Logger::with_level(log_level),
         }
@@ -527,11 +534,21 @@ fn version_info() -> Py<PyDict> {
         let dict = PyDict::new_bound(py);
         dict.set_item("version", "2.2.0").ok();
         dict.set_item("edition", "Professional").ok();
-        dict.set_item("features", vec![
-            "SIMD", "JIT", "Async", "Bulgarian", "Profiling", "Memory Pools"
-        ]).ok();
+        dict.set_item(
+            "features",
+            vec![
+                "SIMD",
+                "JIT",
+                "Async",
+                "Bulgarian",
+                "Profiling",
+                "Memory Pools",
+            ],
+        )
+        .ok();
         dict.set_item("target", std::env::consts::ARCH).ok();
-        dict.set_item("build_timestamp", "2024-01-01T00:00:00Z").ok(); // env!("VERGEN_BUILD_TIMESTAMP")
+        dict.set_item("build_timestamp", "2024-01-01T00:00:00Z")
+            .ok(); // env!("VERGEN_BUILD_TIMESTAMP")
         dict.unbind()
     })
 }
@@ -541,18 +558,19 @@ fn version_info() -> Py<PyDict> {
 fn system_info() -> Py<PyDict> {
     Python::with_gil(|py| {
         let dict = PyDict::new_bound(py);
-        
+
         // SIMD capabilities
         let simd = AdvancedSIMD::new();
         dict.set_item("simd_avx2", simd.avx2_available).ok();
         dict.set_item("simd_avx512", simd.avx512_available).ok();
         dict.set_item("simd_sse4", simd.sse4_available).ok();
-        
+
         // System info
         dict.set_item("target_arch", std::env::consts::ARCH).ok();
         dict.set_item("target_os", std::env::consts::OS).ok();
-        dict.set_item("target_family", std::env::consts::FAMILY).ok();
-        
+        dict.set_item("target_family", std::env::consts::FAMILY)
+            .ok();
+
         // Available features
         let mut features = Vec::new();
         #[cfg(feature = "simd")]
@@ -567,67 +585,70 @@ fn system_info() -> Py<PyDict> {
         features.push("Multi-Core");
         #[cfg(feature = "bulgarian-full")]
         features.push("Bulgarian Full");
-        
+
         dict.set_item("features", features).ok();
-        
+
         dict.unbind()
     })
 }
 
 /// Benchmark full system performance
 #[pyfunction]
-fn benchmark_system(iterations: Option<usize>) -> PyResult<Py<PyDict>> {
+fn benchmark_system(py: Python, iterations: Option<usize>) -> PyResult<Py<PyDict>> {
     let iterations = iterations.unwrap_or(10000);
-    
-    Python::with_gil(|py| {
-        let dict = PyDict::new_bound(py);
-        
-        // Test SIMD
-        let simd = AdvancedSIMD::new();
-        let test_data: Vec<f64> = (0..1000).map(|i| i as f64).collect();
-        let test_data2: Vec<f64> = (0..1000).map(|i| (i * 2) as f64).collect();
-        
-        let start = Instant::now();
-        for _ in 0..iterations {
-            let _result = simd.vector_add_f64(&test_data, &test_data2);
-        }
-        let simd_time = start.elapsed();
-        
-        // Test Bulgarian keywords
-        let keywords = BulgarianKeywords::new();
-        let start = Instant::now();
-        for _i in 0..iterations {
-            let _result = keywords.is_keyword("ако");
-        }
-        let keyword_time = start.elapsed();
-        
-        // Test memory allocation
-        let mut optimizer = AdvancedOptimizer::new();
-        let memory_pool = optimizer.memory_pool();
-        let start = Instant::now();
-        for _ in 0..iterations {
-            if let Ok(mut pool) = memory_pool.lock() {
-                let _ptr = pool.allocate(64);
-                if _ % 1000 == 0 {
-                    pool.reset();
-                }
+
+    let dict = PyDict::new_bound(py);
+
+    // Test SIMD
+    let simd = AdvancedSIMD::new();
+    let test_data: Vec<f64> = (0..1000).map(|i| i as f64).collect();
+    let test_data2: Vec<f64> = (0..1000).map(|i| (i * 2) as f64).collect();
+
+    let start = Instant::now();
+    for _ in 0..iterations {
+        let _result = simd.vector_add_f64(&test_data, &test_data2);
+    }
+    let simd_time = start.elapsed();
+
+    // Test Bulgarian keywords
+    let keywords = BulgarianKeywords::new();
+    let start = Instant::now();
+    for _i in 0..iterations {
+        let _result = keywords.is_keyword("ако");
+    }
+    let keyword_time = start.elapsed();
+
+    // Test memory allocation
+    let optimizer = AdvancedOptimizer::new();
+    let memory_pool = optimizer.memory_pool();
+    let start = Instant::now();
+    for i in 0..iterations {
+        if let Ok(mut pool) = memory_pool.lock() {
+            let _ptr = pool.allocate(64);
+            if i % 1000 == 0 {
+                pool.reset();
             }
         }
-        let memory_time = start.elapsed();
-        
-        dict.set_item("iterations", iterations).ok();
-        dict.set_item("simd_time_us", simd_time.as_micros()).ok();
-        dict.set_item("keyword_time_us", keyword_time.as_micros()).ok();
-        dict.set_item("memory_time_us", memory_time.as_micros()).ok();
-        dict.set_item("total_time_us", 
-            (simd_time + keyword_time + memory_time).as_micros()).ok();
-        
-        // Calculate operations per second
-        let ops_per_sec = iterations as f64 / (simd_time + keyword_time + memory_time).as_secs_f64();
-        dict.set_item("operations_per_second", ops_per_sec).ok();
-        
-        Ok(dict.unbind())
-    })
+    }
+    let memory_time = start.elapsed();
+
+    dict.set_item("iterations", iterations).ok();
+    dict.set_item("simd_time_us", simd_time.as_micros()).ok();
+    dict.set_item("keyword_time_us", keyword_time.as_micros())
+        .ok();
+    dict.set_item("memory_time_us", memory_time.as_micros())
+        .ok();
+    dict.set_item(
+        "total_time_us",
+        (simd_time + keyword_time + memory_time).as_micros(),
+    )
+    .ok();
+
+    // Calculate operations per second
+    let ops_per_sec = iterations as f64 / (simd_time + keyword_time + memory_time).as_secs_f64();
+    dict.set_item("operations_per_second", ops_per_sec).ok();
+
+    Ok(dict.unbind())
 }
 
 /// Main Python module definition
@@ -644,8 +665,14 @@ fn zhar_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
 
     // Add exceptions
     m.add("ZharException", m.py().get_type_bound::<ZharException>())?;
-    m.add("ZharMemoryException", m.py().get_type_bound::<ZharMemoryException>())?;
-    m.add("ZharSyntaxException", m.py().get_type_bound::<ZharSyntaxException>())?;
+    m.add(
+        "ZharMemoryException",
+        m.py().get_type_bound::<ZharMemoryException>(),
+    )?;
+    m.add(
+        "ZharSyntaxException",
+        m.py().get_type_bound::<ZharSyntaxException>(),
+    )?;
 
     // Add functions
     m.add_function(wrap_pyfunction!(create_bulgarian_keywords, m)?)?;
@@ -661,6 +688,6 @@ fn zhar_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     // Add version constants
     m.add("__version__", "2.2.0")?;
     m.add("__author__", "ЖАР Team")?;
-    
+
     Ok(())
 }

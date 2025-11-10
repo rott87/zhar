@@ -1,5 +1,6 @@
+use crate::advanced_memory::AdvancedMemoryManager;
 /// Advanced Multi-Threading Support for ЖАР Core
-/// 
+///
 /// This module provides sophisticated parallel execution with:
 /// - Work-stealing schedulers for optimal load balancing
 /// - Thread-safe VM execution
@@ -7,33 +8,36 @@
 /// - Lock-free data structures
 /// - Thread pool management
 /// - Cross-platform thread affinity
-
 use crate::error::{ZharError, ZharResult};
-use crate::advanced_memory::AdvancedMemoryManager;
 
-use std::sync::{Arc, RwLock, atomic::{AtomicBool, AtomicUsize, Ordering}};
-use std::thread::{self, JoinHandle};
-use std::collections::VecDeque;
-use std::time::{Duration, Instant};
 use crossbeam_utils::thread as crossbeam_thread;
-use rayon::prelude::*;
-use parking_lot::{RwLock as ParkingRwLock, Mutex as ParkingMutex};
 use dashmap::DashMap;
+use parking_lot::{Mutex as ParkingMutex, RwLock as ParkingRwLock};
+use rayon::prelude::*;
+use std::collections::VecDeque;
+use std::sync::{
+    atomic::{AtomicBool, AtomicUsize, Ordering},
+    Arc, RwLock,
+};
+use std::thread::{self, JoinHandle};
+use std::time::{Duration, Instant};
 
 /// Work-stealing task that can be executed by any worker
 pub trait Task: Send + Sync {
     /// Execute the task and return a result
     fn execute(&self) -> ZharResult<TaskResult>;
-    
+
     /// Get task priority (higher = more important)
     fn priority(&self) -> TaskPriority;
-    
+
     /// Get estimated execution time for scheduling
     fn estimated_duration(&self) -> Duration;
-    
+
     /// Check if task can be stolen by other workers
-    fn stealable(&self) -> bool { true }
-    
+    fn stealable(&self) -> bool {
+        true
+    }
+
     /// Get task identifier
     fn id(&self) -> TaskId;
 }
@@ -113,9 +117,11 @@ impl WorkStealingScheduler {
     /// Create new work-stealing scheduler
     pub fn new(num_workers: Option<usize>) -> ZharResult<Self> {
         let num_workers = num_workers.unwrap_or_else(|| num_cpus::get());
-        
+
         if num_workers == 0 {
-            return Err(ZharError::concurrency("Worker count must be greater than 0"));
+            return Err(ZharError::concurrency(
+                "Worker count must be greater than 0",
+            ));
         }
 
         // Create work queues for each worker
@@ -127,7 +133,7 @@ impl WorkStealingScheduler {
 
         // Create global queue for overflow
         let global_queue = Arc::new(ParkingMutex::new(VecDeque::new()));
-        
+
         // Initialize statistics
         let statistics = Arc::new(ParkingRwLock::new(SchedulerStats {
             worker_utilization: vec![0.0; num_workers],
@@ -197,7 +203,9 @@ impl WorkStealingScheduler {
                         &memory_manager,
                     )
                 })
-                .map_err(|e| ZharError::concurrency(format!("Failed to spawn worker {}: {}", worker_id, e)))?;
+                .map_err(|e| {
+                    ZharError::concurrency(format!("Failed to spawn worker {}: {}", worker_id, e))
+                })?;
 
             let worker = Worker {
                 id: worker_id,
@@ -280,7 +288,7 @@ impl WorkStealingScheduler {
 
         // Start from a random worker to distribute steal attempts
         let start_worker = (worker_id + 1) % num_workers;
-        
+
         for i in 0..num_workers - 1 {
             let target_worker = (start_worker + i) % num_workers;
             if target_worker == worker_id {
@@ -311,9 +319,9 @@ impl WorkStealingScheduler {
         tasks_executed: &AtomicUsize,
     ) {
         let start_time = Instant::now();
-        
+
         let result = task.execute();
-        
+
         let duration = start_time.elapsed();
         tasks_executed.fetch_add(1, Ordering::Relaxed);
 
@@ -321,7 +329,7 @@ impl WorkStealingScheduler {
         {
             let mut stats = statistics.write();
             stats.total_tasks_completed += 1;
-            
+
             if result.is_err() {
                 stats.total_tasks_failed += 1;
             }
@@ -332,7 +340,9 @@ impl WorkStealingScheduler {
                 stats.average_task_duration = duration;
             } else {
                 let current_avg_nanos = stats.average_task_duration.as_nanos() as f64;
-                let new_avg_nanos = (current_avg_nanos * (total_completed - 1) as f64 + duration.as_nanos() as f64) / total_completed as f64;
+                let new_avg_nanos = (current_avg_nanos * (total_completed - 1) as f64
+                    + duration.as_nanos() as f64)
+                    / total_completed as f64;
                 stats.average_task_duration = Duration::from_nanos(new_avg_nanos as u64);
             }
         }
@@ -340,7 +350,12 @@ impl WorkStealingScheduler {
         // Log task completion in debug mode
         if cfg!(debug_assertions) {
             match result {
-                Ok(_) => println!("Worker {} completed task {} in {:?}", worker_id, task.id(), duration),
+                Ok(_) => println!(
+                    "Worker {} completed task {} in {:?}",
+                    worker_id,
+                    task.id(),
+                    duration
+                ),
                 Err(ref e) => eprintln!("Worker {} failed task {}: {}", worker_id, task.id(), e),
             }
         }
@@ -354,10 +369,10 @@ impl WorkStealingScheduler {
 
         let task_id = self.next_task_id.fetch_add(1, Ordering::Relaxed) as TaskId;
         let wrapped_task: Arc<dyn Task> = Arc::new(UserTask::new(task, task_id));
-        
+
         // Choose target queue based on task priority and current load
         let target_worker = self.choose_target_worker(&wrapped_task)?;
-        
+
         // Add to local queue if possible, otherwise global queue
         if let Some(mut queue) = self.work_queues[target_worker].try_lock() {
             queue.push_back(wrapped_task);
@@ -378,13 +393,13 @@ impl WorkStealingScheduler {
     /// Choose the best worker for a task
     fn choose_target_worker(&self, task: &Arc<dyn Task>) -> ZharResult<usize> {
         let num_workers = self.workers.len();
-        
+
         match task.priority() {
             TaskPriority::Critical | TaskPriority::High => {
                 // For high priority tasks, find worker with smallest queue
                 let mut min_queue_size = usize::MAX;
                 let mut best_worker = 0;
-                
+
                 for (i, queue) in self.work_queues.iter().enumerate() {
                     if let Some(q) = queue.try_lock() {
                         let size = q.len();
@@ -394,7 +409,7 @@ impl WorkStealingScheduler {
                         }
                     }
                 }
-                
+
                 Ok(best_worker)
             }
             TaskPriority::Normal | TaskPriority::Low => {
@@ -442,97 +457,101 @@ impl WorkStealingScheduler {
     /// Get current scheduler statistics
     pub fn get_statistics(&self) -> SchedulerStats {
         let mut stats = self.statistics.read().clone();
-        
+
         // Update current queue sizes
         for (i, queue) in self.work_queues.iter().enumerate() {
             if let Some(q) = queue.try_lock() {
                 stats.current_queue_sizes[i] = q.len();
             }
         }
-        
+
         // Update worker utilization
         for (i, worker) in self.workers.iter().enumerate() {
             let tasks_executed = worker.tasks_executed.load(Ordering::Relaxed);
             let steal_requests = worker.steal_requests.load(Ordering::Relaxed);
-            
+
             // Simple utilization metric (tasks executed vs steal requests)
             let utilization = if steal_requests > 0 {
                 tasks_executed as f64 / (tasks_executed + steal_requests) as f64
             } else {
                 1.0
             };
-            
+
             stats.worker_utilization[i] = utilization.min(1.0);
         }
-        
+
         stats
     }
 
     /// Wait for all queued tasks to complete
     pub fn wait_for_completion(&self, timeout: Option<Duration>) -> ZharResult<()> {
         let start_time = Instant::now();
-        
+
         loop {
             let mut total_queued = 0;
-            
+
             // Check all local queues
             for queue in self.work_queues.iter() {
                 if let Some(q) = queue.try_lock() {
                     total_queued += q.len();
                 }
             }
-            
+
             // Check global queue
             if let Some(q) = self.global_queue.try_lock() {
                 total_queued += q.len();
             }
-            
+
             if total_queued == 0 {
                 break;
             }
-            
+
             if let Some(timeout) = timeout {
                 if start_time.elapsed() > timeout {
                     return Err(ZharError::concurrency("Timeout waiting for completion"));
                 }
             }
-            
+
             thread::sleep(Duration::from_millis(10));
         }
-        
+
         Ok(())
     }
 
     /// Shutdown the scheduler and wait for workers to finish
     pub fn shutdown(mut self, timeout: Option<Duration>) -> ZharResult<()> {
         self.shutdown.store(true, Ordering::Relaxed);
-        
+
         let start_time = Instant::now();
-        
+
         // Wait for all workers to finish
         for worker in self.workers.iter_mut() {
             if let Some(handle) = worker.handle.take() {
                 if let Some(timeout) = timeout {
-                    let remaining = timeout.checked_sub(start_time.elapsed()).unwrap_or(Duration::ZERO);
-                    
+                    let remaining = timeout
+                        .checked_sub(start_time.elapsed())
+                        .unwrap_or(Duration::ZERO);
+
                     // Use a crossbeam thread scope for timeout handling
                     let join_result = crossbeam_thread::scope(|s| {
                         s.spawn(|_| handle.join());
                         thread::sleep(remaining);
                     });
-                    
+
                     if join_result.is_err() {
                         return Err(ZharError::concurrency(format!(
-                            "Worker {} did not shutdown within timeout", worker.id
+                            "Worker {} did not shutdown within timeout",
+                            worker.id
                         )));
                     }
                 } else {
-                    handle.join()
-                        .map_err(|_| ZharError::concurrency(format!("Worker {} panicked", worker.id)))?;
+                    handle.join().map_err(|_| {
+                        ZharError::concurrency(format!("Worker {} panicked", worker.id))
+                    })?;
                 }
             }
         }
-        
+
         Ok(())
     }
 
@@ -571,19 +590,19 @@ impl<T: Task> Task for UserTask<T> {
     fn execute(&self) -> ZharResult<TaskResult> {
         self.inner.execute()
     }
-    
+
     fn priority(&self) -> TaskPriority {
         self.inner.priority()
     }
-    
+
     fn estimated_duration(&self) -> Duration {
         self.inner.estimated_duration()
     }
-    
+
     fn stealable(&self) -> bool {
         self.inner.stealable()
     }
-    
+
     fn id(&self) -> TaskId {
         self.task_id
     }
@@ -614,7 +633,7 @@ impl ParallelVMExecutor {
     /// Create new parallel VM executor
     pub fn new(num_workers: Option<usize>) -> ZharResult<Self> {
         let scheduler = Arc::new(WorkStealingScheduler::new(num_workers)?);
-        
+
         Ok(Self {
             scheduler,
             active_vms: Arc::new(DashMap::new()),
@@ -623,7 +642,11 @@ impl ParallelVMExecutor {
     }
 
     /// Execute code in parallel across multiple VMs
-    pub fn execute_parallel<F, R>(&self, code_blocks: Vec<String>, processor: F) -> ZharResult<Vec<R>>
+    pub fn execute_parallel<F, R>(
+        &self,
+        code_blocks: Vec<String>,
+        processor: F,
+    ) -> ZharResult<Vec<R>>
     where
         F: Fn(&str) -> ZharResult<R> + Send + Sync + 'static,
         R: Send + Sync + 'static,
@@ -640,7 +663,8 @@ impl ParallelVMExecutor {
         }
 
         // Wait for completion (simplified - in real implementation would track results)
-        self.scheduler.wait_for_completion(Some(Duration::from_secs(30)))?;
+        self.scheduler
+            .wait_for_completion(Some(Duration::from_secs(30)))?;
 
         // For now, return empty results (real implementation would collect actual results)
         Ok(Vec::new())
@@ -667,11 +691,11 @@ impl ParallelVMExecutor {
     pub fn shutdown(self, timeout: Option<Duration>) -> ZharResult<()> {
         // First shutdown all VMs
         self.active_vms.clear();
-        
+
         // Then shutdown the scheduler
         let scheduler = Arc::try_unwrap(self.scheduler)
             .map_err(|_| ZharError::concurrency("Cannot shutdown scheduler - still in use"))?;
-        
+
         scheduler.shutdown(timeout)
     }
 }
@@ -710,24 +734,24 @@ where
             Err(e) => Ok(TaskResult::Error(e)),
         }
     }
-    
+
     fn priority(&self) -> TaskPriority {
         TaskPriority::Normal
     }
-    
+
     fn estimated_duration(&self) -> Duration {
         Duration::from_millis(100) // Rough estimate
     }
-    
+
     fn stealable(&self) -> bool {
         true
     }
-    
+
     fn id(&self) -> TaskId {
         // Generate a simple hash-based ID
         use std::collections::hash_map::DefaultHasher;
         use std::hash::{Hash, Hasher};
-        
+
         let mut hasher = DefaultHasher::new();
         self.code.hash(&mut hasher);
         hasher.finish()
@@ -735,7 +759,8 @@ where
 }
 
 /// Global thread pool for ЖАР operations
-static GLOBAL_SCHEDULER: std::sync::OnceLock<Arc<WorkStealingScheduler>> = std::sync::OnceLock::new();
+static GLOBAL_SCHEDULER: std::sync::OnceLock<Arc<WorkStealingScheduler>> =
+    std::sync::OnceLock::new();
 
 /// Get or initialize global scheduler
 pub fn get_global_scheduler() -> ZharResult<Arc<WorkStealingScheduler>> {
@@ -772,25 +797,28 @@ pub mod thread_utils {
     #[cfg(unix)]
     pub fn set_thread_affinity(cpu_ids: &[usize]) -> ZharResult<()> {
         use std::mem;
-        
+
         unsafe {
             let mut cpu_set: libc::cpu_set_t = mem::zeroed();
             libc::CPU_ZERO(&mut cpu_set);
-            
+
             for &cpu_id in cpu_ids {
                 if cpu_id < libc::CPU_SETSIZE as usize {
                     libc::CPU_SET(cpu_id, &mut cpu_set);
                 }
             }
-            
+
             let result = libc::pthread_setaffinity_np(
                 libc::pthread_self(),
                 mem::size_of::<libc::cpu_set_t>(),
-                &cpu_set
+                &cpu_set,
             );
-            
+
             if result != 0 {
-                Err(ZharError::concurrency(format!("Failed to set thread affinity: {}", result)))
+                Err(ZharError::concurrency(format!(
+                    "Failed to set thread affinity: {}",
+                    result
+                )))
             } else {
                 Ok(())
             }
@@ -819,9 +847,7 @@ pub mod thread_utils {
         #[cfg(unix)]
         {
             // Check if libnuma is available
-            unsafe {
-                libc::syscall(libc::SYS_get_mempolicy, 0, 0, 0, 0, 0) != -1
-            }
+            unsafe { libc::syscall(libc::SYS_get_mempolicy, 0, 0, 0, 0, 0) != -1 }
         }
         #[cfg(not(unix))]
         {
@@ -862,22 +888,22 @@ mod tests {
                 sum = sum.wrapping_add(i);
             }
             self.result.store(sum, Ordering::Relaxed);
-            
+
             Ok(TaskResult::Success(Box::new(sum)))
         }
-        
+
         fn priority(&self) -> TaskPriority {
             TaskPriority::Normal
         }
-        
+
         fn estimated_duration(&self) -> Duration {
             Duration::from_micros(self.work_amount as u64)
         }
-        
+
         fn stealable(&self) -> bool {
             true
         }
-        
+
         fn id(&self) -> TaskId {
             self.id
         }
@@ -888,88 +914,90 @@ mod tests {
         let scheduler = WorkStealingScheduler::new(Some(2)).unwrap();
         assert_eq!(scheduler.worker_count(), 2);
         assert!(scheduler.is_running());
-        
+
         let _ = scheduler.shutdown(Some(Duration::from_secs(1)));
     }
 
     #[test]
     fn test_task_submission() {
         let scheduler = WorkStealingScheduler::new(Some(2)).unwrap();
-        
+
         let task = TestTask::new(1, 1000);
         let task_id = scheduler.submit(task).unwrap();
         assert_eq!(task_id, 1);
-        
+
         let _ = scheduler.shutdown(Some(Duration::from_secs(1)));
     }
 
     #[test]
     fn test_task_execution() {
         let scheduler = WorkStealingScheduler::new(Some(2)).unwrap();
-        
+
         let task = TestTask::new(1, 1000);
         let result_ref = Arc::clone(&task.result);
-        
+
         let _task_id = scheduler.submit(task).unwrap();
-        
+
         // Wait for task to complete
-        scheduler.wait_for_completion(Some(Duration::from_secs(5))).unwrap();
-        
+        scheduler
+            .wait_for_completion(Some(Duration::from_secs(5)))
+            .unwrap();
+
         // Check that task was executed
         assert!(result_ref.load(Ordering::Relaxed) > 0);
-        
+
         let _ = scheduler.shutdown(Some(Duration::from_secs(1)));
     }
 
     #[test]
     fn test_batch_submission() {
         let scheduler = WorkStealingScheduler::new(Some(2)).unwrap();
-        
-        let tasks: Vec<TestTask> = (0..10)
-            .map(|i| TestTask::new(i as TaskId, 100))
-            .collect();
-        
+
+        let tasks: Vec<TestTask> = (0..10).map(|i| TestTask::new(i as TaskId, 100)).collect();
+
         let task_ids = scheduler.submit_batch(tasks).unwrap();
         assert_eq!(task_ids.len(), 10);
-        
+
         let _ = scheduler.shutdown(Some(Duration::from_secs(5)));
     }
 
     #[test]
     fn test_parallel_execution() {
         let scheduler = WorkStealingScheduler::new(Some(4)).unwrap();
-        
-        let results = scheduler.parallel_execute(|worker_id| {
-            worker_id * 2
-        }).unwrap();
-        
+
+        let results = scheduler
+            .parallel_execute(|worker_id| worker_id * 2)
+            .unwrap();
+
         assert_eq!(results.len(), 4);
         assert_eq!(results[0], 0);
         assert_eq!(results[1], 2);
         assert_eq!(results[2], 4);
         assert_eq!(results[3], 6);
-        
+
         let _ = scheduler.shutdown(Some(Duration::from_secs(1)));
     }
 
     #[test]
     fn test_statistics() {
         let scheduler = WorkStealingScheduler::new(Some(2)).unwrap();
-        
+
         // Submit some tasks
         for i in 0..5 {
             let task = TestTask::new(i as TaskId, 100);
             let _ = scheduler.submit(task).unwrap();
         }
-        
+
         // Wait and check statistics
-        scheduler.wait_for_completion(Some(Duration::from_secs(5))).unwrap();
-        
+        scheduler
+            .wait_for_completion(Some(Duration::from_secs(5)))
+            .unwrap();
+
         let stats = scheduler.get_statistics();
         assert_eq!(stats.total_tasks_submitted, 5);
         assert!(stats.total_tasks_completed > 0);
         assert_eq!(stats.worker_utilization.len(), 2);
-        
+
         let _ = scheduler.shutdown(Some(Duration::from_secs(1)));
     }
 
@@ -977,34 +1005,34 @@ mod tests {
     fn test_global_scheduler() {
         let scheduler = get_global_scheduler().unwrap();
         assert!(scheduler.is_running());
-        
+
         let task = TestTask::new(999, 500);
         let _task_id = submit_global_task(task).unwrap();
-        
+
         // Don't shutdown global scheduler in test as it might be used by other tests
     }
 
     #[test]
     fn test_parallel_vm_executor() {
         let executor = ParallelVMExecutor::new(Some(2)).unwrap();
-        
+
         let stats = executor.get_statistics();
         assert_eq!(stats.total_tasks_submitted, 0);
-        
+
         let _ = executor.shutdown(Some(Duration::from_secs(1)));
     }
 
     #[test]
     fn test_thread_utils() {
         use thread_utils::*;
-        
+
         let cpu_count = get_cpu_count();
         assert!(cpu_count > 0);
-        
+
         let optimal_workers = get_optimal_worker_count();
         assert!(optimal_workers > 0);
         assert!(optimal_workers <= cpu_count);
-        
+
         // Test affinity setting (should not fail even if not supported)
         let _ = set_thread_affinity(&[0]);
     }

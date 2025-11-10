@@ -327,7 +327,7 @@ mod tests {
     #[test]
     fn test_logging() {
         let logger = Logger::new();
-        
+
         // Test different log levels
         logger.trace("test", "Trace message");
         logger.debug("test", "Debug message");
@@ -335,12 +335,12 @@ mod tests {
         logger.warn("test", "Warn message");
         logger.error("test", "Error message");
         logger.critical("test", "Critical message");
-        
+
         // Test log level filtering
         logger.set_min_level(LogLevel::Warn);
         logger.info("test", "This should not appear");
         logger.warn("test", "This should appear");
-        
+
         // Test getting entries
         let entries = logger.get_entries(10);
         assert!(!entries.is_empty());
@@ -361,10 +361,9 @@ impl PyLogger {
     #[pyo3(signature = (level=None))]
     fn new(level: Option<String>) -> PyResult<Self> {
         let logger = if let Some(level_str) = level {
-            let log_level = LogLevel::from_str(&level_str)
-                .ok_or_else(|| pyo3::exceptions::PyValueError::new_err(
-                    format!("Invalid log level: {}", level_str)
-                ))?;
+            let log_level = LogLevel::from_str(&level_str).ok_or_else(|| {
+                pyo3::exceptions::PyValueError::new_err(format!("Invalid log level: {}", level_str))
+            })?;
             let logger = Logger::new();
             logger.set_min_level(log_level);
             Arc::new(logger)
@@ -406,4 +405,3 @@ impl PyLogger {
             .collect()
     }
 }
-

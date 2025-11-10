@@ -1,5 +1,7 @@
+use serde::{Deserialize, Serialize};
+use std::error::Error as StdError;
 /// Professional Error Handling System for ЖАР Core
-/// 
+///
 /// This module provides comprehensive error handling with:
 /// - Structured error types with context
 /// - Bulgarian error messages
@@ -8,8 +10,6 @@
 /// - Integration with Python exceptions
 /// - Performance-oriented error reporting
 use std::fmt;
-use std::error::Error as StdError;
-use serde::{Deserialize, Serialize};
 
 /// Main result type for ЖАР operations
 pub type ZharResult<T> = Result<T, ZharError>;
@@ -251,14 +251,30 @@ impl ZharError {
     /// Get the Bulgarian error message
     pub fn bulgarian_message(&self) -> &str {
         match self {
-            ZharError::Memory { bulgarian_message, .. }
-            | ZharError::Runtime { bulgarian_message, .. }
-            | ZharError::Syntax { bulgarian_message, .. }
-            | ZharError::Type { bulgarian_message, .. }
-            | ZharError::IO { bulgarian_message, .. }
-            | ZharError::JIT { bulgarian_message, .. }
-            | ZharError::Concurrency { bulgarian_message, .. }
-            | ZharError::FFI { bulgarian_message, .. } => bulgarian_message,
+            ZharError::Memory {
+                bulgarian_message, ..
+            }
+            | ZharError::Runtime {
+                bulgarian_message, ..
+            }
+            | ZharError::Syntax {
+                bulgarian_message, ..
+            }
+            | ZharError::Type {
+                bulgarian_message, ..
+            }
+            | ZharError::IO {
+                bulgarian_message, ..
+            }
+            | ZharError::JIT {
+                bulgarian_message, ..
+            }
+            | ZharError::Concurrency {
+                bulgarian_message, ..
+            }
+            | ZharError::FFI {
+                bulgarian_message, ..
+            } => bulgarian_message,
         }
     }
 
@@ -348,21 +364,35 @@ pub enum ErrorSeverity {
 impl fmt::Display for ZharError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            ZharError::Memory { message, allocation_size, .. } => {
+            ZharError::Memory {
+                message,
+                allocation_size,
+                ..
+            } => {
                 write!(f, "Memory Error: {}", message)?;
                 if let Some(size) = allocation_size {
                     write!(f, " (allocation size: {} bytes)", size)?;
                 }
                 Ok(())
             }
-            ZharError::Runtime { message, instruction_pointer, .. } => {
+            ZharError::Runtime {
+                message,
+                instruction_pointer,
+                ..
+            } => {
                 write!(f, "Runtime Error: {}", message)?;
                 if let Some(ip) = instruction_pointer {
                     write!(f, " (at instruction {})", ip)?;
                 }
                 Ok(())
             }
-            ZharError::Syntax { message, line, column, source_file, .. } => {
+            ZharError::Syntax {
+                message,
+                line,
+                column,
+                source_file,
+                ..
+            } => {
                 write!(f, "Syntax Error: {}", message)?;
                 if let Some(file) = source_file {
                     write!(f, " in file {}", file)?;
@@ -370,35 +400,56 @@ impl fmt::Display for ZharError {
                 write!(f, " at line {}, column {}", line, column)?;
                 Ok(())
             }
-            ZharError::Type { message, expected_type, actual_type, .. } => {
+            ZharError::Type {
+                message,
+                expected_type,
+                actual_type,
+                ..
+            } => {
                 write!(
                     f,
                     "Type Error: {} (expected {}, got {})",
                     message, expected_type, actual_type
                 )
             }
-            ZharError::IO { message, file_path, operation, .. } => {
+            ZharError::IO {
+                message,
+                file_path,
+                operation,
+                ..
+            } => {
                 write!(f, "IO Error during {}: {}", operation, message)?;
                 if let Some(path) = file_path {
                     write!(f, " (file: {})", path)?;
                 }
                 Ok(())
             }
-            ZharError::JIT { message, function_name, .. } => {
+            ZharError::JIT {
+                message,
+                function_name,
+                ..
+            } => {
                 write!(f, "JIT Compilation Error: {}", message)?;
                 if let Some(func) = function_name {
                     write!(f, " in function {}", func)?;
                 }
                 Ok(())
             }
-            ZharError::Concurrency { message, thread_id, .. } => {
+            ZharError::Concurrency {
+                message, thread_id, ..
+            } => {
                 write!(f, "Concurrency Error: {}", message)?;
                 if let Some(id) = thread_id {
                     write!(f, " in thread {}", id)?;
                 }
                 Ok(())
             }
-            ZharError::FFI { message, library_name, function_name, .. } => {
+            ZharError::FFI {
+                message,
+                library_name,
+                function_name,
+                ..
+            } => {
                 write!(f, "FFI Error: {}", message)?;
                 if let Some(lib) = library_name {
                     write!(f, " in library {}", lib)?;
@@ -420,17 +471,16 @@ impl StdError for ZharError {
 
 impl From<std::io::Error> for ZharError {
     fn from(err: std::io::Error) -> Self {
-        ZharError::io(format!("IO operation failed: {}", err), "unknown".to_string())
+        ZharError::io(
+            format!("IO operation failed: {}", err),
+            "unknown".to_string(),
+        )
     }
 }
 
 impl From<serde_json::Error> for ZharError {
     fn from(err: serde_json::Error) -> Self {
-        ZharError::syntax(
-            format!("JSON parsing failed: {}", err),
-            0,
-            0,
-        )
+        ZharError::syntax(format!("JSON parsing failed: {}", err), 0, 0)
     }
 }
 
@@ -534,9 +584,15 @@ mod tests {
     #[test]
     fn test_recovery_strategy() {
         let memory_err = ZharError::memory("Out of memory");
-        assert_eq!(memory_err.recovery_strategy(), ErrorRecoveryStrategy::Terminate);
+        assert_eq!(
+            memory_err.recovery_strategy(),
+            ErrorRecoveryStrategy::Terminate
+        );
 
         let io_err = ZharError::io("File not found", "read");
-        assert_eq!(io_err.recovery_strategy(), ErrorRecoveryStrategy::Retry { max_attempts: 5 });
+        assert_eq!(
+            io_err.recovery_strategy(),
+            ErrorRecoveryStrategy::Retry { max_attempts: 5 }
+        );
     }
 }

@@ -1,6 +1,6 @@
-use pyo3::prelude::*;
 use crate::advanced_optimizations::ZharValue;
 use bumpalo::Bump;
+use pyo3::prelude::*;
 use std::collections::HashMap;
 
 /// Memory pool за ефективно управление на паметта
@@ -8,13 +8,13 @@ use std::collections::HashMap;
 pub struct MemoryPool {
     // Bumpalo allocator за временни обекти
     temp_arena: Bump,
-    
+
     // String interning за често използвани стрингове
     string_cache: HashMap<String, String>,
-    
+
     // Object pooling за често създавани обекти
     value_pool: Vec<ZharValue>,
-    
+
     // Statistics
     allocations: usize,
     deallocations: usize,
@@ -36,12 +36,12 @@ impl MemoryPool {
             current_memory: 0,
         }
     }
-    
+
     /// Изчиства временната arena
     pub fn clear_temp(&mut self) {
         self.temp_arena.reset();
     }
-    
+
     /// Intern string (кешира често използвани стрингове)
     pub fn intern_string(&mut self, s: String) -> String {
         if let Some(cached) = self.string_cache.get(&s) {
@@ -51,7 +51,7 @@ impl MemoryPool {
             s
         }
     }
-    
+
     /// Статистики на паметта
     pub fn stats(&self) -> HashMap<String, usize> {
         let mut stats = HashMap::new();
@@ -63,24 +63,24 @@ impl MemoryPool {
         stats.insert("value_pool_size".to_string(), self.value_pool.capacity());
         stats
     }
-    
+
     /// Принудително garbage collection
     pub fn force_gc(&mut self) {
         self.clear_temp();
-        
+
         // Освобождава неизползвани strings
         self.string_cache.shrink_to_fit();
-        
+
         // Reset value pool
         self.value_pool.clear();
         self.value_pool.shrink_to_fit();
-        self.value_pool.reserve(100);  // Keep some capacity
-        
+        self.value_pool.reserve(100); // Keep some capacity
+
         // Update stats
         self.deallocations += 1;
         self.current_memory = self.estimate_memory_usage();
     }
-    
+
     /// Приблизителна употреба на памет
     pub fn memory_usage(&self) -> usize {
         self.estimate_memory_usage()
@@ -91,7 +91,7 @@ impl MemoryPool {
     /// Създава нова ZharValue (с pooling)
     pub fn create_value(&mut self, value: ZharValue) -> ZharValue {
         self.allocations += 1;
-        
+
         // За сега просто връщаме стойността
         // В бъдеще можем да добавим истински pooling
         let size = self.estimate_value_size(&value);
@@ -99,16 +99,16 @@ impl MemoryPool {
         if self.current_memory > self.peak_memory {
             self.peak_memory = self.current_memory;
         }
-        
+
         value
     }
-    
+
     /// Освобождава ZharValue
     pub fn release_value(&mut self, _value: ZharValue) {
         self.deallocations += 1;
         // Pooling logic би било тук
     }
-    
+
     /// Приблизителен размер на стойност
     fn estimate_value_size(&self, value: &ZharValue) -> usize {
         match value {
@@ -118,25 +118,29 @@ impl MemoryPool {
             ZharValue::Float(_) => 8,
             ZharValue::String(s) => s.len() + 24, // String overhead
             ZharValue::List(items) => {
-                24 + items.iter().map(|v| self.estimate_value_size(v)).sum::<usize>()
-            },
+                24 + items
+                    .iter()
+                    .map(|v| self.estimate_value_size(v))
+                    .sum::<usize>()
+            }
             ZharValue::Dict(dict) => {
-                24 + dict.iter().map(|(k, v)| {
-                    k.len() + self.estimate_value_size(v)
-                }).sum::<usize>()
-            },
+                24 + dict
+                    .iter()
+                    .map(|(k, v)| k.len() + self.estimate_value_size(v))
+                    .sum::<usize>()
+            }
         }
     }
-    
+
     /// Приблизителна употреба на памет
     fn estimate_memory_usage(&self) -> usize {
-        let string_cache_size: usize = self.string_cache
+        let string_cache_size: usize = self
+            .string_cache
             .iter()
             .map(|(k, v)| k.len() + v.len())
             .sum();
-        
-        string_cache_size + 
-        self.value_pool.capacity() * std::mem::size_of::<ZharValue>()
+
+        string_cache_size + self.value_pool.capacity() * std::mem::size_of::<ZharValue>()
     }
 }
 
@@ -163,7 +167,7 @@ impl<T> ZharRef<T> {
 
 impl<T> std::ops::Deref for ZharRef<T> {
     type Target = T;
-    
+
     fn deref(&self) -> &Self::Target {
         &self.value
     }

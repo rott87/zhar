@@ -1,7 +1,7 @@
 use pyo3::prelude::*;
 
 /// ЖАР Rust Core - Централен FFI адаптер (минимална версия)
-/// 
+///
 /// Този модул служи като централен хъб за свързване на всички ядра:
 /// - C++ ядро → висока производителност и системен достъп
 /// - Go ядро → паралелни услуги, сървъри и мрежова логика  
@@ -50,21 +50,23 @@ impl ZharFFIAdapter {
     /// Изпълнение на операция чрез подходящото ядро
     fn execute(&self, operation: &str, core_type: &str) -> PyResult<String> {
         match core_type {
-            "cpp" if self.cpp_enabled => {
-                Ok(format!("C++: Изпълнена операция '{}' с висока скорост ⚡", operation))
-            }
-            "go" if self.go_enabled => {
-                Ok(format!("Go: Изпълнена операция '{}' с паралелизм 🚀", operation))
-            }
-            "python" if self.python_enabled => {
-                Ok(format!("Python: Изпълнена операция '{}' с ML интелигентност 🧠", operation))
-            }
-            "rust" => {
-                Ok(format!("Rust: Изпълнена операция '{}' безопасно 🦀", operation))
-            }
-            _ => {
-                Ok(format!("❌ Неизвестно или неактивно ядро: {}", core_type))
-            }
+            "cpp" if self.cpp_enabled => Ok(format!(
+                "C++: Изпълнена операция '{}' с висока скорост ⚡",
+                operation
+            )),
+            "go" if self.go_enabled => Ok(format!(
+                "Go: Изпълнена операция '{}' с паралелизм 🚀",
+                operation
+            )),
+            "python" if self.python_enabled => Ok(format!(
+                "Python: Изпълнена операция '{}' с ML интелигентност 🧠",
+                operation
+            )),
+            "rust" => Ok(format!(
+                "Rust: Изпълнена операция '{}' безопасно 🦀",
+                operation
+            )),
+            _ => Ok(format!("❌ Неизвестно или неактивно ядро: {}", core_type)),
         }
     }
 
@@ -95,11 +97,6 @@ fn create_adapter() -> PyResult<ZharFFIAdapter> {
     Ok(ZharFFIAdapter::new())
 }
 
-/// Python модул с PyO3 v0.22 API
-#[pymodule]
-fn zhar_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
-    m.add_class::<ZharFFIAdapter>()?;
-    m.add_function(wrap_pyfunction!(version, m)?)?;
-    m.add_function(wrap_pyfunction!(create_adapter, m)?)?;
-    Ok(())
-}
+// Python module is now defined in enhanced_python_bindings.rs
+// This module is kept for backward compatibility but the pymodule macro
+// is moved to enhanced_python_bindings.rs to avoid symbol conflicts

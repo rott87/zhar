@@ -20,8 +20,8 @@
 //! assert_eq!(keywords.get_keyword_token("ако"), Some(&"IF".to_string()));
 //! ```
 
-use std::collections::HashMap;
 use pyo3::prelude::*;
+use std::collections::HashMap;
 
 /// Bulgarian keywords mapping
 pub struct BulgarianKeywords {
@@ -40,7 +40,7 @@ impl BulgarianKeywords {
     /// A new `BulgarianKeywords` instance with all mappings initialized.
     pub fn new() -> Self {
         let mut keywords = HashMap::new();
-        
+
         // Core keywords
         keywords.insert("ако".to_string(), "IF".to_string());
         keywords.insert("иначе".to_string(), "ELSE".to_string());
@@ -50,12 +50,12 @@ impl BulgarianKeywords {
         keywords.insert("функция".to_string(), "FUNC".to_string());
         keywords.insert("връщай".to_string(), "RETURN".to_string());
         keywords.insert("край".to_string(), "END".to_string());
-        
+
         // Logical operators
         keywords.insert("и".to_string(), "AND".to_string());
         keywords.insert("или".to_string(), "OR".to_string());
         keywords.insert("не".to_string(), "NOT".to_string());
-        
+
         // Control structures
         keywords.insert("прекъсни".to_string(), "BREAK".to_string());
         keywords.insert("продължи".to_string(), "CONTINUE".to_string());
@@ -63,12 +63,12 @@ impl BulgarianKeywords {
         keywords.insert("хвани".to_string(), "CATCH".to_string());
         keywords.insert("накрая".to_string(), "FINALLY".to_string());
         keywords.insert("хвърли".to_string(), "THROW".to_string());
-        
+
         // Modules
         keywords.insert("импортирай".to_string(), "IMPORT".to_string());
         keywords.insert("като".to_string(), "AS".to_string());
         keywords.insert("експортирай".to_string(), "EXPORT".to_string());
-        
+
         // Types
         keywords.insert("цяло".to_string(), "INT".to_string());
         keywords.insert("реално".to_string(), "FLOAT".to_string());
@@ -78,27 +78,27 @@ impl BulgarianKeywords {
         keywords.insert("речник".to_string(), "DICT".to_string());
         keywords.insert("множество".to_string(), "SET".to_string());
         keywords.insert("кортеж".to_string(), "TUPLE".to_string());
-        
+
         // Classes
         keywords.insert("клас".to_string(), "CLASS".to_string());
         keywords.insert("нов".to_string(), "NEW".to_string());
         keywords.insert("себе_си".to_string(), "SELF".to_string());
         keywords.insert("наследи".to_string(), "EXTENDS".to_string());
-        
+
         // Variables
         keywords.insert("нека".to_string(), "LET".to_string());
         keywords.insert("константа".to_string(), "CONST".to_string());
-        
+
         // Boolean values
         keywords.insert("истина".to_string(), "TRUE".to_string());
         keywords.insert("лъжа".to_string(), "FALSE".to_string());
         keywords.insert("неопределено".to_string(), "NULL".to_string());
-        
+
         // I/O
         keywords.insert("печат".to_string(), "PRINT".to_string());
         keywords.insert("покажи".to_string(), "SHOW".to_string());
         keywords.insert("прочети".to_string(), "READ".to_string());
-        
+
         // Word operators
         let mut word_operators = HashMap::new();
         word_operators.insert("плюс".to_string(), "+".to_string());
@@ -112,7 +112,7 @@ impl BulgarianKeywords {
         word_operators.insert("по_малко_от".to_string(), "<".to_string());
         word_operators.insert("по_голямо_или_равно_на".to_string(), ">=".to_string());
         word_operators.insert("по_малко_или_равно_на".to_string(), "<=".to_string());
-        
+
         // Unicode symbols
         let mut unicode_symbols = HashMap::new();
         unicode_symbols.insert('π', "PI".to_string());
@@ -125,54 +125,54 @@ impl BulgarianKeywords {
         unicode_symbols.insert('√', "SQRT".to_string());
         unicode_symbols.insert('∑', "SUM".to_string());
         unicode_symbols.insert('∏', "PROD".to_string());
-        
+
         Self {
             keywords,
             word_operators,
             unicode_symbols,
         }
     }
-    
+
     /// Check if a word is a Bulgarian keyword
     pub fn is_keyword(&self, word: &str) -> bool {
         self.keywords.contains_key(word)
     }
-    
+
     /// Get keyword token type
     pub fn get_keyword_token(&self, word: &str) -> Option<&String> {
         self.keywords.get(word)
     }
-    
+
     /// Check if a word is a word operator
     pub fn is_word_operator(&self, word: &str) -> bool {
         self.word_operators.contains_key(word)
     }
-    
+
     /// Get word operator symbol
     pub fn get_word_operator(&self, word: &str) -> Option<&String> {
         self.word_operators.get(word)
     }
-    
+
     /// Check if a character is a Unicode symbol
     pub fn is_unicode_symbol(&self, ch: char) -> bool {
         self.unicode_symbols.contains_key(&ch)
     }
-    
+
     /// Get Unicode symbol token
     pub fn get_unicode_symbol(&self, ch: char) -> Option<&String> {
         self.unicode_symbols.get(&ch)
     }
-    
+
     /// Get all keywords
     pub fn get_all_keywords(&self) -> &HashMap<String, String> {
         &self.keywords
     }
-    
+
     /// Get all word operators
     pub fn get_all_word_operators(&self) -> &HashMap<String, String> {
         &self.word_operators
     }
-    
+
     /// Get all Unicode symbols
     pub fn get_all_unicode_symbols(&self) -> &HashMap<char, String> {
         &self.unicode_symbols
@@ -192,20 +192,20 @@ mod tests {
     #[test]
     fn test_bulgarian_keywords() {
         let keywords = BulgarianKeywords::new();
-        
+
         // Test core keywords
         assert!(keywords.is_keyword("ако"));
         assert!(keywords.is_keyword("функция"));
         assert!(keywords.is_keyword("импортирай"));
-        
+
         // Test word operators
         assert!(keywords.is_word_operator("плюс"));
         assert!(keywords.is_word_operator("равно_на"));
-        
+
         // Test Unicode symbols
         assert!(keywords.is_unicode_symbol('π'));
         assert!(keywords.is_unicode_symbol('∞'));
-        
+
         // Test non-keywords
         assert!(!keywords.is_keyword("променлива"));
     }
@@ -222,7 +222,7 @@ impl BulgarianTokenizer {
             keywords: BulgarianKeywords::new(),
         }
     }
-    
+
     /// Tokenize Bulgarian identifier or keyword
     pub fn tokenize_identifier(&self, word: &str) -> String {
         if self.keywords.is_keyword(word) {
@@ -233,7 +233,7 @@ impl BulgarianTokenizer {
             format!("IDENT_{}", word)
         }
     }
-    
+
     /// Check if identifier is Bulgarian
     pub fn is_bulgarian_identifier(&self, word: &str) -> bool {
         // Check if contains Cyrillic characters
@@ -261,32 +261,32 @@ impl PyBulgarianKeywords {
             keywords: BulgarianKeywords::new(),
         }
     }
-    
+
     /// Check if word is a keyword
     fn is_keyword(&self, word: &str) -> bool {
         self.keywords.is_keyword(word)
     }
-    
+
     /// Get keyword token
     fn get_keyword_token(&self, word: &str) -> Option<String> {
         self.keywords.get_keyword_token(word).cloned()
     }
-    
+
     /// Check if word is a word operator
     fn is_word_operator(&self, word: &str) -> bool {
         self.keywords.is_word_operator(word)
     }
-    
+
     /// Get word operator symbol
     fn get_word_operator(&self, word: &str) -> Option<String> {
         self.keywords.get_word_operator(word).cloned()
     }
-    
+
     /// Get all keywords count
     fn get_keywords_count(&self) -> usize {
         self.keywords.get_all_keywords().len()
     }
-    
+
     /// Get all word operators count
     fn get_word_operators_count(&self) -> usize {
         self.keywords.get_all_word_operators().len()
@@ -298,4 +298,3 @@ impl PyBulgarianKeywords {
 pub fn create_bulgarian_keywords() -> PyResult<PyBulgarianKeywords> {
     Ok(PyBulgarianKeywords::new())
 }
-

@@ -1,5 +1,5 @@
 /// Advanced Optimizations for ЖАР Rust Core
-/// 
+///
 /// This module provides cutting-edge optimizations including:
 /// - Advanced SIMD operations with auto-detection
 /// - Profile-guided optimization (PGO)
@@ -101,12 +101,8 @@ impl AdvancedSIMD {
         // Process 4 elements at a time
         for i in 0..simd_chunks {
             let start = i * 4;
-            let va = f64x4::new([
-                a[start], a[start + 1], a[start + 2], a[start + 3],
-            ]);
-            let vb = f64x4::new([
-                b[start], b[start + 1], b[start + 2], b[start + 3],
-            ]);
+            let va = f64x4::new([a[start], a[start + 1], a[start + 2], a[start + 3]]);
+            let vb = f64x4::new([b[start], b[start + 1], b[start + 2], b[start + 3]]);
             let vr = va + vb;
             let arr = vr.to_array();
             result[start..start + 4].copy_from_slice(&arr);
@@ -155,12 +151,8 @@ impl AdvancedSIMD {
 
         for i in 0..simd_chunks {
             let start = i * 4;
-            let va = f64x4::new([
-                a[start], a[start + 1], a[start + 2], a[start + 3],
-            ]);
-            let vb = f64x4::new([
-                b[start], b[start + 1], b[start + 2], b[start + 3],
-            ]);
+            let va = f64x4::new([a[start], a[start + 1], a[start + 2], a[start + 3]]);
+            let vb = f64x4::new([b[start], b[start + 1], b[start + 2], b[start + 3]]);
             let vr = va * vb;
             let arr = vr.to_array();
             result[start..start + 4].copy_from_slice(&arr);
@@ -177,7 +169,7 @@ impl AdvancedSIMD {
     /// Vectorized dot product
     pub fn dot_product_f64(&self, a: &[f64], b: &[f64]) -> f64 {
         assert_eq!(a.len(), b.len());
-        
+
         if a.len() >= 4 {
             let chunks = a.chunks_exact(4).zip(b.chunks_exact(4));
             let sum: f64 = chunks
@@ -252,7 +244,11 @@ impl ProfileData {
 
     /// Record hot path
     pub fn record_hot_path(&mut self, start_pc: usize, end_pc: usize, time: Duration) {
-        if let Some(existing) = self.hot_paths.iter_mut().find(|p| p.start_pc == start_pc && p.end_pc == end_pc) {
+        if let Some(existing) = self
+            .hot_paths
+            .iter_mut()
+            .find(|p| p.start_pc == start_pc && p.end_pc == end_pc)
+        {
             existing.execution_count += 1;
             existing.average_time = (existing.average_time + time) / 2;
         } else {
@@ -325,7 +321,11 @@ impl JITCompiler {
     }
 
     /// Compile function with optimizations
-    pub fn compile_function(&mut self, name: String, bytecode: &[u8]) -> Result<CompiledFunction, String> {
+    pub fn compile_function(
+        &mut self,
+        name: String,
+        bytecode: &[u8],
+    ) -> Result<CompiledFunction, String> {
         let start_time = Instant::now();
 
         // Apply optimizations
@@ -347,14 +347,14 @@ impl JITCompiler {
     /// Optimize bytecode based on profile data
     fn optimize_bytecode(&self, bytecode: &[u8]) -> Result<Vec<u8>, String> {
         let _profile = self.profile_data.lock().unwrap();
-        
+
         // Simple optimization: remove redundant instructions
         let mut optimized = Vec::new();
         let mut i = 0;
-        
+
         while i < bytecode.len() {
             let opcode = bytecode[i];
-            
+
             // Peephole optimization: LOAD_CONST 0 + BINARY_ADD -> NOP (optimize away)
             if i + 1 < bytecode.len()
                 && opcode == 0x01
@@ -366,11 +366,11 @@ impl JITCompiler {
                 i += 3;
                 continue;
             }
-            
+
             optimized.push(opcode);
             i += 1;
         }
-        
+
         Ok(optimized)
     }
 
@@ -389,9 +389,17 @@ impl JITCompiler {
     /// Get compilation statistics
     pub fn get_stats(&self) -> HashMap<String, usize> {
         let mut stats = HashMap::new();
-        stats.insert("compiled_functions".to_string(), self.compiled_functions.len());
-        stats.insert("total_executions".to_string(), 
-            self.compiled_functions.values().map(|f| f.execution_count as usize).sum());
+        stats.insert(
+            "compiled_functions".to_string(),
+            self.compiled_functions.len(),
+        );
+        stats.insert(
+            "total_executions".to_string(),
+            self.compiled_functions
+                .values()
+                .map(|f| f.execution_count as usize)
+                .sum(),
+        );
         stats
     }
 }
@@ -433,7 +441,7 @@ impl AdvancedMemoryPool {
         }
 
         let pool = &mut self.pools[self.current_pool];
-        
+
         if pool.offset + size > pool.data.len() {
             // Allocate new chunk
             self.pools.push(MemoryChunk {
@@ -499,6 +507,11 @@ impl AdvancedOptimizer {
         self.enabled = enabled;
     }
 
+    /// Check if optimizations are enabled
+    pub fn is_enabled(&self) -> bool {
+        self.enabled
+    }
+
     /// Get SIMD instance (clone for sharing)
     pub fn simd(&self) -> AdvancedSIMD {
         self.simd.clone()
@@ -522,26 +535,38 @@ impl AdvancedOptimizer {
     /// Get comprehensive statistics
     pub fn get_stats(&self) -> HashMap<String, String> {
         let mut stats = HashMap::new();
-        
-        stats.insert("simd_avx2".to_string(), self.simd.avx2_available.to_string());
-        stats.insert("simd_avx512".to_string(), self.simd.avx512_available.to_string());
-        stats.insert("simd_sse4".to_string(), self.simd.sse4_available.to_string());
-        stats.insert("optimizations_enabled".to_string(), self.enabled.to_string());
-        
+
+        stats.insert(
+            "simd_avx2".to_string(),
+            self.simd.avx2_available.to_string(),
+        );
+        stats.insert(
+            "simd_avx512".to_string(),
+            self.simd.avx512_available.to_string(),
+        );
+        stats.insert(
+            "simd_sse4".to_string(),
+            self.simd.sse4_available.to_string(),
+        );
+        stats.insert(
+            "optimizations_enabled".to_string(),
+            self.enabled.to_string(),
+        );
+
         if let Ok(jit) = self.jit.lock() {
             let jit_stats = jit.get_stats();
             for (key, value) in jit_stats {
                 stats.insert(format!("jit_{}", key), value.to_string());
             }
         }
-        
+
         if let Ok(pool) = self.memory_pool.lock() {
             let pool_stats = pool.get_stats();
             for (key, value) in pool_stats {
                 stats.insert(format!("memory_{}", key), value.to_string());
             }
         }
-        
+
         stats
     }
 }
@@ -560,4 +585,3 @@ use std::arch::is_x86_feature_detected;
 fn is_x86_feature_detected(_feature: &str) -> bool {
     false
 }
-
