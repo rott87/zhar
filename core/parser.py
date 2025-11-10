@@ -197,7 +197,7 @@ class Parser:
         elif self._at("SYM") and self._peek_safe().value == "(":
             self._sym("(")
             args = []
-            if not self._at("SYM") or self._peek().value != ")":
+            if not self._at("SYM") or (self._peek() is not None and self._peek().value != ")"):
                 args.append(self.expr())
                 while self._at("SYM") and self._peek_safe().value == ",":
                     self._sym(",")
@@ -330,7 +330,7 @@ class Parser:
             if self._at("SYM") and self._peek_safe().value == "(":
                 self._sym("(")
                 args = []
-                if not self._at("SYM") or self._peek().value != ")":
+                if not self._at("SYM") or (self._peek() is not None and self._peek().value != ")"):
                     args.append(self.expr())
                     while self._at("SYM") and self._peek_safe().value == ",":
                         self._sym(",")
@@ -338,9 +338,9 @@ class Parser:
                 self._sym(")")
                 return Call(name, args)
             return Name(name)
-        if self._at("SYM") and self._peek_safe().value == "(":
-            self._sym("(")
-            expr = self.expr()
-            self._sym(")")
-            return expr
-        raise SyntaxError("Очаквах израз")
+    if self._at("SYM") and self._peek_safe().value == "(":
+        self._sym("(")
+        expr = self.expr()
+        self._sym(")")
+        return expr
+    raise SyntaxError("Очаквах израз")

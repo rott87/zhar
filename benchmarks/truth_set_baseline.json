@@ -1,0 +1,165 @@
+{
+  "algebra_add": {
+    "name": "algebra_add",
+    "mean_time_ms": 0.0,
+    "std_dev_ms": 0.0,
+    "min_time_ms": 0.0,
+    "max_time_ms": 0.0,
+    "iterations": 0,
+    "ops_per_sec": 0.0
+  },
+  "algebra_multiply": {
+    "name": "algebra_multiply",
+    "mean_time_ms": 0.0,
+    "std_dev_ms": 0.0,
+    "min_time_ms": 0.0,
+    "max_time_ms": 0.0,
+    "iterations": 0,
+    "ops_per_sec": 0.0
+  },
+  "algebra_divide": {
+    "name": "algebra_divide",
+    "mean_time_ms": 0.0,
+    "std_dev_ms": 0.0,
+    "min_time_ms": 0.0,
+    "max_time_ms": 0.0,
+    "iterations": 0,
+    "ops_per_sec": 0.0
+  },
+  "string_concat": {
+    "name": "string_concat",
+    "mean_time_ms": 0.0,
+    "std_dev_ms": 0.0,
+    "min_time_ms": 0.0,
+    "max_time_ms": 0.0,
+    "iterations": 0,
+    "ops_per_sec": 0.0
+  },
+  "string_length": {
+    "name": "string_length",
+    "mean_time_ms": 0.0,
+    "std_dev_ms": 0.0,
+    "min_time_ms": 0.0,
+    "max_time_ms": 0.0,
+    "iterations": 0,
+    "ops_per_sec": 0.0
+  },
+  "string_substring": {
+    "name": "string_substring",
+    "mean_time_ms": 0.0,
+    "std_dev_ms": 0.0,
+    "min_time_ms": 0.0,
+    "max_time_ms": 0.0,
+    "iterations": 0,
+    "ops_per_sec": 0.0
+  },
+  "list_append": {
+    "name": "list_append",
+    "mean_time_ms": 0.0,
+    "std_dev_ms": 0.0,
+    "min_time_ms": 0.0,
+    "max_time_ms": 0.0,
+    "iterations": 0,
+    "ops_per_sec": 0.0
+  },
+  "list_access": {
+    "name": "list_access",
+    "mean_time_ms": 0.0,
+    "std_dev_ms": 0.0,
+    "min_time_ms": 0.0,
+    "max_time_ms": 0.0,
+    "iterations": 0,
+    "ops_per_sec": 0.0
+  },
+  "list_iterate": {
+    "name": "list_iterate",
+    "mean_time_ms": 0.0,
+    "std_dev_ms": 0.0,
+    "min_time_ms": 0.0,
+    "max_time_ms": 0.0,
+    "iterations": 0,
+    "ops_per_sec": 0.0
+  },
+  "dict_set": {
+    "name": "dict_set",
+    "mean_time_ms": 0.0,
+    "std_dev_ms": 0.0,
+    "min_time_ms": 0.0,
+    "max_time_ms": 0.0,
+    "iterations": 0,
+    "ops_per_sec": 0.0
+  },
+  "dict_get": {
+    "name": "dict_get",
+    "mean_time_ms": 0.0,
+    "std_dev_ms": 0.0,
+    "min_time_ms": 0.0,
+    "max_time_ms": 0.0,
+    "iterations": 0,
+    "ops_per_sec": 0.0
+  },
+  "dict_iterate": {
+    "name": "dict_iterate",
+    "mean_time_ms": 0.0,
+    "std_dev_ms": 0.0,
+    "min_time_ms": 0.0,
+    "max_time_ms": 0.0,
+    "iterations": 0,
+    "ops_per_sec": 0.0
+  },
+  "io_write": {
+    "name": "io_write",
+    "mean_time_ms": 0.0,
+    "std_dev_ms": 0.0,
+    "min_time_ms": 0.0,
+    "max_time_ms": 0.0,
+    "iterations": 0,
+    "ops_per_sec": 0.0
+  },
+  "function_call": {
+    "name": "function_call",
+    "mean_time_ms": 0.0,
+    "std_dev_ms": 0.0,
+    "min_time_ms": 0.0,
+    "max_time_ms": 0.0,
+    "iterations": 0,
+    "ops_per_sec": 0.0
+  },
+  "recursion": {
+    "name": "recursion",
+    "mean_time_ms": 0.0,
+    "std_dev_ms": 0.0,
+    "min_time_ms": 0.0,
+    "max_time_ms": 0.0,
+    "iterations": 0,
+    "ops_per_sec": 0.0
+  },
+  "nested_loops": {
+    "name": "nested_loops",
+    "mean_time_ms": 0.0,
+    "std_dev_ms": 0.0,
+    "min_time_ms": 0.0,
+    "max_time_ms": 0.0,
+    "iterations": 0,
+    "ops_per_sec": 0.0
+  },
+  "conditional": {
+    "name": "conditional",
+    "mean_time_ms": 0.0,
+    "std_dev_ms": 0.0,
+    "min_time_ms": 0.0,
+    "max_time_ms": 0.0,
+    "iterations": 0,
+    "ops_per_sec": 0.0
+  },
+  "complex_expression": {
+    "name": "complex_expression",
+    "mean_time_ms": 0.0,
+    "std_dev_ms": 0.0,
+    "min_time_ms": 0.0,
+    "max_time_ms": 0.0,
+    "iterations": 0,
+    "ops_per_sec": 0.0
+  }
+}
+

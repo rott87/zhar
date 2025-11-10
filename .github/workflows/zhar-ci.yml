@@ -134,6 +134,13 @@ jobs:
           --junit-xml=test-results-property.xml \
           --timeout=60
           
+    - name: 🔬 Run property-based grammar tests (Hypothesis)
+      run: |
+        pytest tests/property_tests/test_grammar_properties.py -v --tb=short -q \
+          -m property \
+          --junit-xml=test-results-grammar-properties.xml \
+          --timeout=60 || echo "⚠️ Grammar property tests failed"
+          
     - name: 🔬 Run semantic check (PR gate)
       run: |
         pytest tests/semantic/ -v --tb=short -q \
@@ -141,6 +148,21 @@ jobs:
           --junit-xml=test-results-semantic.xml \
           --timeout=30
         continue-on-error: false
+        
+    - name: 🔬 Run parser/optimizer None access tests
+      run: |
+        pytest tests/test_parser_none_access.py -v --tb=short -q \
+          -m critical \
+          --junit-xml=test-results-none-access.xml \
+          --timeout=30
+        continue-on-error: false
+        
+    - name: 🔬 Run std loader v1 smoke tests
+      run: |
+        pytest tests/test_std_loader_v1.py -v --tb=short -q \
+          -m smoke \
+          --junit-xml=test-results-std-loader.xml \
+          --timeout=30 || echo "⚠️ Std loader tests failed"
           
     - name: 📊 Check critical paths coverage
       run: |

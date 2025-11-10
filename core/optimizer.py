@@ -198,8 +198,9 @@ class BytecodeOptimizer:
         # Намери всички jump targets
         jump_targets = set()
         for instr in code.instrs:
-            if instr.op in ("JUMP", "JUMP_IF_FALSE") and instr.arg is not None:
-                jump_targets.add(instr.arg)
+            if instr.op in ("JUMP", "JUMP_IF_FALSE"):
+                if instr.arg is not None:
+                    jump_targets.add(instr.arg)
 
         # Премахни инструкции които са недостижими след unconditional jump
         new_instrs = []
@@ -245,11 +246,11 @@ class BytecodeOptimizer:
 
             # Добави следващите позиции
             if instr.op == "JUMP":
-                if instr.arg is not None:
+                if instr.arg is not None and instr.arg < len(code.instrs):
                     to_visit.append(instr.arg)
             elif instr.op == "JUMP_IF_FALSE":
                 to_visit.append(pos + 1)  # Fall through
-                if instr.arg is not None:
+                if instr.arg is not None and instr.arg < len(code.instrs):
                     to_visit.append(instr.arg)
             elif instr.op != "RETURN":
                 to_visit.append(pos + 1)  # Обикновена инструкция
@@ -265,8 +266,8 @@ class BytecodeOptimizer:
 
         # Обнови jump адресите
         for instr in new_instrs:
-            if instr.op in ("JUMP", "JUMP_IF_FALSE") and instr.arg is not None:
-                if instr.arg in old_to_new:
+            if instr.op in ("JUMP", "JUMP_IF_FALSE"):
+                if instr.arg is not None and instr.arg in old_to_new:
                     instr.arg = old_to_new[instr.arg]
 
         code.instrs = new_instrs
