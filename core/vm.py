@@ -156,6 +156,14 @@ class VM:
         except ImportError:
             # Fallback if vm_import not available
             pass
+        
+        # Initialize observability
+        try:
+            from .observability import get_observability
+            self.observability = get_observability()
+        except ImportError:
+            self.observability = None
+        
         self.iterators: list = []  # Stack за итератори
         self.debug_mode = False
         self.optimization_enabled = True
@@ -899,6 +907,22 @@ class VM:
             self.frames.pop()
 
     def run_module(self, code: Code) -> dict[str, Any]:
+        """Run module with observability."""
+        import time
+        
+        # Start observability span
+        if hasattr(self, 'observability') and self.observability:
+            start = time.perf_counter()
+            with self.observability.run_span("module", len(str(code))):
+                result = self._run_module_impl(code)
+                latency = time.perf_counter() - start
+                self.observability.record_run("module", len(str(code)), latency)
+            return result
+        else:
+            return self._run_module_impl(code)
+    
+    def _run_module_impl(self, code: Code) -> dict[str, Any]:
+        """Internal implementation of run_module."""
         module_globals: dict[str, Any] = dict(self.builtins)
         frame = Frame(code, module_globals, module_globals)
         self.frames.append(frame)

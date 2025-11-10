@@ -684,6 +684,16 @@ fn zhar_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(version_info, m)?)?;
     m.add_function(wrap_pyfunction!(system_info, m)?)?;
     m.add_function(wrap_pyfunction!(benchmark_system, m)?)?;
+    
+    // Register lexer and parser FFI
+    #[cfg(feature = "python-bindings")]
+    {
+        use crate::lexer_parser_ffi::register_lexer_parser_ffi;
+        register_lexer_parser_ffi(py, m)?;
+        
+        // Register math builtins
+        m.add_class::<crate::std_math::MathBuiltins>()?;
+    }
 
     // Add version constants
     m.add("__version__", "2.2.0")?;

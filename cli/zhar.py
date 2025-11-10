@@ -69,7 +69,23 @@ def run_source(src, engine="vm", verbose=False, strict_types=False, filename=Non
         except ImportError:
             pass
 
-        prog = parse(src)
+        # Initialize observability
+        try:
+            from core.observability import get_observability
+            observability = get_observability()
+        except ImportError:
+            observability = None
+        
+        # Compile with observability
+        import time
+        if observability:
+            compile_start = time.perf_counter()
+            with observability.compile_span(filename or "source", len(src)):
+                prog = parse(src)
+                compile_latency = time.perf_counter() - compile_start
+                observability.record_compile(filename or "source", len(src), compile_latency)
+        else:
+            prog = parse(src)
 
         # Проверка за strict режим
         is_strict = bool(strict_types) or _is_strict_from_env()
@@ -444,8 +460,31 @@ def _cmd_check(args):
             with open(args.file, encoding="utf-8") as f:
                 src = f.read()
 
-            # Опитваме се само да парснем кода
-            parse(src)
+            # Проверка за strict режим
+            is_strict = bool(getattr(args, "strict_types", False)) or _is_strict_from_env()
+            
+            # Парсване
+            prog = parse(src)
+            
+            # Семантика + типове (v3) в strict mode
+            if is_strict:
+                from core.semantic import semantic_check
+                from core.typecheck_v3 import typecheck_v3, format_typecheck_errors
+                
+                sem_errs = semantic_check(prog)
+                typ_errs = typecheck_v3(prog, strict_mode=True, file_path=str(args.file))
+                
+                # Форматиране на типови грешки
+                if typ_errs:
+                    formatted_errors = format_typecheck_errors(typ_errs)
+                    print_warning(formatted_errors)
+                
+                # Обединени грешки за проверка
+                all_errs = list(sem_errs) + [e for e in typ_errs if e.error_type != "TYPE_WARNING"]
+                if all_errs:
+                    print_error(f"Открити {len(all_errs)} грешки в strict режим")
+                    return 2
+            
             print_success(f"✓ Файлът '{args.file}' е синтактично коректен.")
             return 0
         except FileNotFoundError:
@@ -816,6 +855,11 @@ def main() -> int:
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     sp.add_argument("file", help="Път до .zhar файл за проверка")
+    sp.add_argument(
+        "--strict-types",
+        action="store_true",
+        help="Строга типова проверка (еквивалент на ZHAR_TC=strict)",
+    )
     sp.set_defaults(func=_cmd_check)
 
     # Команда compile

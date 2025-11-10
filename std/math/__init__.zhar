@@ -1,0 +1,12 @@
+"""
+Standard library math module.
+
+Rust-based builtins with SIMD acceleration:
+- sqrt (корен)
+- trigonometry (sin, cos, tan)
+- reductions (sum, min, max)
+"""
+
+# This module will be implemented in Rust with SIMD acceleration
+# For now, it's a placeholder
+

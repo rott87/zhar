@@ -237,7 +237,8 @@ markers = [
     "fuzz: marks tests as fuzz tests",
     "eda: marks tests as EDA (Event-Driven Architecture) tests",
     "critical: marks tests as critical path tests",
-    "smoke: marks tests as smoke tests"
+    "smoke: marks tests as smoke tests",
+    "canary: marks tests as canary tests"
 ]
 timeout = 60
 filterwarnings = [

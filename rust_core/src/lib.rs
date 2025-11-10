@@ -55,6 +55,18 @@ pub mod grammar;
 #[cfg(feature = "python-bindings")]
 pub use grammar::ffi::{FfiTokenizer, FfiParser, FfiOptimizer, FfiComputation};
 
+// Lexer and parser FFI for hot path acceleration
+#[cfg(feature = "python-bindings")]
+pub mod lexer_parser_ffi;
+#[cfg(feature = "python-bindings")]
+pub use lexer_parser_ffi::{FastLexer, FastParser};
+
+// Math builtins with SIMD
+#[cfg(feature = "python-bindings")]
+pub mod std_math;
+#[cfg(feature = "python-bindings")]
+pub use std_math::MathBuiltins;
+
 // Memory management
 mod memory;
 pub use memory::*;
