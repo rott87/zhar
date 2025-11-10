@@ -67,6 +67,10 @@ pub mod profiling;
 pub mod optimized_types;
 pub mod serialization;
 
+// Optimized async/parallelism
+#[cfg(feature = "async")]
+pub mod async_optimized;
+
 // Basic functionality (maintained for compatibility)
 mod minimal;
 

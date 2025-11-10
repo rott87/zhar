@@ -20,6 +20,7 @@ serde_json = "1.0"
 libc = "0.2"           # C/C++ FFI support
 cc = "1.0"             # C/C++ compilation integration
 tokio = { version = "1.0", features = ["full"] }  # За Go-подобна async архитектура
+tokio-util = { version = "0.7", features = ["time"] }  # Tokio utilities including CancellationToken
 
 # Core производителност
 rayon = "1.7"          # Паралелизъм

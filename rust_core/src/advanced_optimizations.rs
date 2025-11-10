@@ -349,7 +349,7 @@ impl JITCompiler {
         let _profile = self.profile_data.lock().unwrap();
 
         // Simple optimization: remove redundant instructions
-        let mut optimized = Vec::with_capacity(instructions.len());
+        let mut optimized = Vec::with_capacity(bytecode.len());
         let mut i = 0;
 
         while i < bytecode.len() {
