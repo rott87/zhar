@@ -1,0 +1,41 @@
+# Code Owners - ЖАР Project
+# Критични директории изискват двоен преглед
+
+# Core модули - изискват двоен преглед
+/core/vm.py @zhar-core-team
+/core/parser.py @zhar-core-team
+/core/compiler_bc.py @zhar-core-team
+/core/lexer.py @zhar-core-team
+/core/exceptions.py @zhar-core-team
+
+# Rust Core - изискват двоен преглед
+/rust_core/src/lib.rs @zhar-rust-team @zhar-core-team
+/rust_core/src/minimal.rs @zhar-rust-team @zhar-core-team
+/rust_core/src/error.rs @zhar-rust-team @zhar-core-team
+/rust_core/src/logging.rs @zhar-rust-team @zhar-core-team
+
+# Security критични модули
+/core/bridges/security.py @zhar-security-team @zhar-core-team
+/core/bridges/base.py @zhar-security-team @zhar-core-team
+
+# CLI - изисква преглед
+/cli/zhar.py @zhar-cli-team
+
+# Библиотека - изисква преглед
+/zhar_lib/ @zhar-lib-team
+
+# Тестове - изискват преглед
+/tests/ @zhar-test-team
+
+# CI/CD конфигурация
+/.github/workflows/ @zhar-devops-team
+/.github/pull_request_template.md @zhar-devops-team
+
+# Документация
+/docs/ @zhar-docs-team
+
+# Конфигурация
+/pyproject.toml @zhar-core-team
+/pytest.ini @zhar-test-team
+/Cargo.toml @zhar-rust-team
+

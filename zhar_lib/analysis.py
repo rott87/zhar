@@ -4,12 +4,10 @@
 Предоставя анализ на код, производителност, сложност и качество.
 """
 
-import ast
 import time
-from typing import Dict, List, Optional, Any, Tuple
-from dataclasses import dataclass, field
+from typing import Dict, Optional, Any
+from dataclasses import dataclass
 from pathlib import Path
-import json
 
 from core.parser import Parser
 from core.lexer import lex
@@ -69,7 +67,7 @@ class CodeAnalyzer:
             compile_time = time.time() - start_time
 
             # Metrics
-            metrics = self._calculate_metrics(ast_obj, bytecode)
+            metrics = self._calculate_metrics(ast_obj)
 
             # Performance
             start_time = time.time()
@@ -94,14 +92,14 @@ class CodeAnalyzer:
             self.analysis_cache[cache_key] = analysis
             return analysis
 
-        except Exception as e:
+        except (SyntaxError, NameError, TypeError, ValueError, RuntimeError, AttributeError) as e:
             return {
                 "success": False,
                 "error": str(e),
                 "error_type": type(e).__name__,
             }
 
-    def _calculate_metrics(self, ast_obj, bytecode) -> Dict[str, Any]:
+    def _calculate_metrics(self, ast_obj) -> Dict[str, Any]:
         """Изчислява метрики за кода"""
         lines = 0
         statements = 0
@@ -161,7 +159,7 @@ class CodeAnalyzer:
                 "size": path.stat().st_size,
             }
             return analysis
-        except Exception as e:
+        except (OSError, IOError, SyntaxError, NameError, TypeError, ValueError, RuntimeError) as e:
             return {"success": False, "error": str(e)}
 
     def compare_codes(self, code1: str, code2: str) -> Dict[str, Any]:

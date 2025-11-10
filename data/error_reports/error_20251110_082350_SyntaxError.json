@@ -1,0 +1,15 @@
+{
+  "error_type": "SyntaxError",
+  "message": "Тестова SyntaxError",
+  "location": null,
+  "stack_trace": [
+    "Traceback (most recent call last):\n",
+    "  File \"<string>\", line 33, in demo_error_reporting\n",
+    "SyntaxError: Тестова SyntaxError\n"
+  ],
+  "context": {
+    "demo": "syntax_error"
+  },
+  "timestamp": "2025-11-10T08:23:50.510201",
+  "suggestions": []
+}

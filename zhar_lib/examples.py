@@ -4,10 +4,8 @@
 Предоставя лесен достъп до всички примерни програми и демонстрации.
 """
 
-import os
 from pathlib import Path
 from typing import Dict, List, Optional
-import json
 
 
 class ExamplesLibrary:
@@ -50,7 +48,7 @@ class ExamplesLibrary:
             return None
         try:
             return full_path.read_text(encoding="utf-8")
-        except Exception:
+        except (OSError, IOError, UnicodeDecodeError):
             return None
 
     def get_categories(self) -> List[str]:
@@ -125,7 +123,7 @@ class ExamplesLibrary:
                 "result": result,
                 "path": path,
             }
-        except Exception as e:
+        except (SyntaxError, NameError, TypeError, ValueError, RuntimeError) as e:
             return {
                 "success": False,
                 "error": str(e),

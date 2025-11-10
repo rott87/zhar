@@ -1,0 +1,61 @@
+# PR Checks - Trunk-based development workflow
+name: PR Checks
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  pr-template-check:
+    name: PR Template Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check PR Template
+        run: |
+          if ! grep -q "## Какво" "${{ github.event.pull_request.body }}" 2>/dev/null; then
+            echo "❌ PR не следва template (липсва 'Какво')"
+            exit 1
+          fi
+          if ! grep -q "## Защо" "${{ github.event.pull_request.body }}" 2>/dev/null; then
+            echo "❌ PR не следва template (липсва 'Защо')"
+            exit 1
+          fi
+          if ! grep -q "## Как" "${{ github.event.pull_request.body }}" 2>/dev/null; then
+            echo "❌ PR не следва template (липсва 'Как')"
+            exit 1
+          fi
+          if ! grep -q "## Тествано" "${{ github.event.pull_request.body }}" 2>/dev/null; then
+            echo "❌ PR не следва template (липсва 'Тествано')"
+            exit 1
+          fi
+          echo "✅ PR template е попълнен правилно"
+
+  code-owners-check:
+    name: Code Owners Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Code Owners
+        run: |
+          if [ ! -f ".github/CODEOWNERS" ]; then
+            echo "❌ CODEOWNERS файл не съществува"
+            exit 1
+          fi
+          echo "✅ CODEOWNERS файл съществува"
+
+  dod-check:
+    name: Definition of Done Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          pip install -e .[dev]
+      - name: Run DoD Check
+        run: |
+          python -m zhar_lib.cli_dod check || exit 1
+

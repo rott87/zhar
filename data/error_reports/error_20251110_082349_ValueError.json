@@ -1,0 +1,13 @@
+{
+  "error_type": "ValueError",
+  "message": "Грешка 3",
+  "location": null,
+  "stack_trace": [
+    "ValueError: Грешка 3\n"
+  ],
+  "context": {
+    "test": "statistics"
+  },
+  "timestamp": "2025-11-10T08:23:49.710031",
+  "suggestions": []
+}

@@ -1,0 +1,13 @@
+{
+  "error_type": "ValueError",
+  "message": "Последна грешка",
+  "location": null,
+  "stack_trace": [
+    "ValueError: Последна грешка\n"
+  ],
+  "context": {
+    "test": "recent"
+  },
+  "timestamp": "2025-11-10T08:23:51.985051",
+  "suggestions": []
+}

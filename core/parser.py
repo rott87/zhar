@@ -34,28 +34,14 @@ class Parser:
 
     def _sym(self, ch: str) -> Tok:
         if not (self._at("SYM") and self.toks[self.i].value == ch):
-            error = SyntaxError(f"Очаквах символ {ch!r} при токен {self.i}")
-            # Автоматично докладване на грешки
-            try:
-                from zhar_lib import report_error
-                report_error(error, {"component": "Parser", "operation": "_sym", "expected": ch, "token_index": self.i})
-            except Exception:
-                pass
-            raise error
+            raise SyntaxError(f"Очаквах символ {ch!r} при токен {self.i}")
         t = self.toks[self.i]
         self.i += 1
         return t
 
     def _take(self, k: str) -> Tok:
         if not self._at(k):
-            error = SyntaxError(f"Очаквах {k} при токен {self.i}")
-            # Автоматично докладване на грешки
-            try:
-                from zhar_lib import report_error
-                report_error(error, {"component": "Parser", "operation": "_take", "expected": k, "token_index": self.i})
-            except Exception:
-                pass
-            raise error
+            raise SyntaxError(f"Очаквах {k} при токен {self.i}")
         t = self.toks[self.i]
         self.i += 1
         return t
@@ -63,17 +49,17 @@ class Parser:
     def _peek(self) -> Tok | None:
         return self.toks[self.i] if self.i < len(self.toks) else None
 
-    def _peek_value(self) -> str:
-        """Safely get the value of the current token, or empty string if None."""
-        token = self._peek()
-        return token.value if token else ""
-
     def _peek_safe(self) -> Tok:
         """Safely get the current token, raising an error if None."""
         token = self._peek()
         if token is None:
             raise SyntaxError(f"Неочакван край на токените при индекс {self.i}")
         return token
+
+    def _peek_value(self) -> str:
+        """Safely get the value of the current token, or empty string if None."""
+        token = self._peek()
+        return token.value if token else ""
 
     def parse(self) -> Program:
         stmts = []
@@ -211,7 +197,7 @@ class Parser:
         elif self._at("SYM") and self._peek_safe().value == "(":
             self._sym("(")
             args = []
-            if not self._at("SYM") or self._peek_safe().value != ")":
+            if not self._at("SYM") or self._peek().value != ")":
                 args.append(self.expr())
                 while self._at("SYM") and self._peek_safe().value == ",":
                     self._sym(",")
@@ -344,7 +330,7 @@ class Parser:
             if self._at("SYM") and self._peek_safe().value == "(":
                 self._sym("(")
                 args = []
-                if not self._at("SYM") or self._peek_safe().value != ")":
+                if not self._at("SYM") or self._peek().value != ")":
                     args.append(self.expr())
                     while self._at("SYM") and self._peek_safe().value == ",":
                         self._sym(",")

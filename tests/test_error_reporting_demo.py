@@ -168,7 +168,7 @@ def demo_full_integration():
     stats = reporter.get_error_statistics()
     print(f"   Общо докладвани грешки: {stats['total']}")
     if stats['total'] > 0:
-        print(f"   Последни грешки:")
+        print("   Последни грешки:")
         recent = reporter.get_recent_errors(limit=3)
         for i, err in enumerate(recent, 1):
             print(f"     {i}. {err.error_type}: {err.message[:50]}")

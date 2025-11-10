@@ -260,9 +260,8 @@ class BaseBridge(ABC):
             )
 
         # Проверка за exception и raise само ако не е None
-        if exception[0] is not None:
-            exc = exception[0]
-            # Type annotation вече гарантира че exc не е None
+        exc = exception[0]
+        if exc is not None:
             raise exc
 
         return result[0]

@@ -131,8 +131,8 @@ def lex(src: str) -> list[Tok]:
         i = m.end()
         if m.group(0).isspace():
             continue
-        kind = "SYM" if m.lastgroup == "SYM" else m.lastgroup
-        val = m.group(m.lastgroup)
+        kind = "SYM" if m.lastgroup == "SYM" else (m.lastgroup or "UNKNOWN")
+        val = m.group(m.lastgroup) if m.lastgroup else m.group(0)
         if kind == "ID" and val in KEYWORDS:
             kind = KEYWORDS[val]
         out.append(Tok(kind, val, m.start()))

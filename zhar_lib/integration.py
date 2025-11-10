@@ -4,7 +4,6 @@
 Автоматично интегрира докладване на грешки и извличане на примери.
 """
 
-import sys
 from typing import Optional
 from functools import wraps
 
@@ -30,8 +29,8 @@ def auto_report_errors(func):
                         "args": str(args)[:200],
                     },
                 )
-            except Exception:
-                pass
+            except (OSError, IOError, AttributeError, TypeError):
+                pass  # Не искаме да блокираме при грешки в error reporting
             raise
 
     return wrapper
@@ -63,21 +62,11 @@ class LibraryIntegration:
 
     def _integrate_vm(self):
         """Интегриране с VM модула"""
-        try:
-            from core import vm
-            # VM вече има автоматично докладване
-            pass
-        except Exception:
-            pass
+        # VM вече има автоматично докладване
 
     def _integrate_parser(self):
         """Интегриране с Parser модула"""
-        try:
-            from core import parser
-            # Parser вече има автоматично докладване
-            pass
-        except Exception:
-            pass
+        # Parser вече има автоматично докладване
 
     def _integrate_compiler(self):
         """Интегриране с Compiler модула"""
@@ -102,8 +91,8 @@ class LibraryIntegration:
                     raise
 
             compiler_bc.compile_program = wrapped_compile
-        except Exception:
-            pass
+        except (ImportError, AttributeError, TypeError):
+            pass  # Не искаме да блокираме при грешки в интеграцията
 
     def get_examples_for_error(self, error: Exception, limit: int = 5) -> list:
         """Връща примери свързани с грешката"""

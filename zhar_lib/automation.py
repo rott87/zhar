@@ -4,10 +4,8 @@
 Предоставя скриптове и инструменти за бърза работа с ЖАР програми.
 """
 
-import os
-import subprocess
 import time
-from typing import Dict, List, Optional, Any, Callable
+from typing import Dict, List, Optional, Any
 from pathlib import Path
 from dataclasses import dataclass
 import json
@@ -79,7 +77,7 @@ class AutomationTools:
                         ),
                         "suggestions": error_report.suggestions,
                     }
-                except Exception:
+                except (KeyError, AttributeError, TypeError):
                     pass
 
                 if stop_on_error:
@@ -107,7 +105,7 @@ class AutomationTools:
                     analysis = self.code_analyzer.analyze_code(content, example_path)
                     analysis["path"] = example_path
                     analysis_results.append(analysis)
-            except Exception as e:
+            except (OSError, IOError, SyntaxError, NameError, TypeError, ValueError, RuntimeError) as e:
                 analysis_results.append(
                     {
                         "path": example_path,
@@ -175,7 +173,7 @@ class AutomationTools:
                         }
                     )
 
-            except Exception as e:
+            except (OSError, IOError, SyntaxError, NameError, TypeError, ValueError, RuntimeError) as e:
                 problematic.append(
                     {
                         "path": example_path,
@@ -249,7 +247,7 @@ class AutomationTools:
                         "similar_examples": similar_examples,
                     },
                 )
-        except Exception as e:
+        except (OSError, IOError, SyntaxError, NameError, TypeError, ValueError, RuntimeError) as e:
             # Автоматично докладване в библиотеката
             self.error_reporter.report_error(
                 e,
@@ -272,8 +270,8 @@ class AutomationTools:
         try:
             tokens = lex(code)
             parser = Parser(tokens)
-            ast_obj = parser.parse()
-        except Exception as e:
+            parser.parse()  # Parse за валидация, но не използваме резултата
+        except (SyntaxError, NameError, TypeError, ValueError, RuntimeError, AttributeError) as e:
             error_msg = str(e)
             error_report = self.error_analyzer.analyze_error(e)
             suggestions.extend(error_report.suggestions)

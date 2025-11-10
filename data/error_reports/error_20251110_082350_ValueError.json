@@ -1,0 +1,15 @@
+{
+  "error_type": "ValueError",
+  "message": "Тестова ValueError",
+  "location": null,
+  "stack_trace": [
+    "Traceback (most recent call last):\n",
+    "  File \"<string>\", line 26, in demo_error_reporting\n",
+    "ValueError: Тестова ValueError\n"
+  ],
+  "context": {
+    "demo": "value_error"
+  },
+  "timestamp": "2025-11-10T08:23:50.509858",
+  "suggestions": []
+}

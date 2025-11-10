@@ -8,18 +8,8 @@ import re
 from typing import Dict, List, Optional, Any
 from dataclasses import dataclass, field
 from datetime import datetime
-from pathlib import Path
-
 try:
-    from core.exceptions import (
-        ZharException,
-        ZharSyntaxError,
-        ZharTypeError,
-        ZharRuntimeError,
-        ZharNameError,
-        ZharIndexError,
-        ZharKeyError,
-    )
+    from core.exceptions import ZharException
 except ImportError:
     # Fallback ако exceptions модулът не е наличен
     class ZharException(Exception):

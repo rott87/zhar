@@ -1,0 +1,13 @@
+{
+  "error_type": "SyntaxError",
+  "message": "Грешка 2",
+  "location": null,
+  "stack_trace": [
+    "SyntaxError: Грешка 2\n"
+  ],
+  "context": {
+    "test": "statistics"
+  },
+  "timestamp": "2025-11-10T08:17:45.754261",
+  "suggestions": []
+}

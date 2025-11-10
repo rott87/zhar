@@ -166,7 +166,8 @@ BUILTIN_CLASSES = create_builtin_classes()
 
 def get_class(name: str) -> Optional[ZharClass]:
     """Получава клас по име"""
-    return BUILTIN_CLASSES.get(name)
+    result = BUILTIN_CLASSES.get(name)
+    return result if isinstance(result, ZharClass) else None
 
 
 def register_class(name: str, cls: ZharClass) -> None:

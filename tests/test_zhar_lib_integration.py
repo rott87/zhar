@@ -5,15 +5,11 @@
 """
 
 import unittest
-import tempfile
-from pathlib import Path
 
 from zhar_lib import (
     ExamplesLibrary,
-    ErrorAnalyzer,
     CodeAnalyzer,
     AutomationTools,
-    ErrorReporter,
     ExampleExtractor,
     get_error_reporter,
     report_error,

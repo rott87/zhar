@@ -2,7 +2,7 @@
 Оптимизации като constant folding, dead code elimination, и instruction combining.
 """
 
-from typing import Any
+from typing import Any, cast
 
 from .bytecode import Code, Instruction
 
@@ -61,9 +61,17 @@ class BytecodeOptimizer:
                 and instr.op == "LOAD_CONST"
                 and code.instrs[i + 1].op == "LOAD_CONST"
                 and code.instrs[i + 2].op.startswith("BINARY_")
+                and instr.arg is not None
+                and code.instrs[i + 1].arg is not None
             ):
-                const1 = code.consts[instr.arg]
-                const2 = code.consts[code.instrs[i + 1].arg]
+                # MyPy type narrowing: instr.arg и code.instrs[i + 1].arg са проверени за None
+                assert instr.arg is not None
+                assert code.instrs[i + 1].arg is not None
+                # Cast за MyPy type narrowing
+                arg1 = cast(int, instr.arg)
+                arg2 = cast(int, code.instrs[i + 1].arg)
+                const1 = code.consts[arg1]
+                const2 = code.consts[arg2]
                 op = code.instrs[i + 2].op
 
                 # Опит за изчисляване
@@ -125,6 +133,7 @@ class BytecodeOptimizer:
             if (
                 i + 2 < len(code.instrs)
                 and instr.op == "LOAD_CONST"
+                and instr.arg is not None
                 and code.consts[instr.arg] == 0
                 and code.instrs[i + 1].op.startswith("LOAD_")
                 and code.instrs[i + 2].op == "BINARY_ADD"
@@ -138,6 +147,7 @@ class BytecodeOptimizer:
             if (
                 i + 2 < len(code.instrs)
                 and instr.op == "LOAD_CONST"
+                and instr.arg is not None
                 and code.consts[instr.arg] == 1
                 and code.instrs[i + 1].op.startswith("LOAD_")
                 and code.instrs[i + 2].op == "BINARY_MUL"
@@ -251,7 +261,7 @@ class BytecodeOptimizer:
                 to_visit.append(pos + 1)  # Обикновена инструкция
 
         # Създай нов списък само с достижимите инструкции
-        new_instrs = []
+        new_instrs: list[Instruction] = []
         old_to_new = {}
 
         for i, instr in enumerate(code.instrs):

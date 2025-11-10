@@ -44,8 +44,7 @@ def run_ast(ast_root: Any) -> int:
       A) Call(name="Печат", args=[String("...")])
       B) kind=="print" или type=="Print" със свойство value/String
     """
-    body: Iterable[Any] = None
-    body = _get(ast_root, "body", "statements", default=None)
+    body: Iterable[Any] | None = _get(ast_root, "body", "statements", default=None)
     if body is None:
         body = ast_root if isinstance(ast_root, (list, tuple)) else [ast_root]
 

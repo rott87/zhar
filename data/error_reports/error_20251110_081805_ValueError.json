@@ -1,0 +1,15 @@
+{
+  "error_type": "ValueError",
+  "message": "Тестова грешка за докладване",
+  "location": null,
+  "stack_trace": [
+    "Traceback (most recent call last):\n",
+    "  File \"/home/Ghost/Z/zhar/tests/test_zhar_lib_integration.py\", line 33, in test_error_reporting\n    raise ValueError(\"Тестова грешка за докладване\")\n",
+    "ValueError: Тестова грешка за докладване\n"
+  ],
+  "context": {
+    "test": "test_error_reporting"
+  },
+  "timestamp": "2025-11-10T08:18:05.361630",
+  "suggestions": []
+}

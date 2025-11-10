@@ -113,7 +113,7 @@ class Slice(Expression):
 
 @dataclass
 class Import(Statement):
-    """Импортиране: импортирай "модул" или импортирай "модул" като псевдоним."""
+    """Импортиране: импортирай "модул" [като псевдоним]."""
 
     module: str
     alias: str | None = None
@@ -129,7 +129,7 @@ class Let(Statement):
 
 @dataclass
 class For(Statement):
-    """Цикъл: за променлива в итеруем тогава ... край."""
+    """Цикъл: за променлива в итеруем ... край."""
 
     variable: str
     iterable: Expression

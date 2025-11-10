@@ -1,0 +1,28 @@
+{
+  "flags": [
+    {
+      "name": "test_flag",
+      "description": "Test flag",
+      "status": "disabled",
+      "canary_percentage": 0.0,
+      "enabled_for": [],
+      "disabled_for": [],
+      "created_at": "2025-11-10T11:54:37.462666",
+      "updated_at": "2025-11-10T11:54:37.462670",
+      "rollback_threshold": 0.1,
+      "metrics": {}
+    },
+    {
+      "name": "test_rollback",
+      "description": "Test",
+      "status": "canary",
+      "canary_percentage": 0.1,
+      "enabled_for": [],
+      "disabled_for": [],
+      "created_at": "2025-11-10T11:55:04.226393",
+      "updated_at": "2025-11-10T11:55:04.226655",
+      "rollback_threshold": 0.1,
+      "metrics": {}
+    }
+  ]
+}

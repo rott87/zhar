@@ -1,0 +1,13 @@
+{
+  "error_type": "ValueError",
+  "message": "Тестова грешка",
+  "location": null,
+  "stack_trace": [
+    "Traceback (most recent call last):\n",
+    "  File \"<string>\", line 2, in <module>\n",
+    "ValueError: Тестова грешка\n"
+  ],
+  "context": {},
+  "timestamp": "2025-11-10T08:16:04.426389",
+  "suggestions": []
+}

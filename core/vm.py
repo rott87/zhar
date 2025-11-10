@@ -878,12 +878,6 @@ class VM:
         except ZharException as e:
             if self.debug_mode:
                 vm_logger.debug("Debug mode error: %s", e)
-            # Автоматично докладване на грешки
-            try:
-                from zhar_lib import report_error
-                report_error(e, {"component": "VM", "operation": "run"})
-            except Exception:
-                pass
             raise
         except Exception as e:
             # Конвертирай неочаквани грешки в Zhar грешки
@@ -893,12 +887,6 @@ class VM:
             self._add_stack_trace(error)
             if self.debug_mode:
                 vm_logger.debug("Debug mode error: %s", error)
-            # Автоматично докладване на грешки
-            try:
-                from zhar_lib import report_error
-                report_error(error, {"component": "VM", "operation": "run"})
-            except Exception:
-                pass
             raise error from e
         finally:
             self.frames.pop()
@@ -913,12 +901,6 @@ class VM:
         except ZharException as e:
             if self.debug_mode:
                 vm_logger.debug("Debug mode error: %s", e)
-            # Автоматично докладване на грешки
-            try:
-                from zhar_lib import report_error
-                report_error(e, {"component": "VM", "operation": "run_module"})
-            except Exception:
-                pass
             raise
         except Exception as e:
             # Конвертирай неочаквани грешки в Zhar грешки
@@ -928,12 +910,6 @@ class VM:
             self._add_stack_trace(error)
             if self.debug_mode:
                 vm_logger.debug("Debug mode error: %s", error)
-            # Автоматично докладване на грешки
-            try:
-                from zhar_lib import report_error
-                report_error(error, {"component": "VM", "operation": "run_module"})
-            except Exception:
-                pass
             raise error from e
         finally:
             self.frames.pop()

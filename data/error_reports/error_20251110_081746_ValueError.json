@@ -1,0 +1,15 @@
+{
+  "error_type": "ValueError",
+  "message": "Интеграционна грешка",
+  "location": null,
+  "stack_trace": [
+    "Traceback (most recent call last):\n",
+    "  File \"/home/Ghost/Z/zhar/tests/test_zhar_lib_integration.py\", line 201, in test_error_reporting_integration\n    raise ValueError(\"Интеграционна грешка\")\n",
+    "ValueError: Интеграционна грешка\n"
+  ],
+  "context": {
+    "test": "integration"
+  },
+  "timestamp": "2025-11-10T08:17:46.179167",
+  "suggestions": []
+}

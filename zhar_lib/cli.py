@@ -9,7 +9,6 @@ import json
 from pathlib import Path
 
 from .examples import ExamplesLibrary
-from .errors import ErrorAnalyzer
 from .analysis import CodeAnalyzer
 from .automation import AutomationTools
 

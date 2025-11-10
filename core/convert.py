@@ -16,7 +16,9 @@ from .syntax.ast import (
 )
 
 # Импорт на типове от zhar_ast за поддръжка на новите statement типове
-try:
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
     from .zhar_ast import (
         Let,
         Import,
@@ -25,14 +27,28 @@ try:
         Function,
         Assignment,
     )
-except ImportError:
-    # Fallback ако zhar_ast не е наличен
-    Let = None
-    Import = None
-    Print = None
-    Return = None
-    Function = None
-    Assignment = None
+else:
+    # Runtime fallback ако zhar_ast не е наличен
+    try:
+        from .zhar_ast import (
+            Let,
+            Import,
+            Print,
+            Return,
+            Function,
+            Assignment,
+        )
+    except ImportError:
+        # Създаваме dummy класове за runtime проверки
+        class _DummyType:
+            pass
+
+        Let = _DummyType
+        Import = _DummyType
+        Print = _DummyType
+        Return = _DummyType
+        Function = _DummyType
+        Assignment = _DummyType
 
 
 def convert_to_vm_tuple(ast):
@@ -89,22 +105,35 @@ def convert_stmt(stmt):
             else_block,
         )
     # Поддръжка за новите statement типове от zhar_ast
-    if Let and isinstance(stmt, Let):
-        return ("ASSIGN", stmt.name, convert_expr(stmt.value))
-    if Assignment and isinstance(stmt, Assignment):
-        return ("ASSIGN", stmt.name, convert_expr(stmt.value))
-    if Print and isinstance(stmt, Print):
-        return ("PRINT", convert_expr(stmt.expr))
-    if Import and isinstance(stmt, Import):
-        # Import statements не се поддържат в tuple формат, пропускаме ги
-        return None
-    if Return and isinstance(stmt, Return):
-        if stmt.value:
-            return ("RETURN", convert_expr(stmt.value))
-        return ("RETURN", None)
-    if Function and isinstance(stmt, Function):
-        # Function definitions не се поддържат в tuple формат, пропускаме ги
-        return None
+    # Проверяваме дали типовете са налични (не са _DummyType)
+    try:
+        from .zhar_ast import (
+            Let as LetType,
+            Import as ImportType,
+            Print as PrintType,
+            Return as ReturnType,
+            Function as FunctionType,
+            Assignment as AssignmentType,
+        )
+        if isinstance(stmt, LetType):
+            return ("ASSIGN", stmt.name, convert_expr(stmt.value))
+        if isinstance(stmt, AssignmentType):
+            return ("ASSIGN", stmt.name, convert_expr(stmt.value))
+        if isinstance(stmt, PrintType):
+            return ("PRINT", convert_expr(stmt.expr))
+        if isinstance(stmt, ImportType):
+            # Import statements не се поддържат в tuple формат, пропускаме ги
+            return None
+        if isinstance(stmt, ReturnType):
+            if stmt.value:
+                return ("RETURN", convert_expr(stmt.value))
+            return ("RETURN", None)
+        if isinstance(stmt, FunctionType):
+            # Function definitions не се поддържат в tuple формат, пропускаме ги
+            return None
+    except ImportError:
+        # zhar_ast не е наличен, пропускаме тези типове
+        pass
     raise ValueError(f"Неподдържан statement тип: {type(stmt)}")
 
 

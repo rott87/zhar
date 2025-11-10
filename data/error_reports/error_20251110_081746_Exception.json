@@ -1,0 +1,18 @@
+{
+  "error_type": "Exception",
+  "message": "ЖАР Грешка [E1008]: Неопределена променлива: 'грешка'\nВреме: 2025-11-10 08:17:46\nПозиция: <unknown>:1:0 in <module>\n\nStack trace (последно извикване на дъното):\n  File \"<unknown>\", line 1, in <module>\n    \n\nВъзможни решения:\n  • Имахте предвид: Грешка?\n",
+  "location": null,
+  "stack_trace": [
+    "Exception: ЖАР Грешка [E1008]: Неопределена променлива: 'грешка'\nВреме: 2025-11-10 08:17:46\nПозиция: <unknown>:1:0 in <module>\n\nStack trace (последно извикване на дъното):\n  File \"<unknown>\", line 1, in <module>\n    \n\nВъзможни решения:\n  • Имахте предвид: Грешка?\n\n"
+  ],
+  "context": {
+    "component": "AutomationTools",
+    "operation": "quick_test",
+    "code_snippet": "\nнека х = грешка\nпечат(х)\n"
+  },
+  "timestamp": "2025-11-10T08:17:46.190770",
+  "suggestions": [
+    "Проверете правописа на името на променливата",
+    "Уверете се, че променливата е дефинирана преди използването"
+  ]
+}
