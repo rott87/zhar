@@ -52,6 +52,9 @@ pub mod bulgarian_support;
 // Grammar module (tokenizer, parser, AST builders)
 pub mod grammar;
 
+#[cfg(feature = "python-bindings")]
+pub use grammar::ffi::{FfiTokenizer, FfiParser, FfiOptimizer, FfiComputation};
+
 // Memory management
 mod memory;
 pub use memory::*;

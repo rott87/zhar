@@ -3,76 +3,73 @@
 //! This module provides clear FFI points for Python integration.
 
 use pyo3::prelude::*;
-use crate::grammar::{Tokenizer, Parser, AstBuilder, ErrorReporter};
-use crate::grammar::tokenizer::Token;
+use pyo3::types::PyDict;
+use crate::grammar::tokenizer::{Tokenizer, Token, TokenKind};
 use crate::grammar::errors::GrammarError;
+use std::sync::Arc;
 
 /// FFI tokenizer wrapper
 #[pyclass]
 pub struct FfiTokenizer {
-    tokenizer: Option<Tokenizer<'static>>,
+    source: String,
 }
 
 #[pymethods]
 impl FfiTokenizer {
     #[new]
     pub fn new(source: &str) -> Self {
-        // Note: This is a simplified version. In production, you'd need
-        // to manage the lifetime properly or use owned strings.
         Self {
-            tokenizer: None, // Placeholder
+            source: source.to_string(),
         }
     }
     
     /// Tokenize source code
-    pub fn tokenize(&mut self, source: &str) -> PyResult<Vec<PyObject>> {
-        Python::with_gil(|py| {
-            let mut tokenizer = Tokenizer::new(source);
-            let tokens = tokenizer.tokenize()
-                .map_err(|e| PyErr::new::<pyo3::exceptions::PyValueError, _>(
-                    format!("Tokenization error: {}", e.message)
-                ))?;
-            
-            let mut result = Vec::new();
-            for token in tokens {
-                let dict = PyDict::new(py);
-                dict.set_item("kind", format!("{:?}", token.kind))?;
-                dict.set_item("value", token.value)?;
-                dict.set_item("span", PyDict::new(py))?;
-                result.push(dict.to_object(py));
-            }
-            
-            Ok(result)
-        })
+    pub fn tokenize(&self, py: Python) -> PyResult<PyObject> {
+        let mut tokenizer = Tokenizer::new(&self.source);
+        let tokens = tokenizer.tokenize()
+            .map_err(|e| PyErr::new::<pyo3::exceptions::PyValueError, _>(
+                format!("Tokenization error: {}", e.message)
+            ))?;
+        
+        let result = PyList::empty(py);
+        for token in tokens {
+            let dict = PyDict::new(py);
+            dict.set_item("kind", format!("{:?}", token.kind))?;
+            dict.set_item("value", token.value)?;
+            let span_dict = PyDict::new(py);
+            span_dict.set_item("start_line", token.span.start_line)?;
+            span_dict.set_item("start_column", token.span.start_column)?;
+            span_dict.set_item("end_line", token.span.end_line)?;
+            span_dict.set_item("end_column", token.span.end_column)?;
+            dict.set_item("span", span_dict)?;
+            result.append(dict)?;
+        }
+        
+        Ok(result.to_object(py))
     }
 }
 
-/// FFI parser wrapper
+/// FFI parser wrapper (simplified - full implementation requires token conversion)
 #[pyclass]
 pub struct FfiParser {
-    parser: Option<Parser<'static>>,
+    // Parser state would go here
 }
 
 #[pymethods]
 impl FfiParser {
     #[new]
-    pub fn new(tokens: Vec<PyObject>) -> Self {
-        // Note: This is a simplified version. In production, you'd need
-        // to manage the lifetime properly.
-        Self {
-            parser: None, // Placeholder
-        }
+    pub fn new(_tokens: PyObject) -> Self {
+        // Placeholder - full implementation requires converting PyObject tokens to Rust tokens
+        Self {}
     }
     
     /// Parse tokens into AST
-    pub fn parse(&mut self) -> PyResult<PyObject> {
-        Python::with_gil(|py| {
-            // Placeholder implementation
-            let dict = PyDict::new(py);
-            dict.set_item("kind", "Program")?;
-            dict.set_item("children", Vec::<PyObject>::new())?;
-            Ok(dict.to_object(py))
-        })
+    pub fn parse(&mut self, py: Python) -> PyResult<PyObject> {
+        // Placeholder implementation
+        let dict = PyDict::new(py);
+        dict.set_item("kind", "Program")?;
+        dict.set_item("children", PyList::empty(py))?;
+        Ok(dict.to_object(py))
     }
 }
 
@@ -90,11 +87,9 @@ impl FfiOptimizer {
     }
     
     /// Optimize AST
-    pub fn optimize(&mut self, ast: PyObject) -> PyResult<PyObject> {
-        Python::with_gil(|py| {
-            // Placeholder implementation
-            Ok(ast)
-        })
+    pub fn optimize(&mut self, py: Python, ast: PyObject) -> PyResult<PyObject> {
+        // Placeholder implementation - returns AST as-is
+        Ok(ast)
     }
 }
 
@@ -111,23 +106,20 @@ impl FfiComputation {
         Self {}
     }
     
-    /// Execute computation
-    pub fn execute(&mut self, code: &str) -> PyResult<PyObject> {
-        Python::with_gil(|py| {
-            // Placeholder implementation
-            let dict = PyDict::new(py);
-            dict.set_item("result", "computation_result")?;
-            Ok(dict.to_object(py))
-        })
+    /// Execute computation (tokenize + parse + execute)
+    pub fn execute(&mut self, py: Python, code: &str) -> PyResult<PyObject> {
+        // Placeholder implementation
+        // In full implementation, this would:
+        // 1. Tokenize code
+        // 2. Parse tokens
+        // 3. Compile to bytecode
+        // 4. Execute bytecode
+        // 5. Return result
+        
+        let dict = PyDict::new(py);
+        dict.set_item("result", "computation_result")?;
+        dict.set_item("code", code)?;
+        Ok(dict.to_object(py))
     }
-}
-
-/// Register FFI modules
-pub fn register_ffi_modules(py: Python, m: &PyModule) -> PyResult<()> {
-    m.add_class::<FfiTokenizer>()?;
-    m.add_class::<FfiParser>()?;
-    m.add_class::<FfiOptimizer>()?;
-    m.add_class::<FfiComputation>()?;
-    Ok(())
 }
 

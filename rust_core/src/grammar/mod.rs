@@ -28,6 +28,9 @@ pub mod ast;
 pub mod errors;
 pub mod arena;
 
+#[cfg(feature = "python-bindings")]
+pub mod ffi;
+
 // Re-export commonly used types
 pub use tokenizer::{Tokenizer, Token, TokenKind};
 pub use parser::{Parser, ParseResult};
