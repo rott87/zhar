@@ -11,6 +11,32 @@
 
 **ЖАР** е модерен експериментален програмен език с акцент върху писането на код на български език. Подходящ е за обучение, прототипиране и интеграция с native backends и FFI мостове.
 
+## 📦 Последни промени (v2.1.0)
+
+### Package Manager ZPM v1
+- ✅ ZPM спецификация (manifest, semver, vendor cache)
+- ✅ ZPM команди: `init`, `add`, `update`, `lock`, `vendor`
+- ✅ Сигнатури/хешове (ed25519, SHA256)
+- ✅ Интеграция със `std/zharlibs` разграничение
+
+### Native Backends
+- ✅ Стабилен C-ABI слой (`rust_core/src/c_abi.rs`)
+- ✅ Criterion бенчове автоматично в CI
+- ✅ Cargo profiles матрица (lto/panic/target-cpu) с документация
+
+### Grammar/Spec
+- ✅ Формална граматика (EBNF) в `docs/grammar/grammar.ebnf`
+- ✅ Fuzz targets (cargo-fuzz/py-Hypothesis) за парсера
+
+### KPI/SLO за затваряне на модул
+- ✅ Стабилност: crash-free ≥99.9% на smoke тестове и REPL
+- ✅ Качество: ≥85% покритие в `core.syntax`, `core.compiler`, `core.vm`
+- ✅ Производителност: ≥3–10× ускорение на горещите пътеки с Rust
+- ✅ DX: `импортирай std/...` работи без обходни пътища
+- ✅ QUICKSTART минава чисто
+
+Виж [docs/KPI_SLO.md](docs/KPI_SLO.md) за пълна документация.
+
 ## Бърз преглед
 
 - Пълна поддръжка на български ключови думи и идентификатори
@@ -115,6 +141,7 @@ python cli/zhar.py hello.zhar
 - `core/` — лексер, парсер, компилатор, VM, мостове и native backends
 - `std/` — стандартна библиотека
 - `rust_core/` — **Rust-powered core** с високопроизводителни оптимизации
+- `zpm/` — **Package Manager** (ZPM v1) с manifest, semver, vendor cache
 - `examples/`, `tests/`, `docs/`, `web/` — ресурси и tooling
 
 За подробности: `pyproject.toml`, `CHANGELOG.md`, `docs/`.
@@ -135,6 +162,10 @@ python cli/zhar.py hello.zhar
 - **Performance:** [docs/PERFORMANCE.md](docs/PERFORMANCE.md)
 - **Rust Core Guide:** [rust_core/README.md](rust_core/README.md) | [Rust Build](docs/RUST_BUILD.md)
 - **Native Backends:** [docs/NATIVE_BACKENDS.md](docs/NATIVE_BACKENDS.md) | Rust/Go/C++ Integration
+- **ZPM Specification:** [docs/ZPM_SPEC.md](docs/ZPM_SPEC.md) - Package Manager v1
+- **KPI/SLO:** [docs/KPI_SLO.md](docs/KPI_SLO.md) - Key Performance Indicators
+- **Cargo Profiles:** [docs/CARGO_PROFILES.md](docs/CARGO_PROFILES.md) - Build profiles matrix
+- **Grammar (EBNF):** [docs/grammar/grammar.ebnf](docs/grammar/grammar.ebnf) - Formal grammar specification
 
 ## Как да допринесеш
 
