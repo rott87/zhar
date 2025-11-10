@@ -1,0 +1,18 @@
+{
+  "python_strict_math_sqrt_16": 4.0,
+  "python_strict_math_pow_2_3": 8.0,
+  "python_strict_str_upper_hello": "HELLO",
+  "python_sandboxed_math_sqrt_16": 4.0,
+  "python_sandboxed_math_pow_2_3": 8.0,
+  "python_sandboxed_str_upper_hello": "HELLO",
+  "python_open_math_sqrt_16": 4.0,
+  "python_open_math_pow_2_3": 8.0,
+  "python_open_str_upper_hello": "HELLO",
+  "ruby_strict_string_upcase_hello": "HELLO",
+  "ruby_sandboxed_string_upcase_hello": "HELLO",
+  "ruby_open_string_upcase_hello": "HELLO",
+  "php_strict_strtoupper_hello": "HELLO",
+  "php_sandboxed_strtoupper_hello": "HELLO",
+  "php_open_strtoupper_hello": "HELLO"
+}
+

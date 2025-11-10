@@ -41,10 +41,12 @@ jobs:
       - name: Run clippy
         working-directory: rust_core
         run: cargo clippy --all-targets --all-features -- -D warnings
+        continue-on-error: false
 
       - name: Run tests
         working-directory: rust_core
         run: cargo test --all-features --locked
+        continue-on-error: false
 
       - name: Install cargo-llvm-cov
         run: cargo install cargo-llvm-cov || true
@@ -79,6 +81,7 @@ jobs:
             echo "🚨 Cargo deny licenses check failed"
             exit 1
           }
+        continue-on-error: false
 
       - name: Cargo deny - advisories check
         working-directory: rust_core
@@ -87,6 +90,7 @@ jobs:
             echo "🚨 Cargo deny advisories check failed - vulnerabilities found"
             exit 1
           }
+        continue-on-error: false
 
       - name: Cargo deny - bans check
         working-directory: rust_core
