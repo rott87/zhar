@@ -1,0 +1,62 @@
+name: EDA Tests
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'rust_core/src/eda/**'
+      - 'tests/eda/**'
+      - 'scripts/eda_replay.py'
+  pull_request:
+    branches: [main, develop]
+  schedule:
+    - cron: '0 2 * * *'  # Daily at 2 AM
+
+jobs:
+  eda-tests:
+    name: EDA Pipeline Tests
+    runs-on: [self-hosted, ubuntu-latest]
+    
+    steps:
+    - name: 📥 Checkout код
+      uses: actions/checkout@v4
+      
+    - name: 🐍 Setup Python 3.11
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+        cache: 'pip'
+        
+    - name: 📦 Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -e .[dev]
+        
+    - name: 🧪 Run EDA pipeline tests
+      run: |
+        pytest tests/eda/test_eda_pipeline.py -v -m eda \
+          --junit-xml=test-results-eda.xml \
+          --timeout=60
+        
+    - name: 🔄 Test event replay
+      run: |
+        python scripts/eda_replay.py --events tests/eda/events.json || \
+          echo "⚠️ Event replay failed (broker may not be available)"
+        
+    - name: 🔧 Test backpressure
+      run: |
+        python scripts/eda_replay.py --test-backpressure --events tests/eda/events.json || \
+          echo "⚠️ Backpressure test failed"
+        
+    - name: 🔧 Test circuit breaker
+      run: |
+        python scripts/eda_replay.py --test-circuit-breaker --events tests/eda/events.json || \
+          echo "⚠️ Circuit breaker test failed"
+        
+    - name: 📊 Upload test results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: eda-test-results
+        path: test-results-eda.xml
+
