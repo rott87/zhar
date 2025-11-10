@@ -39,4 +39,6 @@ pub use parser::{Parser, ParseResult};
 pub use ast::{AstBuilder, AstNode, AstKind};
 pub use errors::{GrammarError, Span, ErrorReporter};
 pub use arena::ArenaAllocator;
+pub use types::{Type, TypeEnv, TypeUnifier, TypeChecker};
+pub use publish::{PublishConfig, PublishFormat, PublishBackend};
 
