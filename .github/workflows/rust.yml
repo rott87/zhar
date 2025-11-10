@@ -1,0 +1,62 @@
+name: Rust CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache cargo registry
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            rust_core/target/
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      - name: Fetch dependencies
+        working-directory: rust_core
+        run: cargo fetch
+
+      - name: Check formatting
+        working-directory: rust_core
+        run: cargo fmt -- --check
+
+      - name: Run clippy
+        working-directory: rust_core
+        run: cargo clippy --all-targets --all-features -- -D warnings
+
+      - name: Run tests
+        working-directory: rust_core
+        run: cargo test --all-features --locked
+
+      - name: Install cargo-llvm-cov
+        run: cargo install cargo-llvm-cov || true
+
+      - name: Code coverage
+        working-directory: rust_core
+        run: cargo llvm-cov --workspace --fail-under-lines 70
+
+      - name: Install cargo-audit
+        run: cargo install cargo-audit || true
+
+      - name: Security audit
+        working-directory: rust_core
+        run: cargo audit
+
