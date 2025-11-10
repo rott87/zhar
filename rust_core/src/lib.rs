@@ -79,6 +79,16 @@ mod allocator;
 #[cfg(feature = "loom-test")]
 pub mod concurrency_test;
 
+// Improved error handling
+pub mod error_improved;
+pub mod safe_error_handling;
+
+// Structured logging with tracing
+pub mod tracing_logging;
+
+// Stable API types
+pub mod stable_api;
+
 // Basic functionality (maintained for compatibility)
 mod minimal;
 

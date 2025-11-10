@@ -15,6 +15,14 @@ pyo3 = { version = "0.22", features = ["extension-module"] }
 # Serde за сериализация
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
+# Error handling
+thiserror = "1.0"        # Library errors
+anyhow = "1.0"           # Binary errors
+# Structured logging
+tracing = "0.1"          # Structured logging
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json", "chrono"] }
+tracing-opentelemetry = "0.23"  # OpenTelemetry integration
+opentelemetry = "0.23"          # OpenTelemetry SDK
 
 # FFI Адаптери за ядрата
 libc = "0.2"           # C/C++ FFI support
@@ -80,6 +88,7 @@ mimalloc = ["dep:mimalloc"]
 jemalloc = ["dep:jemallocator"]
 # Testing features
 loom-test = ["dep:loom"]
+fuzz = ["dep:arbitrary", "dep:proptest", "dep:libfuzzer-sys"]
 
 [profile.release]
 # Максимални оптимизации за production

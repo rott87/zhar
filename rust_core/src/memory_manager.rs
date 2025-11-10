@@ -97,7 +97,7 @@ impl SharedMemoryManager {
         
         // Проверяваме дали ID-то вече съществува
         {
-            let regions = self.regions.read().unwrap();
+            let regions = self.regions.read();
             if regions.contains_key(id) {
                 return Err(format!("Memory region '{}' вече съществува", id));
             }
@@ -114,7 +114,7 @@ impl SharedMemoryManager {
         let ptr = unsafe {
             let raw_ptr = alloc(layout);
             if raw_ptr.is_null() {
-                self.allocation_stats.lock().unwrap().failed_allocations += 1;
+                self.allocation_stats.lock().failed_allocations += 1;
                 return Err("Memory allocation неуспешна".to_string());
             }
             // Инициализираме с нули
@@ -142,13 +142,13 @@ impl SharedMemoryManager {
         
         // Добавяме към глобалния registry
         {
-            let mut regions = self.regions.write().unwrap();
+            let mut regions = self.regions.write();
             regions.insert(id.to_string(), Arc::new(Mutex::new(region)));
         }
         
         // Актуализираме статистиките
         {
-            let mut stats = self.allocation_stats.lock().unwrap();
+            let mut stats = self.allocation_stats.lock();
             stats.total_allocated_bytes += size_bytes;
             stats.active_regions += 1;
         }
@@ -159,10 +159,10 @@ impl SharedMemoryManager {
     
     /// Получава достъп до memory region за четене
     pub fn read_region(&self, id: &str, reader_core: &str) -> Result<Vec<u8>, String> {
-        let regions = self.regions.read().unwrap();
+        let regions = self.regions.read();
         
         if let Some(region_arc) = regions.get(id) {
-            let mut region = region_arc.lock().unwrap();
+            let mut region = region_arc.lock();
             
             if region.metadata.is_locked {
                 return Err(format!("Memory region '{}' е заключен", id));
@@ -189,10 +189,10 @@ impl SharedMemoryManager {
     
     /// Записва данни в memory region
     pub fn write_region(&self, id: &str, data: &[u8], writer_core: &str) -> Result<(), String> {
-        let regions = self.regions.read().unwrap();
+        let regions = self.regions.read();
         
         if let Some(region_arc) = regions.get(id) {
-            let mut region = region_arc.lock().unwrap();
+            let mut region = region_arc.lock();
             
             // Проверяваме разрешения
             if region.metadata.owner_core != writer_core {
@@ -237,10 +237,10 @@ impl SharedMemoryManager {
     
     /// Заключва memory region за ексклузивен достъп
     pub fn lock_region(&self, id: &str, core: &str) -> Result<(), String> {
-        let regions = self.regions.read().unwrap();
+        let regions = self.regions.read();
         
         if let Some(region_arc) = regions.get(id) {
-            let mut region = region_arc.lock().unwrap();
+            let mut region = region_arc.lock();
             
             if region.metadata.owner_core != core {
                 return Err(format!("Core '{}' няма права да заключи region '{}'", core, id));
@@ -260,10 +260,10 @@ impl SharedMemoryManager {
     
     /// Отключва memory region
     pub fn unlock_region(&self, id: &str, core: &str) -> Result<(), String> {
-        let regions = self.regions.read().unwrap();
+        let regions = self.regions.read();
         
         if let Some(region_arc) = regions.get(id) {
-            let mut region = region_arc.lock().unwrap();
+            let mut region = region_arc.lock();
             
             if region.metadata.owner_core != core {
                 return Err(format!("Core '{}' няма права да отключи region '{}'", core, id));
@@ -281,9 +281,9 @@ impl SharedMemoryManager {
     pub fn deallocate_region(&self, id: &str, core: &str) -> Result<(), String> {
         // Проверяваме ownership
         {
-            let regions = self.regions.read().unwrap();
+            let regions = self.regions.read();
             if let Some(region_arc) = regions.get(id) {
-                let region = region_arc.lock().unwrap();
+                let region = region_arc.lock();
                 if region.metadata.owner_core != core {
                     return Err(format!("Core '{}' няма права да освободи region '{}'", core, id));
                 }
@@ -293,14 +293,14 @@ impl SharedMemoryManager {
         }
         
         // Премахваме от registry (Drop trait автоматично ще освободи паметта)
-        let mut regions = self.regions.write().unwrap();
+        let mut regions = self.regions.write();
         if let Some(region_arc) = regions.remove(id) {
-            let region = region_arc.lock().unwrap();
+            let region = region_arc.lock();
             let size = region.metadata.size_bytes;
             
             // Актуализираме статистиките
             {
-                let mut stats = self.allocation_stats.lock().unwrap();
+                let mut stats = self.allocation_stats.lock();
                 stats.total_deallocated_bytes += size;
                 stats.active_regions = stats.active_regions.saturating_sub(1);
             }
@@ -314,11 +314,11 @@ impl SharedMemoryManager {
     
     /// Получава списък с всички memory regions
     pub fn list_regions(&self) -> Vec<SharedMemoryRegion> {
-        let regions = self.regions.read().unwrap();
+        let regions = self.regions.read();
         let mut result = Vec::new();
         
         for region_arc in regions.values() {
-            let region = region_arc.lock().unwrap();
+            let region = region_arc.lock();
             result.push(region.metadata.clone());
         }
         
@@ -327,7 +327,7 @@ impl SharedMemoryManager {
     
     /// Получава статистики за memory allocation
     pub fn get_allocation_stats(&self) -> HashMap<String, f64> {
-        let stats = self.allocation_stats.lock().unwrap();
+        let stats = self.allocation_stats.lock();
         let mut result = HashMap::new();
         
         result.insert("total_allocated_mb".to_string(), stats.total_allocated_bytes as f64 / (1024.0 * 1024.0));
@@ -355,9 +355,9 @@ impl SharedMemoryManager {
         let mut regions_to_remove = Vec::new();
         
         {
-            let regions = self.regions.read().unwrap();
+            let regions = self.regions.read();
             for (id, region_arc) in regions.iter() {
-                let region = region_arc.lock().unwrap();
+                let region = region_arc.lock();
                 
                 // Премахваме regions които не са използвани дълго време
                 if let Ok(elapsed) = now.duration_since(region.metadata.last_accessed) {
@@ -370,7 +370,7 @@ impl SharedMemoryManager {
         
         // Премахваме неизползваните regions
         {
-            let mut regions = self.regions.write().unwrap();
+            let mut regions = self.regions.write();
             for id in regions_to_remove {
                 if regions.remove(&id).is_some() {
                     collected += 1;
@@ -381,7 +381,7 @@ impl SharedMemoryManager {
         
         // Актуализираме статистиките
         {
-            let mut stats = self.allocation_stats.lock().unwrap();
+            let mut stats = self.allocation_stats.lock();
             stats.gc_collections += 1;
             stats.active_regions = stats.active_regions.saturating_sub(collected);
         }
