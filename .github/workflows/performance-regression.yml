@@ -32,6 +32,10 @@ jobs:
       run: |
         pytest tests/performance/ -v --benchmark-only --benchmark-autosave
         
+    - name: 🔬 Run comparison benchmarks (Python/Ruby/Lua)
+      run: |
+        python benchmarks/comparison_benchmarks.py || echo "⚠️ Comparison benchmarks failed"
+        
     - name: 📊 Check performance regression
       run: |
         python -c "
