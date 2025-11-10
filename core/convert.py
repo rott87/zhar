@@ -122,8 +122,9 @@ def convert_stmt(stmt):
         if isinstance(stmt, PrintType):
             return ("PRINT", convert_expr(stmt.expr))
         if isinstance(stmt, ImportType):
-            # Import statements не се поддържат в tuple формат, пропускаме ги
-            return None
+            # Import statements: компилираме като CALL към импортирай функцията
+            # ("IMPORT", module_name, alias)
+            return ("IMPORT", stmt.module, stmt.alias)
         if isinstance(stmt, ReturnType):
             if stmt.value:
                 return ("RETURN", convert_expr(stmt.value))

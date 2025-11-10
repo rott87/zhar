@@ -270,7 +270,53 @@ class RustVsPythonVMBenchmark:
         return results
 
 
-if __name__ == '__main__':
+def check_performance_thresholds(min_speedup: float = 3.0, max_speedup: float = 10.0) -> bool:
+    """Check performance thresholds (≥3–10× speedup)."""
+    import sys
+    
     benchmark = RustVsPythonVMBenchmark()
-    benchmark.run_all()
+    results = benchmark.run_all()
+    
+    # Check speedup for each benchmark
+    all_passed = True
+    for name, result in results.items():
+        for operation, op_result in result.items():
+            if 'python' in op_result and 'rust' in op_result and op_result['rust']:
+                python_time = op_result['python']['mean']
+                rust_time = op_result['rust']['mean']
+                
+                if rust_time > 0:
+                    speedup = python_time / rust_time
+                    
+                    if speedup < min_speedup:
+                        print(f"❌ {name}/{operation}: speedup {speedup:.2f}x < {min_speedup}x (threshold)")
+                        all_passed = False
+                    elif speedup > max_speedup:
+                        print(f"⚠️ {name}/{operation}: speedup {speedup:.2f}x > {max_speedup}x (very fast!)")
+                    else:
+                        print(f"✅ {name}/{operation}: speedup {speedup:.2f}x (within {min_speedup}x–{max_speedup}x)")
+                else:
+                    print(f"⚠️ {name}/{operation}: Rust time is 0, skipping speedup check")
+    
+    return all_passed
+
+
+if __name__ == '__main__':
+    import argparse
+    
+    parser = argparse.ArgumentParser(description="Rust vs Python VM benchmarks")
+    parser.add_argument("--check-thresholds", action="store_true", help="Check performance thresholds")
+    parser.add_argument("--min-speedup", type=float, default=3.0, help="Minimum speedup threshold")
+    parser.add_argument("--max-speedup", type=float, default=10.0, help="Maximum speedup threshold")
+    
+    args = parser.parse_args()
+    
+    if args.check_thresholds:
+        success = check_performance_thresholds(args.min_speedup, args.max_speedup)
+        sys.exit(0 if success else 1)
+    else:
+        benchmark = RustVsPythonVMBenchmark()
+        results = benchmark.run_all()
+        benchmark.save_results('benchmarks/rust_vs_python_results.json')
+        print(f"\n✅ Saved {len(results)} benchmark results")
 

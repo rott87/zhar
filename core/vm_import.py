@@ -18,29 +18,56 @@ def vm_import(vm: VM, module_name: str) -> Dict[str, Any]:
     """
     Import module in VM context.
     
+    Supports std/... paths without workarounds.
+    
     Args:
         vm: VM instance
-        module_name: Module name to import
+        module_name: Module name to import (e.g., "std/math", "std/io")
         
     Returns:
         Module exports dictionary
     """
+    # Normalize module name (remove quotes if present)
+    if module_name.startswith('"') and module_name.endswith('"'):
+        module_name = module_name[1:-1]
+    elif module_name.startswith("'") and module_name.endswith("'"):
+        module_name = module_name[1:-1]
+    
     # Get std loader
     loader = get_std_loader()
     
-    # Load module
-    module_exports = loader.load_module(module_name)
+    # Load module using std loader (handles std/... paths)
+    try:
+        module_exports = loader.load_module(module_name)
+    except FileNotFoundError:
+        # If module not found, try to load from std/ prefix
+        if module_name.startswith("std/"):
+            # Remove std/ prefix and try again
+            module_name_no_prefix = module_name[4:]
+            try:
+                module_exports = loader.load_module(module_name_no_prefix)
+            except FileNotFoundError:
+                # If still not found, raise original error
+                raise FileNotFoundError(
+                    f"Module '{module_name}' not found in std, zharlibs, or zpm vendor"
+                )
+        else:
+            raise
     
-    # Add to VM globals
-    if not hasattr(vm, 'globals'):
-        vm.globals = {}
+    # Add to VM builtins (accessible globally)
+    if not hasattr(vm, 'builtins'):
+        vm.builtins = {}
     
-    # Add module to VM globals
-    vm.globals[module_name] = module_exports
+    # Extract module base name (e.g., "math" from "std/math")
+    module_base = module_name.split("/")[-1]
     
-    # Also add individual exports
+    # Add module to VM builtins
+    vm.builtins[module_base] = module_exports
+    
+    # Also add individual exports to builtins
     for key, value in module_exports.items():
-        vm.globals[key] = value
+        if not key.startswith("_"):  # Only export public symbols
+            vm.builtins[key] = value
     
     return module_exports
 

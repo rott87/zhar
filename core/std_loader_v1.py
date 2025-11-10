@@ -181,16 +181,18 @@ class StdLoaderV1:
             # Compile and execute module
             from .lexer import Lexer
             from .parser import Parser
-            from .compiler import Compiler
+            from .compiler import compile_to_vm
+            from .convert import convert_to_vm_tuple
             from .vm import VM
             
             lexer = Lexer(source)
             parser = Parser(lexer.tokenize())
-            compiler = Compiler()
+            prog = parser.parse()
+            tuple_ast = convert_to_vm_tuple(prog)
+            bytecode = compile_to_vm(tuple_ast)
             vm = VM()
             
-            code = compiler.compile(parser.parse())
-            module_exports = vm.run_module(code)
+            module_exports = vm.run_module(bytecode)
             
             # Cache module
             self.cache[name] = module_exports

@@ -136,6 +136,25 @@ def emit_stmt(em: Emitter, s):
     if tag == "BLOCK":
         emit_block(em, s)
         return
+    if tag == "IMPORT":
+        # Import statement: импортирай "module" [като alias]
+        module_name, alias = s[1], s[2]
+        # Load импортирай function
+        em.emit("LOAD_NAME", em.add_name("импортирай"))
+        # Load module name as string constant
+        em.emit("LOAD_CONST", em.add_const(module_name))
+        # Call импортирай(module_name)
+        em.emit("CALL", 1)
+        # If alias is provided, store result with alias name
+        if alias:
+            em.emit("STORE_NAME", em.add_name(alias))
+        else:
+            # Otherwise, store with module base name
+            module_base = module_name.split("/")[-1]
+            em.emit("STORE_NAME", em.add_name(module_base))
+        # Pop the result (import returns module dict)
+        em.emit("POP_TOP")
+        return
     emit_expr(em, s)
     em.emit("PRINT")
 
