@@ -343,24 +343,21 @@ jobs:
         
     - name: 🔍 Check PyPI credentials
       id: check-token
+      env:
+        PYPI_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
       run: |
-        # Check if secret exists - safe context access in run block
-        # Note: Linter warning is a false positive - secrets are safe in run context
-        TOKEN="${{ secrets.PYPI_API_TOKEN }}"
-        if [ -n "$TOKEN" ]; then
-          echo "has_token=true" >> $GITHUB_OUTPUT
-          echo "✅ PYPI_API_TOKEN available"
-        else
+        if [ -z "$PYPI_TOKEN" ]; then
           echo "has_token=false" >> $GITHUB_OUTPUT
           echo "⚠️ PYPI_API_TOKEN not configured"
+        else
+          echo "has_token=true" >> $GITHUB_OUTPUT
+          echo "✅ PYPI_API_TOKEN available"
         fi
         
     - name: 🚀 Deploy to PyPI
       if: steps.check-token.outputs.has_token == 'true'
       uses: pypa/gh-action-pypi-publish@release/v1
       with:
-        # Direct secret access in with block is safe and standard
-        # Note: Linter warning is a false positive - secrets are safe in with context
         password: ${{ secrets.PYPI_API_TOKEN }}
         
     - name: 📋 Deployment guide

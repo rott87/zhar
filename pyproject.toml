@@ -156,30 +156,11 @@ ignore = [
     "D104",   # Missing docstring in public package
     "D105",   # Missing docstring in magic method
     "D107",   # Missing docstring in __init__
-    "D212",   # Multi-line docstring summary should start at the first line
     "S101",   # Use of assert detected
     "S311",   # Standard pseudo-random generators
-    "PLR0912", # Too many branches (VM needs many branches)
     "PLR0913", # Too many arguments
-    "PLR0915", # Too many statements (VM needs many statements)
     "PLR2004", # Magic value used in comparison
-    "E402",   # Module level import not at top of file (conditional imports)
     "E501",   # Line too long (handled by formatter)
-    "RUF001", # String contains ambiguous Cyrillic (normal for Bulgarian project)
-    "RUF002", # Docstring contains ambiguous Cyrillic (normal for Bulgarian project)
-    "RUF003", # Comment contains ambiguous Cyrillic (normal for Bulgarian project)
-    "N803",   # Argument name should be lowercase (mathematical conventions)
-    "N806",   # Variable should be lowercase (mathematical conventions)
-    "PTH100", # Use Path.resolve() (legacy code compatibility)
-    "PTH103", # Use Path.mkdir() (legacy code compatibility)
-    "PTH109", # Use Path.cwd() (legacy code compatibility)
-    "PTH110", # Use Path.exists() (legacy code compatibility)
-    "PTH112", # Use Path.is_dir() (legacy code compatibility)
-    "PTH113", # Use Path.is_file() (legacy code compatibility)
-    "PTH120", # Use Path.parent (legacy code compatibility)
-    "PTH123", # Use Path.open() (legacy code compatibility)
-    "PTH202", # Use Path.stat() (legacy code compatibility)
-    "PTH208", # Use Path.iterdir() (legacy code compatibility)
 ]
 
 [tool.ruff.lint.per-file-ignores]
@@ -187,8 +168,6 @@ ignore = [
 "examples/*" = ["D", "S", "PLR", "PLW"]
 "scripts/*" = ["D", "S101", "PLR"]
 "tools/*" = ["D", "S", "PLR"]
-"core/vm.py" = ["PLR0912", "PLR0915", "N803", "N806", "PTH100", "PTH103", "PTH107", "PTH109", "PTH110", "PTH112", "PTH113", "PTH120", "PTH123", "PTH202", "PTH208"]
-"cli/zhar.py" = ["PLR0912", "PLR0915", "PLR0911"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"

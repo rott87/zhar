@@ -243,6 +243,12 @@ class TestRustBulgarianSupport(unittest.TestCase):
     def test_rust_module_import(self):
         """Тест: Rust модулът може да се импортира"""
         try:
+            import sys
+            import os
+            # Добавяне на пътя към Rust модула
+            rust_path = os.path.join(os.path.dirname(__file__), '..', 'rust_core', 'target', 'debug')
+            if os.path.exists(rust_path):
+                sys.path.insert(0, rust_path)
             import zhar_core
             self.assertTrue(hasattr(zhar_core, 'create_bulgarian_keywords'))
         except ImportError:
@@ -252,6 +258,12 @@ class TestRustBulgarianSupport(unittest.TestCase):
     def test_bulgarian_keywords_rust(self):
         """Тест: Rust модулът разпознава български ключови думи"""
         try:
+            import sys
+            import os
+            # Добавяне на пътя към Rust модула
+            rust_path = os.path.join(os.path.dirname(__file__), '..', 'rust_core', 'target', 'debug')
+            if os.path.exists(rust_path):
+                sys.path.insert(0, rust_path)
             import zhar_core
             bg = zhar_core.create_bulgarian_keywords()
             
@@ -273,6 +285,12 @@ class TestRustBulgarianSupport(unittest.TestCase):
     def test_bulgarian_keywords_count_rust(self):
         """Тест: Rust модулът има достатъчно ключови думи"""
         try:
+            import sys
+            import os
+            # Добавяне на пътя към Rust модула
+            rust_path = os.path.join(os.path.dirname(__file__), '..', 'rust_core', 'target', 'debug')
+            if os.path.exists(rust_path):
+                sys.path.insert(0, rust_path)
             import zhar_core
             bg = zhar_core.create_bulgarian_keywords()
             

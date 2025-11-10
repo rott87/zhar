@@ -8,10 +8,5 @@
     "python.analysis.extraPaths": ["/home/Ghost/Z/zhar/.venv/lib/python3.13/site-packages"],
     "python.analysis.autoImportCompletions": true,
     "python.analysis.typeCheckingMode": "basic",
-    "cmake.sourceDirectory": "/home/Ghost/Z/zhar/core/native/cpp",
-    "cursorpyright.analysis.autoImportCompletions": true,
-    "cursorpyright.analysis.extraPaths": [
-        "/home/Ghost/Z/zhar/.venv/lib/python3.13/site-packages"
-    ],
-    "cursorpyright.analysis.typeCheckingMode": "basic"
+    "cmake.sourceDirectory": "/home/Ghost/Z/zhar/core/native/cpp"
 }

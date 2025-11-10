@@ -101,22 +101,5 @@ fn zhar_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<ZharFFIAdapter>()?;
     m.add_function(wrap_pyfunction!(version, m)?)?;
     m.add_function(wrap_pyfunction!(create_adapter, m)?)?;
-    
-    // Advanced optimizations
-    m.add_class::<crate::python_integration::PyAdvancedSIMD>()?;
-    m.add_class::<crate::python_integration::PyAdvancedOptimizer>()?;
-    m.add_function(wrap_pyfunction!(crate::python_integration::create_advanced_optimizer, m)?)?;
-    m.add_function(wrap_pyfunction!(crate::python_integration::create_simd, m)?)?;
-    
-    // Bulgarian language support
-    m.add_class::<crate::bulgarian_support::PyBulgarianKeywords>()?;
-    m.add_function(wrap_pyfunction!(crate::bulgarian_support::create_bulgarian_keywords, m)?)?;
-    
-    // Error handling
-    m.add_class::<crate::error::PyZharError>()?;
-    
-    // Logging
-    m.add_class::<crate::logging::PyLogger>()?;
-    
     Ok(())
 }
