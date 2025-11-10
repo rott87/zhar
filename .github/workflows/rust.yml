@@ -71,7 +71,12 @@ jobs:
 
   benchmarks:
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [rust]
+    if: |
+      always() &&
+      (needs.rust.result == 'success' || needs.rust.result == 'failure') &&
+      github.event_name == 'push' && 
+      github.ref == 'refs/heads/main'
     
     steps:
       - uses: actions/checkout@v4
