@@ -36,6 +36,10 @@ performance = [
     "py-spy>=0.3.0"
 ]
 
+rust = [
+    "maturin>=1.0,<2.0"
+]
+
 [project.scripts]
 zhar = "cli.zhar:main"
 

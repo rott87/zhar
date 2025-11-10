@@ -195,8 +195,23 @@ ruff check .
 black --check .
 pytest -v --cov=core --cov=cli
 
-# Rust
+# Rust Core (PyO3/C-ABI)
+# Install maturin for building Python extensions
+pip install maturin
+# Or install with rust extra: pip install -e .[rust]
+
+# Build and install Rust core in development mode
 cd rust_core
+maturin develop --release --features python-bindings
+
+# Or build wheel for distribution
+maturin build --release --features python-bindings
+pip install target/wheels/zhar_core-*.whl
+
+# For production builds with all features
+maturin build --release --features python-bindings,prometheus,otlp
+
+# Rust code quality checks
 cargo fmt -- --check
 cargo clippy --all-targets --all-features -- -D warnings
 cargo test --all-features
