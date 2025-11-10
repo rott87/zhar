@@ -27,6 +27,8 @@ pub mod parser;
 pub mod ast;
 pub mod errors;
 pub mod arena;
+pub mod types;
+pub mod publish;
 
 #[cfg(feature = "python-bindings")]
 pub mod ffi;

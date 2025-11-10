@@ -109,6 +109,8 @@ jemalloc = ["dep:jemallocator"]
 # Testing features
 loom-test = ["dep:loom"]
 fuzz = ["dep:arbitrary", "dep:proptest", "dep:libfuzzer-sys"]
+# Publishing
+publish = []
 color-eyre = ["dep:color-eyre"]
 # Event-driven architecture
 kafka = ["dep:rdkafka"]

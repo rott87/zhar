@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ЖАР Playground</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🇧🇬 ЖАР Playground</h1>
+            <p>Онлайн редактор и изпълнение на ЖАР код</p>
+        </header>
+        
+        <div class="editor-container">
+            <div class="editor-panel">
+                <div class="toolbar">
+                    <button id="run-btn" class="btn btn-primary">▶ Изпълни</button>
+                    <button id="format-btn" class="btn">📝 Форматирай</button>
+                    <button id="share-btn" class="btn">🔗 Сподели</button>
+                    <select id="example-select">
+                        <option value="">Избери пример...</option>
+                        <option value="hello">Hello World</option>
+                        <option value="functions">Функции</option>
+                        <option value="loops">Цикли</option>
+                        <option value="math">Математика</option>
+                    </select>
+                </div>
+                <textarea id="editor" placeholder="Въведи ЖАР код тук...">печат "Здравей, свят!"</textarea>
+            </div>
+            
+            <div class="output-panel">
+                <div class="toolbar">
+                    <span>Изход</span>
+                    <button id="clear-btn" class="btn btn-small">Изчисти</button>
+                </div>
+                <div id="output" class="output"></div>
+            </div>
+        </div>
+        
+        <div class="info-panel">
+            <h3>Информация</h3>
+            <ul>
+                <li>Версия: 2.1.0</li>
+                <li>Python: 3.11+</li>
+                <li>Rust Core: Опционално</li>
+            </ul>
+        </div>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
+

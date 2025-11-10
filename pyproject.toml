@@ -38,6 +38,11 @@ performance = [
     "asv>=0.6.0"
 ]
 
+devtools = [
+    "flask>=3.0.0",
+    "flask-cors>=4.0.0"
+]
+
 rust = [
     "maturin>=1.0,<2.0"
 ]
