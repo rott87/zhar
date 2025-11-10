@@ -95,6 +95,9 @@ pub mod eda;
 // Observability-Driven Development
 pub mod odd;
 
+// Debugging and error diagnosis
+pub mod debugging;
+
 // Basic functionality (maintained for compatibility)
 mod minimal;
 

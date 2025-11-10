@@ -18,6 +18,8 @@ serde_json = "1.0"
 # Error handling
 thiserror = "1.0"        # Library errors
 anyhow = "1.0"           # Binary errors
+color-eyre = { version = "0.6", optional = true }  # Colorful error reports
+tracing-error = "0.2"    # Error context in traces
 # Structured logging
 tracing = "0.1"          # Structured logging
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json", "chrono"] }
@@ -101,6 +103,7 @@ jemalloc = ["dep:jemallocator"]
 # Testing features
 loom-test = ["dep:loom"]
 fuzz = ["dep:arbitrary", "dep:proptest", "dep:libfuzzer-sys"]
+color-eyre = ["dep:color-eyre"]
 # Event-driven architecture
 kafka = ["dep:rdkafka"]
 nats = ["dep:async-nats"]
