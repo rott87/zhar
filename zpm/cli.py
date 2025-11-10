@@ -20,8 +20,17 @@ import shutil
 import subprocess
 from pathlib import Path
 from typing import Dict, Any, Optional, List
-import tomli
-import tomli_w
+try:
+    import tomli as tomllib
+    import tomli_w
+except ImportError:
+    # Fallback for Python < 3.11
+    try:
+        import tomli as tomllib
+        import tomli_w
+    except ImportError:
+        print("Error: tomli and tomli-w are required. Install with: pip install tomli tomli-w")
+        sys.exit(1)
 
 
 class ZPM:
@@ -84,7 +93,7 @@ class ZPM:
         
         # Load manifest
         with open(self.manifest_path, "rb") as f:
-            manifest = tomli.load(f)
+            manifest = tomllib.load(f)
         
         # Determine source
         if source is None:
@@ -130,7 +139,7 @@ class ZPM:
         
         # Load manifest
         with open(self.manifest_path, "rb") as f:
-            manifest = tomli.load(f)
+            manifest = tomllib.load(f)
         
         # Update dependencies
         if package is None:
@@ -165,7 +174,7 @@ class ZPM:
         
         # Load manifest
         with open(self.manifest_path, "rb") as f:
-            manifest = tomli.load(f)
+            manifest = tomllib.load(f)
         
         # Generate lock file
         lock_data = {
