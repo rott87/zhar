@@ -46,7 +46,7 @@
 **Проверка:**
 - [x] Unit тестове: `test_frontend_lexer_comprehensive.cpp`, `test_frontend_parser_comprehensive.cpp`
 - [x] Property тестове: `test_cpp_python_diff.py` (Hypothesis)
-- [x] Golden files: `tests/golden/*.zhar` с автоматизирани тестове
+- [x] Golden files: `examples/golden/*.zhar` с автоматизирани тестове
 - [x] Тестове покриват: Unicode, фразови ключови думи, алтернативни варианти, коментари, escape-и, приоритети
 
 **Файлове:**

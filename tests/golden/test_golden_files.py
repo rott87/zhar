@@ -2,6 +2,7 @@
 Golden file tests - canonical examples for regression testing.
 
 Tests that golden files parse correctly and produce expected AST structure.
+All golden examples are now in examples/golden/ directory.
 """
 
 import pytest
@@ -16,9 +17,9 @@ from core.lexer import Lexer
 from core.parser import Parser
 from core.zhar_ast import Program
 
-# Find golden files
-GOLDEN_DIR = Path(__file__).parent
-GOLDEN_FILES = list(GOLDEN_DIR.glob("*.zhar"))
+# Find golden files in examples/golden/
+GOLDEN_DIR = Path(__file__).parent.parent.parent / "examples" / "golden"
+GOLDEN_FILES = list(GOLDEN_DIR.glob("*.zhar")) if GOLDEN_DIR.exists() else []
 
 
 @pytest.mark.golden
@@ -83,4 +84,3 @@ class TestGoldenFilesCpp:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v", "-m", "golden"])
-
