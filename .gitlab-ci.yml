@@ -2,6 +2,15 @@ image: ruby:3.0
 
 pages:
   stage: deploy
+  variables:
+    LANG: bg_BG.UTF-8
+    LC_ALL: bg_BG.UTF-8
+  before_script:
+    # Set up Bulgarian locale
+    - apt-get update -qq && apt-get install -y -qq locales
+    - locale-gen bg_BG.UTF-8
+    - export LANG=bg_BG.UTF-8
+    - export LC_ALL=bg_BG.UTF-8
   script:
     # Install Jekyll and dependencies
     - gem install bundler

@@ -1,0 +1,76 @@
+// Auto-generated from keywords.yaml
+// DO NOT EDIT MANUALLY
+
+TokenKind Lexer::normalize_keyword(const std::string& value) {
+    if (value == "всички") return TokenKind::KW_ALL;
+    if (value == "и") return TokenKind::KW_AND;
+    if (value == "като") return TokenKind::KW_AS;
+    if (value == "кажи") return TokenKind::KW_ASSERT;
+    if (value == "булев") return TokenKind::KW_BOOL;
+    if (value == "прекъсни") return TokenKind::KW_BREAK;
+    if (value == "хвани") return TokenKind::KW_CATCH;
+    if (value == "клас" || value == "класа") return TokenKind::KW_CLASS;
+    if (value == "константа") return TokenKind::KW_CONST;
+    if (value == "продължи") return TokenKind::KW_CONTINUE;
+    if (value == "речник") return TokenKind::KW_DICT;
+    if (value == "всеки") return TokenKind::KW_EACH;
+    if (value == "иначе_ако") return TokenKind::KW_ELIF;
+    if (value == "иначе" || value == "инак" || value == "другояче") return TokenKind::KW_ELSE;
+    if (value == "празно") return TokenKind::KW_EMPTY;
+    if (value == "край") return TokenKind::KW_END;
+    if (value == "крайфункция") return TokenKind::KW_ENDFUNC;
+    if (value == "крайако") return TokenKind::KW_ENDIF;
+    if (value == "краймодул") return TokenKind::KW_ENDMODULE;
+    if (value == "крайдокато") return TokenKind::KW_ENDWHILE;
+    if (value == "излез") return TokenKind::KW_EXIT;
+    if (value == "експортирай") return TokenKind::KW_EXPORT;
+    if (value == "лъжа") return TokenKind::KW_FALSE;
+    if (value == "накрая") return TokenKind::KW_FINALLY;
+    if (value == "реално") return TokenKind::KW_FLOAT;
+    if (value == "за") return TokenKind::KW_FOR;
+    if (value == "от") return TokenKind::KW_FROM;
+    if (value == "функция" || value == "процедура" || value == "подпрограма") return TokenKind::KW_FUNC;
+    if (value == "ако" || value == "когато" || value == "щом") return TokenKind::KW_IF;
+    if (value == "импортирай") return TokenKind::KW_IMPORT;
+    if (value == "в" || value == "във") return TokenKind::KW_IN;
+    if (value == "наследи") return TokenKind::KW_INHERIT;
+    if (value == "цяло") return TokenKind::KW_INT;
+    if (value == "нека") return TokenKind::KW_LET;
+    if (value == "списък") return TokenKind::KW_LIST;
+    if (value == "цикъл") return TokenKind::KW_LOOP;
+    if (value == "метод") return TokenKind::KW_METHOD;
+    if (value == "модул") return TokenKind::KW_MODULE;
+    if (value == "нов") return TokenKind::KW_NEW;
+    if (value == "нищо") return TokenKind::KW_NONE;
+    if (value == "не") return TokenKind::KW_NOT;
+    if (value == "неопределено") return TokenKind::KW_NULL;
+    if (value == "обект") return TokenKind::KW_OBJECT;
+    if (value == "или") return TokenKind::KW_OR;
+    if (value == "печат" || value == "Печат" || value == "изпиши") return TokenKind::KW_PRINT;
+    if (value == "частен") return TokenKind::KW_PRIVATE;
+    if (value == "защитен") return TokenKind::KW_PROTECTED;
+    if (value == "публичен") return TokenKind::KW_PUBLIC;
+    if (value == "прочети") return TokenKind::KW_READ;
+    if (value == "връщай") return TokenKind::KW_RETURN;
+    if (value == "себе_си") return TokenKind::KW_SELF;
+    if (value == "множество") return TokenKind::KW_SET;
+    if (value == "покажи") return TokenKind::KW_SHOW;
+    if (value == "статична") return TokenKind::KW_STATIC;
+    if (value == "със_стъпка") return TokenKind::KW_STEP;
+    if (value == "спри") return TokenKind::KW_STOP;
+    if (value == "низ") return TokenKind::KW_STRING;
+    if (value == "провери") return TokenKind::KW_TEST;
+    if (value == "тогава") return TokenKind::KW_THEN;
+    if (value == "хвърли") return TokenKind::KW_THROW;
+    if (value == "до") return TokenKind::KW_TO;
+    if (value == "истина") return TokenKind::KW_TRUE;
+    if (value == "опитай") return TokenKind::KW_TRY;
+    if (value == "кортеж") return TokenKind::KW_TUPLE;
+    if (value == "стойност") return TokenKind::KW_VAL;
+    if (value == "валидирай") return TokenKind::KW_VALIDATE;
+    if (value == "видимост") return TokenKind::KW_VISIBILITY;
+    if (value == "докато" || value == "повтаряй") return TokenKind::KW_WHILE;
+    if (value == "запиши") return TokenKind::KW_WRITE;
+
+    return TokenKind::IDENTIFIER;
+}
