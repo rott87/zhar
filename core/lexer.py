@@ -191,3 +191,40 @@ def lex(src: str, config: Optional[LexerConfig] = None) -> list[Tok]:
         raise SyntaxError(f"Непознат символ при {i}: {src[i]!r}")
     
     return out
+
+
+class Lexer:
+    """
+    Wrapper клас за обратна съвместимост със стария API.
+    
+    Осигурява същия интерфейс като стария Lexer клас, но използва новата lex() функция.
+    """
+    def __init__(self, source: str, config: Optional[LexerConfig] = None):
+        self.source = source
+        self.config = config or _DEFAULT_CONFIG
+        self._tokens = None
+        self._errors = []
+        
+    def tokenize(self) -> list[Tok]:
+        """Токенизира изходния код и връща списък с токени."""
+        if self._tokens is None:
+            try:
+                self._tokens = lex(self.source, self.config)
+            except SyntaxError as e:
+                self._errors.append(str(e))
+                # При грешка, все пак връщаме токените до момента на грешката
+                self._tokens = []
+        return self._tokens
+    
+    def has_errors(self) -> bool:
+        """Проверява дали има грешки при токенизиране."""
+        if self._tokens is None:
+            self.tokenize()  # Принудително токенизиране, за да се попълнят грешките
+        return len(self._errors) > 0
+    
+    @property
+    def errors(self) -> list[str]:
+        """Връща списък с грешки при токенизиране."""
+        if self._tokens is None:
+            self.tokenize()  # Принудително токенизиране, за да се попълнят грешките
+        return self._errors
