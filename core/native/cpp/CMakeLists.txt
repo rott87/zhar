@@ -199,12 +199,14 @@ if(ZHAR_ENABLE_TESTS)
     
     # v3 tests (if enabled)
     if(ZHAR_V3)
-        add_executable(zhar_v3_tests
-            tests/unit/test_v3_lexer.cpp
-            tests/unit/test_v3_parser.cpp
-            tests/unit/test_v3_compile.cpp
-            frontend/ast/node.cpp  # Include for typeinfo
-        )
+    add_executable(zhar_v3_tests
+        tests/unit/test_v3_lexer.cpp
+        tests/unit/test_v3_parser.cpp
+        tests/unit/test_v3_compile.cpp
+        tests/unit/test_frontend_lexer_comprehensive.cpp
+        tests/unit/test_frontend_parser_comprehensive.cpp
+        frontend/ast/node.cpp  # Include for typeinfo
+    )
         
         target_include_directories(zhar_v3_tests
             PRIVATE
