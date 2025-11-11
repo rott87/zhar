@@ -130,6 +130,36 @@ class Parser:
             expr = self.expr_bp(0)
             return ExprStmt(st.line, st.col, Call(st.line, st.col, "покажи", [expr]))
 
+        # IMPORT statement: импортирай "модул" [като псевдоним]
+        if self.cur().kind == "IMPORT":
+            it = self.expect("IMPORT")
+            # Очакваме string literal за модул
+            if self.cur().kind != "STRING":
+                raise ParseError(
+                    f"Очаквах string literal за модул при импортиране на ред {it.line}, колона {it.col}"
+                )
+            module_str = self.expect("STRING")
+            # Премахваме кавичките
+            module_name = module_str.value
+            if len(module_name) >= 2 and module_name[0] == module_name[-1] and module_name[0] in ('"', "'"):
+                module_name = module_name[1:-1]
+            
+            # Проверяваме за опционален псевдоним
+            alias = None
+            if self.cur().kind == "AS":
+                self.expect("AS")
+                if self.cur().kind != "IDENT":
+                    raise ParseError(
+                        f"Очаквах identifier за псевдоним след 'като' на ред {it.line}, колона {it.col}"
+                    )
+                alias_tok = self.expect("IDENT")
+                alias = alias_tok.value
+            
+            # Създаваме Import statement като ExprStmt с Call към импортирай функцията
+            # Това е временно решение - в бъдеще трябва да имаме ImportStmt в AST
+            import_call = Call(it.line, it.col, "импортирай", [String(it.line, it.col, module_name)])
+            return ExprStmt(it.line, it.col, import_call)
+
         # присвояване: Име = expr
         if (
             self.cur().kind == "IDENT"

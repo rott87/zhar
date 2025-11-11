@@ -21,14 +21,17 @@ std/
 ├── math/           Математика (аритметика, алгебра, тригонометрия, статистика)
 ├── strings/        Операции върху низове
 ├── collections/    Структури от данни (списъци, речници, множества, опашки)
-├── io/             Вход/Изход, файлове (в процес)
+├── io/             Вход/Изход, файлове (files, streams, serialization, console)
 ├── time/           Време и дата
-├── net/            Мрежа (HTTP, TCP, в процес)
+├── net/            Мрежа (HTTP, TCP, UDP, URL)
 ├── async/          Асинхронност (експериментално)
 ├── graphics/       Графика (експериментално)
 ├── system/         Системни функции
 ├── errors/         Обработка на грешки
 ├── logic/          Булева логика и сравнения
+├── testing/        Test framework (assert, test)
+├── crypto/         Криптография (hash)
+├── utils/          Утилити (functional)
 └── bridges/        FFI мостове към Python, Ruby, PHP
 ```
 
@@ -112,11 +115,34 @@ python -m cli.zhar run std/math/НовМодул.zhar
 
 ## Статус
 
-- ✅ Структура унифицирана (49 модула в 13 категории)
+- ✅ Структура унифицирана (59+ модула в 16 категории)
+- ✅ Ново добавени модули: io/, testing/, crypto/, utils/, net/ (udp, url)
 - ⏳ Loader интеграция с VM
 - ⏳ Синтаксис `импортирай` в парсера
 - ⏳ Документация на всеки модул
 - ⏳ Примери и тестове за всички модули
+
+## Нови модули (версия 2.2.2)
+
+### std/io/ - Вход/Изход
+- ✅ `files.zhar` - Файлови операции (четене, записване, изтриване)
+- ✅ `streams.zhar` - Потоци за вход/изход (редове)
+- ✅ `serialization.zhar` - Сериализация (JSON, TOML, YAML)
+- ✅ `console.zhar` - Конзолен вход/изход
+
+### std/testing/ - Test Framework
+- ✅ `assert.zhar` - Assertions за тестване
+- ✅ `test.zhar` - Test framework за дефиниране и изпълнение на тестове
+
+### std/crypto/ - Криптография
+- ✅ `hash.zhar` - Хеширане (MD5, SHA1, SHA256, SHA512)
+
+### std/utils/ - Утилити
+- ✅ `functional.zhar` - Функционално програмиране (map, filter, reduce)
+
+### std/net/ - Мрежа
+- ✅ `udp.zhar` - UDP сокети
+- ✅ `url.zhar` - URL обработка
 
 ## Лиценз
 

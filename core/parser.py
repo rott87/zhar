@@ -80,7 +80,7 @@ class Parser:
             return self.function_def()
         elif self._at("KW_RETURN"):
             return self.return_stmt()
-        elif self._at("KW_IMPORT"):
+        elif self._at("KW_IMPORT") or self._at("IMPORT"):
             return self.import_stmt()
         elif self._at("KW_LET"):
             return self.let_stmt()
