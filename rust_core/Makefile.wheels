@@ -1,0 +1,98 @@
+# Makefile за build на wheels за различни платформи
+# Използва maturin за build на Python wheels
+
+.PHONY: help wheels wheel-linux-x64 wheel-linux-arm64 wheel-windows wheel-macos-x64 wheel-macos-arm64 sdist clean
+
+help:
+	@echo "ЖАР Rust Core - Wheel Build Commands"
+	@echo ""
+	@echo "Available targets:"
+	@echo "  wheels          - Build wheels за всички платформи (локално)"
+	@echo "  wheel-linux-x64 - Build wheel за Linux x64"
+	@echo "  wheel-linux-arm64 - Build wheel за Linux arm64"
+	@echo "  wheel-windows   - Build wheel за Windows x64"
+	@echo "  wheel-macos-x64 - Build wheel за macOS Intel"
+	@echo "  wheel-macos-arm64 - Build wheel за macOS Apple Silicon"
+	@echo "  sdist           - Build source distribution"
+	@echo "  clean           - Clean build artifacts"
+	@echo ""
+	@echo "Profiles:"
+	@echo "  PROFILE=release (default) - Standard release build"
+	@echo "  PROFILE=release-lto - Full LTO optimization"
+	@echo "  PROFILE=release-size - Size-optimized build"
+
+# Default profile
+PROFILE ?= release
+
+# Build wheels за всички платформи (локално - само host платформата)
+wheels:
+	@echo "Building wheels for host platform..."
+	maturin build --release --features python-bindings --profile $(PROFILE) --out dist
+
+# Linux x64
+wheel-linux-x64:
+	@echo "Building wheel for Linux x64..."
+	maturin build --release \
+		--features python-bindings \
+		--target x86_64-unknown-linux-gnu \
+		--profile $(PROFILE) \
+		--out dist
+
+# Linux arm64
+wheel-linux-arm64:
+	@echo "Building wheel for Linux arm64..."
+	maturin build --release \
+		--features python-bindings \
+		--target aarch64-unknown-linux-gnu \
+		--profile $(PROFILE) \
+		--out dist
+
+# Windows x64
+wheel-windows:
+	@echo "Building wheel for Windows x64..."
+	maturin build --release \
+		--features python-bindings \
+		--target x86_64-pc-windows-msvc \
+		--profile $(PROFILE) \
+		--out dist
+
+# macOS Intel
+wheel-macos-x64:
+	@echo "Building wheel for macOS Intel..."
+	maturin build --release \
+		--features python-bindings \
+		--target x86_64-apple-darwin \
+		--profile $(PROFILE) \
+		--out dist
+
+# macOS Apple Silicon
+wheel-macos-arm64:
+	@echo "Building wheel for macOS Apple Silicon..."
+	maturin build --release \
+		--features python-bindings \
+		--target aarch64-apple-darwin \
+		--profile $(PROFILE) \
+		--out dist
+
+# Source distribution
+sdist:
+	@echo "Building source distribution..."
+	maturin sdist --out dist
+
+# Clean build artifacts
+clean:
+	@echo "Cleaning build artifacts..."
+	rm -rf dist/
+	rm -rf target/wheels/
+	cargo clean
+
+# Install wheel (локално)
+install-wheel:
+	@echo "Installing wheel from dist/..."
+	pip install dist/*.whl --force-reinstall
+
+# Test wheel (локално)
+test-wheel:
+	@echo "Testing installed wheel..."
+	python -c "import zhar_core; print('zhar_core version:', zhar_core.__version__)"
+

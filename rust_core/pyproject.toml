@@ -1,5 +1,6 @@
 # Maturin configuration for Python extensions
 # This builds Python wheels without GIL in hot sections
+# Multi-platform wheels: Linux x64/arm64, Windows, macOS
 
 [build-system]
 requires = ["maturin>=1.0,<2.0"]
@@ -7,20 +8,54 @@ build-backend = "maturin"
 
 [project]
 name = "zhar-core"
-requires-python = ">=3.8"
+version = "2.2.3"
+description = "Rust-powered core for the ЖАР programming language"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "ЖАР Team", email = "dev@zhar.bg" }]
+license = { text = "MIT" }
 classifiers = [
     "Programming Language :: Rust",
     "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Python :: Implementation :: PyPy",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS :: MacOS X",
+    "Operating System :: Microsoft :: Windows",
 ]
 
 [tool.maturin]
+# Features за build
 features = ["python-bindings"]
+# Release build по подразбиране
 release = true
+# Strip symbols за по-малък размер
 strip = true
+# Universal wheels (Python 3.10+)
 compatibility = "linux"
 
 # Python bindings without GIL in hot sections
 [tool.maturin.sdist]
-include = ["Cargo.toml", "Cargo.lock", "src/**/*.rs", "pyproject.toml"]
+include = [
+    "Cargo.toml",
+    "Cargo.lock",
+    "src/**/*.rs",
+    "pyproject.toml",
+    "README.md",
+    "README_v2.2.md",
+    "cbindgen.toml",
+    "build.rs",
+]
+
+# Build profiles за различни платформи
+[tool.maturin.build]
+# Release profile (по подразбиране)
+profile = "release"
+# Strip symbols
+strip = true
+# Features
+features = ["python-bindings"]
 
