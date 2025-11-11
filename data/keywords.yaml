@@ -1,0 +1,387 @@
+# ЖАР - Централизирана таблица на ключовите думи
+# Източник на истина за всички лексери (Python, Rust, C++)
+# Всички ключови думи се нормализират до NFC преди употреба
+
+# Кодиране: UTF-8, NFC нормализация
+
+keywords:
+  # Основни ключови думи
+  - keyword: "ако"
+    token: "KW_IF"
+    category: "control"
+    alternatives: ["когато", "щом"]
+    
+  - keyword: "иначе"
+    token: "KW_ELSE"
+    category: "control"
+    alternatives: ["инак", "другояче"]
+    
+  - keyword: "иначе_ако"
+    token: "KW_ELIF"
+    category: "control"
+    alternatives: []
+    
+  - keyword: "тогава"
+    token: "KW_THEN"
+    category: "control"
+    alternatives: []
+    
+  - keyword: "докато"
+    token: "KW_WHILE"
+    category: "control"
+    alternatives: ["повтаряй"]
+    
+  - keyword: "за"
+    token: "KW_FOR"
+    category: "control"
+    alternatives: []
+    
+  - keyword: "в"
+    token: "KW_IN"
+    category: "control"
+    alternatives: ["във"]
+    
+  - keyword: "функция"
+    token: "KW_FUNC"
+    category: "function"
+    alternatives: ["процедура", "подпрограма"]
+    
+  - keyword: "метод"
+    token: "KW_METHOD"
+    category: "function"
+    alternatives: []
+    
+  - keyword: "връщай"
+    token: "KW_RETURN"
+    category: "function"
+    alternatives: []
+    
+  - keyword: "край"
+    token: "KW_END"
+    category: "control"
+    alternatives: []
+    
+  # Логически оператори
+  - keyword: "и"
+    token: "KW_AND"
+    category: "logical"
+    alternatives: []
+    
+  - keyword: "или"
+    token: "KW_OR"
+    category: "logical"
+    alternatives: []
+    
+  - keyword: "не"
+    token: "KW_NOT"
+    category: "logical"
+    alternatives: []
+    
+  # Цикли
+  - keyword: "цикъл"
+    token: "KW_LOOP"
+    category: "control"
+    alternatives: []
+    
+  - keyword: "от"
+    token: "KW_FROM"
+    category: "control"
+    alternatives: []
+    
+  - keyword: "до"
+    token: "KW_TO"
+    category: "control"
+    alternatives: []
+    
+  - keyword: "със_стъпка"
+    token: "KW_STEP"
+    category: "control"
+    alternatives: []
+    
+  - keyword: "всеки"
+    token: "KW_EACH"
+    category: "control"
+    alternatives: []
+    
+  # Функции и класове
+  - keyword: "клас"
+    token: "KW_CLASS"
+    category: "class"
+    alternatives: ["класа"]
+    
+  - keyword: "видимост"
+    token: "KW_VISIBILITY"
+    category: "class"
+    alternatives: []
+    
+  - keyword: "наследи"
+    token: "KW_INHERIT"
+    category: "class"
+    alternatives: []
+    
+  - keyword: "нов"
+    token: "KW_NEW"
+    category: "class"
+    alternatives: []
+    
+  - keyword: "себе_си"
+    token: "KW_SELF"
+    category: "class"
+    alternatives: []
+    
+  # Променливи и типове
+  - keyword: "нека"
+    token: "KW_LET"
+    category: "declaration"
+    alternatives: []
+    
+  - keyword: "стойност"
+    token: "KW_VAL"
+    category: "declaration"
+    alternatives: []
+    
+  - keyword: "константа"
+    token: "KW_CONST"
+    category: "declaration"
+    alternatives: []
+    
+  - keyword: "статична"
+    token: "KW_STATIC"
+    category: "declaration"
+    alternatives: []
+    
+  - keyword: "публичен"
+    token: "KW_PUBLIC"
+    category: "visibility"
+    alternatives: []
+    
+  - keyword: "частен"
+    token: "KW_PRIVATE"
+    category: "visibility"
+    alternatives: []
+    
+  - keyword: "защитен"
+    token: "KW_PROTECTED"
+    category: "visibility"
+    alternatives: []
+    
+  # Булеви стойности
+  - keyword: "истина"
+    token: "KW_TRUE"
+    category: "literal"
+    alternatives: []
+    
+  - keyword: "лъжа"
+    token: "KW_FALSE"
+    category: "literal"
+    alternatives: []
+    
+  - keyword: "неопределено"
+    token: "KW_NULL"
+    category: "literal"
+    alternatives: []
+    
+  - keyword: "нищо"
+    token: "KW_NONE"
+    category: "literal"
+    alternatives: []
+    
+  - keyword: "празно"
+    token: "KW_EMPTY"
+    category: "literal"
+    alternatives: []
+    
+  # Контролни структури
+  - keyword: "прекъсни"
+    token: "KW_BREAK"
+    category: "control"
+    alternatives: []
+    
+  - keyword: "продължи"
+    token: "KW_CONTINUE"
+    category: "control"
+    alternatives: []
+    
+  - keyword: "излез"
+    token: "KW_EXIT"
+    category: "control"
+    alternatives: []
+    
+  - keyword: "спри"
+    token: "KW_STOP"
+    category: "control"
+    alternatives: []
+    
+  - keyword: "опитай"
+    token: "KW_TRY"
+    category: "exception"
+    alternatives: []
+    
+  - keyword: "хвани"
+    token: "KW_CATCH"
+    category: "exception"
+    alternatives: []
+    
+  - keyword: "накрая"
+    token: "KW_FINALLY"
+    category: "exception"
+    alternatives: []
+    
+  - keyword: "хвърли"
+    token: "KW_THROW"
+    category: "exception"
+    alternatives: []
+    
+  # Модули
+  - keyword: "модул"
+    token: "KW_MODULE"
+    category: "module"
+    alternatives: []
+    
+  - keyword: "импортирай"
+    token: "KW_IMPORT"
+    category: "module"
+    alternatives: []
+    
+  - keyword: "като"
+    token: "KW_AS"
+    category: "module"
+    alternatives: []
+    
+  - keyword: "всички"
+    token: "KW_ALL"
+    category: "module"
+    alternatives: []
+    
+  - keyword: "експортирай"
+    token: "KW_EXPORT"
+    category: "module"
+    alternatives: []
+    
+  # Типове данни
+  - keyword: "цяло"
+    token: "KW_INT"
+    category: "type"
+    alternatives: []
+    
+  - keyword: "реално"
+    token: "KW_FLOAT"
+    category: "type"
+    alternatives: []
+    
+  - keyword: "низ"
+    token: "KW_STRING"
+    category: "type"
+    alternatives: []
+    
+  - keyword: "булев"
+    token: "KW_BOOL"
+    category: "type"
+    alternatives: []
+    
+  - keyword: "списък"
+    token: "KW_LIST"
+    category: "type"
+    alternatives: []
+    
+  - keyword: "речник"
+    token: "KW_DICT"
+    category: "type"
+    alternatives: []
+    
+  - keyword: "множество"
+    token: "KW_SET"
+    category: "type"
+    alternatives: []
+    
+  - keyword: "кортеж"
+    token: "KW_TUPLE"
+    category: "type"
+    alternatives: []
+    
+  - keyword: "обект"
+    token: "KW_OBJECT"
+    category: "type"
+    alternatives: []
+    
+  # I/O операции
+  - keyword: "печат"
+    token: "KW_PRINT"
+    category: "io"
+    alternatives: ["Печат", "изпиши"]
+    
+  - keyword: "покажи"
+    token: "KW_SHOW"
+    category: "io"
+    alternatives: []
+    
+  - keyword: "прочети"
+    token: "KW_READ"
+    category: "io"
+    alternatives: []
+    
+  - keyword: "запиши"
+    token: "KW_WRITE"
+    category: "io"
+    alternatives: []
+    
+  # Специални
+  - keyword: "кажи"
+    token: "KW_ASSERT"
+    category: "special"
+    alternatives: []
+    
+  - keyword: "провери"
+    token: "KW_TEST"
+    category: "special"
+    alternatives: []
+    
+  - keyword: "валидирай"
+    token: "KW_VALIDATE"
+    category: "special"
+    alternatives: []
+    
+  # Завършващи думи
+  - keyword: "крайфункция"
+    token: "KW_ENDFUNC"
+    category: "control"
+    alternatives: []
+    
+  - keyword: "крайако"
+    token: "KW_ENDIF"
+    category: "control"
+    alternatives: []
+    
+  - keyword: "крайдокато"
+    token: "KW_ENDWHILE"
+    category: "control"
+    alternatives: []
+    
+  - keyword: "краймодул"
+    token: "KW_ENDMODULE"
+    category: "control"
+    alternatives: []
+
+# Конфигурация за лексери
+lexer_config:
+  # Кодиране
+  encoding: "UTF-8"
+  normalization: "NFC"
+  
+  # Десетичен разделител
+  decimal_separator:
+    default: "."
+    alternative: ","
+    enabled: false  # По подразбиране само точка, може да се активира чрез флаг
+  
+  # Unicode поддръжка
+  unicode:
+    identifier_start: "Lu, Ll, Lt, Lm, Lo, Nl, _"
+    identifier_continue: "Lu, Ll, Lt, Lm, Lo, Nl, Nd, Mn, Mc, Pc"
+    
+  # Regex библиотеки (Unicode-осведомени)
+  regex_libraries:
+    python: "re (with re.UNICODE flag)"
+    rust: "regex crate (unicode feature)"
+    cpp: "std::regex with Unicode support or ICU"
+
