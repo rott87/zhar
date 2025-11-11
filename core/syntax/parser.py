@@ -69,28 +69,55 @@ class Parser:
         return Program(1, 1, body)
 
     def statement(self) -> Stmt:
-        # IF условие: когато condition тогава ... [иначе ...] край
+        # IF условие: ако condition [тогава] { ... } [иначе { ... }] [край]
         if self.cur().kind == "IF":
             it = self.expect("IF")
             condition = self.expr_bp(0)
-            self.expect("THEN")
             then_body = []
             else_body = []
 
-            # Четем then тялото
-            while self.cur().kind not in ("ELSE", "END") and self.cur().kind != "EOF":
-                then_body.append(self.statement())
-                if self.accept(";", None):
-                    pass
-
-            # Проверяваме за else клауза
-            if self.accept("ELSE"):
-                while self.cur().kind != "END" and self.cur().kind != "EOF":
-                    else_body.append(self.statement())
+            # Опционален THEN или директно {
+            if self.accept("THEN"):
+                pass  # Просто преминаваме над THEN
+            
+            # Ако следва {, парсираме блок
+            if self.cur().kind == "{":
+                self.expect("{", None)
+                while self.cur().kind != "}" and self.cur().kind != "EOF":
+                    then_body.append(self.statement())
+                    # Опционален ; след statement
+                    if self.cur().kind == ";":
+                        self.expect(";", None)
+                self.expect("}", None)
+            else:
+                # Без скоби - парсираме до ELSE или END
+                while self.cur().kind not in ("ELSE", "END", "}") and self.cur().kind != "EOF":
+                    then_body.append(self.statement())
                     if self.accept(";", None):
                         pass
 
-            self.expect("END")
+            # Проверяваме за else клауза
+            if self.accept("ELSE"):
+                # Ако следва {, парсираме блок
+                if self.cur().kind == "{":
+                    self.expect("{", None)
+                    while self.cur().kind != "}" and self.cur().kind != "EOF":
+                        else_body.append(self.statement())
+                        # Опционален ; след statement
+                        if self.cur().kind == ";":
+                            self.expect(";", None)
+                    self.expect("}", None)
+                else:
+                    # Без скоби - парсираме до END
+                    while self.cur().kind != "END" and self.cur().kind != "EOF":
+                        else_body.append(self.statement())
+                        if self.accept(";", None):
+                            pass
+
+            # Опционален END (ако има)
+            if self.cur().kind == "END":
+                self.expect("END", None)
+            
             return If(it.line, it.col, condition, then_body, else_body)
 
         # while цикъл
