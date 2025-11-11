@@ -1,6 +1,159 @@
-# ЖАР C++ Core v2 - C ABI API Reference
+# ЖАР C++ Core v3 - API Reference
 
-## Безопасен FFI интерфейс
+## 📚 Преглед
+
+Този документ описва публичните API-та на ЖАР C++ Core v3, включително:
+- **C ABI** (`extern "C"`) - за FFI с други езици
+- **C++ API** - за директна употреба в C++ код
+- **Frontend API** - Lexer и Parser публични интерфейси
+
+---
+
+## 🔤 Frontend API (Lexer/Parser)
+
+### Lexer API
+
+**Публичен интерфейс:**
+```cpp
+#include "frontend/lexer/token.h"
+
+namespace zhar::frontend {
+    class Lexer {
+    public:
+        explicit Lexer(const std::string& source);
+        
+        // Tokenize целия source code
+        std::vector<Token> tokenize();
+        
+        // Tokenize следващия токен
+        Token next_token();
+        
+        // Error reporting
+        bool has_errors() const;
+        const std::vector<Error>& get_errors() const;
+    };
+}
+```
+
+**Token типове:**
+```cpp
+// TokenKind enum - категоризирани стойности
+enum class TokenKind : uint16_t {
+    // Literals
+    NUMBER, STRING, IDENTIFIER, BOOLEAN,
+    
+    // Keywords (виж token.h за пълен списък)
+    KW_АКО, KW_НЕКА, KW_ФУНКЦИЯ, // ...
+    
+    // Operators
+    OP_PLUS, OP_MINUS, OP_MULTIPLY, OP_DIVIDE, // ...
+    
+    // Symbols
+    SYM_LPAREN, SYM_RPAREN, SYM_LBRACE, // ...
+    
+    // Special
+    EOF_TOKEN, ERROR_TOKEN
+};
+
+// Token структура
+struct Token {
+    TokenKind kind;        // Тип на токена
+    std::string value;     // Лексирана стойност
+    Span span;             // Source location
+    
+    // Query methods
+    bool is_keyword() const;
+    bool is_operator() const;
+    bool is_literal() const;
+    bool is_symbol() const;
+    
+    // String representation
+    std::string to_string() const;
+};
+```
+
+**Договори:**
+- **Token категории**: Literals (0x00-0x0F), Keywords (0x10-0xAF), Operators (0xE0-0xF6), Symbols (0xF7-0x101)
+- **Keyword нормализация**: Фразови ключови думи (`иначе_ако`, `със_стъпка`) и алтернативни варианти (`когато`→`KW_АКО`)
+- **Unicode поддръжка**: Идентификатори поддържат кирилица + ASCII + `_`
+- **Escape последовательности**: `\n`, `\t`, `\r`, `\\`, `\"`, `\'`, `\0`, `\uXXXX`
+- **Коментари**: Единични (`#`) и блокови (`(* ... *)`) с вложени
+- **Error recovery**: Прескача до `;`, `}`, или нов ред при грешки
+
+### Parser API
+
+**Публичен интерфейс:**
+```cpp
+#include "frontend/parser/parser.h"
+
+namespace zhar::frontend {
+    class Parser {
+    public:
+        explicit Parser(const std::vector<Token>& tokens);
+        
+        // Parse токените в AST
+        std::unique_ptr<ast::Program> parse();
+        
+        // Error reporting
+        bool has_errors() const;
+        const std::vector<Error>& get_errors() const;
+    };
+}
+```
+
+**Expression приоритети (от най-нисък към най-висок):**
+```
+1. assignment      (x = value) - right-associative
+2. logical_or     (или)
+3. logical_and    (и)
+4. equality       (==, !=)
+5. comparison     (<, <=, >, >=)
+6. term           (+, -)
+7. factor         (*, /, %)
+8. unary          (не, -, !)
+9. call           (function calls, indexing, attribute access)
+10. primary       (literals, identifiers, parentheses)
+```
+
+**Statement типове:**
+- **Declarations**: `нека`, `константа`, `функция`
+- **Control flow**: `ако`/`иначе`/`иначе_ако`, `докато`, `за ... в ...`
+- **Functions**: `функция ... край`, `връщай`
+- **I/O**: `печат(...)`
+- **Modules**: `импортирай ... [като ...]`
+- **Blocks**: `{ ... }`
+- **Expressions**: expression statements
+
+**Error recovery стратегии:**
+- **Синхронизация**: Прескача токени до синхронизационна точка (`;`, `}`, или ключови думи)
+- **Error collection**: Събира всички грешки вместо да спира при първата
+- **Graceful degradation**: Връща частичен AST дори при грешки
+
+**AST Node типове:**
+```cpp
+namespace zhar::frontend::ast {
+    // Expressions
+    class NumberExpr, StringExpr, BooleanExpr, IdentifierExpr;
+    class BinaryExpr, UnaryExpr, CallExpr, AssignmentExpr;
+    class IndexExpr, SliceExpr, AttributeAccessExpr;
+    class ListExpr, DictExpr, NullExpr;
+    
+    // Statements
+    class LetStmt, ConstStmt, PrintStmt;
+    class IfStmt, WhileStmt, ForStmt;
+    class FunctionStmt, ReturnStmt, ImportStmt;
+    class BlockStmt, ExprStmt;
+    
+    // Program
+    class Program;  // Root node
+}
+```
+
+---
+
+## 🔌 C ABI API (extern "C")
+
+### Безопасен FFI интерфейс
 
 Всички функции използват **C linkage** (`extern "C"`) за максимална съвместимост с различни езици и системи.
 
@@ -237,4 +390,5 @@ int main() {
 ---
 
 **ЖАР C++ Core v2** - Безопасен и високопроизводителен C ABI за FFI! 🚀
+
 

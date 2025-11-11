@@ -47,20 +47,166 @@ core/native/cpp/
 
 ### 1. Frontend: Lexer → Parser → AST
 
-**Lexer:**
-- Tokenization на ЖАР код
-- Поддръжка на български ключови думи
-- Позиции (line, column) за диагностика
+#### 1.1 Lexer (Tokenization)
 
-**Parser:**
-- Recursive descent parser
-- Генерира AST от токени
-- Error recovery
+**Публични типове:**
+```cpp
+namespace zhar::frontend {
+    // Token kinds - категоризирани uint16_t стойности
+    enum class TokenKind : uint16_t {
+        // Literals (0x00-0x0F)
+        NUMBER = 0x00,
+        STRING = 0x01,
+        IDENTIFIER = 0x02,
+        BOOLEAN = 0x03,
+        
+        // Keywords (0x10-0xAF) - категоризирани по функционалност
+        KW_АКО = 0x10,           // Контролни структури
+        KW_НЕКА = 0x40,          // Декларации
+        KW_ФУНКЦИЯ = 0x30,       // Функции
+        // ... (виж token.h за пълен списък)
+        
+        // Operators (0xE0-0xF6)
+        OP_PLUS = 0xE0,          // Аритметични
+        OP_EQ = 0xEE,            // Сравнение
+        OP_AND = 0xF4,           // Логически
+        
+        // Symbols (0xF7-0x101)
+        SYM_LPAREN = 0xF7,
+        SYM_SEMICOLON = 0xFE,
+        // ...
+        
+        // Special (0x1FF+)
+        EOF_TOKEN = 0x1FF,
+        ERROR_TOKEN = 0x1FE
+    };
+    
+    // Token структура
+    struct Token {
+        TokenKind kind;           // Тип на токена
+        std::string value;        // Лексираната стойност
+        Span span;                // Source location (line, col, byte)
+        
+        // Query methods
+        bool is_keyword() const;
+        bool is_operator() const;
+        bool is_literal() const;
+        bool is_symbol() const;
+        
+        // String representation
+        std::string to_string() const;
+    };
+    
+    // Lexer клас
+    class Lexer {
+    public:
+        explicit Lexer(const std::string& source);
+        
+        std::vector<Token> tokenize();
+        Token next_token();
+        
+        bool has_errors() const;
+        const std::vector<Error>& get_errors() const;
+    };
+}
+```
+
+**Договори и списъци токени:**
+
+1. **Token категории:**
+   - **Literals** (0x00-0x0F): NUMBER, STRING, IDENTIFIER, BOOLEAN
+   - **Keywords** (0x10-0xAF): Контролни структури, логически оператори, функции, декларации, типове, цикли, класове, I/O
+   - **Operators** (0xE0-0xF6): Аритметични, присвояване, сравнение, логически
+   - **Symbols** (0xF7-0x101): Скоби, запетаи, точки, стрелки
+   - **Special** (0x1FF+): EOF_TOKEN, ERROR_TOKEN
+
+2. **Keyword нормализация:**
+   - Фразови ключови думи: `иначе_ако`, `със_стъпка`, `крайфункция`, `крайдокато`
+   - Алтернативни варианти:
+     - `когато`/`щом` → `KW_АКО`
+     - `инак`/`другояче` → `KW_ИНАЧЕ`
+     - `повтаряй` → `KW_ДОКАТО`
+     - `във` → `KW_В`
+     - `процедура`/`подпрограма` → `KW_ФУНКЦИЯ`
+
+3. **Unicode-first поддръжка:**
+   - Идентификатори: кирилица + ASCII + `_`
+   - Низове: UTF-8 с escape последовательности (`\n`, `\t`, `\r`, `\\`, `\"`, `\'`, `\0`, `\uXXXX`)
+
+4. **Коментари:**
+   - Единични: `#` до края на реда
+   - Блокови: `(* ... *)` с поддръжка на вложени коментари
+
+5. **Позиции (Span):**
+   - `start_line`, `start_col`, `end_line`, `end_col` (1-based)
+   - `start_pos`, `end_pos` (byte offsets, 0-based)
+
+**Error стратегии:**
+- При неочакван символ: добавя `LEX_UNEXPECTED_CHAR` грешка и прескача до синхронизационна точка (`;`, `}`, нов ред)
+- При незавършен низ: добавя `LEX_UNTERMINATED_STRING` грешка
+- При невалиден escape: добавя `LEX_INVALID_ESCAPE` грешка
+- При незавършен блоков коментар: добавя `LEX_UNTERMINATED_COMMENT` грешка
+
+#### 1.2 Parser (AST Generation)
+
+**Публични типове:**
+```cpp
+namespace zhar::frontend {
+    class Parser {
+    public:
+        explicit Parser(const std::vector<Token>& tokens);
+        
+        std::unique_ptr<ast::Program> parse();
+        
+        bool has_errors() const;
+        const std::vector<Error>& get_errors() const;
+    };
+}
+```
+
+**Договори и приоритети:**
+
+1. **Expression приоритети (от най-нисък към най-висок):**
+   ```
+   assignment      (най-нисък приоритет, right-associative)
+   logical_or      (или)
+   logical_and     (и)
+   equality        (==, !=)
+   comparison      (<, <=, >, >=)
+   term            (+, -)
+   factor          (*, /, %)
+   unary           (не, -, !)
+   call            (function calls, indexing, attribute access)
+   primary         (literals, identifiers, parentheses)
+   ```
+
+2. **Statement типове:**
+   - **Declarations**: `нека`, `константа`, `функция`
+   - **Control flow**: `ако`/`иначе`/`иначе_ако`, `докато`, `за ... в ...`
+   - **Functions**: `функция ... край`, `връщай`
+   - **I/O**: `печат(...)`
+   - **Modules**: `импортирай ... [като ...]`
+   - **Blocks**: `{ ... }`
+   - **Expressions**: expression statements
+
+3. **Error recovery стратегии:**
+   - **Синхронизация**: Прескача токени до синхронизационна точка:
+     - `;` (край на statement)
+     - `}` (край на блок)
+     - Ключови думи: `функция`, `нека`, `ако`, `докато`, `за`, `връщай`, `печат`, `край`
+   - **Error reporting**: Събира всички грешки вместо да спира при първата
+   - **Graceful degradation**: Връща частичен AST дори при грешки
+
+4. **AST node типове:**
+   - **Expressions**: NumberExpr, StringExpr, BooleanExpr, IdentifierExpr, BinaryExpr, UnaryExpr, CallExpr, AssignmentExpr, IndexExpr, SliceExpr, AttributeAccessExpr, ListExpr, DictExpr, NullExpr
+   - **Statements**: LetStmt, ConstStmt, PrintStmt, IfStmt, WhileStmt, ForStmt, FunctionStmt, ReturnStmt, ImportStmt, BlockStmt, ExprStmt
+   - **Program**: Root node съдържащ vector от statements
 
 **AST:**
-- Типобезопасни node типове
-- Span информация (source location)
-- Immutable структури
+- Типобезопасни node типове (polymorphic с virtual destructors)
+- Span информация (source location) за всеки node
+- Immutable структури (използват `std::unique_ptr` за ownership)
+- Visitor pattern ready (virtual `to_string()` за debugging)
 
 ### 2. Semantics: Typecheck + Resolver
 
@@ -179,4 +325,5 @@ if (result->success) {
 ---
 
 **ЖАР C++ Core v2** - Пълна компилаторна архитектура! 🚀
+
 
