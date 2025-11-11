@@ -28,6 +28,7 @@ class ExprStmt(Stmt):
 class Assign(Stmt):
     name: str
     value: "Expr"
+    type_annotation: Optional["TypeAnnotation"] = None  # Опционална type annotation
 
 
 class Expr(Node):
@@ -113,3 +114,14 @@ class For(Stmt):
     variable: str
     iterable: Expr
     body: List[Stmt]
+
+
+@dataclass
+class TypeAnnotation(Node):
+    """Type annotation: цяло, низ, списък<цяло>, и т.н."""
+    
+    type_name: str  # Име на типа (например "цяло", "низ")
+    generic_args: Optional[List["TypeAnnotation"]] = None  # За generic типове (списък<цяло>)
+    is_dict: bool = False  # За речник<K, V>
+    key_type: Optional["TypeAnnotation"] = None  # За речник<K, V>
+    value_type: Optional["TypeAnnotation"] = None  # За речник<K, V>
