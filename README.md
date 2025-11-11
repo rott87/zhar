@@ -7,7 +7,7 @@
 
 ![MIT](https://img.shields.io/badge/license-MIT-brightgreen)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
-![Version](https://img.shields.io/static/v1?label=version&message=2.2.13&color=blue)
+![Version](https://img.shields.io/static/v1?label=version&message=2.2.14&color=blue)
 ![Status](https://img.shields.io/badge/status-active%20development-green)
 
 **ЖАР** е модерен програмен език с акцент върху писането на код на български език. Подходящ е за обучение, прототипиране и интеграция с native backends и FFI мостове.
@@ -97,7 +97,7 @@
 
 ---
 
-### v2.2.0 - v2.2.13 (ноември 2025) - Unicode и поправки
+### v2.2.0 - v2.2.14 (ноември 2025) - Unicode и поправки
 
 **Unicode стандарт и бъгфиксове:**
 
@@ -113,14 +113,14 @@
   - Поддръжка за generics и български типове
   - Поправена обработка на > токен в type annotations
 
-- ✅ **v2.2.13** (11 ноември 2025) - Поправка на български код
+- ✅ **v2.2.14** (11 ноември 2025) - Поправка на български код
   - Критична поправка: заменени всички `възвръща` → `връщай` (45+ случая)
   - Поправен `core/bg_interpreter.py` - правилни ключови думи
   - Всички ключови думи с малки букви (съответстват на `keywords.yaml`)
 
 ---
 
-### Текущо състояние (v2.2.13)
+### Текущо състояние (v2.2.14)
 
 **Последни постижения:**
 
@@ -296,7 +296,7 @@ pip install -e .[dev]
 
 # Проверка
 python cli/zhar.py --version
-# ЖАР 2.2.13
+# ЖАР 2.2.14
 ```
 
 ### Hello World
