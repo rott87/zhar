@@ -389,6 +389,111 @@ int main() {
 
 ---
 
-**ЖАР C++ Core v2** - Безопасен и високопроизводителен C ABI за FFI! 🚀
+## 🔧 C++ API (Modern C++)
+
+### Compiler API (v3)
+
+```cpp
+#include "v3/include/zhar/v3/compiler.h"
+
+namespace zhar::v3 {
+    class Compiler {
+    public:
+        Compiler();
+        
+        // Compile source to ZIR
+        expected<ir::ZirProgram, Error> compile(const std::string& source);
+        
+        // Get errors
+        const std::vector<Error>& get_errors() const;
+    };
+    
+    // Convenience function
+    inline expected<ir::ZirProgram, Error> compile_to_zir(const std::string& source);
+}
+```
+
+**Използване:**
+```cpp
+using namespace zhar::v3;
+
+Compiler compiler;
+auto result = compiler.compile("нека x = 10");
+
+if (result.has_value()) {
+    auto zir = result.value();
+    // Use ZIR...
+} else {
+    auto error = result.error();
+    std::cerr << error.message << std::endl;
+}
+```
+
+### Frontend C ABI
+
+```c
+#include "ffi/c_abi_frontend.h"
+
+// Lex source code
+ZharFrontendResult zhar_lex(const char* source);
+ZharTokenArrayHandle zhar_result_get_tokens(ZharFrontendResult result);
+
+// Parse source code
+ZharFrontendResult zhar_parse(const char* source);
+ZharASTHandle zhar_result_get_ast(ZharFrontendResult result);
+```
+
+**Използване:**
+```c
+// Lex
+ZharFrontendResult lex_result = zhar_lex("нека x = 10");
+if (lex_result.success == 1) {
+    ZharTokenArrayHandle tokens = zhar_result_get_tokens(lex_result);
+    // Use tokens...
+    zhar_token_array_destroy(tokens);
+}
+
+// Parse
+ZharFrontendResult parse_result = zhar_parse("нека x = 10");
+if (parse_result.success == 1) {
+    ZharASTHandle ast = zhar_result_get_ast(parse_result);
+    // Use AST...
+    zhar_ast_destroy(ast);
+}
+```
+
+---
+
+## 📋 Договори и гаранции
+
+### Lexer договори
+
+1. **Token последователност**: Всеки токен има уникален `TokenKind` и `Span`
+2. **EOF гаранция**: Винаги завършва с `EOF_TOKEN`
+3. **Error recovery**: Продължава tokenization дори при грешки
+4. **Unicode поддръжка**: Идентификатори поддържат UTF-8 (кирилица)
+5. **Keyword нормализация**: Алтернативни варианти се нормализират към стандартни `TokenKind` стойности
+
+### Parser договори
+
+1. **Expression приоритети**: Строго спазване на приоритетната таблица
+2. **Associativity**: 
+   - Assignment: right-associative (`x = y = 10` → `x = (y = 10)`)
+   - Всички останали: left-associative
+3. **Error recovery**: Продължава парсирането дори при грешки
+4. **AST валидност**: Връща `nullptr` само при критични грешки
+5. **Span tracking**: Всеки AST node има валиден `Span`
+
+### Error handling договори
+
+1. **Error codes**: Категоризирани по компонент (LEX_*, PARSE_*, TYPE_*, RUNTIME_*)
+2. **Error collection**: Събира всички грешки, не спира при първата
+3. **Error recovery**: Автоматична синхронизация до безопасни точки
+4. **Error reporting**: Структурирани съобщения с source location
+
+---
+
+**ЖАР C++ Core v3** - Пълна компилаторна архитектура с публични API-та! 🚀
+
 
 
