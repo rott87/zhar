@@ -259,9 +259,16 @@ def lex_v3(source: str) -> Optional[object]:
         return None
     
     try:
-        # Import frontend C ABI if available
-        # For now, use compile path (lexer is internal)
-        # TODO: Expose zhar_lex() when needed
+        # Use frontend C ABI
+        if _CPP_CORE_V3_LIB and hasattr(_CPP_CORE_V3_LIB, 'zhar_lex'):
+            source_bytes = source.encode('utf-8')
+            result = _CPP_CORE_V3_LIB.zhar_lex(source_bytes)
+            
+            if result.success == 1:
+                return result.tokens
+            else:
+                # Error occurred
+                return None
         return None
     except Exception:
         return None
@@ -278,9 +285,16 @@ def parse_v3(source: str) -> Optional[object]:
         return None
     
     try:
-        # Import frontend C ABI if available
-        # For now, use compile path (parser is internal)
-        # TODO: Expose zhar_parse() when needed
+        # Use frontend C ABI
+        if _CPP_CORE_V3_LIB and hasattr(_CPP_CORE_V3_LIB, 'zhar_parse'):
+            source_bytes = source.encode('utf-8')
+            result = _CPP_CORE_V3_LIB.zhar_parse(source_bytes)
+            
+            if result.success == 1:
+                return result.ast
+            else:
+                # Error occurred
+                return None
         return None
     except Exception:
         return None

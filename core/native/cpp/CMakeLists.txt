@@ -103,21 +103,23 @@ install(FILES zhar_cpp_core.h
 )
 
 # v3 Compiler (experimental)
-if(ZHAR_V3)
-    set(ZHAR_V3_SOURCES
-        v3/src/lexer.cpp
-        v3/src/parser.cpp
-        v3/src/compiler.cpp
-        v3/src/zir_generator.cpp
-        diagnostics/error.cpp
-        ir/zir/zir.cpp
-        backend/vm/vm.cpp
-        ffi/c_abi_v3.cpp
-        ffi/c_abi_frontend.cpp
-        frontend/ast/node.cpp
-        frontend/lexer/lexer.cpp
-        frontend/parser/parser.cpp
-    )
+    if(ZHAR_V3)
+        set(ZHAR_V3_SOURCES
+            v3/src/lexer.cpp
+            v3/src/parser.cpp
+            v3/src/compiler.cpp
+            v3/src/zir_generator.cpp
+            v3/src/frontend_api.cpp
+            v3/src/zir_bridge.cpp
+            diagnostics/error.cpp
+            ir/zir/zir.cpp
+            backend/vm/vm.cpp
+            ffi/c_abi_v3.cpp
+            ffi/c_abi_frontend.cpp
+            frontend/ast/node.cpp
+            frontend/lexer/lexer.cpp
+            frontend/parser/parser.cpp
+        )
     
     add_library(zhar_core_v3 SHARED ${ZHAR_V3_SOURCES})
     
