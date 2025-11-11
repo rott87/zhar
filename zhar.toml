@@ -1,6 +1,6 @@
 [project]
 name = "app"
-version = "2.2.11"
+version = "2.2.12"
 
 [deps]
 demo = "examples/ex01_hello.zhar"

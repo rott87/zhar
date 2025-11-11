@@ -1,6 +1,6 @@
 [package]
 name = "zhar_core"
-version = "2.2.11"
+version = "2.2.12"
 
 [language]
 language = "C"

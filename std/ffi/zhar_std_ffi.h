@@ -23,12 +23,21 @@ extern "C" {
  * Версия и ABI
  * ============================================================================ */
 
+/* FFI версия (интерфейс версия) */
 #define ZHAR_STD_FFI_VERSION_MAJOR 2
 #define ZHAR_STD_FFI_VERSION_MINOR 2
 #define ZHAR_STD_FFI_VERSION_PATCH 6
 #define ZHAR_STD_FFI_VERSION ((ZHAR_STD_FFI_VERSION_MAJOR << 16) | \
                               (ZHAR_STD_FFI_VERSION_MINOR << 8) | \
                               (ZHAR_STD_FFI_VERSION_PATCH))
+
+/* ABI версия (бинарна съвместимост) */
+#define ZHAR_STD_ABI_VERSION_MAJOR 1
+#define ZHAR_STD_ABI_VERSION_MINOR 0
+#define ZHAR_STD_ABI_VERSION_PATCH 0
+#define ZHAR_STD_ABI_VERSION ((ZHAR_STD_ABI_VERSION_MAJOR << 16) | \
+                              (ZHAR_STD_ABI_VERSION_MINOR << 8) | \
+                              (ZHAR_STD_ABI_VERSION_PATCH))
 
 /* ============================================================================
  * Типове
@@ -264,6 +273,11 @@ void zhar_clear_error(zhar_runtime_context_t* ctx);
  * Връща версия на FFI интерфейса
  */
 uint32_t zhar_std_ffi_get_version(void);
+
+/**
+ * Връща ABI версия на стандартната библиотека
+ */
+uint32_t zhar_std_abi_get_version(void);
 
 #ifdef __cplusplus
 }
