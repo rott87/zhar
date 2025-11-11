@@ -2,6 +2,59 @@
 
 Всички значими промени в проекта ЖАР са документирани тук.
 
+## [2.1.1] - 2025-11-11
+
+### 🧪 Comprehensive Examples Testing
+
+#### Test Infrastructure
+- **Comprehensive test runner**: `scripts/test_all_examples_comprehensive.py`
+  - Тества всички .zhar файлове в `examples/`
+  - Изключва backup и autofix файлове
+  - Измерва време за изпълнение
+  - Статистика по директории
+  - Цветен output за лесно четене
+- **Test report generator**: `scripts/test_examples_report.py`
+  - Генерира markdown отчет от тест резултати
+  - Анализ по директории
+  - Статистика и метрики
+- **Examples test report**: `EXAMPLES_TEST_REPORT.md`
+  - Обща статистика: 29/121 успешни (24.0%)
+  - Детайлен анализ на причините за провал
+  - Препоръки за подобрения
+
+#### Резултати от тестването
+- **Успешни категории:**
+  - `basic/`: 14/24 (58.3%) - най-добър резултат
+  - `calculators/`: 2/3 (66.7%)
+  - `legacy_1_8/`: 2/3 (66.7%)
+- **Проблемни категории:**
+  - `1.9 примери`: 0% (изискват `импортирай` и ООП)
+  - `bridges/`: 0% (изискват специфични зависимости)
+- **Основни причини за провал:**
+  - Неподдържан `импортирай` statement (~40 файла)
+  - Неподдържани синтактични конструкции (~30 файла)
+  - Bridge зависимости (~15 файла)
+
+### 🔧 Golden Tests за EBNF Coverage
+
+#### EBNF Coverage Tests
+- **Създаден**: `tests/golden/ebnf_coverage.py`
+  - Тества всеки синтактичен елемент от EBNF граматиката
+  - Валидира tokenization и parsing за всички production rules
+  - Генерира JSON отчет с резултати
+  - Минимално покритие: 80%
+
+#### Покрити EBNF елементи
+- Literals: numbers, strings, booleans, null
+- Declarations: `нека`, `константа`
+- Assignments
+- Expressions: arithmetic, comparison, equality, logical, unary
+- Statements: `ако`, `докато`, `за`, `функция`, `връщай`, `печат`, `импортирай`
+- Complex: nested if, function calls, lists, dicts
+
+### 📝 Версия обновена
+- `pyproject.toml`: 2.1.0 → 2.1.1
+
 ## [2.1.0] - В процес
 
 ### 📋 Синхронизация на граматика и изисквания

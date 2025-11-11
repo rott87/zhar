@@ -56,3 +56,4 @@ private:
 
 #endif // ZHAR_RESOLVER_H
 
+

@@ -134,5 +134,6 @@
     ".git/**",
     "*.lock",
     "Cargo.lock"
-  ]
+  ],
+  "cmake.sourceDirectory": "/home/Ghost/Z/zhar/core/native/cpp"
 }

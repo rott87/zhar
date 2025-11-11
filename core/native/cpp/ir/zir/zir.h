@@ -72,8 +72,15 @@ enum class ValueType : uint8_t {
     NULL_VAL = 0x04
 };
 
+// Export for shared library
+#ifdef _WIN32
+    #define ZHAR_EXPORT __declspec(dllexport)
+#else
+    #define ZHAR_EXPORT __attribute__((visibility("default")))
+#endif
+
 // Chunk - компактно представяне с опкодове + таблици
-class Chunk {
+class ZHAR_EXPORT Chunk {
 public:
     // Компактни опкодове (uint8_t за всяка инструкция)
     std::vector<uint8_t> code;

@@ -94,3 +94,4 @@ TEST_F(VMTest, DivisionByZero) {
     EXPECT_NO_THROW(vm->execute(program));
 }
 
+

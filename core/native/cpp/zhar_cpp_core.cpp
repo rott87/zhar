@@ -206,3 +206,4 @@ int zhar_vector_add_f64_out(const double* a, const double* b, double* out, size_
     return 0;
 }
 
+

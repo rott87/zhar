@@ -74,3 +74,4 @@ func main() {
 	fmt.Printf("Version: %s\n", C.GoString(C.zhar_version()))
 }
 
+
