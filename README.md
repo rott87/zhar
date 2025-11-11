@@ -127,7 +127,7 @@
 - ✅ **Property-based тестове** - Hypothesis тестове, AST consistency
 - ✅ **Golden files** - регресионни тестове, автоматизирани проверки
 - ✅ **EBNF Coverage Tests** - тества всеки синтактичен елемент от граматиката
-- ✅ **Examples Testing** - comprehensive test runner (29/121 успешни, 24.0%)
+- ✅ **Examples Testing** - comprehensive test runner (29/121 успешни, 24.0%) ⚠️ Виж [docs/RISKS_AND_GAPS.md](docs/RISKS_AND_GAPS.md)
 
 **Файлове:**
 - `core/native/cpp/tests/unit/test_frontend_lexer_comprehensive.cpp`
@@ -393,6 +393,7 @@ zhar/
 
 ### Unicode и локализация
 - **Мини списък за внедряване:** [docs/IMPLEMENTATION_CHECKLIST.md](docs/IMPLEMENTATION_CHECKLIST.md) - Пълна проверка на всички Unicode и локализация компоненти
+- **Рискове и пропуски:** [docs/RISKS_AND_GAPS.md](docs/RISKS_AND_GAPS.md) - Наблюдаеми рискове, несъответствия в примерите, липсващи функционалности
 - **Базов стандарт:** [docs/CODING_STANDARD.md](docs/CODING_STANDARD.md) - UTF-8, NFC, локализация
 - **Unicode специфики:** [docs/UNICODE_SPECIFICS.md](docs/UNICODE_SPECIFICS.md) - Case-fold, графемни клъстери, българско сортиране
 - **i18n стандарт:** [docs/I18N_STANDARD.md](docs/I18N_STANDARD.md) - Интернационализация и локализация (gettext, babel)
