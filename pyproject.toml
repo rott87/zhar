@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zhar"
-version = "2.2.12"
+version = "2.2.13"
 description = "ЖАР — български програмен език с ДОНО (Доказателствено-Насочено Обучение), ML/AI възможности и автоматични проверки"
 readme = "README.md"
 requires-python = ">=3.10"

@@ -11,5 +11,9 @@ description = "ЖАР Standard Library - Core layer (types, errors, time, string
 name = "core"
 path = "lib.rs"
 
+[[test]]
+name = "core_tests"
+path = "tests/mod.rs"
+
 [dependencies]
 
