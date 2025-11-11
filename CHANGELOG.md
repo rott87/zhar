@@ -2,6 +2,79 @@
 
 Всички значими промени в проекта ЖАР са документирани тук.
 
+## [2.2.4] - 2025-11-11
+
+### 🎯 LSP/IDE интеграция
+
+#### Syntax Tokens и Diagnostics
+- **LSP/IDE слой**: Пълна интеграция с Language Server Protocol
+  - `textDocument/semanticTokens` endpoint за syntax highlighting
+  - `textDocument/publishDiagnostics` endpoint за грешки на български
+  - Реално време актуализация при промени в документите
+  - Интеграция с Python парсера чрез bridge скрипт
+
+#### Ново в LSP
+- `lsp/src/diagnostics.rs` - Handler за български diagnostics
+- `lsp/src/semantic_tokens.rs` - Handler за syntax tokens
+- `lsp/src/parser_bridge.rs` - Bridge към Python парсера
+- `lsp/scripts/parse_for_lsp.py` - Python скрипт за парсиране
+- `docs/LSP_INTEGRATION.md` - Пълна документация
+
+### 🏗️ Реорганизация на стандартната библиотека
+
+#### Разделяне по слоеве
+- **Нова структура по логически слоеве**:
+  - `core/` - Фундамент (типове, грешки, време, низове)
+  - `io/` - Файлове, потоци, буфери, мрежа
+  - `math/` - Аритметика, вектори, статистика
+  - `system/` - OS достъп, процеси, нишки
+  - `net/` - TCP/UDP/HTTP, DNS, сокети
+  - `async/` - Актьори, канали, таймери
+  - `data/` - Колекции, масиви, множества, речници (от `collections/`)
+  - `text/` - Unicode, шаблони, regex, формат (от `strings/`)
+  - `crypto/` - Хешове, криптография
+  - `json/` - Сериализация (JSON/TOML/YAML) (от `io/serialization.zhar`)
+  - `fs/` - Файлови системи, пътища, директории (нов)
+  - `ai/` - Машинно обучение (от `ml/`)
+
+#### Миграции
+- `collections/` → `data/`
+- `strings/` → `text/`
+- `errors/` → `core/`
+- `time/` → `core/`
+- `ml/` → `ai/`
+- `io/serialization.zhar` → `json/`
+
+#### Нови модули
+- `std/core/типове.zhar` - Типови операции
+- `std/core/грешки.zhar` - Обработка на грешки
+- `std/core/време.zhar` - Време и дата
+- `std/core/низове.zhar` - Базови низови операции
+- `std/data/масиви.zhar` - Операции с масиви
+- `std/text/unicode.zhar` - Unicode операции
+- `std/text/шаблони.zhar` - Текстови шаблони
+- `std/json/json.zhar` - JSON сериализация
+- `std/json/toml.zhar` - TOML сериализация
+- `std/json/yaml.zhar` - YAML сериализация
+- `std/fs/пътища.zhar` - Работа с пътища
+- `std/fs/директории.zhar` - Работа с директории
+- `std/fs/файлова_система.zhar` - Файлова система
+- `std/net/dns.zhar` - DNS резолюция
+- `std/system/нишки.zhar` - Многопоточност
+
+#### Документация
+- `std/LAYERS.md` - Пълна документация на слоевете
+- Обновен `std/README.md` с новата структура
+
+### 📝 Версия
+- Обновена версия на всички компоненти: `2.2.3` → `2.2.4`
+  - `pyproject.toml`
+  - `rust_core/Cargo.toml`
+  - `lsp/Cargo.toml`
+  - `zhar.toml`
+  - `rust_core/cbindgen.toml`
+  - `rust_core/pyproject.toml`
+
 ## [2.2.3] - 2025-11-11
 
 ### 🐛 Bug Fixes - Поправка на български код
