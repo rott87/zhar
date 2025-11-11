@@ -358,6 +358,9 @@ def tokenize(src: str):
             elif peek() == "-" and op == "-":
                 # -- за декремент
                 op += adv()
+            elif peek() == ">" and op == "-":
+                # -> за return type annotation
+                op += adv()
 
             # Мапваме Unicode символи към техните ASCII еквиваленти
             unicode_ops = {
@@ -380,13 +383,18 @@ def tokenize(src: str):
                 "⊂": "SUBSET",  # подмножество
                 "∪": "UNION",  # обединение
                 "∩": "INTERSECT",  # пресичане
-                "→": "ARROW",  # стрелка
+                "→": "ARROW",  # стрелка (Unicode)
                 "⇒": "IMPLIES",  # следва
                 "⇔": "IFF",  # ако и само ако
                 "∴": "THEREFORE",  # следователно
                 "←": "ASSIGN",  # присвояване
                 "≈": "APPROX",  # приблизително равно
             }
+            
+            # Специален случай: -> за return type annotation (ASCII)
+            if op == "->":
+                yield Tok("OP", "->", line, start_col)
+                continue
 
             if op in unicode_ops:
                 yield Tok("OP", unicode_ops[op], line, start_col)
