@@ -75,6 +75,14 @@ class AttributeAccess(Expr):
 
 
 @dataclass
+class ObjectLiteral(Expr):
+    """Object literal: ClassName { field: value, ... }"""
+    
+    class_name: str
+    fields: List[tuple[str, Expr]]  # List of (field_name, value) pairs
+
+
+@dataclass
 class While(Stmt):
     cond: Expr
     body: List[Stmt]
