@@ -95,6 +95,74 @@ public:
     std::string to_string() const override;
 };
 
+class AssignmentExpr : public Expr {
+public:
+    std::string name;
+    std::unique_ptr<Expr> value;
+    
+    AssignmentExpr(const Span& s, const std::string& n, std::unique_ptr<Expr> v)
+        : Expr(s), name(n), value(std::move(v)) {}
+    std::string to_string() const override;
+};
+
+class IndexExpr : public Expr {
+public:
+    std::unique_ptr<Expr> object;
+    std::unique_ptr<Expr> index;
+    
+    IndexExpr(const Span& s, std::unique_ptr<Expr> obj, std::unique_ptr<Expr> idx)
+        : Expr(s), object(std::move(obj)), index(std::move(idx)) {}
+    std::string to_string() const override;
+};
+
+class SliceExpr : public Expr {
+public:
+    std::unique_ptr<Expr> object;
+    std::unique_ptr<Expr> start;
+    std::unique_ptr<Expr> end;
+    std::unique_ptr<Expr> step;
+    
+    SliceExpr(const Span& s, std::unique_ptr<Expr> obj, 
+              std::unique_ptr<Expr> st, std::unique_ptr<Expr> en, std::unique_ptr<Expr> stp)
+        : Expr(s), object(std::move(obj)), start(std::move(st)), 
+          end(std::move(en)), step(std::move(stp)) {}
+    std::string to_string() const override;
+};
+
+class AttributeAccessExpr : public Expr {
+public:
+    std::unique_ptr<Expr> object;
+    std::string attribute;
+    
+    AttributeAccessExpr(const Span& s, std::unique_ptr<Expr> obj, const std::string& attr)
+        : Expr(s), object(std::move(obj)), attribute(attr) {}
+    std::string to_string() const override;
+};
+
+class ListExpr : public Expr {
+public:
+    std::vector<std::unique_ptr<Expr>> elements;
+    
+    ListExpr(const Span& s, std::vector<std::unique_ptr<Expr>> elems)
+        : Expr(s), elements(std::move(elems)) {}
+    std::string to_string() const override;
+};
+
+class DictExpr : public Expr {
+public:
+    std::vector<std::pair<std::unique_ptr<Expr>, std::unique_ptr<Expr>>> pairs;
+    
+    DictExpr(const Span& s, std::vector<std::pair<std::unique_ptr<Expr>, std::unique_ptr<Expr>>> p)
+        : Expr(s), pairs(std::move(p)) {}
+    std::string to_string() const override;
+};
+
+class NullExpr : public Expr {
+public:
+    NullExpr(const Span& s) : Expr(s) {}
+    std::string to_string() const override;
+};
+
 // Statement types
 class Stmt : public Node {
 public:
@@ -166,6 +234,47 @@ public:
     std::string to_string() const override;
 };
 
+class BlockStmt : public Stmt {
+public:
+    std::vector<std::unique_ptr<Stmt>> statements;
+    
+    BlockStmt(const Span& s, std::vector<std::unique_ptr<Stmt>> stmts)
+        : Stmt(s), statements(std::move(stmts)) {}
+    std::string to_string() const override;
+};
+
+class ForStmt : public Stmt {
+public:
+    std::string variable;
+    std::unique_ptr<Expr> iterable;
+    std::vector<std::unique_ptr<Stmt>> body;
+    
+    ForStmt(const Span& s, const std::string& var, std::unique_ptr<Expr> iter,
+            std::vector<std::unique_ptr<Stmt>> b)
+        : Stmt(s), variable(var), iterable(std::move(iter)), body(std::move(b)) {}
+    std::string to_string() const override;
+};
+
+class ConstStmt : public Stmt {
+public:
+    std::string name;
+    std::unique_ptr<Expr> value;
+    
+    ConstStmt(const Span& s, const std::string& n, std::unique_ptr<Expr> v)
+        : Stmt(s), name(n), value(std::move(v)) {}
+    std::string to_string() const override;
+};
+
+class ImportStmt : public Stmt {
+public:
+    std::string module;
+    std::string alias;
+    
+    ImportStmt(const Span& s, const std::string& mod, const std::string& al = "")
+        : Stmt(s), module(mod), alias(al) {}
+    std::string to_string() const override;
+};
+
 // Program
 class Program {
 public:
@@ -181,4 +290,5 @@ public:
 } // namespace zhar
 
 #endif // ZHAR_AST_NODE_H
+
 
