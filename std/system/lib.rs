@@ -5,10 +5,19 @@
 //! - Многопоточност
 //! - Променливи на средата
 //! - Аргументи от командния ред
+//! - Permissions и сигурност
 
 /// Системни операции
 pub mod system;
 
+/// Permissions система
+pub mod permissions;
+
+/// Безопасност и sandbox функции
+pub mod безопасност;
+
 // Реекспортиране
 pub use system::*;
+pub use permissions::*;
+pub use безопасност::*;
 
