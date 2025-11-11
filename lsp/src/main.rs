@@ -11,6 +11,9 @@ use tower_lsp::{LspService, Server};
 
 mod handlers;
 mod server;
+mod diagnostics;
+mod semantic_tokens;
+mod parser_bridge;
 
 pub use handlers::*;
 pub use server::*;

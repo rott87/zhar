@@ -2,7 +2,8 @@
 
 use tower_lsp::lsp_types::*;
 use tower_lsp::{Client, LanguageServer};
-use crate::handlers::{DocumentHandler, CompletionHandler, HoverHandler};
+use tower_lsp::jsonrpc::Result;
+use crate::handlers::{DocumentHandler, CompletionHandler, HoverHandler, DiagnosticsHandler, SemanticTokensHandler};
 use std::sync::Arc;
 use tokio::sync::Mutex;
 
@@ -11,6 +12,8 @@ pub struct ZharLanguageServer {
     documents: Arc<Mutex<DocumentHandler>>,
     completions: Arc<CompletionHandler>,
     hover: Arc<HoverHandler>,
+    diagnostics: Arc<Mutex<DiagnosticsHandler>>,
+    semantic_tokens: Arc<Mutex<SemanticTokensHandler>>,
 }
 
 impl ZharLanguageServer {
@@ -20,6 +23,8 @@ impl ZharLanguageServer {
             documents: Arc::new(Mutex::new(DocumentHandler::new())),
             completions: Arc::new(CompletionHandler::new()),
             hover: Arc::new(HoverHandler::new()),
+            diagnostics: Arc::new(Mutex::new(DiagnosticsHandler::new())),
+            semantic_tokens: Arc::new(Mutex::new(SemanticTokensHandler::new())),
         }
     }
 }
@@ -30,7 +35,7 @@ impl LanguageServer for ZharLanguageServer {
         Ok(InitializeResult {
             server_info: Some(ServerInfo {
                 name: "ЖАР Language Server".to_string(),
-                version: Some("2.1.0".to_string()),
+                version: Some("2.2.3".to_string()),
             }),
             capabilities: ServerCapabilities {
                 text_document_sync: Some(TextDocumentSyncCapability::Kind(
@@ -44,6 +49,28 @@ impl LanguageServer for ZharLanguageServer {
                 hover_provider: Some(HoverProviderCapability::Simple(true)),
                 definition_provider: Some(OneOf::Left(true)),
                 document_symbol_provider: Some(OneOf::Left(true)),
+                semantic_tokens_provider: Some(
+                    SemanticTokensServerCapabilities::SemanticTokensOptions(
+                        SemanticTokensOptions {
+                            work_done_progress_options: Default::default(),
+                            legend: SemanticTokensLegend {
+                                token_types: vec![
+                                    SemanticTokenType::KEYWORD,
+                                    SemanticTokenType::STRING,
+                                    SemanticTokenType::NUMBER,
+                                    SemanticTokenType::VARIABLE,
+                                    SemanticTokenType::OPERATOR,
+                                    SemanticTokenType::PUNCTUATION,
+                                    SemanticTokenType::COMMENT,
+                                    SemanticTokenType::TYPE,
+                                ],
+                                token_modifiers: vec![SemanticTokenModifier::TYPE],
+                            },
+                            range: Some(true),
+                            full: Some(SemanticTokensFullOptions::Bool(true)),
+                        },
+                    ),
+                ),
                 ..Default::default()
             },
             ..Default::default()
@@ -67,10 +94,12 @@ impl LanguageServer for ZharLanguageServer {
         
         // Store document
         let mut documents = self.documents.lock().await;
-        documents.update(uri.clone(), text);
+        documents.update(uri.clone(), text.clone());
+        drop(documents);
         
         // Parse and validate
-        // TODO: Implement parsing and validation
+        self.update_diagnostics(&uri, &text).await;
+        self.update_semantic_tokens(&uri, &text).await;
     }
     
     async fn did_change(&self, params: DidChangeTextDocumentParams) {
@@ -81,10 +110,13 @@ impl LanguageServer for ZharLanguageServer {
         if let Some(change) = params.content_changes.first() {
             let mut documents = self.documents.lock().await;
             documents.update(uri.clone(), change.text.clone());
+            let text = change.text.clone();
+            drop(documents);
+            
+            // Re-parse and validate
+            self.update_diagnostics(&uri, &text).await;
+            self.update_semantic_tokens(&uri, &text).await;
         }
-        
-        // Re-parse and validate
-        // TODO: Implement incremental parsing
     }
     
     async fn completion(&self, params: CompletionParams) -> Result<Option<CompletionResponse>> {
@@ -116,10 +148,99 @@ impl LanguageServer for ZharLanguageServer {
     async fn document_symbol(
         &self,
         params: DocumentSymbolParams,
-    ) -> Result<Option<Vec<DocumentSymbol>>> {
+    ) -> Result<Option<DocumentSymbolResponse>> {
         // Document symbols
         // TODO: Implement symbol extraction
         Ok(None)
+    }
+    
+    async fn semantic_tokens_full(
+        &self,
+        params: SemanticTokensParams,
+    ) -> Result<Option<SemanticTokensResult>> {
+        let uri = params.text_document.uri.to_string();
+        let tokens = self.semantic_tokens.lock().await;
+        let semantic_tokens = tokens.get_tokens(&uri);
+        drop(tokens);
+        
+        // Конвертиране към LSP формат
+        let data: Vec<u32> = semantic_tokens
+            .iter()
+            .flat_map(|token| {
+                vec![
+                    token.delta_line,
+                    token.delta_start,
+                    token.length,
+                    token.token_type,
+                    token.token_modifiers_bitset,
+                ]
+            })
+            .collect();
+        
+        Ok(Some(SemanticTokensResult::Tokens(SemanticTokens {
+            result_id: None,
+            data,
+        })))
+    }
+}
+
+impl ZharLanguageServer {
+    /// Актуализира diagnostics за документ
+    async fn update_diagnostics(&self, uri: &str, text: &str) {
+        use crate::parser_bridge::ParserBridge;
+        
+        let bridge = ParserBridge;
+        match bridge.parse(text) {
+            Ok(result) => {
+                let mut diagnostics = self.diagnostics.lock().await;
+                diagnostics.generate_diagnostics(uri.to_string(), result.errors);
+                drop(diagnostics);
+            }
+            Err(_e) => {
+                // При грешка при парсиране, изчистваме diagnostics
+                let mut diagnostics = self.diagnostics.lock().await;
+                diagnostics.clear_diagnostics(uri);
+                drop(diagnostics);
+            }
+        }
+        
+        // Публикувай diagnostics
+        self.publish_diagnostics(uri).await;
+    }
+    
+    /// Актуализира semantic tokens за документ
+    async fn update_semantic_tokens(&self, uri: &str, text: &str) {
+        use crate::parser_bridge::ParserBridge;
+        
+        let bridge = ParserBridge;
+        match bridge.parse(text) {
+            Ok(result) => {
+                let mut tokens = self.semantic_tokens.lock().await;
+                tokens.generate_tokens(uri.to_string(), result.tokens);
+                drop(tokens);
+            }
+            Err(_) => {
+                // При грешка, изчистваме tokens
+                let mut tokens = self.semantic_tokens.lock().await;
+                tokens.clear_tokens(uri);
+                drop(tokens);
+            }
+        }
+    }
+    
+    /// Публикува diagnostics към клиента
+    async fn publish_diagnostics(&self, uri: &str) {
+        let diagnostics = self.diagnostics.lock().await;
+        let diags = diagnostics.get_diagnostics(uri);
+        drop(diagnostics);
+        
+        self.client
+            .publish_diagnostics(
+                uri.parse().unwrap(),
+                diags,
+                None,
+            )
+            .await;
     }
 }
 

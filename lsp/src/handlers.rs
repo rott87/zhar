@@ -2,6 +2,8 @@
 
 use tower_lsp::lsp_types::*;
 use std::collections::HashMap;
+pub use crate::diagnostics::DiagnosticsHandler;
+pub use crate::semantic_tokens::SemanticTokensHandler;
 
 /// Document handler
 pub struct DocumentHandler {
