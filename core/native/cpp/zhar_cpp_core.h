@@ -107,3 +107,4 @@ int zhar_vector_add_f64_out(const double* a, const double* b, double* out, size_
 
 #endif // ZHAR_CPP_CORE_H
 
+

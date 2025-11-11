@@ -32,3 +32,4 @@ except zhar_core.ZharError as e:
 except Exception as e:
     print(f"Error: {e}")
 
+

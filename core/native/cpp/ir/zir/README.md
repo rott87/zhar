@@ -135,3 +135,4 @@ with open("program.zir", "rb") as f:
 
 **ZIR v3** - Стабилен binary формат за ЖАР! 🚀
 
+

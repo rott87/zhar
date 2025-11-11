@@ -1,0 +1,15 @@
+[package]
+name = "zhar-v3-rs"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "zhar_v3"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+
+[build-dependencies]
+pkg-config = "0.3"
+
+

@@ -14,6 +14,13 @@
 #include <unordered_map>
 #include <memory>
 
+// Export for shared library
+#ifdef _WIN32
+    #define ZHAR_EXPORT __declspec(dllexport)
+#else
+    #define ZHAR_EXPORT __attribute__((visibility("default")))
+#endif
+
 namespace zhar {
 namespace backend {
 
@@ -41,7 +48,7 @@ struct Value {
 };
 
 // VM (Threaded Interpreter)
-class VM {
+class ZHAR_EXPORT VM {
 public:
     VM();
     ~VM();

@@ -68,3 +68,4 @@ private:
 
 #endif // ZHAR_TYPECHECKER_H
 
+

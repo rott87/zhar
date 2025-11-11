@@ -79,3 +79,4 @@ std::string read_string(const std::vector<uint8_t>& buffer, size_t& offset);
 
 #endif // ZHAR_ZIR_SERIALIZATION_H
 
+

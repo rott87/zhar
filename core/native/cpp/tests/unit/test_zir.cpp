@@ -70,3 +70,4 @@ TEST_F(ZirTest, InvalidBinaryFormat) {
     EXPECT_FALSE(ZirProgram::validate_binary_format(invalid));
 }
 
+

@@ -24,3 +24,4 @@ fn main() {
 // Full example would use bindgen-generated bindings and safe wrappers
 // See bindings/rust/README.md for complete implementation
 
+
