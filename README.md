@@ -394,6 +394,7 @@ zhar/
 ### Unicode и локализация
 - **Мини списък за внедряване:** [docs/IMPLEMENTATION_CHECKLIST.md](docs/IMPLEMENTATION_CHECKLIST.md) - Пълна проверка на всички Unicode и локализация компоненти
 - **Рискове и пропуски:** [docs/RISKS_AND_GAPS.md](docs/RISKS_AND_GAPS.md) - Наблюдаеми рискове, несъответствия в примерите, липсващи функционалности
+- **Следващи стъпки:** [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md) - План за следващите 5 критични стъпки за развитие
 - **Базов стандарт:** [docs/CODING_STANDARD.md](docs/CODING_STANDARD.md) - UTF-8, NFC, локализация
 - **Unicode специфики:** [docs/UNICODE_SPECIFICS.md](docs/UNICODE_SPECIFICS.md) - Case-fold, графемни клъстери, българско сортиране
 - **i18n стандарт:** [docs/I18N_STANDARD.md](docs/I18N_STANDARD.md) - Интернационализация и локализация (gettext, babel)
