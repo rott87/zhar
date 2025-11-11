@@ -347,6 +347,10 @@ class Parser:
             # PRINT (печат) може да се използва като функция в изрази
             self.i += 1
             node = Name(t.line, t.col, "печат")
+        elif t.kind == "KW_SELF" or (t.kind.startswith("KW_") and t.value in ("себе_си", "нов", "наследи")):
+            # Ключови думи като "себе_си", "нов", "наследи" могат да се използват като идентификатори в изрази
+            self.i += 1
+            node = Name(t.line, t.col, t.value)
         elif t.kind == "(":
             self.i += 1
             node = self.expr_bp(0)
