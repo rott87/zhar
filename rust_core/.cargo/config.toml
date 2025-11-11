@@ -1,27 +1,54 @@
-# Cargo configuration for performance profiling
+# Cargo configuration for wheel builds
+# Фиксирани профили за различни платформи
 
 [build]
-# Enable frame pointers for better profiling
-rustflags = ["-C", "force-frame-pointers=yes"]
+# Target directory за wheel builds
+target-dir = "target"
 
-# Target CPU optimization (native for best performance on build machine)
-# For distribution, use "generic" or specific target
-[target.'cfg(target_arch = "x86_64")']
-rustflags = ["-C", "target-cpu=native", "-C", "force-frame-pointers=yes"]
-
-# Release profile optimizations
 [profile.release]
-# Ensure target-cpu=native is used in release builds
-# This is set via RUSTFLAGS in .cargo/config.toml
-
-[profile.bench]
-# Optimize benchmarks for performance
+# Максимални оптимизации за production wheels
 opt-level = 3
 lto = "thin"
 codegen-units = 1
+panic = "abort"
+strip = "symbols"
+debug = false
 
-[profile.profiling]
-# Profile build configuration
-opt-level = 2
+[profile.release-lto]
+# Full LTO за максимална оптимизация (по-бавно компилиране)
+inherits = "release"
+lto = "fat"
+
+[profile.release-size]
+# Оптимизация за размер (по-малък binary)
+inherits = "release"
+opt-level = "z"
+target-cpu = "generic"
+
+[profile.release-debug]
+# Release с debug info за troubleshooting
+inherits = "release"
+panic = "unwind"
+strip = false
 debug = true
-incremental = false
+
+# Target-specific configurations
+[target.x86_64-unknown-linux-gnu]
+# Linux x64 optimizations
+rustflags = ["-C", "target-cpu=native"]
+
+[target.aarch64-unknown-linux-gnu]
+# Linux arm64 optimizations
+rustflags = ["-C", "target-cpu=native"]
+
+[target.x86_64-pc-windows-msvc]
+# Windows x64 optimizations
+rustflags = ["-C", "target-cpu=native"]
+
+[target.x86_64-apple-darwin]
+# macOS Intel optimizations
+rustflags = ["-C", "target-cpu=native"]
+
+[target.aarch64-apple-darwin]
+# macOS Apple Silicon optimizations
+rustflags = ["-C", "target-cpu=native"]
