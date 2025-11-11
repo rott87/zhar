@@ -212,12 +212,22 @@ private:
     char peek(size_t offset = 1) const;
     void advance();
     void skip_whitespace();
+    void skip_whitespace_and_comments();
     void skip_comment();
+    void skip_line_comment();
+    void skip_block_comment();
     
     Token scan_number();
     Token scan_string();
     Token scan_identifier();
     Token scan_operator();
+    
+    TokenKind normalize_keyword(const std::string& value);
+    void recover_from_error();
+    
+    Token make_token(TokenKind kind, const std::string& value, 
+                    size_t start_pos, uint32_t start_line, uint32_t start_col);
+    Token error_token(ErrorCode code, const std::string& message);
     
     Span current_span() const;
     Span span_from_to(size_t start_pos, size_t end_pos) const;

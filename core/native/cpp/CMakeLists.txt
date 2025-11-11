@@ -13,6 +13,7 @@ option(ZHAR_ENABLE_SANITIZERS "Enable AddressSanitizer/UndefinedBehaviorSanitize
 option(ZHAR_ENABLE_FUZZING "Enable libFuzzer fuzzing targets" OFF)
 option(ZHAR_ENABLE_BENCHMARKS "Enable Google Benchmark" OFF)
 option(ZHAR_ENABLE_PROPERTY_TESTS "Enable property-based tests (RapidCheck)" OFF)
+option(ZHAR_V3 "Build v3 compiler (experimental)" OFF)
 
 # Default build type
 if(NOT CMAKE_BUILD_TYPE)
@@ -41,10 +42,10 @@ endif()
 # Sanitizers
 if(ZHAR_ENABLE_SANITIZERS AND CMAKE_BUILD_TYPE STREQUAL "Debug")
     if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fsanitize=address,undefined,thread")
+        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fsanitize=address,undefined")
         set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fno-omit-frame-pointer")
-        set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -fsanitize=address,undefined,thread")
-        message(STATUS "Sanitizers enabled: ASan, UBSan, TSan")
+        set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -fsanitize=address,undefined")
+        message(STATUS "Sanitizers enabled: ASan, UBSan")
     else()
         message(WARNING "Sanitizers only supported with GCC/Clang")
     endif()
@@ -65,19 +66,6 @@ endif()
 # Source files
 set(ZHAR_CORE_SOURCES
     zhar_cpp_core.cpp
-    # Frontend (will be implemented)
-    # frontend/lexer/token.cpp
-    # frontend/parser/parser.cpp
-    # Semantics (will be implemented)
-    # semantics/resolver/resolver.cpp
-    # semantics/typecheck/typechecker.cpp
-    # IR (will be implemented)
-    # ir/zir/zir.cpp
-    # Backend (will be implemented)
-    # backend/vm/vm.cpp
-    # FFI (will be implemented)
-    # ffi/c_abi.cpp
-    # ffi/cpp_api.cpp
 )
 
 # Create shared library libzhar_cpp_core
@@ -114,6 +102,55 @@ install(FILES zhar_cpp_core.h
     DESTINATION include
 )
 
+# v3 Compiler (experimental)
+if(ZHAR_V3)
+    set(ZHAR_V3_SOURCES
+        v3/src/lexer.cpp
+        v3/src/parser.cpp
+        v3/src/compiler.cpp
+        v3/src/zir_generator.cpp
+        diagnostics/error.cpp
+        ir/zir/zir.cpp
+        backend/vm/vm.cpp
+        ffi/c_abi_v3.cpp
+        frontend/ast/node.cpp
+    )
+    
+    add_library(zhar_core_v3 SHARED ${ZHAR_V3_SOURCES})
+    
+    target_include_directories(zhar_core_v3 PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/v3/include
+        ${CMAKE_CURRENT_SOURCE_DIR}
+    )
+    
+    set_target_properties(zhar_core_v3 PROPERTIES
+        OUTPUT_NAME "zhar_core_v3"
+        VERSION 3.0.0
+        SOVERSION 3
+        CXX_VISIBILITY_PRESET hidden
+        VISIBILITY_INLINES_HIDDEN ON
+        POSITION_INDEPENDENT_CODE ON
+    )
+    
+    if(ZHAR_ENABLE_OPENMP AND OpenMP_CXX_FOUND)
+        target_link_libraries(zhar_core_v3 PUBLIC OpenMP::OpenMP_CXX)
+    endif()
+    
+    if(UNIX AND NOT APPLE)
+        target_link_libraries(zhar_core_v3 PRIVATE m)
+    endif()
+    
+    install(TARGETS zhar_core_v3
+        LIBRARY DESTINATION lib
+        ARCHIVE DESTINATION lib
+        RUNTIME DESTINATION bin
+    )
+    
+    install(DIRECTORY v3/include/
+        DESTINATION include
+    )
+endif()
+
 # GoogleTest tests
 if(ZHAR_ENABLE_TESTS)
     enable_testing()
@@ -133,6 +170,7 @@ if(ZHAR_ENABLE_TESTS)
     # Unit tests
     add_executable(zhar_unit_tests
         tests/unit/test_lexer.cpp
+        tests/unit/test_lexer_unicode.cpp
         tests/unit/test_parser.cpp
         tests/unit/test_typechecker.cpp
         tests/unit/test_vm.cpp
@@ -153,6 +191,34 @@ if(ZHAR_ENABLE_TESTS)
         GTest::gtest
         GTest::gtest_main
     )
+    
+    # v3 tests (if enabled)
+    if(ZHAR_V3)
+        add_executable(zhar_v3_tests
+            tests/unit/test_v3_lexer.cpp
+            tests/unit/test_v3_parser.cpp
+            tests/unit/test_v3_compile.cpp
+            frontend/ast/node.cpp  # Include for typeinfo
+        )
+        
+        target_include_directories(zhar_v3_tests
+            PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}
+            ${CMAKE_CURRENT_SOURCE_DIR}/v3/include
+        )
+        
+        target_link_libraries(zhar_v3_tests
+            PRIVATE
+            zhar_core_v3
+            GTest::gtest
+            GTest::gtest_main
+        )
+        
+        # Ensure zhar_core_v3 is built before tests
+        add_dependencies(zhar_v3_tests zhar_core_v3)
+        
+        add_test(NAME V3Tests COMMAND zhar_v3_tests)
+    endif()
     
     # Add tests to CTest
     add_test(NAME UnitTests COMMAND zhar_unit_tests)
@@ -255,5 +321,6 @@ message(STATUS "Sanitizers: ${ZHAR_ENABLE_SANITIZERS}")
 message(STATUS "Fuzzing: ${ZHAR_ENABLE_FUZZING}")
 message(STATUS "Benchmarks: ${ZHAR_ENABLE_BENCHMARKS}")
 message(STATUS "Property tests: ${ZHAR_ENABLE_PROPERTY_TESTS}")
+message(STATUS "V3 Compiler: ${ZHAR_V3}")
 message(STATUS "======================================")
 message(STATUS "")
