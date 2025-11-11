@@ -1,0 +1,18 @@
+{
+  "stdlib_docs_title": "ЖАР Standard Library - Documentation",
+  "generated_on": "Generated on",
+  "functions": "Functions",
+  "types": "Types",
+  "constants": "Constants",
+  "function": "Function",
+  "type": "Type",
+  "constant": "Constant",
+  "docs_footer": "ЖАР Standard Library - Auto-generated documentation",
+  "module": "Module",
+  "description": "Description",
+  "examples": "Examples",
+  "parameters": "Parameters",
+  "returns": "Returns",
+  "stability": "Stability"
+}
+
