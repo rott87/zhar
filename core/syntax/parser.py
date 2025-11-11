@@ -565,9 +565,16 @@ class Parser:
         """Парсира параметър: име [: тип]"""
         from .ast import Parameter
         
-        # Параметърът е идентификатор
-        param_tok = self.expect("IDENT")
-        param_name = param_tok.value
+        # Параметърът е идентификатор или ключова дума (например "себе_си")
+        if self.cur().kind == "IDENT":
+            param_tok = self.expect("IDENT")
+            param_name = param_tok.value
+        else:
+            # Ако не е IDENT, опитваме се да вземем стойността на токена
+            # (може да е ключова дума, която се използва като име на параметър)
+            param_tok = self.cur()
+            param_name = param_tok.value
+            self.i += 1  # Преминаваме над токена
         
         # Проверяваме за опционална type annotation
         type_ann = None
