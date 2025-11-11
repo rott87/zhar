@@ -382,6 +382,7 @@ zhar/
 
 ### Unicode и локализация
 - **Базов стандарт:** [docs/CODING_STANDARD.md](docs/CODING_STANDARD.md) - UTF-8, NFC, локализация
+- **Python Unicode Best Practices:** [docs/PYTHON_UNICODE_BEST_PRACTICES.md](docs/PYTHON_UNICODE_BEST_PRACTICES.md) - CLI реконфигурация, нормализация, I/O
 - **Лексер/Идентификатори:** [docs/LEXER_IDENTIFIERS_IMPLEMENTATION.md](docs/LEXER_IDENTIFIERS_IMPLEMENTATION.md)
 - **Rust Unicode:** [docs/RUST_UNICODE_STANDARD.md](docs/RUST_UNICODE_STANDARD.md)
 - **C++ стандарт:** [core/native/cpp/CPP_CODING_STANDARD.md](core/native/cpp/CPP_CODING_STANDARD.md)

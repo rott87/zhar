@@ -1,9 +1,12 @@
 """
 Unicode утилити за ЖАР
 - UTF-8 кодиране
-- NFC нормализация
+- NFC нормализация (използва unicodedata.normalize('NFC', s))
 - Unicode-осведомени операции
 - Собствени функции за букви/цифри (не разчита на isalpha/isalnum)
+
+Всички функции използват стандартната unicodedata библиотека на Python
+за правилна обработка на Unicode данни.
 """
 
 from unicodedata import normalize, category
