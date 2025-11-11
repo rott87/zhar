@@ -1,6 +1,10 @@
 //! ЖАР Standard Library
 //!
 //! Главен модул който реекспортира всички слоеве на стандартната библиотека.
+//!
+//! Поддържа версиониран ABI за независима компилация
+
+pub mod abi;
 
 /// Фундамент - типове, грешки, време, низове
 pub mod core;
@@ -39,6 +43,8 @@ pub mod fs;
 pub mod ai;
 
 // Реекспортиране на основните типове и функции
+pub use abi::*;
+
 pub use zhar_std_core;
 pub use zhar_std_io;
 pub use zhar_std_math;

@@ -7,6 +7,13 @@ license.workspace = true
 repository.workspace = true
 description = "ЖАР Standard Library - Main re-export module"
 
+# ABI версия за независима компилация
+[package.metadata]
+abi-version = "1"
+abi-version-major = 1
+abi-version-minor = 0
+abi-version-patch = 0
+
 [lib]
 name = "stdlib"
 path = "lib.rs"
@@ -26,7 +33,11 @@ zhar_std_fs = { path = "../fs" }
 zhar_std_ai = { path = "../ai", optional = true }
 
 [features]
-default = []
+default = ["abi-v1"]
+# ABI версии
+abi-v1 = []  # ABI версия 1 (текуща)
+abi-v2 = []  # ABI версия 2 (бъдеща)
+# Функционални feature flags
 net = ["zhar_std_net/net", "zhar_std_net"]
 crypto = ["zhar_std_crypto/crypto", "zhar_std_crypto"]
 ai = ["zhar_std_ai/ai", "zhar_std_ai"]

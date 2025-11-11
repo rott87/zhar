@@ -2,6 +2,78 @@
 
 Всички значими промени в проекта ЖАР са документирани тук.
 
+## [2.2.12] - 2025-11-11
+
+### 🔧 Версиониран ABI и независима компилация на stdlib
+
+#### ABI Версиониране
+
+- **ABI v1** - Текуща стабилна версия
+  - Версия: 1.0.0
+  - FFI версия: 2.2.6
+  - Статус: Стабилен
+
+- **ABI v2** - Планирана бъдеща версия
+  - Версия: 2.0.0
+  - FFI версия: 3.0.0
+  - Статус: Планирана
+
+#### Независима компилация
+
+- **Standalone build** - stdlib може да се компилира отделно от workspace
+  - `cd std/stdlib && cargo build --release`
+  - `./std/build_standalone.sh v1`
+
+- **Feature flags за ABI версии**
+  - `abi-v1` - ABI версия 1 (default)
+  - `abi-v2` - ABI версия 2 (бъдеща)
+
+#### FFI Разширения
+
+- **`zhar_std_abi_get_version()`** - Връща ABI версия на stdlib
+- **ABI версия константи** в `zhar_std_ffi.h`
+  - `ZHAR_STD_ABI_VERSION_MAJOR/MINOR/PATCH`
+  - `ZHAR_STD_ABI_VERSION`
+
+#### Rust API
+
+- **`std/stdlib/abi.rs`** - ABI версиониране модул
+  - `abi_version()` - Връща ABI версия като tuple
+  - `abi_version_u32()` - Връща ABI версия като u32
+  - `abi_version_string()` - Връща ABI версия като низ
+  - `is_abi_compatible()` - Проверява съвместимост
+
+#### Документация
+
+- **`std/ABI_VERSIONING.md`** - Пълна документация за ABI версиониране
+  - Обзор на ABI версиите
+  - Инструкции за компилация
+  - Примери за проверка на версия
+  - Best practices
+
+#### Build скрипт
+
+- **`std/build_standalone.sh`** - Скрипт за standalone компилация
+  - Поддръжка на различни ABI версии
+  - Feature flags конфигурация
+  - Автоматизирана компилация
+
+#### Cargo.toml обновления
+
+- **`std/stdlib/Cargo.toml`** - Добавени metadata за ABI версия
+  - `abi-version = "1"`
+  - `abi-version-major/minor/patch`
+  - Feature flags за ABI версии
+
+### 📝 Версия
+- Обновена версия на всички компоненти: `2.2.11` → `2.2.12`
+  - `pyproject.toml`
+  - `rust_core/Cargo.toml`
+  - `lsp/Cargo.toml`
+  - `zhar.toml`
+  - `rust_core/cbindgen.toml`
+  - `rust_core/pyproject.toml`
+
 ## [2.2.11] - 2025-11-11
 
 ### 🔄 Универсални функции (cross-type)
