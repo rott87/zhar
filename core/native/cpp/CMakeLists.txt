@@ -302,6 +302,7 @@ if(ZHAR_ENABLE_BENCHMARKS)
         tests/bench/bench_lexer.cpp
         tests/bench/bench_parser.cpp
         tests/bench/bench_vm.cpp
+        tests/bench/bench_regression.cpp
     )
     
     target_include_directories(zhar_benchmarks
@@ -312,9 +313,15 @@ if(ZHAR_ENABLE_BENCHMARKS)
     target_link_libraries(zhar_benchmarks
         PRIVATE
         zhar_cpp_core
+        zhar_core_v3
         benchmark::benchmark
         benchmark::benchmark_main
     )
+    
+    # Ensure v3 is built before benchmarks
+    if(ZHAR_V3)
+        add_dependencies(zhar_benchmarks zhar_core_v3)
+    endif()
 endif()
 
 # Print configuration summary

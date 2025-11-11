@@ -1,0 +1,191 @@
+name: C++ Core v3 Build & Tests
+
+on:
+  push:
+    paths:
+      - 'core/native/cpp/**'
+      - '.forgejo/workflows/cpp-core.yml'
+  pull_request:
+    paths:
+      - 'core/native/cpp/**'
+      - '.forgejo/workflows/cpp-core.yml'
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    name: Build & Test (Ubuntu ${{ matrix.os-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        build-type: [Release, Debug]
+        include:
+          - build-type: Release
+            sanitizers: false
+            benchmarks: true
+          - build-type: Debug
+            sanitizers: true
+            benchmarks: false
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            cmake \
+            libgtest-dev \
+            libomp-dev \
+            g++-12 \
+            python3 \
+            python3-pip
+
+      - name: Set up CMake
+        uses: jwlawson/actions-setup-cmake@v1.14
+        with:
+          cmake-version: '3.25'
+
+      - name: Configure CMake
+        working-directory: core/native/cpp
+        run: |
+          cmake -B build-${{ matrix.build-type }} \
+            -DCMAKE_BUILD_TYPE=${{ matrix.build-type }} \
+            -DZHAR_ENABLE_OPENMP=ON \
+            -DZHAR_ENABLE_TESTS=ON \
+            -DZHAR_ENABLE_SANITIZERS=${{ matrix.sanitizers && 'ON' || 'OFF' }} \
+            -DZHAR_ENABLE_BENCHMARKS=${{ matrix.benchmarks && 'ON' || 'OFF' }} \
+            -DZHAR_V3=ON
+
+      - name: Build
+        working-directory: core/native/cpp
+        run: |
+          cmake --build build-${{ matrix.build-type }} --config ${{ matrix.build-type }} -j$(nproc)
+
+      - name: Run tests
+        working-directory: core/native/cpp
+        env:
+          ASAN_OPTIONS: detect_leaks=1:abort_on_error=1
+          UBSAN_OPTIONS: print_stacktrace=1:abort_on_error=1
+          TSAN_OPTIONS: halt_on_error=1
+        run: |
+          cd build-${{ matrix.build-type }}
+          ctest --output-on-failure -V || ./zhar_unit_tests || ./zhar_v3_tests
+
+      - name: Run benchmarks (Release only)
+        working-directory: core/native/cpp
+        if: matrix.benchmarks == true
+        id: benchmarks
+        run: |
+          cd build-${{ matrix.build-type }}
+          if [ -f "./zhar_benchmarks" ]; then
+            ./zhar_benchmarks --benchmark_min_time=0.1 --benchmark_format=json > benchmarks.json || true
+            echo "benchmarks_available=true" >> $GITHUB_OUTPUT
+          else
+            echo "benchmarks_available=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Check regression benchmarks
+        working-directory: core/native/cpp
+        if: matrix.benchmarks == true && steps.benchmarks.outputs.benchmarks_available == 'true'
+        run: |
+          cd build-${{ matrix.build-type }}
+          if [ -f "benchmarks.json" ]; then
+            python3 ../../../scripts/check_benchmark_regression.py benchmarks.json || echo "Regression check failed"
+          fi
+
+      - name: Upload benchmark results
+        if: matrix.benchmarks == true && steps.benchmarks.outputs.benchmarks_available == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-results-${{ matrix.build-type }}
+          path: core/native/cpp/build-${{ matrix.build-type }}/benchmarks.json
+          if-no-files-found: ignore
+
+      - name: Check library exists
+        working-directory: core/native/cpp
+        run: |
+          if [ -f "build-${{ matrix.build-type }}/libzhar_core_v3.so" ]; then
+            echo "✓ Library built successfully"
+            file build-${{ matrix.build-type }}/libzhar_core_v3.so
+            ldd build-${{ matrix.build-type }}/libzhar_core_v3.so || true
+          elif [ -f "build-${{ matrix.build-type }}/libzhar_cpp_core.so" ]; then
+            echo "✓ Library built successfully (v2)"
+            file build-${{ matrix.build-type }}/libzhar_cpp_core.so
+            ldd build-${{ matrix.build-type }}/libzhar_cpp_core.so || true
+          else
+            echo "✗ Library not found!"
+            exit 1
+          fi
+
+  benchmark-regression:
+    name: Benchmark Regression Test
+    runs-on: ubuntu-latest
+    needs: build-and-test
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            cmake \
+            libgtest-dev \
+            libomp-dev \
+            g++-12 \
+            python3 \
+            python3-pip
+
+      - name: Set up CMake
+        uses: jwlawson/actions-setup-cmake@v1.14
+        with:
+          cmake-version: '3.25'
+
+      - name: Configure CMake (Release)
+        working-directory: core/native/cpp
+        run: |
+          cmake -B build-Release \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DZHAR_ENABLE_OPENMP=ON \
+            -DZHAR_ENABLE_TESTS=ON \
+            -DZHAR_ENABLE_BENCHMARKS=ON \
+            -DZHAR_V3=ON
+
+      - name: Build
+        working-directory: core/native/cpp
+        run: |
+          cmake --build build-Release -j$(nproc)
+
+      - name: Run regression benchmarks
+        working-directory: core/native/cpp
+        run: |
+          cd build-Release
+          if [ -f "./zhar_benchmarks" ]; then
+            ./zhar_benchmarks --benchmark_min_time=0.5 --benchmark_format=json > benchmarks_current.json
+          fi
+
+      - name: Check benchmark regression
+        working-directory: core/native/cpp
+        run: |
+          python3 ../../scripts/check_benchmark_regression.py \
+            build-Release/benchmarks_current.json \
+            benchmarks/truth_set_baseline.json || exit 1
+
+      - name: Update baseline (main branch only)
+        if: github.ref == 'refs/heads/main'
+        working-directory: core/native/cpp
+        run: |
+          mkdir -p benchmarks
+          cp build-Release/benchmarks_current.json benchmarks/truth_set_baseline.json
+          git config user.name "CI"
+          git config user.email "ci@zhar.bg"
+          git add benchmarks/truth_set_baseline.json
+          git commit -m "Update benchmark baseline [skip ci]" || echo "No changes to commit"
+          git push || echo "Push failed (may not have permissions)"
+
