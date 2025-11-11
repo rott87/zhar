@@ -7,7 +7,7 @@
 
 ![MIT](https://img.shields.io/badge/license-MIT-brightgreen)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
-![Version](https://img.shields.io/static/v1?label=version&message=2.1.1&color=blue)
+![Version](https://img.shields.io/static/v1?label=version&message=2.2.3&color=blue)
 ![Status](https://img.shields.io/badge/status-active%20development-green)
 
 **ЖАР** е модерен програмен език с акцент върху писането на код на български език. Подходящ е за обучение, прототипиране и интеграция с native backends и FFI мостове.
@@ -16,16 +16,24 @@
 
 ## 📜 История и развитие
 
-### v1.0.0a1 (20 май 2025) - Начало
+### v1.0.0a1 - v1.0.3 (май 2025) - Начало
 
-**Първа алфа версия** с основните компоненти:
+**Първи версии** с основните компоненти:
 
-- ✅ **REPL** - интерактивна конзола за тестване
-- ✅ **Import loader** - модулна система за импортиране
-- ✅ **Std skeleton** - структура на стандартната библиотека
-- ✅ **VM builtins** - вградени функции в виртуалната машина
-- ✅ **CLI подкоманди** - команден интерфейс
-- ✅ **Legacy импорти** - съвместимост със стари версии
+- ✅ **v1.0.0a1** (20 май 2025) - Първа алфа версия
+  - REPL - интерактивна конзола за тестване
+  - Import loader - модулна система за импортиране
+  - Std skeleton - структура на стандартната библиотека
+  - VM builtins - вградени функции в виртуалната машина
+  - CLI подкоманди - команден интерфейс
+  - Legacy импорти - съвместимост със стари версии
+
+- ✅ **v1.0.3** - CLI подобрения
+  - CLI `-e/--eval` + `-v` опции
+  - MVP compiler (Печат)
+  - Runtime runner
+  - Cleanup .egg-info/build
+  - Документация и тестове
 
 **Основни файлове:**
 - `cli/zhar.py` - CLI интерфейс
@@ -35,21 +43,86 @@
 
 ---
 
-### v1.8 - v2.0 - Професионализация
+### v0.1.4 - v0.1.9 (юни-юли 2025) - Развитие
 
-**Развитие в професионална система:**
+**Постепенно развитие на основните компоненти:**
 
-- ✅ **Модулна система** - ModuleLoader, `импортирай()` функция, module caching
-- ✅ **VM оптимизации** - BytecodeOptimizer, constant folding, instruction caching
-- ✅ **Debug & Profiling** - интерактивен Debugger, breakpoints, performance профилер
-- ✅ **Standard Library** - 59 модула (математика, низове, структури, тестове, мрежа, regex)
-- ✅ **Bridge стабилизация** - BaseBridge архитектура, rate limiting, security sandbox
+- ✅ **v0.1.4** - Lexer/Parser/AST, executor, примери
+- ✅ **v0.1.5** - CLI resolver, fallback/quick parser & executor, arithmetic & functions
+- ✅ **v0.1.6** - CLI quick control flow, boolean constants (истина/лъжа), fallback executor
+- ✅ **v0.1.7** - Функции/върни/лексикален обхват/рекурсия, Диапазон(), quick parser+executor
+- ✅ **v0.1.8** - MVP типова система (аннотации, проверка параметри/връщане, операции)
+- ✅ **v0.1.9** - Байткод + VM (скеле) + минимално RC, `--engine=vm` по подразбиране, дизасемблер
 
 ---
 
-### v2.1.0 - v2.1.1 (ноември 2025) - Текущо състояние
+### v1.8 - v2.0.0 (октомври-ноември 2025) - Професионализация
 
-**Последни постижения (181 commit-а след v1.0.0a1):**
+**Развитие в професионална система:**
+
+- ✅ **v1.8+** - Модулна система
+  - ModuleLoader, `импортирай()` функция, module caching
+  - VM оптимизации - BytecodeOptimizer, constant folding, instruction caching
+  - Debug & Profiling - интерактивен Debugger, breakpoints, performance профилер
+  - Standard Library - 59 модула (математика, низове, структури, тестове, мрежа, regex)
+  - Bridge стабилизация - BaseBridge архитектура, rate limiting, security sandbox
+
+- ✅ **v2.0.0** (5 ноември 2025) - Стабилизирано C++ ядро
+  - RAII C++ Backend - производствено готово математическо ядро
+  - 15-минутен tutorial - пълна система за обучение
+  - Web интерпретатор - Flask-базирана платформа
+  - Организирана документация - структурирана docs/ йерархия
+
+---
+
+### v2.1.0 - v2.1.1 (ноември 2025) - C++ Core v3
+
+**Големи постижения:**
+
+- ✅ **v2.1.0** - C++ Core v3 архитектура
+  - Unicode-first Lexer - пълна поддръжка на кирилица, фразови ключови думи
+  - Recursive Descent Parser - коректен AST с Span tracking
+  - Error Recovery - синхронизация и graceful degradation
+  - EBNF съвместимост - формална граматика
+  - ZIR формат - platform-independent представяне
+  - VM execution - threaded interpreter
+  - Frontend API - тънък публичен API
+  - C ABI интерфейс - за Rust/Go/Python интеграция
+
+- ✅ **v2.1.1** (11 ноември 2025) - Comprehensive Testing
+  - Comprehensive examples testing - тества всички .zhar файлове
+  - EBNF Coverage Tests - тества всеки синтактичен елемент
+  - Test report generator - markdown отчети
+  - Examples test report - 29/121 успешни (24.0%)
+
+---
+
+### v2.2.0 - v2.2.3 (ноември 2025) - Unicode и поправки
+
+**Unicode стандарт и бъгфиксове:**
+
+- ✅ **v2.2.0** - Unicode и локализация имплементация
+  - UTF-8, NFC нормализация - всички файлове в UTF-8
+  - Централизирана таблица - `data/keywords.yaml` → генерирани таблици
+  - Фразови ключови думи - поддръжка на интервали
+  - i18n поддръжка - gettext за превод на съобщения
+  - CI локализация - `LANG=bg_BG.UTF-8`
+
+- ✅ **v2.2.2** - Type annotations подобрения
+  - Подобрена поддръжка за type annotations в функции
+  - Поддръжка за generics и български типове
+  - Поправена обработка на > токен в type annotations
+
+- ✅ **v2.2.3** (11 ноември 2025) - Поправка на български код
+  - Критична поправка: заменени всички `възвръща` → `връщай` (45+ случая)
+  - Поправен `core/bg_interpreter.py` - правилни ключови думи
+  - Всички ключови думи с малки букви (съответстват на `keywords.yaml`)
+
+---
+
+### Текущо състояние (v2.2.3)
+
+**Последни постижения:**
 
 #### 🎯 Приоритет 1: Пълна компилаторна архитектура (C++ Core v3)
 
@@ -223,7 +296,7 @@ pip install -e .[dev]
 
 # Проверка
 python cli/zhar.py --version
-# ЖАР 2.1.1
+# ЖАР 2.2.3
 ```
 
 ### Hello World
