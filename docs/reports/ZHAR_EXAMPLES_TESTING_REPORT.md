@@ -80,7 +80,7 @@
 - `/std/time/` - 5 файла ✅ Време и дати
 
 **Tests:**
-- `/tests/parser/` - 10 файла ✅ Parser тестове
+- `/examples/parser_tests/` - 10 файла ✅ Parser тестове
 - `/examples/tests/` - 20 файла ✅ Functional tests
 
 ### 🎯 **Качествени Показатели**
