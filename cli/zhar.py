@@ -107,7 +107,27 @@ def run_source(src, engine="vm", verbose=False, strict_types=False, filename=Non
         if verbose:
             print_info("Програмата е успешно анализирана.")
 
-        if engine == "ast":
+        if engine == "v3":
+            # Нова v3 версия (C++ Core)
+            if verbose:
+                print_info("Използване на v3 engine (C++ Core)...")
+            try:
+                from core.native.cpp_adapter import run_v3
+                result = run_v3(src, verbose=verbose, filename=filename)
+            except ImportError:
+                print_warning("v3 engine не е наличен. Използва се fallback към VM.")
+                # Fallback към VM
+                tuple_ast = convert_to_vm_tuple(prog)
+                quick_errs = typecheck_quick(tuple_ast)
+                if quick_errs:
+                    for e in quick_errs:
+                        print_warning(e)
+                bytecode = compile_to_vm(tuple_ast)
+                if verbose:
+                    print_info("Стартиране на виртуалната машина...")
+                vm = VM()
+                result = vm.run(bytecode)
+        elif engine == "ast":
             if verbose:
                 print_info("Използване на AST интерпретатор...")
             result = __zhar_inline_eval(prog)
@@ -792,9 +812,9 @@ def main() -> int:
     p.add_argument(
         "-E",
         "--engine",
-        choices=["vm", "ast", "bg"],
+        choices=["vm", "ast", "bg", "v3"],
         default=os.environ.get("ZHAR_ENGINE", "vm"),
-        help="Избор на изпълнителен механизъм (vm, ast или bg)",
+        help="Избор на изпълнителен механизъм (vm, ast, bg или v3). v3 е новата версия (експериментална)",
     )
     sub = p.add_subparsers(dest="cmd", required=False)
 
