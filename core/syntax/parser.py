@@ -545,6 +545,11 @@ class Parser:
             if type_name in known_types:
                 self.i += 1
                 return TypeAnnotation(type_tok.line, type_tok.col, type_name=type_name)
+            # Ако не е известен тип, но е IDENT, приемаме го като име на клас или друг тип
+            # (това позволява използването на имена на класове като типове)
+            if self.cur().kind == "IDENT":
+                self.i += 1
+                return TypeAnnotation(type_tok.line, type_tok.col, type_name=type_name)
         
         # Ако не е разпознат тип, хвърляме грешка
         t = self.cur()
@@ -553,7 +558,7 @@ class Parser:
         raise ParseError(
             f"Неразпознат тип на ред {t.line}, колона {t.col}:\n"
             f"{src_line}\n{pointer}\n"
-            f"Очаквах тип (цяло, реално, низ, булев, списък<тип>, речник<тип, тип>), получих {t.kind}('{t.value}')"
+            f"Очаквах тип (цяло, реално, низ, булев, списък<тип>, речник<тип, тип>, или име на клас), получих {t.kind}('{t.value}')"
         )
 
     def parse_parameter(self) -> Parameter:
