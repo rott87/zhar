@@ -2,6 +2,62 @@
 
 Всички значими промени в проекта ЖАР са документирани тук.
 
+## [2.2.5] - 2025-11-11
+
+### 🏗️ Rust Workspace за стандартната библиотека
+
+#### Workspace структура
+- **Rust workspace**: Стандартната библиотека е организирана като Rust workspace
+  - Всеки слой е отделен Rust crate с `Cargo.toml`
+  - Главен модул `stdlib` реекспортира всички слоеве
+  - Workspace root в `std/Cargo.toml`
+
+#### Crates
+- `zhar_std_core` - Фундамент (типове, грешки, време, низове)
+- `zhar_std_io` - Вход/Изход (файлове, потоци, буфери)
+- `zhar_std_math` - Математика (аритметика, вектори, статистика)
+- `zhar_std_net` - Мрежа (TCP/UDP/HTTP, DNS, сокети)
+- `zhar_std_text` - Текст (Unicode, шаблони, regex, формат)
+- `zhar_std_crypto` - Криптография (хешове, криптография)
+- `zhar_std_data` - Данни (колекции, масиви, множества, речници)
+- `zhar_std_system` - Системни (OS достъп, процеси, нишки)
+- `zhar_std_async` - Асинхронност (актьори, канали, таймери)
+- `zhar_std_json` - Сериализация (JSON/TOML/YAML)
+- `zhar_std_fs` - Файлова система (пътища, директории)
+- `zhar_std_ai` - Машинно обучение (ML, inference)
+- `zhar_stdlib` - Главен модул (реекспортира всички)
+
+#### Главен модул (stdlib)
+```rust
+pub mod core;
+pub mod io;
+pub mod math;
+pub mod net;
+pub mod text;
+pub mod crypto;
+pub mod data;
+pub mod system;
+pub mod async;
+pub mod json;
+pub mod fs;
+pub mod ai;
+```
+
+#### Документация
+- `std/README_RUST.md` - Документация за Rust workspace структурата
+- `std/Cargo.toml` - Workspace конфигурация
+- Всеки crate има `lib.rs` с модулна структура
+
+### 📝 Версия
+- Обновена версия на всички компоненти: `2.2.4` → `2.2.5`
+  - `pyproject.toml`
+  - `rust_core/Cargo.toml`
+  - `lsp/Cargo.toml`
+  - `zhar.toml`
+  - `rust_core/cbindgen.toml`
+  - `rust_core/pyproject.toml`
+  - `std/Cargo.toml` (workspace)
+
 ## [2.2.4] - 2025-11-11
 
 ### 🎯 LSP/IDE интеграция

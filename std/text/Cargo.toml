@@ -1,0 +1,16 @@
+[package]
+name = "zhar_std_text"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "ЖАР Standard Library - Text layer (Unicode, patterns, regex, format)"
+
+[lib]
+name = "text"
+path = "lib.rs"
+
+[dependencies]
+zhar_std_core = { path = "../core" }
+

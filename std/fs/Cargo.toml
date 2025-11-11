@@ -1,0 +1,17 @@
+[package]
+name = "zhar_std_fs"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "ЖАР Standard Library - Filesystem layer (paths, directories, filesystem)"
+
+[lib]
+name = "fs"
+path = "lib.rs"
+
+[dependencies]
+zhar_std_core = { path = "../core" }
+zhar_std_io = { path = "../io" }
+
