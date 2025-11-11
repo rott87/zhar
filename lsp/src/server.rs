@@ -60,11 +60,11 @@ impl LanguageServer for ZharLanguageServer {
                                     SemanticTokenType::NUMBER,
                                     SemanticTokenType::VARIABLE,
                                     SemanticTokenType::OPERATOR,
-                                    SemanticTokenType::PUNCTUATION,
                                     SemanticTokenType::COMMENT,
                                     SemanticTokenType::TYPE,
+                                    SemanticTokenType::FUNCTION,
                                 ],
-                                token_modifiers: vec![SemanticTokenModifier::TYPE],
+                                token_modifiers: vec![SemanticTokenModifier::READONLY],
                             },
                             range: Some(true),
                             full: Some(SemanticTokensFullOptions::Bool(true)),
@@ -138,7 +138,7 @@ impl LanguageServer for ZharLanguageServer {
     
     async fn goto_definition(
         &self,
-        params: GotoDefinitionParams,
+        _params: GotoDefinitionParams,
     ) -> Result<Option<GotoDefinitionResponse>> {
         // Go to definition
         // TODO: Implement goto definition logic
@@ -147,7 +147,7 @@ impl LanguageServer for ZharLanguageServer {
     
     async fn document_symbol(
         &self,
-        params: DocumentSymbolParams,
+        _params: DocumentSymbolParams,
     ) -> Result<Option<DocumentSymbolResponse>> {
         // Document symbols
         // TODO: Implement symbol extraction
@@ -163,23 +163,24 @@ impl LanguageServer for ZharLanguageServer {
         let semantic_tokens = tokens.get_tokens(&uri);
         drop(tokens);
         
-        // Конвертиране към LSP формат
-        let data: Vec<u32> = semantic_tokens
+        // Конвертиране към LSP SemanticToken формат
+        // tower_lsp използва Vec<SemanticToken> с custom serialization
+        let lsp_tokens: Vec<SemanticToken> = semantic_tokens
             .iter()
-            .flat_map(|token| {
-                vec![
-                    token.delta_line,
-                    token.delta_start,
-                    token.length,
-                    token.token_type,
-                    token.token_modifiers_bitset,
-                ]
+            .map(|token| {
+                SemanticToken {
+                    delta_line: token.delta_line,
+                    delta_start: token.delta_start,
+                    length: token.length,
+                    token_type: token.token_type,
+                    token_modifiers_bitset: token.token_modifiers_bitset,
+                }
             })
             .collect();
         
         Ok(Some(SemanticTokensResult::Tokens(SemanticTokens {
             result_id: None,
-            data,
+            data: lsp_tokens,
         })))
     }
 }

@@ -77,7 +77,8 @@ impl ParserBridge {
     }
     
     /// Парсира код чрез Python скрипт
-    fn parse_via_python(&self, code: &str) -> Result<ParseResult, String> {
+    #[allow(dead_code)]
+    fn parse_via_python(&self, _code: &str) -> Result<ParseResult, String> {
         // TODO: Реализирай извикване на Python парсера
         // Може да се използва subprocess или FFI
         Err("Not implemented".to_string())
