@@ -32,7 +32,12 @@ class Parser:
 
     def expect(self, kind: str, val: str | None = None) -> Tok:
         t = self.cur()
-        if t.kind == kind and (val is None or t.value == val):
+        # Поддръжка за OP токени с конкретна стойност
+        if kind == "OP" and val is not None:
+            if t.kind == kind and t.value == val:
+                self.i += 1
+                return t
+        elif t.kind == kind and (val is None or t.value == val):
             self.i += 1
             return t
         exp = val if val is not None else kind
@@ -116,13 +121,20 @@ class Parser:
                     pass
             self.expect("IDENT", "end")
             return For(ft.line, ft.col, variable, iterable, body)
-        # LET присвояване: нека име = expr
+        # LET присвояване: нека име [ : тип ] = expr
         if self.cur().kind == "LET":
             lt = self.expect("LET")
             name = self.expect("IDENT").value
+            
+            # Проверяваме за опционална type annotation
+            type_ann = None
+            if self.cur().kind == ":":
+                self.expect(":", None)
+                type_ann = self.parse_type_annotation()
+            
             self.expect("OP", "=")
             expr = self.expr_bp(0)
-            return Assign(lt.line, lt.col, name, expr)
+            return Assign(lt.line, lt.col, name, expr, type_annotation=type_ann)
 
         # SHOW команда: покажи expr
         if self.cur().kind == "SHOW":
@@ -377,6 +389,89 @@ class Parser:
                     break
         self.expect("}", None)
         return DictExpr(lcb.line, lcb.col, entries)
+
+    def parse_type_annotation(self) -> TypeAnnotation:
+        """Парсира type annotation: цяло, низ, списък<цяло>, речник<низ, цяло>"""
+        from .ast import TypeAnnotation
+        
+        # Проверяваме дали е речник (има два типа аргумента)
+        if self.cur().kind == "DICT" or self.cur().kind == "KW_DICT" or (self.cur().kind == "IDENT" and self.cur().value == "речник"):
+            dict_tok = self.cur()
+            self.i += 1  # Преминаваме над типа
+            
+            # Очакваме <key_type, value_type>
+            if self.cur().kind == "<":
+                self.expect("<", None)
+                key_type = self.parse_type_annotation()
+                self.expect(",", None)
+                value_type = self.parse_type_annotation()
+                self.expect(">", None)
+                return TypeAnnotation(
+                    dict_tok.line, dict_tok.col,
+                    type_name="речник",
+                    is_dict=True,
+                    key_type=key_type,
+                    value_type=value_type
+                )
+            else:
+                # Речник без generic аргументи
+                return TypeAnnotation(dict_tok.line, dict_tok.col, type_name="речник")
+        
+        # Проверяваме за списък<тип>
+        if self.cur().kind == "LIST" or self.cur().kind == "KW_LIST" or (self.cur().kind == "IDENT" and self.cur().value == "списък"):
+            list_tok = self.cur()
+            self.i += 1  # Преминаваме над типа
+            
+            # Проверяваме за generic аргументи
+            if self.cur().kind == "<":
+                self.expect("<", None)
+                inner_type = self.parse_type_annotation()
+                self.expect(">", None)
+                return TypeAnnotation(
+                    list_tok.line, list_tok.col,
+                    type_name="списък",
+                    generic_args=[inner_type]
+                )
+            else:
+                # Списък без generic аргументи
+                return TypeAnnotation(list_tok.line, list_tok.col, type_name="списък")
+        
+        # Базови типове: цяло, реално, низ, булев
+        type_names = {
+            "KW_INT": "цяло",
+            "KW_FLOAT": "реално",
+            "KW_STRING": "низ",
+            "KW_BOOL": "булев",
+            "KW_SET": "множество",
+            "KW_TUPLE": "кортеж",
+        }
+        
+        # Проверяваме дали е ключова дума за тип
+        if self.cur().kind in type_names:
+            type_tok = self.cur()
+            type_name = type_names[self.cur().kind]
+            self.i += 1
+            return TypeAnnotation(type_tok.line, type_tok.col, type_name=type_name)
+        
+        # Проверяваме дали е идентификатор с име на тип (fallback)
+        if self.cur().kind == "IDENT":
+            type_tok = self.cur()
+            type_name = type_tok.value
+            # Проверяваме дали е известен тип
+            known_types = {"цяло", "реално", "низ", "булев", "списък", "речник", "множество", "кортеж"}
+            if type_name in known_types:
+                self.i += 1
+                return TypeAnnotation(type_tok.line, type_tok.col, type_name=type_name)
+        
+        # Ако не е разпознат тип, хвърляме грешка
+        t = self.cur()
+        src_line = self.src.split("\n")[t.line - 1]
+        pointer = " " * (t.col - 1) + "^"
+        raise ParseError(
+            f"Неразпознат тип на ред {t.line}, колона {t.col}:\n"
+            f"{src_line}\n{pointer}\n"
+            f"Очаквах тип (цяло, реално, низ, булев, списък<тип>, речник<тип, тип>), получих {t.kind}('{t.value}')"
+        )
 
 
 def parse(src: str) -> Program:
