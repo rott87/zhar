@@ -269,15 +269,27 @@ std::string path = "път/до/файл.zhar";
 #### Python
 ```python
 import sys
+
+# Реконфигуриране на stdout/stderr/stdin за UTF-8 (Python 3.7+)
+# Това гарантира правилно извеждане на Unicode текст, дори когато локала не е настроена правилно
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8")
+if hasattr(sys.stdin, "reconfigure"):
+    sys.stdin.reconfigure(encoding="utf-8")
+
+# Или използвай утилитата от core.utf8_init
+from core.utf8_init import ensure_utf8_io
+ensure_utf8_io()
+
+# За локализация (по желание)
 import locale
-
-# Настрой UTF-8 encoding
-sys.stdout.reconfigure(encoding='utf-8')
-sys.stderr.reconfigure(encoding='utf-8')
-sys.stdin.reconfigure(encoding='utf-8')
-
-# Настрой локализация
-locale.setlocale(locale.LC_ALL, 'bg_BG.UTF-8')
+try:
+    locale.setlocale(locale.LC_ALL, 'bg_BG.UTF-8')
+except locale.Error:
+    # Fallback ако локалата не е налична
+    pass
 ```
 
 #### Rust

@@ -6,6 +6,11 @@ import os
 import sys
 from importlib.metadata import PackageNotFoundError, version
 
+# Реконфигуриране на stdout/stderr/stdin за UTF-8 (Python 3.7+)
+# Това гарантира правилно извеждане на Unicode текст, дори когато локала не е настроена правилно
+from core.utf8_init import ensure_utf8_io
+ensure_utf8_io()
+
 from core.bridges.php_bridge import get_php_bridge
 from core.bridges.python_bridge import get_python_bridge
 from core.bridges.ruby_bridge import get_ruby_bridge
