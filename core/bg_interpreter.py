@@ -110,16 +110,16 @@ class Token:
 
 class Lexer:
     KEYWORDS = {
-        "Печат": "PRINT",
-        "Функция": "FUNCTION",
-        "Край": "END",
-        "Ако": "IF",
-        "Иначе": "ELSE",
-        "Докато": "WHILE",
-        "Върни": "RETURN",
-        "И": "AND",
-        "ИЛИ": "OR",
-        "НЕ": "NOT",
+        "печат": "PRINT",
+        "функция": "FUNCTION",
+        "край": "END",
+        "ако": "IF",
+        "иначе": "ELSE",
+        "докато": "WHILE",
+        "връщай": "RETURN",
+        "и": "AND",
+        "или": "OR",
+        "не": "NOT",
     }
 
     def __init__(self, text: str):
