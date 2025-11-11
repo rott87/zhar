@@ -389,6 +389,30 @@ class Parser:
         # инфикс/сufix loop
         while True:
             t = self.cur()
+            # object literal: ClassName { field: value, ... }
+            if t.kind == "{" and isinstance(node, Name):
+                # Проверяваме дали следва { - това може да е object literal
+                # За object literal, очакваме формат: идентификатор { поле: стойност, ... }
+                from .ast import ObjectLiteral
+                lcb = self.expect("{", None)
+                fields: List[tuple[str, Expr]] = []
+                if self.cur().kind != "}":
+                    while True:
+                        # Поле: идентификатор: стойност
+                        if self.cur().kind == "IDENT":
+                            field_name = self.expect("IDENT").value
+                        else:
+                            # Ако не е IDENT, опитваме се да вземем стойността на токена
+                            field_name = self.cur().value
+                            self.i += 1
+                        self.expect(":", None)
+                        field_value = self.expr_bp(0)
+                        fields.append((field_name, field_value))
+                        if not self.accept(",", None):
+                            break
+                self.expect("}", None)
+                node = ObjectLiteral(lcb.line, lcb.col, class_name=node.id, fields=fields)
+                continue
             # повикване: Име( args ) или obj.метод( args )
             if t.kind == "(" and (isinstance(node, Name) or isinstance(node, AttributeAccess)):
                 lpar = self.expect("(", None)
