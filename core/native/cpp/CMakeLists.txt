@@ -113,7 +113,10 @@ if(ZHAR_V3)
         ir/zir/zir.cpp
         backend/vm/vm.cpp
         ffi/c_abi_v3.cpp
+        ffi/c_abi_frontend.cpp
         frontend/ast/node.cpp
+        frontend/lexer/lexer.cpp
+        frontend/parser/parser.cpp
     )
     
     add_library(zhar_core_v3 SHARED ${ZHAR_V3_SOURCES})
@@ -121,6 +124,8 @@ if(ZHAR_V3)
     target_include_directories(zhar_core_v3 PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/v3/include
         ${CMAKE_CURRENT_SOURCE_DIR}
+        ${CMAKE_CURRENT_SOURCE_DIR}/frontend
+        ${CMAKE_CURRENT_SOURCE_DIR}/diagnostics
     )
     
     set_target_properties(zhar_core_v3 PROPERTIES

@@ -1,0 +1,86 @@
+[package]
+name = "zhar_cpp_core"
+version = "3.0.0"
+
+[language]
+language = "C"
+
+[header]
+prelude = """
+#ifndef ZHAR_CPP_CORE_ABI_H
+#define ZHAR_CPP_CORE_ABI_H
+
+#include <stdint.h>
+#include <stddef.h>
+#include <stdbool.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+"""
+
+trailer = """
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* ZHAR_CPP_CORE_ABI_H */
+"""
+
+[export]
+include = [
+    "ZharV3CompilerHandle",
+    "ZharV3ZirProgramHandle",
+    "ZharV3ResultHandle",
+    "ZharV3Error",
+    "ZharV3Result",
+    "ZharLexerHandle",
+    "ZharParserHandle",
+    "ZharTokenArrayHandle",
+    "ZharASTHandle",
+    "ZharToken",
+    "ZharTokenArray",
+    "ZharFrontendResult",
+    "zhar_v3_compiler_create",
+    "zhar_v3_compiler_destroy",
+    "zhar_v3_compile_to_zir",
+    "zhar_v3_result_destroy",
+    "zhar_v3_result_get",
+    "zhar_v3_zir_program_destroy",
+    "zhar_v3_zir_serialize",
+    "zhar_v3_zir_deserialize",
+    "zhar_v3_zir_validate_format",
+    "zhar_v3_zir_execute",
+    "zhar_v3_version",
+    "zhar_lexer_create",
+    "zhar_lexer_destroy",
+    "zhar_lex",
+    "zhar_result_get_tokens",
+    "zhar_token_array_destroy",
+    "zhar_parser_create",
+    "zhar_parser_destroy",
+    "zhar_parse",
+    "zhar_result_get_ast",
+    "zhar_ast_destroy",
+    "zhar_lexer_has_errors",
+    "zhar_lexer_get_error_count",
+    "zhar_lexer_get_error",
+    "zhar_parser_has_errors",
+    "zhar_parser_get_error_count",
+    "zhar_parser_get_error",
+]
+
+[parse]
+parse_deps = true
+include = ["zhar_cpp_core"]
+
+[fn]
+must_use = "zhar_result"
+rename_args = "GeckoCase"
+
+[struct]
+rename_fields = "GeckoCase"
+
+[enum]
+rename_variants = "GeckoCase"
+

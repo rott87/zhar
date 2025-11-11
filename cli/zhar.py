@@ -112,11 +112,17 @@ def run_source(src, engine="vm", verbose=False, strict_types=False, filename=Non
             if verbose:
                 print_info("Използване на v3 engine (C++ Core)...")
             try:
-                from core.native.cpp_adapter import run_v3
+                from core.native.cpp_adapter import run_v3, is_v3_available
+                
+                if not is_v3_available():
+                    print_warning("v3 engine не е наличен. Използва се fallback към VM.")
+                    raise RuntimeError("v3 не е наличен")
+                
                 result = run_v3(src, verbose=verbose, filename=filename)
-            except ImportError:
-                print_warning("v3 engine не е наличен. Използва се fallback към VM.")
+            except (ImportError, RuntimeError) as e:
                 # Fallback към VM
+                if verbose:
+                    print_warning(f"v3 engine недостъпен ({e}). Fallback към VM engine.")
                 tuple_ast = convert_to_vm_tuple(prog)
                 quick_errs = typecheck_quick(tuple_ast)
                 if quick_errs:
