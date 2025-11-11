@@ -1,0 +1,29 @@
+# Rustfmt configuration for ЖАР Rust code
+# UTF-8 encoding support - кирилица и Unicode символи
+# Rust използва UTF-8 по подразбиране за всички низове
+
+# Edition
+edition = "2021"
+
+# Форматиране
+max_width = 100
+tab_spaces = 4
+hard_tabs = false
+newline_style = "Unix"
+
+# Functions
+fn_params_layout = "Tall"
+
+# Control flow
+single_line_let_else_max_width = 40
+
+# Imports
+reorder_imports = true
+reorder_modules = true
+
+# Match expressions
+match_arm_leading_pipes = "Never"
+
+# UTF-8 encoding support
+# Rust използва UTF-8 по подразбиране за всички низове
+# Всички файлове трябва да са в UTF-8 encoding

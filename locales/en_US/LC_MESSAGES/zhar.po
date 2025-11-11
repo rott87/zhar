@@ -1,0 +1,208 @@
+# English translation for ЖАР (Zhar)
+# Copyright (C) 2025 ЖАР Project
+# This file is distributed under the same license as the ЖАР package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: ЖАР 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2025-11-11 16:30+0200\n"
+"PO-Revision-Date: 2025-11-11 16:30+0200\n"
+"Last-Translator: \n"
+"Language-Team: English\n"
+"Language: en_US\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# CLI messages
+msgid "Error"
+msgstr "Error"
+
+msgid "Error: %s"
+msgstr "Error: %s"
+
+msgid "Warning"
+msgstr "Warning"
+
+msgid "Success"
+msgstr "Success"
+
+msgid "Info"
+msgstr "Info"
+
+# File operations
+msgid "File not found: %s"
+msgstr "File not found: %s"
+
+msgid "Error reading file: %s"
+msgstr "Error reading file: %s"
+
+msgid "Error writing file: %s"
+msgstr "Error writing file: %s"
+
+msgid "Permission denied: %s"
+msgstr "Permission denied: %s"
+
+# Compilation and execution
+msgid "Compilation error"
+msgstr "Compilation error"
+
+msgid "Syntax error"
+msgstr "Syntax error"
+
+msgid "Runtime error"
+msgstr "Runtime error"
+
+msgid "Type error"
+msgstr "Type error"
+
+msgid "Execution completed successfully"
+msgstr "Execution completed successfully"
+
+# REPL messages
+msgid "ЖАР %s — Extended REPL"
+msgstr "ЖАР %s — Extended REPL"
+
+msgid "Commands: :help :vars :time :trace [on/off] :clear :exit"
+msgstr "Commands: :help :vars :time :trace [on/off] :clear :exit"
+
+msgid "Empty line executes buffer; Ctrl-D to exit"
+msgstr "Empty line executes buffer; Ctrl-D to exit"
+
+msgid "No variables defined"
+msgstr "No variables defined"
+
+msgid "Variables"
+msgstr "Variables"
+
+msgid "Time"
+msgstr "Time"
+
+msgid "Current time: %s"
+msgstr "Current time: %s"
+
+msgid "REPL active: %.2f seconds"
+msgstr "REPL active: %.2f seconds"
+
+msgid "VM tracing %s"
+msgstr "VM tracing %s"
+
+msgid "enabled"
+msgstr "enabled"
+
+msgid "disabled"
+msgstr "disabled"
+
+msgid "Buffer and variables cleared"
+msgstr "Buffer and variables cleared"
+
+msgid "Unknown command: %s. Enter :help for help"
+msgstr "Unknown command: %s. Enter :help for help"
+
+# Compilation
+msgid "Compilation of '%s' completed successfully"
+msgstr "Compilation of '%s' completed successfully"
+
+msgid "Compiled bytecode saved to '%s'"
+msgstr "Compiled bytecode saved to '%s'"
+
+msgid "No write permission for '%s'"
+msgstr "No write permission for '%s'"
+
+msgid "Error writing to '%s': %s"
+msgstr "Error writing to '%s': %s"
+
+msgid "Syntax error in '%s': %s"
+msgstr "Syntax error in '%s': %s"
+
+msgid "Compilation error: %s"
+msgstr "Compilation error: %s"
+
+msgid "File path required for compilation"
+msgstr "File path required for compilation"
+
+# Formatting
+msgid "No files specified for formatting"
+msgstr "No files specified for formatting"
+
+msgid "Usage: zhar fmt <file1> [file2...]"
+msgstr "Usage: zhar fmt <file1> [file2...]"
+
+msgid "%s (already formatted)"
+msgstr "%s (already formatted)"
+
+msgid "%s (needs formatting)"
+msgstr "%s (needs formatting)"
+
+msgid "Will format: %s"
+msgstr "Will format: %s"
+
+msgid "Formatted: %s"
+msgstr "Formatted: %s"
+
+msgid "No changes: %s"
+msgstr "No changes: %s"
+
+msgid "Error formatting '%s': %s"
+msgstr "Error formatting '%s': %s"
+
+# Testing
+msgid "pytest is not installed. Install with: pip install pytest"
+msgstr "pytest is not installed. Install with: pip install pytest"
+
+msgid "pytest-cov is not installed for coverage. Install with: pip install pytest-cov"
+msgstr "pytest-cov is not installed for coverage. Install with: pip install pytest-cov"
+
+msgid "pytest-xdist is not installed for parallel execution. Install с: pip install pytest-xdist"
+msgstr "pytest-xdist is not installed for parallel execution. Install with: pip install pytest-xdist"
+
+msgid "Testing was interrupted by user"
+msgstr "Testing was interrupted by user"
+
+# Debugging
+msgid "File path required for debugging"
+msgstr "File path required for debugging"
+
+msgid "Breakpoint added: %s:%s"
+msgstr "Breakpoint added: %s:%s"
+
+msgid "Performance profiling enabled"
+msgstr "Performance profiling enabled"
+
+msgid "Memory profiling enabled"
+msgstr "Memory profiling enabled"
+
+msgid "Starting '%s' in debug mode..."
+msgstr "Starting '%s' in debug mode..."
+
+msgid "Use 'help' for list of commands"
+msgstr "Use 'help' for list of commands"
+
+msgid "Error debugging: %s"
+msgstr "Error debugging: %s"
+
+# Package manager
+msgid "Usage: zhar pkg add NAME=PATH | NAME@VERSION"
+msgstr "Usage: zhar pkg add NAME=PATH | NAME@VERSION"
+
+msgid "Invalid specification. Expected NAME=PATH or NAME@VERSION"
+msgstr "Invalid specification. Expected NAME=PATH or NAME@VERSION"
+
+msgid "Added: %s = %s"
+msgstr "Added: %s = %s"
+
+msgid "Updated %s"
+msgstr "Updated %s"
+
+msgid "Vendored %d dependency(ies) in %s"
+msgstr "Vendored %d dependency(ies) in %s"
+
+msgid "Unknown action"
+msgstr "Unknown action"
+
+# Version
+msgid "Version: %s"
+msgstr "Version: %s"
+

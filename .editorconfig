@@ -1,0 +1,95 @@
+# EditorConfig is awesome: https://EditorConfig.org
+
+# Top-most EditorConfig file
+root = true
+
+# Unix-style newlines with a newline ending every file
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+# Python files
+[*.py]
+indent_size = 4
+max_line_length = 88
+
+# Python stub files
+[*.pyi]
+indent_size = 4
+max_line_length = 88
+
+# Rust files
+[*.rs]
+indent_size = 4
+max_line_length = 100
+
+# C++ files
+[*.{cpp,cc,cxx}]
+indent_size = 4
+max_line_length = 100
+
+# C/C++ header files
+[*.{h,hpp,hh,hxx}]
+indent_size = 4
+max_line_length = 100
+
+# CMake files
+[CMakeLists.txt]
+indent_size = 4
+max_line_length = 100
+
+# YAML files
+[*.{yaml,yml}]
+indent_size = 2
+max_line_length = 100
+
+# JSON files
+[*.json]
+indent_size = 2
+max_line_length = 100
+
+# TOML files
+[*.toml]
+indent_size = 4
+max_line_length = 100
+
+# Markdown files
+[*.md]
+trim_trailing_whitespace = false
+max_line_length = off
+
+# Makefile
+[Makefile]
+indent_style = tab
+indent_size = 4
+
+# Shell scripts
+[*.sh]
+indent_size = 4
+max_line_length = 100
+
+# Docker files
+[Dockerfile]
+indent_size = 2
+max_line_length = 100
+
+# Git config files
+[*.{gitattributes,gitignore}]
+trim_trailing_whitespace = false
+
+# Generated files (preserve original formatting)
+[*.generated.*]
+trim_trailing_whitespace = false
+
+# Binary files
+[*.{png,jpg,jpeg,gif,ico,svg,pdf}]
+trim_trailing_whitespace = false
+
+# Lock files
+[*.lock]
+trim_trailing_whitespace = false
+

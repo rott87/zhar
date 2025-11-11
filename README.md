@@ -83,6 +83,7 @@
 - ✅ **Конзола/терминал** - UTF-8 изход/вход, локализация `bg_BG.UTF-8`
 - ✅ **Regex/Segmentation** - Unicode-осведомени библиотеки
 - ✅ **CI локализация** - `LANG=bg_BG.UTF-8`, валидация под български locale
+- ✅ **i18n поддръжка** - gettext за превод на съобщения, babel за форматиране на дати/числа
 
 **Лексер/идентификатори:**
 
@@ -362,9 +363,19 @@ zhar/
 │   └── golden/             # Golden files тестове (чете от examples/golden/)
 ├── data/                   # Данни (ключови думи, конфигурация)
 │   └── keywords.yaml       # Централизирана таблица с ключови думи
+├── locales/               # Локализации (i18n)
+│   ├── bg_BG/            # Български преводи (gettext PO/MO файлове)
+│   └── en_US/            # Английски преводи (gettext PO/MO файлове)
+├── .clang-format          # C++ форматиране конфигурация
+├── .clang-tidy            # C++ linting конфигурация
+├── rustfmt.toml           # Rust форматиране конфигурация
+├── .pre-commit-config.yaml # Pre-commit hooks конфигурация
+├── cspell.json            # Правопис конфигурация (cSpell)
 └── docs/                   # Документация
     ├── grammar/            # EBNF граматика, token референция
     ├── CODING_STANDARD.md  # Базов стандарт за кодиране
+    ├── I18N_STANDARD.md    # Интернационализация стандарт
+    ├── EDITOR_TOOLS.md     # Редактор и инструменти
     ├── EXAMPLES_ORGANIZATION.md  # Организация на примерите
     └── status/             # Статус документи
 ```
@@ -381,7 +392,11 @@ zhar/
 - **Roadmap:** [docs/ROADMAP.md](docs/ROADMAP.md)
 
 ### Unicode и локализация
+- **Мини списък за внедряване:** [docs/IMPLEMENTATION_CHECKLIST.md](docs/IMPLEMENTATION_CHECKLIST.md) - Пълна проверка на всички Unicode и локализация компоненти
 - **Базов стандарт:** [docs/CODING_STANDARD.md](docs/CODING_STANDARD.md) - UTF-8, NFC, локализация
+- **Unicode специфики:** [docs/UNICODE_SPECIFICS.md](docs/UNICODE_SPECIFICS.md) - Case-fold, графемни клъстери, българско сортиране
+- **i18n стандарт:** [docs/I18N_STANDARD.md](docs/I18N_STANDARD.md) - Интернационализация и локализация (gettext, babel)
+- **Редактор и инструменти:** [docs/EDITOR_TOOLS.md](docs/EDITOR_TOOLS.md) - cSpell, black, rustfmt, clang-format, pre-commit hooks
 - **Python Unicode Best Practices:** [docs/PYTHON_UNICODE_BEST_PRACTICES.md](docs/PYTHON_UNICODE_BEST_PRACTICES.md) - CLI реконфигурация, нормализация, I/O
 - **Лексер/Идентификатори:** [docs/LEXER_IDENTIFIERS_IMPLEMENTATION.md](docs/LEXER_IDENTIFIERS_IMPLEMENTATION.md)
 - **Rust Unicode:** [docs/RUST_UNICODE_STANDARD.md](docs/RUST_UNICODE_STANDARD.md)

@@ -16,6 +16,7 @@ from core.bridges.python_bridge import get_python_bridge
 from core.bridges.ruby_bridge import get_ruby_bridge
 from core.compiler import compile_to_vm
 from core.convert import convert_to_vm_tuple
+from core.i18n_utils import _, setup_i18n
 from core.semantic import semantic_check
 from core.syntax import ast
 from core.syntax.parser import parse
@@ -24,6 +25,9 @@ from core.typecheck_v3 import format_typecheck_errors, typecheck_v3
 from core.vm import VM
 
 PKG_NAME = "zhar"
+
+# Настрой i18n системата
+setup_i18n()
 
 
 def _ver():
@@ -42,19 +46,23 @@ class Color:
 
 
 def print_error(msg):
-    print(f"{Color.RED}Грешка: {msg}{Color.END}")
+    """Извежда съобщение за грешка (преведено)."""
+    print(f"{Color.RED}{_('Error: %s') % msg}{Color.END}")
 
 
 def print_info(msg):
+    """Извежда информационно съобщение (преведено)."""
     print(f"{Color.BLUE}{msg}{Color.END}")
 
 
 def print_success(msg):
+    """Извежда съобщение за успех (преведено)."""
     print(f"{Color.GREEN}{msg}{Color.END}")
 
 
 def print_warning(msg):
-    print(f"{Color.YELLOW}{msg}{Color.END}")
+    """Извежда предупреждение (преведено)."""
+    print(f"{Color.YELLOW}{_('Warning')}: {msg}{Color.END}")
 
 
 def _is_strict_from_env() -> bool:
@@ -329,23 +337,23 @@ def _cmd_run(args):
                 filename=file_path
             )
         except FileNotFoundError:
-            print(f"Грешка: файлът '{file_path}' не е намерен")
+            print(_("File not found: %s") % file_path)
             return 1
         except (PermissionError, UnicodeDecodeError, OSError) as e:
-            print(f"Грешка при изпълнение: {e}")
+            print(_("Error reading file: %s") % str(e))
             return 1
-    print("Липсва -e/--eval или файл.")
+    print(_("Missing -e/--eval or file."))
     return 1
 
 
 def _cmd_repl(args):
-    _ = args  # Намеренно unused за бъдеща употреба
+    # Използваме gettext _() функцията за превод
     import datetime
     import time
 
-    print(f"ЖАР {_ver()} — Разширен REPL")
-    print("Команди: :help :vars :time :trace [on/off] :clear :exit")
-    print("Празен ред изпълнява буфера; Ctrl-D за край")
+    print(_("ЖАР %s — Extended REPL") % _ver())
+    print(_("Commands: :help :vars :time :trace [on/off] :clear :exit"))
+    print(_("Empty line executes buffer; Ctrl-D to exit"))
 
     buf = []
     variables = {}
@@ -380,9 +388,9 @@ def _cmd_repl(args):
     def show_vars():
         all_vars = {**variables, **bg_interpreter.variables}
         if not all_vars:
-            print("Няма дефинирани променливи.")
+            print(_("No variables defined"))
         else:
-            print("═══ Променливи ═══")
+            print(f"═══ {_('Variables')} ═══")
             for name, value in all_vars.items():
                 # Показваме типа за класове
                 if hasattr(value, "__class__") and hasattr(value, "name"):
@@ -394,14 +402,16 @@ def _cmd_repl(args):
         current = time.time()
         uptime = current - start_time
         now = datetime.datetime.now()
-        print("═══ Време ═══")
-        print(f"Текущо време: {now.strftime('%Y-%m-%d %H:%M:%S')}")
-        print(f"REPL активен: {uptime:.2f} секунди")
+        from core.i18n_utils import format_datetime
+        print(f"═══ {_('Time')} ═══")
+        print(_("Current time: %s") % format_datetime(now))
+        print(_("REPL active: %.2f seconds") % uptime)
 
     def set_trace(enabled):
         nonlocal trace_mode
         trace_mode = enabled
-        print(f"VM трасинг {'включен' if enabled else 'изключен'}")
+        status = _("enabled") if enabled else _("disabled")
+        print(_("VM tracing %s") % status)
 
     while True:
         try:
@@ -429,11 +439,11 @@ def _cmd_repl(args):
                 vm_instance = None
                 # Създаваме нов интерпретер
                 bg_interpreter = Interpreter()
-                print("Буфер и променливи изчистени.")
+                print(_("Buffer and variables cleared"))
             elif cmd == ":exit":
                 break
             else:
-                print(f"Неизвестна команда: {cmd}. Въведете :help за помощ.")
+                print(_("Unknown command: %s. Enter :help for help") % cmd)
             continue
 
         # Празен ред - изпълни буфера
@@ -547,7 +557,7 @@ def _cmd_compile(args):
             bytecode = compile_to_vm(tuple_ast)
 
             if args.check_only:
-                print(f"✓ Компилацията на '{args.file}' завършена успешно")
+                print(_("Compilation of '%s' completed successfully") % args.file)
                 return 0
 
             # Определяне на изходния файл
@@ -578,40 +588,40 @@ def _cmd_compile(args):
                         print("ЖАР bytecode:", file=f)
                         print(str(bytecode), file=f)
 
-                print(f"Компилиран байткод записан в '{outfile}'")
+                print(_("Compiled bytecode saved to '%s'") % outfile)
                 return 0
 
             except PermissionError:
-                print(f"Грешка: няма права за запис в '{outfile}'")
+                print(_("No write permission for '%s'") % outfile)
                 return 1
             except OSError as e:
-                print(f"Грешка при запис на '{outfile}': {e}")
+                print(_("Error writing to '%s': %s") % (outfile, str(e)))
                 return 1
 
         except FileNotFoundError:
-            print(f"Грешка: файлът '{args.file}' не е намерен")
+            print(_("File not found: %s") % args.file)
             return 1
         except SyntaxError as e:
-            print(f"Синтактична грешка в '{args.file}': {e}")
+            print(_("Syntax error in '%s': %s") % (args.file, str(e)))
             return 1
         except (ValueError, TypeError, OSError) as e:
-            print(f"Грешка при компилация: {e}")
+            print(_("Compilation error: %s") % str(e))
             return 1
     else:
-        print("Необходим е път до файл за компилация.")
+        print(_("File path required for compilation"))
         return 1
 
 
 def _cmd_fmt(args):
     """Форматира ЖАР код според стандартните правила."""
     if not args.files:
-        print("Не са посочени файлове за форматиране.")
-        print("Използване: zhar fmt <файл1> [файл2...]")
+        print(_("No files specified for formatting"))
+        print(_("Usage: zhar fmt <file1> [file2...]"))
         return 1
 
     for file_path in args.files:
         if not os.path.isfile(file_path):
-            print(f"Грешка: файлът '{file_path}' не е намерен")
+            print(_("File not found: %s") % file_path)
             continue
 
         try:
@@ -636,25 +646,25 @@ def _cmd_fmt(args):
                 # Проверяваме дали файлът е вече форматиран
                 if content == formatted_content:
                     if args.verbose:
-                        print(f"✓ {file_path} (вече форматиран)")
-                else:
-                    print(f"✗ {file_path} (нуждае се от форматиране)")
+                        print(_("%s (already formatted)") % file_path)
+                    else:
+                        print(_("%s (needs formatting)") % file_path)
                     if not args.quiet:
                         return 1
             # Записваме форматирания файл
             elif content != formatted_content:
                 if args.dry_run:
-                    print(f"Ще се форматира: {file_path}")
+                    print(_("Will format: %s") % file_path)
                 else:
                     with open(file_path, "w", encoding="utf-8") as f:
                         f.write(formatted_content)
                     if args.verbose:
-                        print(f"Форматиран: {file_path}")
+                        print(_("Formatted: %s") % file_path)
             elif args.verbose:
-                print(f"Без промени: {file_path}")
+                print(_("No changes: %s") % file_path)
 
         except (SyntaxError, FileNotFoundError, PermissionError, UnicodeDecodeError, OSError) as e:
-            print(f"Грешка при форматиране на '{file_path}': {e}")
+            print(_("Error formatting '%s': %s") % (file_path, str(e)))
             return 1
 
     return 0
@@ -666,7 +676,7 @@ def _cmd_test(args):
     import subprocess
 
     if not shutil.which("pytest"):
-        print("pytest не е инсталиран. Инсталирайте с: pip install pytest")
+        print(_("pytest is not installed. Install with: pip install pytest"))
         return 2
 
     # Построяваме команда за pytest
@@ -679,7 +689,7 @@ def _cmd_test(args):
 
     if args.coverage:
         if not shutil.which("pytest-cov"):
-            print("pytest-cov не е инсталиран за coverage. Инсталирайте с: pip install pytest-cov")
+            print(_("pytest-cov is not installed for coverage. Install with: pip install pytest-cov"))
             return 2
         cmd.extend(["--cov=core", "--cov=cli", "--cov-report=term-missing"])
 
@@ -698,26 +708,26 @@ def _cmd_test(args):
     if args.parallel and shutil.which("pytest-xdist"):
         cmd.extend(["-n", "auto"])
     elif args.parallel:
-        print("pytest-xdist не е инсталиран за паралелно изпълнение. Инсталирайте с: pip install pytest-xdist")
+        print(_("pytest-xdist is not installed for parallel execution. Install with: pip install pytest-xdist"))
 
     if args.stop_on_first:
         cmd.append("-x")
 
     if args.dry_run:
-        print("Команда за изпълнение:", " ".join(cmd))
+        print(_("Command to execute: %s") % " ".join(cmd))
         return 0
 
     try:
         return subprocess.call(cmd)
     except KeyboardInterrupt:
-        print("\nТестването беше прекъснато от потребителя.")
+        print("\n" + _("Testing was interrupted by user"))
         return 130
 
 
 def _cmd_debug(args):
     """Дебъгване на файл с интерактивен дебъгер."""
     if not args.file:
-        print("Необходим е път до файл за дебъгване.")
+        print(_("File path required for debugging"))
         return 1
 
     try:
@@ -733,26 +743,26 @@ def _cmd_debug(args):
                 if ":" in bp_spec:
                     file_part, line_part = bp_spec.split(":", 1)
                     debugger.add_breakpoint(file_part, int(line_part))
-                    print(f"Breakpoint добавен: {file_part}:{line_part}")
+                    print(_("Breakpoint added: %s:%s") % (file_part, line_part))
                 else:
                     # Само ред номер - използвай текущия файл
                     debugger.add_breakpoint(args.file, int(bp_spec))
-                    print(f"Breakpoint добавен: {args.file}:{bp_spec}")
+                    print(_("Breakpoint added: %s:%s") % (args.file, bp_spec))
 
         # Включи профилиране ако е поискано
         if args.profile:
             performance_profiler.enable()
-            print("Профилиране на производителността е включено")
+            print(_("Performance profiling enabled"))
 
         if args.memory:
             memory_profiler.enable()
             memory_profiler.take_snapshot("start")
-            print("Профилиране на паметта е включено")
+            print(_("Memory profiling enabled"))
 
         # Стартирай в debug режим
         debugger.is_debugging = True
-        print(f"Стартиране на '{args.file}' в debug режим...")
-        print("Използвайте 'help' за списък с команди")
+        print(_("Starting '%s' in debug mode...") % args.file)
+        print(_("Use 'help' for list of commands"))
 
         # Изчисли и изпълни
         with open(args.file, encoding="utf-8") as f:
@@ -786,10 +796,10 @@ def _cmd_debug(args):
         return 0
 
     except FileNotFoundError:
-        print(f"Грешка: файлът '{args.file}' не е намерен")
+        print(_("File not found: %s") % args.file)
         return 1
     except (SyntaxError, ValueError, TypeError, RuntimeError, ImportError) as e:
-        print(f"Грешка при дебъгване: {e}")
+        print(_("Error debugging: %s") % str(e))
         return 1
 
 
@@ -1165,7 +1175,7 @@ def main() -> int:
 
         if args.action == "add":
             if not args.spec:
-                print("Употреба: zhar pkg add ИМЕ=ПЪТ | ИМЕ@ВЕРСИЯ")
+                print(_("Usage: zhar pkg add NAME=PATH | NAME@VERSION"))
                 return 2
             spec = args.spec
             m = re.match(r"^([A-Za-z0-9_\-\.]+)=(.+)$", spec)
@@ -1174,7 +1184,7 @@ def main() -> int:
             else:
                 m = re.match(r"^([A-Za-z0-9_\-\.]+)@(.+)$", spec)
                 if not m:
-                    print("Невалидна спецификация. Очаквам ИМЕ=ПЪТ или ИМЕ@ВЕРСИЯ")
+                    print(_("Invalid specification. Expected NAME=PATH or NAME@VERSION"))
                     return 2
                 name, val = m.group(1), m.group(2)
             txt = _load_text(toml_path)
@@ -1190,7 +1200,7 @@ def main() -> int:
                 _save_text(toml_path, _write_toml(_name, _ver, deps))
             else:
                 _save_text(toml_path, _write_toml(deps=deps))
-            print(f"Добавено: {name} = {val}")
+            print(_("Added: %s = %s") % (name, val))
             return 0
 
         if args.action == "lock":
@@ -1207,7 +1217,7 @@ def main() -> int:
                     lines.append(f'checksum = "{chksum}"')
                 lines.append("")
             _save_text(lock_path, "\n".join(lines) + "\n")
-            print(f"Обновен {lock_path}")
+            print(_("Updated %s") % lock_path)
             return 0
 
         if args.action == "vendor":
@@ -1223,10 +1233,10 @@ def main() -> int:
                     dst = os.path.join(dst_dir, os.path.basename(src))
                     shutil.copy2(src, dst)
                     copied += 1
-            print(f"Вендорирани {copied} зависимост(и) в {vendor_dir}")
+            print(_("Vendored %d dependency(ies) in %s") % (copied, vendor_dir))
             return 0
 
-        print("Непознато действие")
+        print(_("Unknown action"))
         return 2
 
     sp.set_defaults(func=_cmd_pkg)

@@ -1,5 +1,6 @@
 repos:
   # Rust code quality checks
+  # UTF-8 encoding support - rustfmt автоматично поддържа UTF-8 и кирилица
   - repo: local
     hooks:
       - id: cargo-fmt
@@ -21,25 +22,39 @@ repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v4.6.0
     hooks:
-      - id: trailing-whitespace
-        name: "Премахване на излишни интервали"
-      - id: end-of-file-fixer
-        name: "Поправяне края на файловете"
-      - id: check-merge-conflict
-        name: "Проверка за merge конфликти"
-      - id: check-yaml
-        name: "Проверка на YAML файлове"
-      - id: check-toml
-        name: "Проверка на TOML файлове"  
-      - id: check-json
-        name: "Проверка на JSON файлове"
       - id: check-added-large-files
         name: "Проверка за големи файлове"
         args: ['--maxkb=1000']
+      - id: end-of-file-fixer
+        name: "Поправяне края на файловете"
+      - id: mixed-line-ending
+        name: "Проверка за mixed line endings"
+      - id: check-xml
+        name: "Проверка на XML файлове"
+      - id: check-json
+        name: "Проверка на JSON файлове"
+      - id: check-yaml
+        name: "Проверка на YAML файлове"
+      - id: check-toml
+        name: "Проверка на TOML файлове"
+      - id: check-merge-conflict
+        name: "Проверка за merge конфликти"
+      - id: check-ast
+        name: "Проверка на Python AST"
+      - id: trailing-whitespace
+        name: "Премахване на излишни интервали"
       - id: debug-statements
         name: "Проверка за debug statements"
       - id: check-docstring-first
         name: "Проверка за docstring positioning"
+
+  # Проверка на encoding (UTF-8)
+  - repo: https://github.com/sirosen/check-encoding
+    rev: 0.4.0
+    hooks:
+      - id: check-encoding
+        name: "Проверка на UTF-8 encoding"
+        args: [--encoding, utf-8]
 
   # Ruff - модерен Python linter и formatter
   - repo: https://github.com/astral-sh/ruff-pre-commit
@@ -58,7 +73,7 @@ repos:
       - id: black
         name: "Black code formatter"
         language_version: python3.11
-        args: [--line-length=88, --target-version=py311]
+        args: [--line-length=88, --target-version=py311, --skip-string-normalization]
 
   # Сортиране на imports
   - repo: https://github.com/pycqa/isort

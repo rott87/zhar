@@ -180,6 +180,7 @@ pub fn is_valid_identifier(name: &str) -> bool {
 ///
 /// Графемните клъстери са визуални единици в Unicode,
 /// които могат да съдържат множество кодови точки.
+/// Използвай ги за курсор в IDE, рязане на низове и т.н.
 ///
 /// # Arguments
 ///
@@ -190,6 +191,120 @@ pub fn is_valid_identifier(name: &str) -> bool {
 /// Вектор от графемни клъстери
 pub fn grapheme_clusters(text: &str) -> Vec<&str> {
     text.graphemes(true).collect()
+}
+
+/// Case-fold текст за безопасно сравнение без регистър.
+///
+/// Case-fold е по-агресивно от to_lowercase() и е предназначено за
+/// сравнения без регистър. Винаги използвай case-fold за сравнения
+/// на идентификатори, не to_lowercase() или to_uppercase().
+///
+/// # Arguments
+///
+/// * `text` - Текст за case-fold
+///
+/// # Returns
+///
+/// Case-folded текст
+///
+/// # Example
+///
+/// ```
+/// use zhar_core::unicode_utils::case_fold;
+///
+/// let a = case_fold("АКО");
+/// let b = case_fold("ако");
+/// assert_eq!(a, b);
+/// ```
+pub fn case_fold(text: &str) -> String {
+    // Case-fold: използвай to_lowercase() за всеки символ
+    // и после нормализирай до NFC
+    // За по-добра поддръжка може да се използва unicode-case crate
+    text.chars()
+        .flat_map(|c| {
+            // За Unicode case-fold, използвай to_lowercase()
+            // което прави правилно case-fold за повечето случаи
+            c.to_lowercase()
+        })
+        .collect::<String>()
+        // Допълнително нормализирай до NFC за консистентност
+        // (to_lowercase() може да промени нормализацията)
+        .nfc()
+        .collect()
+}
+
+/// Case-fold сравнение на два низа.
+///
+/// Винаги използвай case-fold за сравнения на идентификатори,
+/// не to_lowercase() или to_uppercase().
+///
+/// # Arguments
+///
+/// * `a` - Първи низ
+/// * `b` - Втори низ
+///
+/// # Returns
+///
+/// True ако низовете са равни (case-insensitively)
+///
+/// # Example
+///
+/// ```
+/// use zhar_core::unicode_utils::case_fold_compare;
+///
+/// assert!(case_fold_compare("АКО", "ако"));
+/// assert!(case_fold_compare("идентификатор", "ИДЕНТИФИКАТОР"));
+/// ```
+pub fn case_fold_compare(a: &str, b: &str) -> bool {
+    case_fold(a) == case_fold(b)
+}
+
+/// Връща дължината на текста в графемни клъстери.
+///
+/// # Arguments
+///
+/// * `text` - Текст за измерване
+///
+/// # Returns
+///
+/// Брой графемни клъстери
+///
+/// # Example
+///
+/// ```
+/// use zhar_core::unicode_utils::grapheme_length;
+///
+/// assert_eq!(grapheme_length("ако"), 3);
+/// ```
+pub fn grapheme_length(text: &str) -> usize {
+    text.graphemes(true).count()
+}
+
+/// Взима срез от текст по графемни клъстери.
+///
+/// # Arguments
+///
+/// * `text` - Текст за рязане
+/// * `start` - Начален индекс (в графемни клъстери)
+/// * `end` - Краен индекс (в графемни клъстери, опционално)
+///
+/// # Returns
+///
+/// Срез от текста
+///
+/// # Example
+///
+/// ```
+/// use zhar_core::unicode_utils::grapheme_slice;
+///
+/// assert_eq!(grapheme_slice("ако", 0, 2), "ак");
+/// ```
+pub fn grapheme_slice(text: &str, start: usize, end: Option<usize>) -> String {
+    let clusters: Vec<&str> = text.graphemes(true).collect();
+    match end {
+        Some(e) => clusters[start..e].join(""),
+        None => clusters[start..].join(""),
+    }
 }
 
 #[cfg(test)]
