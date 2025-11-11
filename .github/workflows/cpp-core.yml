@@ -1,0 +1,133 @@
+name: C++ Core v2 Build & Tests
+
+on:
+  push:
+    paths:
+      - 'core/native/cpp/**'
+      - '.github/workflows/cpp-core.yml'
+  pull_request:
+    paths:
+      - 'core/native/cpp/**'
+      - '.github/workflows/cpp-core.yml'
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    name: Build & Test (Ubuntu ${{ matrix.os-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-22.04]
+        os-version: [latest, 22.04]
+        build-type: [Release, Debug]
+        include:
+          - os: ubuntu-latest
+            os-version: latest
+            build-type: Release
+            sanitizers: false
+          - os: ubuntu-latest
+            os-version: latest
+            build-type: Debug
+            sanitizers: true
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            cmake \
+            libgtest-dev \
+            libomp-dev \
+            g++-12
+
+      - name: Set up CMake
+        uses: jwlawson/actions-setup-cmake@v1.14
+        with:
+          cmake-version: '3.25'
+
+      - name: Configure CMake
+        working-directory: core/native/cpp
+        run: |
+          cmake -B build-${{ matrix.build-type }} \
+            -DCMAKE_BUILD_TYPE=${{ matrix.build-type }} \
+            -DZHAR_ENABLE_OPENMP=ON \
+            -DZHAR_ENABLE_TESTS=ON \
+            -DZHAR_ENABLE_SANITIZERS=${{ matrix.sanitizers && 'ON' || 'OFF' }} \
+            -DZHAR_ENABLE_BENCHMARKS=${{ matrix.build-type == 'Release' && 'ON' || 'OFF' }}
+
+      - name: Build
+        working-directory: core/native/cpp
+        run: |
+          cmake --build build-${{ matrix.build-type }} --config ${{ matrix.build-type }} -j$(nproc)
+
+      - name: Run tests
+        working-directory: core/native/cpp
+        env:
+          ASAN_OPTIONS: detect_leaks=1:abort_on_error=1
+          UBSAN_OPTIONS: print_stacktrace=1:abort_on_error=1
+          TSAN_OPTIONS: halt_on_error=1
+        run: |
+          cd build-${{ matrix.build-type }}
+          ctest --output-on-failure -V || ./zhar_unit_tests
+          
+      - name: Run benchmarks (Release only)
+        working-directory: core/native/cpp
+        if: matrix.build-type == 'Release'
+        run: |
+          cd build-${{ matrix.build-type }}
+          if [ -f "./zhar_benchmarks" ]; then
+            ./zhar_benchmarks --benchmark_min_time=0.1
+          fi
+
+      - name: Check library exists
+        working-directory: core/native/cpp
+        run: |
+          if [ -f "build-${{ matrix.build-type }}/libzhar_cpp_core.so" ]; then
+            echo "✓ Library built successfully"
+            file build-${{ matrix.build-type }}/libzhar_cpp_core.so
+            ldd build-${{ matrix.build-type }}/libzhar_cpp_core.so || true
+          else
+            echo "✗ Library not found!"
+            exit 1
+          fi
+
+  # Forgejo/Gitea compatible job (uses same format)
+  build-forgejo:
+    name: Build & Test (Forgejo)
+    runs-on: ubuntu-latest
+    if: false  # Disabled by default, enable for Forgejo
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            cmake \
+            libgtest-dev \
+            libomp-dev
+
+      - name: Configure CMake
+        working-directory: core/native/cpp
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release \
+            -DZHAR_ENABLE_OPENMP=ON \
+            -DZHAR_ENABLE_TESTS=ON
+
+      - name: Build
+        working-directory: core/native/cpp
+        run: |
+          cmake --build build -j$(nproc)
+
+      - name: Run tests
+        working-directory: core/native/cpp
+        run: |
+          cd build
+          ctest --output-on-failure -V || ./zhar_cpp_core_tests
+
