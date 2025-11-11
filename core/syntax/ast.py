@@ -147,3 +147,20 @@ class Function(Stmt):
 class Return(Stmt):
     """Return statement: връщай [expression]"""
     value: Optional[Expr] = None
+
+
+@dataclass
+class Field(Node):
+    """Поле на клас: име: тип [= стойност]"""
+    name: str
+    type_annotation: Optional[TypeAnnotation] = None
+    default_value: Optional[Expr] = None
+
+
+@dataclass
+class Class(Stmt):
+    """Дефиниция на клас: клас Име [наследи БазовКлас] { полета и методи }"""
+    name: str
+    fields: List[Field]  # Полета на класа
+    methods: List[Function]  # Методи на класа
+    base_class: Optional[str] = None  # Базов клас за наследяване
