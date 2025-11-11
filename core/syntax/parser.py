@@ -124,7 +124,16 @@ class Parser:
         # LET присвояване: нека име [ : тип ] = expr
         if self.cur().kind == "LET":
             lt = self.expect("LET")
-            name = self.expect("IDENT").value
+            # Името може да е IDENT или тип (ако името съвпада с тип)
+            name_tok = self.cur()
+            if name_tok.kind == "IDENT":
+                name = self.expect("IDENT").value
+            elif name_tok.kind in ("LIST", "DICT", "KW_LIST", "KW_DICT"):
+                # Името съвпада с тип - използваме стойността на токена
+                name = name_tok.value
+                self.i += 1
+            else:
+                raise ParseError(f"Очаквах identifier, получих {name_tok.kind}('{name_tok.value}')")
             
             # Проверяваме за опционална type annotation
             type_ann = None
@@ -423,10 +432,10 @@ class Parser:
             self.i += 1  # Преминаваме над типа
             
             # Проверяваме за generic аргументи
-            if self.cur().kind == "<":
-                self.expect("<", None)
+            if self.cur().kind == "OP" and self.cur().value == "<":
+                self.expect("OP", "<")
                 inner_type = self.parse_type_annotation()
-                self.expect(">", None)
+                self.expect("OP", ">")
                 return TypeAnnotation(
                     list_tok.line, list_tok.col,
                     type_name="списък",
