@@ -7,7 +7,7 @@
 
 ![MIT](https://img.shields.io/badge/license-MIT-brightgreen)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
-![Version](https://img.shields.io/static/v1?label=version&message=2.1.0&color=blue)
+![Version](https://img.shields.io/static/v1?label=version&message=2.1.1&color=blue)
 ![Status](https://img.shields.io/badge/status-active%20development-green)
 
 **ЖАР** е модерен експериментален програмен език с акцент върху писането на код на български език. Подходящ е за обучение, прототипиране и интеграция с native backends и FFI мостове.
@@ -37,7 +37,42 @@
 
 ---
 
-## 🎯 Къде сме стигнали (Текущо състояние - v2.1.0)
+## 🎯 Къде сме стигнали (Текущо състояние - v2.1.1)
+
+### 🆕 Последни ъпдейти (v2.1.1 - 2025-11-11)
+
+#### 🧪 Comprehensive Examples Testing
+- ✅ **Test Infrastructure** - създаден comprehensive test runner за всички примери
+  - `scripts/test_all_examples_comprehensive.py` - тества всички .zhar файлове в `examples/`
+  - `scripts/test_examples_report.py` - генератор на markdown отчети
+  - `EXAMPLES_TEST_REPORT.md` - детайлен анализ на резултатите
+- ✅ **Резултати от тестването:**
+  - **29/121 успешни** (24.0%) - основно базови операции
+  - **Най-добри категории:** `basic/` (58.3%), `calculators/` (66.7%), `legacy_1_8/` (66.7%)
+  - **Проблемни категории:** 1.9 примери (0% - изискват `импортирай` и ООП), bridges (0%)
+- ✅ **Анализ на грешките:**
+  - Неподдържан `импортирай` statement (~40 файла) - основен проблем
+  - Неподдържани синтактични конструкции (~30 файла)
+  - Bridge зависимости (~15 файла)
+
+#### 🔧 Golden Tests за EBNF Coverage
+- ✅ **EBNF Coverage Tests** - `tests/golden/ebnf_coverage.py`
+  - Тества всеки синтактичен елемент от EBNF граматиката
+  - Валидира tokenization и parsing за всички production rules
+  - Генерира JSON отчет с резултати
+  - Минимално покритие: 80%
+- ✅ **Покрити EBNF елементи:**
+  - Literals: numbers, strings, booleans, null
+  - Declarations: `нека`, `константа`
+  - Expressions: arithmetic, comparison, equality, logical, unary
+  - Statements: `ако`, `докато`, `за`, `функция`, `връщай`, `печат`, `импортирай`
+  - Complex: nested if, function calls, lists, dicts
+
+#### 📝 Версия обновена
+- ✅ `pyproject.toml`: 2.1.0 → 2.1.1
+- ✅ CHANGELOG обновен с пълни детайли за v2.1.1
+
+---
 
 ### 🚀 Приоритет 1: Пълна компилаторна архитектура (C++ Core v3)
 
@@ -84,12 +119,17 @@
 #### Golden files
 - ✅ **Регресионни тестове** - канонични програми за валидация
 - ✅ **Автоматизирани проверки** - CI интеграция
+- ✅ **EBNF Coverage Tests** - тества всеки синтактичен елемент от граматиката
+- ✅ **Examples Testing** - comprehensive test runner за всички примери (29/121 успешни)
 
 **Файлове:**
 - `core/native/cpp/tests/unit/test_frontend_lexer_comprehensive.cpp`
 - `core/native/cpp/tests/unit/test_frontend_parser_comprehensive.cpp`
 - `tests/property_tests/test_cpp_python_diff.py`
 - `tests/golden/` - golden files
+- `tests/golden/ebnf_coverage.py` - EBNF coverage tests
+- `scripts/test_all_examples_comprehensive.py` - examples test runner
+- `EXAMPLES_TEST_REPORT.md` - examples test report
 
 ---
 
@@ -178,6 +218,7 @@
 
 ### Кодова база
 - **204+ .zhar файла** - реален код и примери
+- **121 примера** в `examples/` - тествани и документирани
 - **10,536+ реда** ЖАР код
 - **242 тест файла** - comprehensive test suite
 - **59 std модула** - стандартна библиотека
@@ -192,6 +233,8 @@
 - ✅ **Покритие** - ≥85% в критични модули
 - ✅ **CI/CD** - автоматизирани тестове и benchmarks
 - ✅ **Документация** - пълна API документация
+- ✅ **Examples Testing** - 29/121 успешни (24.0%), comprehensive анализ
+- ✅ **EBNF Coverage** - тестване на всеки синтактичен елемент
 
 ---
 
@@ -211,7 +254,7 @@ pip install -e .[dev]
 
 # Проверка
 python cli/zhar.py --version
-# ЖАР 2.1.0
+# ЖАР 2.1.1
 ```
 
 ### Hello World
@@ -352,6 +395,7 @@ zhar/
 - **API Reference:** [core/native/cpp/API.md](core/native/cpp/API.md) - C ABI и C++ API
 - **Grammar (EBNF):** [docs/grammar/grammar.ebnf](docs/grammar/grammar.ebnf) - формална граматика
 - **Acceptance Checklist:** [core/native/cpp/ACCEPTANCE_CHECKLIST.md](core/native/cpp/ACCEPTANCE_CHECKLIST.md)
+- **Examples Test Report:** [EXAMPLES_TEST_REPORT.md](EXAMPLES_TEST_REPORT.md) - анализ на тестването на примерите
 
 ### Спецификации
 - **ZPM Specification:** [docs/ZPM_SPEC.md](docs/ZPM_SPEC.md) - Package Manager v1
