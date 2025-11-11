@@ -14,7 +14,7 @@
 
 namespace zhar {
 
-// Source location (span)
+// Source location (span) - Унифицирана за диагностика
 struct Span {
     uint32_t start_line;
     uint32_t start_col;
@@ -30,6 +30,29 @@ struct Span {
     
     Span(uint32_t sl, uint32_t sc, uint32_t el, uint32_t ec, uint32_t sp, uint32_t ep)
         : start_line(sl), start_col(sc), end_line(el), end_col(ec), start_pos(sp), end_pos(ep) {}
+    
+    // Helper methods
+    bool is_valid() const {
+        return start_line > 0 && start_col > 0;
+    }
+    
+    bool contains(const Span& other) const {
+        return start_line <= other.start_line && end_line >= other.end_line &&
+               start_col <= other.start_col && end_col >= other.end_col;
+    }
+    
+    uint32_t length() const {
+        return end_pos > start_pos ? end_pos - start_pos : 0;
+    }
+    
+    std::string to_string() const {
+        if (start_line == end_line) {
+            return std::to_string(start_line) + ":" + std::to_string(start_col) + 
+                   (start_col != end_col ? "-" + std::to_string(end_col) : "");
+        }
+        return std::to_string(start_line) + ":" + std::to_string(start_col) + 
+               "-" + std::to_string(end_line) + ":" + std::to_string(end_col);
+    }
 };
 
 // Error codes
@@ -78,7 +101,7 @@ struct Note {
     Note(const Span& s, const std::string& msg) : span(s), message(msg) {}
 };
 
-// Structured error
+// Structured error - Унифицирано за диагностични съобщения
 class Error {
 public:
     ErrorCode code;
@@ -94,8 +117,19 @@ public:
         return *this;
     }
     
+    // String representations
     std::string to_string() const;
-    std::string format_with_source(const std::string& source) const;
+    std::string format_with_source(const std::string& source, const std::string& filename = "") const;
+    std::string format_compact() const;
+    
+    // Error code helpers
+    static const char* code_to_string(ErrorCode code);
+    static const char* code_to_category(ErrorCode code);
+    
+    // Validation
+    bool is_valid() const {
+        return range.is_valid() && !message.empty();
+    }
 };
 
 // Error result type (може да се използва с std::expected)
@@ -104,4 +138,5 @@ using ErrorResult = std::pair<Error, bool>;  // (error, is_error)
 } // namespace zhar
 
 #endif // ZHAR_ERROR_H
+
 
