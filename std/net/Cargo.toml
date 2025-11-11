@@ -14,4 +14,9 @@ path = "lib.rs"
 [dependencies]
 zhar_std_core = { path = "../core" }
 zhar_std_io = { path = "../io" }
+tokio = { workspace = true, optional = true }
+
+[features]
+default = []
+net = ["tokio"]
 

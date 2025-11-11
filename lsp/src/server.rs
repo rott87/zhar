@@ -35,7 +35,7 @@ impl LanguageServer for ZharLanguageServer {
         Ok(InitializeResult {
             server_info: Some(ServerInfo {
                 name: "ЖАР Language Server".to_string(),
-                version: Some("2.2.6".to_string()),
+                version: Some("2.2.7".to_string()),
             }),
             capabilities: ServerCapabilities {
                 text_document_sync: Some(TextDocumentSyncCapability::Kind(

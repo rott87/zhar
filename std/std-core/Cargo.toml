@@ -1,0 +1,21 @@
+[package]
+name = "zhar_std_core"
+version = "0.2.0"  # Семантично версиониране: 0.2.0 за минимален core
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "ЖАР Standard Library - Minimal Core (for embedded/VM)"
+
+[lib]
+name = "std_core"
+path = "lib.rs"
+
+# Няма зависимости - минимален за embedded/VM
+[dependencies]
+
+# Feature flags за разширяване (опционални)
+[features]
+default = []
+# Няма net, crypto, ai - те са в други crates
+
