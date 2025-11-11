@@ -232,6 +232,10 @@ class Parser:
             import_call = Call(it.line, it.col, "импортирай", [String(it.line, it.col, module_name)])
             return ExprStmt(it.line, it.col, import_call)
 
+        # CLASS дефиниция: клас Име [наследи БазовКлас] { полета и методи }
+        if self.cur().kind == "CLASS":
+            return self.parse_class()
+        
         # FUNCTION дефиниция: функция име([параметри]) [-> тип] { тело }
         if self.cur().kind == "FUNC":
             return self.parse_function()
@@ -573,7 +577,17 @@ class Parser:
         from .ast import Function, Parameter, Return
         
         func_tok = self.expect("FUNC")
-        func_name = self.expect("IDENT").value
+        # Името на функцията може да е IDENT или ключова дума (например "нов")
+        if self.cur().kind == "IDENT":
+            func_name = self.expect("IDENT").value
+        elif self.cur().kind in ("KW_NEW", "KW_SELF", "KW_INHERIT") or self.cur().value in ("нов", "себе_си", "наследи"):
+            # Приемаме ключови думи като имена на функции
+            func_name = self.cur().value
+            self.i += 1  # Преминаваме над ключовата дума
+        else:
+            # Опитваме се да вземем стойността на токена, дори да е ключова дума
+            func_name = self.cur().value
+            self.i += 1
         
         # Параметри
         self.expect("(", None)
@@ -613,6 +627,62 @@ class Parser:
                 self.expect("END", None)
         
         return Function(func_tok.line, func_tok.col, func_name, params, body, return_type)
+
+    def parse_class(self) -> Class:
+        """Парсира клас: клас Име [наследи БазовКлас] { полета и методи }"""
+        from .ast import Class, Field, Function
+        
+        class_tok = self.expect("CLASS")
+        class_name = self.expect("IDENT").value
+        
+        # Проверяваме за наследяване
+        base_class = None
+        if self.cur().kind == "INHERIT" or (self.cur().kind == "IDENT" and self.cur().value == "наследи"):
+            if self.cur().kind == "INHERIT":
+                self.expect("INHERIT", None)
+            else:
+                # "наследи" като идентификатор
+                self.expect("IDENT", "наследи")
+            base_class = self.expect("IDENT").value
+        
+        # Очакваме {
+        self.expect("{", None)
+        
+        fields: List[Field] = []
+        methods: List[Function] = []
+        
+        # Парсираме полета и методи до }
+        while self.cur().kind != "}" and self.cur().kind != "EOF":
+            # Проверяваме дали е поле (име: тип [= стойност];) или метод (функция ...)
+            if self.cur().kind == "FUNC":
+                # Метод
+                method = self.parse_function()
+                methods.append(method)
+            else:
+                # Поле: име: тип [= стойност];
+                field_name = self.expect("IDENT").value
+                field_type = None
+                field_default = None
+                
+                # Проверяваме за type annotation
+                if self.cur().kind == ":":
+                    self.expect(":", None)
+                    field_type = self.parse_type_annotation()
+                
+                # Проверяваме за default стойност
+                if self.cur().kind == "OP" and self.cur().value == "=":
+                    self.expect("OP", "=")
+                    field_default = self.expr_bp(0)
+                
+                # Очакваме ; след поле
+                if self.cur().kind == ";":
+                    self.expect(";", None)
+                
+                fields.append(Field(class_tok.line, class_tok.col, field_name, field_type, field_default))
+        
+        self.expect("}", None)
+        
+        return Class(class_tok.line, class_tok.col, class_name, fields, methods, base_class)
 
 
 def parse(src: str) -> Program:
