@@ -348,16 +348,24 @@ zhar/
 ├── rust_core/              # Rust backend (high-performance)
 ├── std/                    # Стандартна библиотека (59 модула)
 ├── zpm/                    # Package Manager (ZPM v1)
-├── examples/               # Примерни програми (204+ файла)
-├── tests/                  # Тестове (242 файла)
+├── examples/               # Всички примери за тестване (204+ файла)
+│   ├── golden/             # Golden файлове за регресионно тестване
+│   ├── parser_tests/       # Parser тестове
+│   ├── quickstart/         # Quickstart примери
+│   ├── tests/              # Функционални тестове
+│   ├── basic/              # Основни примери
+│   ├── bridges/            # Bridge примери
+│   └── ...                 # Други категории
+├── tests/                  # Тестове (242 файла) - НЕ съдържа .zhar файлове
 │   ├── unit/               # Unit тестове
 │   ├── property/           # Property-based тестове
-│   └── golden/             # Golden files (регресионни тестове)
+│   └── golden/             # Golden files тестове (чете от examples/golden/)
 ├── data/                   # Данни (ключови думи, конфигурация)
 │   └── keywords.yaml       # Централизирана таблица с ключови думи
 └── docs/                   # Документация
     ├── grammar/            # EBNF граматика, token референция
     ├── CODING_STANDARD.md  # Базов стандарт за кодиране
+    ├── EXAMPLES_ORGANIZATION.md  # Организация на примерите
     └── status/             # Статус документи
 ```
 
@@ -369,6 +377,7 @@ zhar/
 - **Хъб:** [docs/README.md](docs/README.md) - навигационен център
 - **Бърз старт:** [docs/QUICK_START.md](docs/QUICK_START.md)
 - **Примери:** [docs/EXAMPLES.md](docs/EXAMPLES.md)
+- **Организация на примерите:** [docs/EXAMPLES_ORGANIZATION.md](docs/EXAMPLES_ORGANIZATION.md) - всички примери в `examples/`
 - **Roadmap:** [docs/ROADMAP.md](docs/ROADMAP.md)
 
 ### Unicode и локализация
