@@ -571,7 +571,183 @@ pcre2_code *re = pcre2_compile(
 
 ---
 
-## 11. Тестване
+## 9. Case-fold (безопасно сравнение)
+
+### Правило
+- **Винаги използвай case-fold за сравнения на идентификатори без регистър**
+- **НЕ използвай tolower() или upper() за сравнения**
+- **Case-fold е по-агресивно и е предназначено за сравнения**
+
+### Имплементация
+
+#### Python
+```python
+from core.unicode_utils import case_fold, case_fold_compare
+
+# Case-fold за сравнение
+text1 = "АКО"
+text2 = "ако"
+if case_fold(text1) == case_fold(text2):
+    print("Равни")
+
+# Case-fold сравнение
+if case_fold_compare("идентификатор", "ИДЕНТИФИКАТОР"):
+    print("Равни")
+```
+
+#### Rust
+```rust
+use zhar_core::unicode_utils::{case_fold, case_fold_compare};
+
+// Case-fold за сравнение
+let text1 = case_fold("АКО");
+let text2 = case_fold("ако");
+if text1 == text2 {
+    println!("Равни");
+}
+
+// Case-fold сравнение
+if case_fold_compare("идентификатор", "ИДЕНТИФИКАТОР") {
+    println!("Равни");
+}
+```
+
+#### C++
+```cpp
+#include "unicode_utils.h"
+
+// Case-fold за сравнение
+std::string text1 = zhar::unicode::case_fold("АКО");
+std::string text2 = zhar::unicode::case_fold("ако");
+if (text1 == text2) {
+    std::cout << "Равни" << std::endl;
+}
+
+// Case-fold сравнение
+if (zhar::unicode::case_fold_compare("идентификатор", "ИДЕНТИФИКАТОР")) {
+    std::cout << "Равни" << std::endl;
+}
+```
+
+### Важно
+- **Case-fold е по-агресивно от tolower()**: например "Straße" и "STRASSE" са равни при case-fold
+- **Винаги използвай case-fold за сравнения на идентификатори**
+- **НЕ използвай tolower() или upper() за сравнения**
+
+---
+
+## 10. Графемни клъстери (курсор в IDE, рязане на низове)
+
+### Правило
+- **Използвай графемни клъстери за курсор в IDE, рязане на низове**
+- **Графемните клъстери са визуални единици в Unicode**
+- **Могат да съдържат множество кодови точки**
+
+### Имплементация
+
+#### Python
+```python
+from core.unicode_utils import grapheme_clusters, grapheme_length, grapheme_slice
+
+# Раздели на графемни клъстери
+text = "е\u0301"  # e + combining acute
+clusters = grapheme_clusters(text)
+# clusters == ["é"]
+
+# Дължина в графемни клъстери
+length = grapheme_length("ако")  # 3
+
+# Срез по графемни клъстери
+slice_text = grapheme_slice("ако", 0, 2)  # "ак"
+```
+
+**Забележка:** Python изисква `regex` библиотека за пълна поддръжка на графемни клъстери:
+```bash
+pip install regex
+```
+
+#### Rust
+```rust
+use zhar_core::unicode_utils::{grapheme_clusters, grapheme_length, grapheme_slice};
+
+// Раздели на графемни клъстери
+let text = "е\u{0301}";  // e + combining acute
+let clusters = grapheme_clusters(text);
+// clusters == ["é"]
+
+// Дължина в графемни клъстери
+let length = grapheme_length("ако");  // 3
+
+// Срез по графемни клъстери
+let slice_text = grapheme_slice("ако", 0, Some(2));  // "ак"
+```
+
+#### C++
+```cpp
+#include "unicode_utils.h"
+
+// Раздели на графемни клъстери
+std::string text = "е\u0301";  // e + combining acute
+auto clusters = zhar::unicode::grapheme_clusters(text);
+// clusters == {"é"}
+
+// Дължина в графемни клъстери
+size_t length = zhar::unicode::grapheme_length("ако");  // 3
+
+// Срез по графемни клъстери
+std::string slice_text = zhar::unicode::grapheme_slice("ако", 0, 2);  // "ак"
+```
+
+### Важно
+- **Графемните клъстери са визуални единици**: например "é" може да бъде една кодова точка (U+00E9) или две (U+0065 + U+0301)
+- **Използвай ги за курсор в IDE**: курсорът трябва да се движи по графемни клъстери, не по байтове
+- **Използвай ги за рязане на низове**: когато режеш низ, режи по графемни клъстери, не по байтове
+
+---
+
+## 11. Сортиране (българска азбучна подредба)
+
+### Правило
+- **Използвай ICU колации или locale.strxfrm/babel за българска подредба**
+- **НЕ използвай обикновено сортиране за български текст**
+
+### Имплементация
+
+#### Python
+```python
+from core.unicode_utils import sort_bulgarian
+
+# Сортирай по българска азбучна подредба
+texts = ["я", "а", "б", "в"]
+sorted_texts = sort_bulgarian(texts)
+# sorted_texts == ["а", "б", "в", "я"]
+```
+
+#### Rust
+```rust
+// Rust няма вградена поддръжка за българско сортиране
+// Използвай ICU колации или локализация
+// За сега използвай обикновено сортиране (не е идеално)
+```
+
+#### C++
+```cpp
+#include "unicode_utils.h"
+
+// Сортирай по българска азбучна подредба
+std::vector<std::string> texts = {"я", "а", "б", "в"};
+auto sorted_texts = zhar::unicode::sort_bulgarian(texts);
+// sorted_texts == {"а", "б", "в", "я"}
+```
+
+### Важно
+- **Българската азбучна подредба е различна от ASCII**: например "я" идва след "в"
+- **Използвай ICU колации за правилна подредба**
+- **НЕ използвай обикновено сортиране за български текст**
+
+---
+
+## 12. Тестване
 
 ### Валидация на стандарта
 ```python

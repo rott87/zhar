@@ -1,0 +1,208 @@
+# Bulgarian translation for ЖАР (Zhar)
+# Copyright (C) 2025 ЖАР Project
+# This file is distributed under the same license as the ЖАР package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: ЖАР 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2025-11-11 16:30+0200\n"
+"PO-Revision-Date: 2025-11-11 16:30+0200\n"
+"Last-Translator: \n"
+"Language-Team: Bulgarian\n"
+"Language: bg_BG\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# CLI съобщения
+msgid "Error"
+msgstr "Грешка"
+
+msgid "Error: %s"
+msgstr "Грешка: %s"
+
+msgid "Warning"
+msgstr "Предупреждение"
+
+msgid "Success"
+msgstr "Успех"
+
+msgid "Info"
+msgstr "Информация"
+
+# Файлови операции
+msgid "File not found: %s"
+msgstr "Файлът не е намерен: %s"
+
+msgid "Error reading file: %s"
+msgstr "Грешка при четене на файл: %s"
+
+msgid "Error writing file: %s"
+msgstr "Грешка при запис на файл: %s"
+
+msgid "Permission denied: %s"
+msgstr "Достъпът е отказан: %s"
+
+# Компилация и изпълнение
+msgid "Compilation error"
+msgstr "Грешка при компилация"
+
+msgid "Syntax error"
+msgstr "Синтактична грешка"
+
+msgid "Runtime error"
+msgstr "Грешка при изпълнение"
+
+msgid "Type error"
+msgstr "Грешка в типа"
+
+msgid "Execution completed successfully"
+msgstr "Изпълнението завърши успешно"
+
+# REPL съобщения
+msgid "ЖАР %s — Extended REPL"
+msgstr "ЖАР %s — Разширен REPL"
+
+msgid "Commands: :help :vars :time :trace [on/off] :clear :exit"
+msgstr "Команди: :help :vars :time :trace [on/off] :clear :exit"
+
+msgid "Empty line executes buffer; Ctrl-D to exit"
+msgstr "Празен ред изпълнява буфера; Ctrl-D за край"
+
+msgid "No variables defined"
+msgstr "Няма дефинирани променливи"
+
+msgid "Variables"
+msgstr "Променливи"
+
+msgid "Time"
+msgstr "Време"
+
+msgid "Current time: %s"
+msgstr "Текущо време: %s"
+
+msgid "REPL active: %.2f seconds"
+msgstr "REPL активен: %.2f секунди"
+
+msgid "VM tracing %s"
+msgstr "VM трасинг %s"
+
+msgid "enabled"
+msgstr "включен"
+
+msgid "disabled"
+msgstr "изключен"
+
+msgid "Buffer and variables cleared"
+msgstr "Буфер и променливи изчистени"
+
+msgid "Unknown command: %s. Enter :help for help"
+msgstr "Неизвестна команда: %s. Въведете :help за помощ"
+
+# Компилация
+msgid "Compilation of '%s' completed successfully"
+msgstr "Компилацията на '%s' завършена успешно"
+
+msgid "Compiled bytecode saved to '%s'"
+msgstr "Компилиран байткод записан в '%s'"
+
+msgid "No write permission for '%s'"
+msgstr "Няма права за запис в '%s'"
+
+msgid "Error writing to '%s': %s"
+msgstr "Грешка при запис на '%s': %s"
+
+msgid "Syntax error in '%s': %s"
+msgstr "Синтактична грешка в '%s': %s"
+
+msgid "Compilation error: %s"
+msgstr "Грешка при компилация: %s"
+
+msgid "File path required for compilation"
+msgstr "Необходим е път до файл за компилация"
+
+# Форматиране
+msgid "No files specified for formatting"
+msgstr "Не са посочени файлове за форматиране"
+
+msgid "Usage: zhar fmt <file1> [file2...]"
+msgstr "Използване: zhar fmt <файл1> [файл2...]"
+
+msgid "%s (already formatted)"
+msgstr "%s (вече форматиран)"
+
+msgid "%s (needs formatting)"
+msgstr "%s (нуждае се от форматиране)"
+
+msgid "Will format: %s"
+msgstr "Ще се форматира: %s"
+
+msgid "Formatted: %s"
+msgstr "Форматиран: %s"
+
+msgid "No changes: %s"
+msgstr "Без промени: %s"
+
+msgid "Error formatting '%s': %s"
+msgstr "Грешка при форматиране на '%s': %s"
+
+# Тестване
+msgid "pytest is not installed. Install with: pip install pytest"
+msgstr "pytest не е инсталиран. Инсталирайте с: pip install pytest"
+
+msgid "pytest-cov is not installed for coverage. Install with: pip install pytest-cov"
+msgstr "pytest-cov не е инсталиран за coverage. Инсталирайте с: pip install pytest-cov"
+
+msgid "pytest-xdist is not installed for parallel execution. Install with: pip install pytest-xdist"
+msgstr "pytest-xdist не е инсталиран за паралелно изпълнение. Инсталирайте с: pip install pytest-xdist"
+
+msgid "Testing was interrupted by user"
+msgstr "Тестването беше прекъснато от потребителя"
+
+# Дебъгване
+msgid "File path required for debugging"
+msgstr "Необходим е път до файл за дебъгване"
+
+msgid "Breakpoint added: %s:%s"
+msgstr "Breakpoint добавен: %s:%s"
+
+msgid "Performance profiling enabled"
+msgstr "Профилиране на производителността е включено"
+
+msgid "Memory profiling enabled"
+msgstr "Профилиране на паметта е включено"
+
+msgid "Starting '%s' in debug mode..."
+msgstr "Стартиране на '%s' в debug режим..."
+
+msgid "Use 'help' for list of commands"
+msgstr "Използвайте 'help' за списък с команди"
+
+msgid "Error debugging: %s"
+msgstr "Грешка при дебъгване: %s"
+
+# Пакетен мениджър
+msgid "Usage: zhar pkg add NAME=PATH | NAME@VERSION"
+msgstr "Употреба: zhar pkg add ИМЕ=ПЪТ | ИМЕ@ВЕРСИЯ"
+
+msgid "Invalid specification. Expected NAME=PATH or NAME@VERSION"
+msgstr "Невалидна спецификация. Очаквам ИМЕ=ПЪТ или ИМЕ@ВЕРСИЯ"
+
+msgid "Added: %s = %s"
+msgstr "Добавено: %s = %s"
+
+msgid "Updated %s"
+msgstr "Обновен %s"
+
+msgid "Vendored %d dependency(ies) in %s"
+msgstr "Вендорирани %d зависимост(и) в %s"
+
+msgid "Unknown action"
+msgstr "Непознато действие"
+
+# Версия
+msgid "Version: %s"
+msgstr "Версия: %s"
+

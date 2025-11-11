@@ -46,7 +46,7 @@ def Аксиома_Ограниченост():
     return unit_interval_axiom
 
 
-__version__ = "2.0.0"
+__version__ = "2.2.2"
 __all__ = [
     "Axiom",
     "ProofSketch",

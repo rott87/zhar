@@ -100,6 +100,70 @@ std::string ensure_utf8(std::string_view text);
  */
 bool is_valid_identifier(std::string_view name);
 
+/**
+ * Case-fold текст за безопасно сравнение без регистър.
+ * 
+ * Case-fold е по-агресивно от tolower() и е предназначено за
+ * сравнения без регистър. Винаги използвай case-fold за сравнения
+ * на идентификатори, не tolower() или toupper().
+ * 
+ * @param text Текст за case-fold
+ * @return Case-folded текст
+ */
+std::string case_fold(std::string_view text);
+
+/**
+ * Case-fold сравнение на два низа.
+ * 
+ * Винаги използвай case-fold за сравнения на идентификатори,
+ * не tolower() или toupper().
+ * 
+ * @param a Първи низ
+ * @param b Втори низ
+ * @return True ако низовете са равни (case-insensitively)
+ */
+bool case_fold_compare(std::string_view a, std::string_view b);
+
+/**
+ * Разделя текст на графемни клъстери.
+ * 
+ * Графемните клъстери са визуални единици в Unicode,
+ * които могат да съдържат множество кодови точки.
+ * Използвай ги за курсор в IDE, рязане на низове и т.н.
+ * 
+ * @param text Текст за разделяне
+ * @return Вектор от графемни клъстери
+ */
+std::vector<std::string> grapheme_clusters(std::string_view text);
+
+/**
+ * Връща дължината на текста в графемни клъстери.
+ * 
+ * @param text Текст за измерване
+ * @return Брой графемни клъстери
+ */
+size_t grapheme_length(std::string_view text);
+
+/**
+ * Взима срез от текст по графемни клъстери.
+ * 
+ * @param text Текст за рязане
+ * @param start Начален индекс (в графемни клъстери)
+ * @param end Краен индекс (в графемни клъстери, опционално)
+ * @return Срез от текста
+ */
+std::string grapheme_slice(std::string_view text, size_t start, size_t end = std::string::npos);
+
+/**
+ * Сортира вектор от низове по българска азбучна подредба.
+ * 
+ * Използва ICU колации за българска подредба.
+ * 
+ * @param texts Вектор от низове за сортиране
+ * @return Сортиран вектор
+ */
+std::vector<std::string> sort_bulgarian(std::vector<std::string> texts);
+
 } // namespace unicode
 } // namespace zhar
 

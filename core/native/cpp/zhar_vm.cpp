@@ -1639,12 +1639,9 @@ ZharValue ZharVM::builtin_lower(const std::vector<ZharValue>& args) {
     }
     
     std::string text = std::get<ZharString>(args[0]);
-    std::string result = text;
-    
-    std::transform(result.begin(), result.end(), result.begin(), 
-                   [](unsigned char c) { return std::tolower(c); });
-    
-    return result;
+    // Използвай case-fold за безопасно сравнение, не tolower()
+    // Case-fold е по-агресивно и е предназначено за сравнения без регистър
+    return zhar::unicode::case_fold(text);
 }
 
 ZharValue ZharVM::builtin_strip(const std::vector<ZharValue>& args) {

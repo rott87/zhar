@@ -100,11 +100,34 @@ assert!(is_unicode_identifier_continue('_'));
 
 ```rust
 use unicode_segmentation::UnicodeSegmentation;
-use zhar_core::unicode_utils::grapheme_clusters;
+use zhar_core::unicode_utils::{grapheme_clusters, grapheme_length, grapheme_slice};
 
 let text = "ако";
-let clusters: Vec<&str> = text.graphemes(true).collect();
+let clusters = grapheme_clusters(text);
+// clusters == ["а", "к", "о"]
+
+// Дължина в графемни клъстери
+let length = grapheme_length("ако");  // 3
+
+// Срез по графемни клъстери
+let slice_text = grapheme_slice("ако", 0, Some(2));  // "ак"
 ```
+
+### Case-fold (безопасно сравнение)
+
+```rust
+use zhar_core::unicode_utils::{case_fold, case_fold_compare};
+
+// Case-fold за сравнение
+let text1 = case_fold("АКО");
+let text2 = case_fold("ако");
+assert_eq!(text1, text2);
+
+// Case-fold сравнение
+assert!(case_fold_compare("идентификатор", "ИДЕНТИФИКАТОР"));
+```
+
+**Важно:** Винаги използвай case-fold за сравнения на идентификатори, не `to_lowercase()` или `to_uppercase()`.
 
 ## 4. Regex с Unicode поддръжка
 

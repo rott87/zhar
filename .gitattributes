@@ -1,60 +1,96 @@
 # Git attributes за ЖАР проекта
 # Конфигурира Git да разпознава различни типове файлове правилно
+# UTF-8 encoding за всички текстови файлове
 
-# ЖАР език файлове
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# ЖАР език файлове (UTF-8)
 *.zhar linguist-language=Zhar
-*.zhar text eol=lf
+*.zhar text eol=lf charset=utf-8
 *.zhr linguist-language=Zhar
-*.zhr text eol=lf
+*.zhr text eol=lf charset=utf-8
 
-# Python файлове
+# Python файлове (UTF-8)
 *.py linguist-language=Python
-*.py text eol=lf
+*.py text eol=lf charset=utf-8
 *.pyi linguist-language=Python
-*.pyi text eol=lf
+*.pyi text eol=lf charset=utf-8
 
-# Rust файлове
+# Rust файлове (UTF-8)
 *.rs linguist-language=Rust
-*.rs text eol=lf
+*.rs text eol=lf charset=utf-8
 Cargo.toml linguist-language=TOML
+Cargo.toml text eol=lf charset=utf-8
 Cargo.lock linguist-language=TOML
+Cargo.lock text eol=lf charset=utf-8
 
-# C++ файлове
+# C++ файлове (UTF-8)
 *.cpp linguist-language=C++
+*.cpp text eol=lf charset=utf-8
 *.hpp linguist-language=C++
+*.hpp text eol=lf charset=utf-8
 *.cc linguist-language=C++
+*.cc text eol=lf charset=utf-8
 *.cxx linguist-language=C++
+*.cxx text eol=lf charset=utf-8
 *.h linguist-language=C++
+*.h text eol=lf charset=utf-8
 
-# Go файлове
+# Go файлове (UTF-8)
 *.go linguist-language=Go
+*.go text eol=lf charset=utf-8
 go.mod linguist-language=Go
+go.mod text eol=lf charset=utf-8
 go.sum linguist-language=Go
+go.sum text eol=lf charset=utf-8
 
-# JavaScript/TypeScript
+# JavaScript/TypeScript (UTF-8)
 *.js linguist-language=JavaScript
+*.js text eol=lf charset=utf-8
 *.ts linguist-language=TypeScript
+*.ts text eol=lf charset=utf-8
 *.jsx linguist-language=JavaScript
+*.jsx text eol=lf charset=utf-8
 *.tsx linguist-language=TypeScript
+*.tsx text eol=lf charset=utf-8
 
-# Конфигурационни файлове
+# Конфигурационни файлове (UTF-8)
 *.toml linguist-language=TOML
+*.toml text eol=lf charset=utf-8
 *.yaml linguist-language=YAML
+*.yaml text eol=lf charset=utf-8
 *.yml linguist-language=YAML
+*.yml text eol=lf charset=utf-8
 *.json linguist-language=JSON
+*.json text eol=lf charset=utf-8
 *.ini linguist-language=INI
+*.ini text eol=lf charset=utf-8
 *.cfg linguist-language=INI
+*.cfg text eol=lf charset=utf-8
+CMakeLists.txt text eol=lf charset=utf-8
+Makefile text eol=lf charset=utf-8
 
-# Markdown и документация
+# Markdown и документация (UTF-8)
 *.md linguist-language=Markdown
+*.md text eol=lf charset=utf-8
 *.rst linguist-language=reStructuredText
-*.txt linguist-language=Text
+*.rst text eol=lf charset=utf-8
+*.txt text eol=lf charset=utf-8
 
-# Shell скриптове
+# Shell скриптове (UTF-8)
 *.sh linguist-language=Shell
+*.sh text eol=lf charset=utf-8
 *.bash linguist-language=Shell
+*.bash text eol=lf charset=utf-8
 *.zsh linguist-language=Shell
+*.zsh text eol=lf charset=utf-8
 *.fish linguist-language=Shell
+*.fish text eol=lf charset=utf-8
+
+# Gettext файлове (UTF-8)
+*.po text eol=lf charset=utf-8
+*.pot text eol=lf charset=utf-8
 
 # Bytecode и генерирани файлове
 *.bytecode linguist-generated=true

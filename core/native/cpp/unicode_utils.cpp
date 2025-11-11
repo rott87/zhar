@@ -10,6 +10,11 @@
 #include <unicode/normlzr.h>
 #include <unicode/uchar.h>
 #include <unicode/utf8.h>
+#include <unicode/brkiter.h>
+#include <unicode/coll.h>
+#include <memory>
+#include <algorithm>
+#include <vector>
 
 namespace zhar {
 namespace unicode {
@@ -99,6 +104,124 @@ bool is_valid_identifier(std::string_view name) {
     return true;
 }
 
+std::string case_fold(std::string_view text) {
+    if (text.empty()) {
+        return std::string();
+    }
+    
+    // Конвертирай до ICU UnicodeString
+    icu::UnicodeString ustr(text.data(), static_cast<int32_t>(text.length()), "UTF-8");
+    if (ustr.isBogus()) {
+        return std::string(text);
+    }
+    
+    // Case-fold използвайки ICU
+    UErrorCode error = U_ZERO_ERROR;
+    icu::UnicodeString folded;
+    ustr.foldCase(folded, U_FOLD_CASE_DEFAULT);
+    
+    if (U_FAILURE(error)) {
+        return std::string(text);
+    }
+    
+    // Конвертирай обратно до UTF-8
+    std::string result;
+    folded.toUTF8String(result);
+    return result;
+}
+
+bool case_fold_compare(std::string_view a, std::string_view b) {
+    return case_fold(a) == case_fold(b);
+}
+
+std::vector<std::string> grapheme_clusters(std::string_view text) {
+    if (text.empty()) {
+        return {};
+    }
+    
+    // Конвертирай до ICU UnicodeString
+    icu::UnicodeString ustr(text.data(), static_cast<int32_t>(text.length()), "UTF-8");
+    if (ustr.isBogus()) {
+        return {std::string(text)};
+    }
+    
+    std::vector<std::string> clusters;
+    
+    // Раздели на графемни клъстери използвайки ICU BreakIterator
+    UErrorCode error = U_ZERO_ERROR;
+    std::unique_ptr<icu::BreakIterator> bi(
+        icu::BreakIterator::createCharacterInstance(icu::Locale::getDefault(), error));
+    
+    if (U_FAILURE(error) || !bi) {
+        // Fallback: използвай простите Unicode символи
+        clusters.push_back(std::string(text));
+        return clusters;
+    }
+    
+    bi->setText(ustr);
+    int32_t start = bi->first();
+    
+    for (int32_t end = bi->next(); end != icu::BreakIterator::DONE; end = bi->next()) {
+        icu::UnicodeString cluster = ustr.tempSubString(start, end - start);
+        std::string cluster_utf8;
+        cluster.toUTF8String(cluster_utf8);
+        clusters.push_back(cluster_utf8);
+        start = end;
+    }
+    
+    return clusters;
+}
+
+size_t grapheme_length(std::string_view text) {
+    return grapheme_clusters(text).size();
+}
+
+std::string grapheme_slice(std::string_view text, size_t start, size_t end) {
+    auto clusters = grapheme_clusters(text);
+    
+    if (start >= clusters.size()) {
+        return std::string();
+    }
+    
+    if (end == std::string::npos || end > clusters.size()) {
+        end = clusters.size();
+    }
+    
+    std::string result;
+    for (size_t i = start; i < end; ++i) {
+        result += clusters[i];
+    }
+    
+    return result;
+}
+
+std::vector<std::string> sort_bulgarian(std::vector<std::string> texts) {
+    if (texts.empty()) {
+        return texts;
+    }
+    
+    // Използвай ICU Collator за българска подредба
+    UErrorCode error = U_ZERO_ERROR;
+    icu::Locale bg_locale("bg", "BG");
+    std::unique_ptr<icu::Collator> collator(icu::Collator::createInstance(bg_locale, error));
+    
+    if (U_FAILURE(error) || !collator) {
+        // Fallback: обикновено сортиране
+        std::sort(texts.begin(), texts.end());
+        return texts;
+    }
+    
+    // Сортирай използвайки ICU колации
+    std::sort(texts.begin(), texts.end(), [&collator](const std::string& a, const std::string& b) {
+        icu::UnicodeString ustr_a(a.data(), static_cast<int32_t>(a.length()), "UTF-8");
+        icu::UnicodeString ustr_b(b.data(), static_cast<int32_t>(b.length()), "UTF-8");
+        UCollationResult result = collator->compare(ustr_a, ustr_b);
+        return result == UCOL_LESS;
+    });
+    
+    return texts;
+}
+
 } // namespace unicode
 } // namespace zhar
 
@@ -183,6 +306,60 @@ bool is_valid_identifier(std::string_view name) {
     return true;
 }
 
+// Fallback имплементации за utfcpp
+std::string case_fold(std::string_view text) {
+    // utfcpp не поддържа case-fold директно
+    // Fallback: използвай проста tolower() (не е идеално)
+    std::string result(text);
+    std::transform(result.begin(), result.end(), result.begin(),
+                   [](unsigned char c) { return std::tolower(c); });
+    return result;
+}
+
+bool case_fold_compare(std::string_view a, std::string_view b) {
+    return case_fold(a) == case_fold(b);
+}
+
+std::vector<std::string> grapheme_clusters(std::string_view text) {
+    // utfcpp не поддържа графемни клъстери директно
+    // Fallback: използвай простите Unicode символи
+    std::vector<std::string> clusters;
+    auto it = text.begin();
+    while (it != text.end()) {
+        auto next_it = it;
+        utf8::next(next_it, text.end());
+        clusters.emplace_back(it, next_it);
+        it = next_it;
+    }
+    return clusters;
+}
+
+size_t grapheme_length(std::string_view text) {
+    return grapheme_clusters(text).size();
+}
+
+std::string grapheme_slice(std::string_view text, size_t start, size_t end) {
+    auto clusters = grapheme_clusters(text);
+    if (start >= clusters.size()) {
+        return std::string();
+    }
+    if (end == std::string::npos || end > clusters.size()) {
+        end = clusters.size();
+    }
+    std::string result;
+    for (size_t i = start; i < end; ++i) {
+        result += clusters[i];
+    }
+    return result;
+}
+
+std::vector<std::string> sort_bulgarian(std::vector<std::string> texts) {
+    // utfcpp не поддържа колации директно
+    // Fallback: обикновено сортиране
+    std::sort(texts.begin(), texts.end());
+    return texts;
+}
+
 } // namespace unicode
 } // namespace zhar
 
@@ -243,6 +420,48 @@ bool is_valid_identifier(std::string_view name) {
     }
     
     return true;
+}
+
+// Минимални имплементации без Unicode библиотеки
+std::string case_fold(std::string_view text) {
+    // Минимална версия: използвай проста tolower() (само ASCII)
+    std::string result(text);
+    std::transform(result.begin(), result.end(), result.begin(),
+                   [](unsigned char c) { return std::tolower(c); });
+    return result;
+}
+
+bool case_fold_compare(std::string_view a, std::string_view b) {
+    return case_fold(a) == case_fold(b);
+}
+
+std::vector<std::string> grapheme_clusters(std::string_view text) {
+    // Минимална версия: всеки байт е отделен клъстер (не е правилно)
+    std::vector<std::string> clusters;
+    for (char c : text) {
+        clusters.emplace_back(1, c);
+    }
+    return clusters;
+}
+
+size_t grapheme_length(std::string_view text) {
+    return text.length();  // Минимална версия: дължина в байтове
+}
+
+std::string grapheme_slice(std::string_view text, size_t start, size_t end) {
+    if (start >= text.length()) {
+        return std::string();
+    }
+    if (end == std::string::npos || end > text.length()) {
+        end = text.length();
+    }
+    return std::string(text.substr(start, end - start));
+}
+
+std::vector<std::string> sort_bulgarian(std::vector<std::string> texts) {
+    // Минимална версия: обикновено сортиране
+    std::sort(texts.begin(), texts.end());
+    return texts;
 }
 
 } // namespace unicode

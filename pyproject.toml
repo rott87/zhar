@@ -4,13 +4,16 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zhar"
-version = "2.1.1"
+version = "2.2.2"
 description = "ЖАР — български програмен език с ДОНО (Доказателствено-Насочено Обучение), ML/AI възможности и автоматични проверки"
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [{ name = "Живко Георгиев" }]
 license = { text = "MIT" }
-dependencies = []
+dependencies = [
+    "babel>=2.12.0",  # За форматиране на дати и числа
+    "regex>=2023.0.0",  # За графемни клъстери и по-силни Unicode операции
+]
 
 [project.optional-dependencies]
 dev = [
@@ -71,6 +74,9 @@ std = ["**/*.zhar"]
 line-length = 88
 target-version = ['py310', 'py311', 'py312']
 include = '\.pyi?$'
+# UTF-8 encoding support - кирилица и Unicode символи
+# Black автоматично поддържа UTF-8, но skip-string-normalization запазва оригиналните низове
+skip-string-normalization = true
 exclude = '''
 /(
     \.eggs

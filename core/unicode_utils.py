@@ -258,3 +258,167 @@ def get_unicode_category(char: str) -> str:
     if not char:
         return ''
     return category(char)
+
+
+def case_fold(text: str) -> str:
+    """
+    Case-fold текст за безопасно сравнение без регистър.
+    
+    Case-fold е по-агресивно от tolower() и е предназначено за
+    сравнения без регистър. Винаги използвай case-fold за сравнения
+    на идентификатори, не tolower() или upper().
+    
+    Args:
+        text: Текст за case-fold
+        
+    Returns:
+        Case-folded текст
+        
+    Example:
+        >>> case_fold("АКО") == case_fold("ако")
+        True
+        >>> case_fold("Straße") == case_fold("STRASSE")
+        True
+    """
+    if not text:
+        return text
+    return text.casefold()
+
+
+def case_fold_compare(a: str, b: str) -> bool:
+    """
+    Сравнява два низа case-insensitively използвайки case-fold.
+    
+    Винаги използвай case-fold за сравнения на идентификатори,
+    не tolower() или upper().
+    
+    Args:
+        a: Първи низ
+        b: Втори низ
+        
+    Returns:
+        True ако низовете са равни (case-insensitively)
+        
+    Example:
+        >>> case_fold_compare("АКО", "ако")
+        True
+        >>> case_fold_compare("идентификатор", "ИДЕНТИФИКАТОР")
+        True
+    """
+    return case_fold(a) == case_fold(b)
+
+
+def grapheme_clusters(text: str) -> list[str]:
+    """
+    Разделя текст на графемни клъстери.
+    
+    Графемните клъстери са визуални единици в Unicode,
+    които могат да съдържат множество кодови точки.
+    Използвай ги за курсор в IDE, рязане на низове и т.н.
+    
+    Args:
+        text: Текст за разделяне
+        
+    Returns:
+        Списък от графемни клъстери
+        
+    Example:
+        >>> clusters = grapheme_clusters("е\u0301")  # e + combining acute
+        >>> len(clusters)
+        1
+        >>> clusters[0] == "é"
+        True
+    """
+    if not text:
+        return []
+    
+    # Използвай regex за графемни клъстери
+    # Python не има вградена поддръжка, използваме regex с \X pattern
+    try:
+        import regex
+        # \X matches one grapheme cluster
+        pattern = regex.compile(r'\X', regex.UNICODE)
+        return pattern.findall(text)
+    except ImportError:
+        # Fallback: използвай простите Unicode символи (не е идеално)
+        # За пълна поддръжка инсталирай regex: pip install regex
+        return list(text)
+
+
+def grapheme_length(text: str) -> int:
+    """
+    Връща дължината на текста в графемни клъстери.
+    
+    Args:
+        text: Текст за измерване
+        
+    Returns:
+        Брой графемни клъстери
+        
+    Example:
+        >>> grapheme_length("е\u0301")  # e + combining acute
+        1
+        >>> grapheme_length("ако")
+        3
+    """
+    return len(grapheme_clusters(text))
+
+
+def grapheme_slice(text: str, start: int, end: int | None = None) -> str:
+    """
+    Взима срез от текст по графемни клъстери.
+    
+    Args:
+        text: Текст за рязане
+        start: Начален индекс (в графемни клъстери)
+        end: Краен индекс (в графемни клъстери, опционално)
+        
+    Returns:
+        Срез от текста
+        
+    Example:
+        >>> grapheme_slice("ако", 0, 2)
+        'ак'
+        >>> grapheme_slice("е\u0301", 0, 1)  # e + combining acute
+        'é'
+    """
+    clusters = grapheme_clusters(text)
+    if end is None:
+        return ''.join(clusters[start:])
+    return ''.join(clusters[start:end])
+
+
+def sort_bulgarian(texts: list[str]) -> list[str]:
+    """
+    Сортира списък от низове по българска азбучна подредба.
+    
+    Използва locale.strxfrm за българска подредба.
+    Трябва да имаш инсталиран babel или настройка на locale.
+    
+    Args:
+        texts: Списък от низове за сортиране
+        
+    Returns:
+        Сортиран списък
+        
+    Example:
+        >>> sort_bulgarian(["я", "а", "б"])
+        ['а', 'б', 'я']
+    """
+    try:
+        import locale
+        # Опитай се да зададеш българска локализация
+        try:
+            locale.setlocale(locale.LC_ALL, 'bg_BG.UTF-8')
+        except locale.Error:
+            try:
+                locale.setlocale(locale.LC_ALL, 'bg_BG')
+            except locale.Error:
+                # Fallback: използвай системната локализация
+                pass
+        
+        # Сортирай използвайки strxfrm за правилна подредба
+        return sorted(texts, key=locale.strxfrm)
+    except ImportError:
+        # Fallback: обикновено сортиране (не е идеално за българска подредба)
+        return sorted(texts)

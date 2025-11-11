@@ -57,3 +57,8 @@ Thumbs.db
 
 # mypy cache
 .mypy_cache/
+
+# Compiled message files (MO files) - генерирани от PO файлове
+# MO файловете се генерират автоматично от PO файловете
+# Комитваме ги за удобство, но не са задължителни
+# locales/**/*.mo
