@@ -3,10 +3,38 @@ Unicode утилити за ЖАР
 - UTF-8 кодиране
 - NFC нормализация
 - Unicode-осведомени операции
+- Собствени функции за букви/цифри (не разчита на isalpha/isalnum)
 """
 
 from unicodedata import normalize, category
 import re
+
+# Собствена таблица за Unicode букви и цифри
+# Базирана на Unicode категории, не на isalpha/isalnum
+_UNICODE_LETTER_CATEGORIES = {
+    'Lu',  # Uppercase Letter
+    'Ll',  # Lowercase Letter
+    'Lt',  # Titlecase Letter
+    'Lm',  # Modifier Letter
+    'Lo',  # Other Letter
+    'Nl',  # Letter Number
+}
+
+_UNICODE_NUMBER_CATEGORIES = {
+    'Nd',  # Decimal Number
+    'Nl',  # Letter Number
+    'No',  # Other Number
+}
+
+_UNICODE_IDENTIFIER_START_CATEGORIES = _UNICODE_LETTER_CATEGORIES | {'Nl'}
+
+_UNICODE_IDENTIFIER_CONTINUE_CATEGORIES = (
+    _UNICODE_LETTER_CATEGORIES |
+    _UNICODE_NUMBER_CATEGORIES |
+    {'Mn',  # Nonspacing Mark
+     'Mc',  # Spacing Mark
+     'Pc'}  # Connector Punctuation
+)
 
 
 def normalize_to_nfc(text: str) -> str:
@@ -35,6 +63,8 @@ def is_unicode_letter(char: str) -> bool:
     """
     Проверява дали символът е Unicode буква.
     
+    Не разчита на isalpha(), използва собствени Unicode категории.
+    
     Включва:
     - Lu (Uppercase Letter)
     - Ll (Lowercase Letter)
@@ -52,12 +82,37 @@ def is_unicode_letter(char: str) -> bool:
     if not char:
         return False
     cat = category(char)
-    return cat.startswith("L") or cat == "Nl"
+    return cat in _UNICODE_LETTER_CATEGORIES
+
+
+def is_unicode_digit(char: str) -> bool:
+    """
+    Проверява дали символът е Unicode цифра.
+    
+    Не разчита на isdigit(), използва собствени Unicode категории.
+    
+    Включва:
+    - Nd (Decimal Number)
+    - Nl (Letter Number)
+    - No (Other Number)
+    
+    Args:
+        char: Един символ (дължина 1)
+        
+    Returns:
+        True ако е цифра, False иначе
+    """
+    if not char:
+        return False
+    cat = category(char)
+    return cat in _UNICODE_NUMBER_CATEGORIES
 
 
 def is_unicode_alnum(char: str) -> bool:
     """
     Проверява дали символът е Unicode буква или цифра.
+    
+    Не разчита на isalnum(), използва собствени Unicode категории.
     
     Args:
         char: Един символ (дължина 1)
@@ -65,17 +120,16 @@ def is_unicode_alnum(char: str) -> bool:
     Returns:
         True ако е буква или цифра, False иначе
     """
-    if not char:
-        return False
-    cat = category(char)
-    return cat.startswith("L") or cat.startswith("N")
+    return is_unicode_letter(char) or is_unicode_digit(char)
 
 
 def is_unicode_identifier_start(char: str) -> bool:
     """
     Проверява дали символът може да започва идентификатор.
     
-    Включва букви и долна черта.
+    Не разчита на isalpha(), използва собствени Unicode категории.
+    
+    Включва букви, буквени числа и долна черта.
     
     Args:
         char: Един символ
@@ -83,12 +137,19 @@ def is_unicode_identifier_start(char: str) -> bool:
     Returns:
         True ако може да започва идентификатор
     """
-    return is_unicode_letter(char) or char == "_"
+    if not char:
+        return False
+    if char == '_':
+        return True
+    cat = category(char)
+    return cat in _UNICODE_IDENTIFIER_START_CATEGORIES
 
 
 def is_unicode_identifier_continue(char: str) -> bool:
     """
     Проверява дали символът може да продължава идентификатор.
+    
+    Не разчита на isalnum(), използва собствени Unicode категории.
     
     Включва букви, цифри, долна черта и комбиниращи се знаци.
     
@@ -100,17 +161,10 @@ def is_unicode_identifier_continue(char: str) -> bool:
     """
     if not char:
         return False
+    if char == '_':
+        return True
     cat = category(char)
-    # Букви, цифри, долна черта
-    if is_unicode_alnum(char) or char == "_":
-        return True
-    # Комбиниращи се знаци (Mn, Mc)
-    if cat in ("Mn", "Mc"):
-        return True
-    # Connector punctuation (Pc) - като долна черта
-    if cat == "Pc":
-        return True
-    return False
+    return cat in _UNICODE_IDENTIFIER_CONTINUE_CATEGORIES
 
 
 def normalize_keyword(keyword: str) -> str:
@@ -162,14 +216,11 @@ def ensure_utf8_bytes(text: str) -> bytes:
     return text.encode("utf-8")
 
 
-# Забележка: Python's re модул не поддържа \p{L} стил Unicode property escapes
-# Вместо това използваме \w с re.UNICODE флаг, който е Unicode-осведомен в Python 3
-# или проверяваме символите директно с unicodedata.category()
-
-
 def is_valid_identifier(name: str) -> bool:
     """
     Проверява дали низът е валиден идентификатор.
+    
+    Не разчита на isalpha/isalnum, използва собствени функции базирани на Unicode категории.
     
     Args:
         name: Низ за проверка
@@ -181,12 +232,26 @@ def is_valid_identifier(name: str) -> bool:
         return False
     # Нормализирай до NFC преди проверка
     normalized = normalize_to_nfc(name)
-    # Проверка с regex (но по-проста версия за Python)
-    if not normalized[0].isidentifier() if normalized else False:
+    # Проверка на първия символ (трябва да е буква, буквено число или долна черта)
+    if not is_unicode_identifier_start(normalized[0]):
         return False
     # Проверка на останалите символи
     for char in normalized[1:]:
-        if not (char.isidentifier() or char == "_"):
+        if not is_unicode_identifier_continue(char):
             return False
     return True
 
+
+def get_unicode_category(char: str) -> str:
+    """
+    Връща Unicode категорията на символ.
+    
+    Args:
+        char: Един символ
+        
+    Returns:
+        Unicode категория (например 'Lu', 'Ll', 'Nd')
+    """
+    if not char:
+        return ''
+    return category(char)

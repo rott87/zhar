@@ -20,6 +20,21 @@ pyo3 = { version = "0.22", features = ["extension-module", "auto-initialize"] }
 # Serde за сериализация
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
+# Unicode поддръжка
+# Rust String е UTF-8 по дефиниция, но трябва Unicode операции
+unicode-normalization = "0.1"  # NFC/NFKC нормализация (задължително)
+unicode-segmentation = "1.11"  # Графемни клъстери (задължително)
+unicode-xid = "0.2"  # Unicode идентификатори (XID_Start, XID_Continue) - не разчита на isalpha/isalnum
+# Regex (Unicode by default в Rust)
+regex = { version = "1.10", default-features = false, features = ["unicode", "unicode-perl"] }  # Unicode regex по подразбиране
+pcre2 = { version = "0.2", optional = true }  # PCRE2 поддръжка (опционално)
+# CLI аргументи (поддръжка на кирилица)
+clap = { version = "4.5", features = ["derive", "unicode"], optional = true }  # CLI аргументи с Unicode поддръжка
+argh = { version = "0.1", optional = true }  # Алтернатива на clap (по-малък, Unicode поддръжка)
+# ICU поддръжка (Intl за Rust) - опционално, но препоръчително за пълна Unicode поддръжка
+icu = { version = "1.5", optional = true, features = ["compiled_data"] }  # ICU библиотека
+icu_properties = { version = "1.5", optional = true }  # Unicode свойства (UCD)
+icu_normalizer = { version = "1.5", optional = true }  # Unicode нормализация
 # Error handling
 thiserror = "1"          # Library errors
 anyhow = "1"             # Binary errors
@@ -101,6 +116,17 @@ profiling = []
 multi-core = []
 # Full Bulgarian language support
 bulgarian-full = []
+# Unicode поддръжка (unicode-normalization, unicode-segmentation, unicode-xid са винаги активни)
+unicode-full = ["unicode-normalization", "unicode-segmentation", "unicode-xid", "regex/unicode", "regex/unicode-perl"]
+# PCRE2 поддръжка (алтернатива на regex)
+pcre2 = ["dep:pcre2"]
+# CLI поддръжка (с Unicode поддръжка за кирилица)
+cli = ["dep:clap"]
+cli-minimal = ["dep:argh"]
+# ICU поддръжка (препоръчително за пълна Unicode поддръжка)
+icu = ["dep:icu", "dep:icu_properties", "dep:icu_normalizer"]
+# Стандартни features включват Unicode поддръжка
+default = ["unicode-full"]
 # Python bindings via PyO3
 python-bindings = []
 # Alternative allocators

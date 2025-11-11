@@ -13,6 +13,16 @@ except ImportError:
 
 # Импорт на Unicode утилити
 from core.unicode_utils import normalize_to_nfc, is_unicode_identifier_start, is_unicode_identifier_continue
+# Импорт за фразови ключови думи (генериран или fallback)
+try:
+    from core.phrasal_keywords_generated import check_phrasal_keyword
+except ImportError:
+    try:
+        from core.phrasal_keywords import check_phrasal_keyword
+    except ImportError:
+        # Fallback: няма фразови ключови думи
+        def check_phrasal_keyword(tokens, start_idx):
+            return None
 
 
 @dataclass
@@ -36,6 +46,9 @@ def create_token_regex(config: LexerConfig) -> re.Pattern:
     """
     Създава regex pattern за токениране с поддръжка на десетичен разделител.
     
+    Не разчита на isalpha/isalnum - използва Unicode категории чрез \\w и explicit Unicode ranges.
+    Използва собствени Unicode функции за валидация на идентификатори.
+    
     Args:
         config: Конфигурация на лексера
         
@@ -49,14 +62,17 @@ def create_token_regex(config: LexerConfig) -> re.Pattern:
         decimal_pattern = r"\."
     
     # Unicode-осведомен pattern за идентификатори
-    # Python's re.UNICODE flag прави \w Unicode-осведомен (букви, цифри, долна черта)
-    # Добавяме и български кирилица явно за по-добра поддръжка
-    # \w в Python 3 с re.UNICODE включва всички Unicode букви и цифри
+    # Използваме \\w (което е Unicode-осведомено в Python 3 с re.UNICODE)
+    # и добавяме explicit Unicode ranges за кирилица и други Unicode букви
+    # \\w в Python 3 включва: [a-zA-Z0-9_] + всички Unicode букви и цифри
+    # Добавяме и explicit ranges за по-добра поддръжка на кирилица
+    # Забележка: Не разчитаме на isalpha/isalnum - използваме Unicode-aware regex
+    # и собствени функции за валидация
     pattern = (
-        r'\s+|'  # Whitespace
+        r'(?P<WS>\s+)|'  # Whitespace (отделно за да можем да го обработим)
         r'(?P<STR>"[^"\n]*"|\'[^\'\n]*\')|'  # Strings
         r'(?P<NUM>\d+(' + decimal_pattern + r'\d+)?)|'  # Numbers (с поддръжка на десетичен разделител)
-        r'(?P<ID>[\wА-Яа-яЁёІіЇїЄєҐґ][\wА-Яа-яЁёІіЇїЄєҐґ_]*)|'  # Identifiers (Unicode-aware с \w)
+        r'(?P<ID>[\wА-Яа-яЁёІіЇїЄєҐґ][\wА-Яа-яЁёІіЇїЄєҐґ_]*)|'  # Identifiers (Unicode-aware с \\w)
         r'(?P<OP>[+\-*/%=<>!]=?|&&|\|\|)|'  # Operators
         r'(?P<SYM>[(),;{}])'  # Symbols
     )
@@ -74,6 +90,9 @@ _TOKEN_RE = create_token_regex(_DEFAULT_CONFIG)
 def lex(src: str, config: Optional[LexerConfig] = None) -> list[Tok]:
     """
     Токенизира изходен код на ЖАР.
+    
+    Поддържа фразови ключови думи с интервали след NFC нормализация.
+    Не разчита на isalpha/isalnum, използва собствени Unicode функции.
     
     Args:
         src: Изходен код (UTF-8, ще се нормализира до NFC)
@@ -97,27 +116,76 @@ def lex(src: str, config: Optional[LexerConfig] = None) -> list[Tok]:
     
     out: list[Tok] = []
     i = 0
+    tokens_list = []
     
+    # Първо токенизирай всички токени
     for m in token_re.finditer(src):
-        # винаги обновявай i (дори при whitespace)
         i = m.end()
-        if m.group(0).isspace():
+        lastgroup = m.lastgroup
+        
+        # Пропусни whitespace при първоначалното токениране
+        # (ще го обработим при проверката за фразови ключови думи)
+        if lastgroup == "WS":
+            tokens_list.append(("WS", m.group(0), m.start()))
             continue
         
-        kind = "SYM" if m.lastgroup == "SYM" else (m.lastgroup or "UNKNOWN")
-        val = m.group(m.lastgroup) if m.lastgroup else m.group(0)
+        kind = "SYM" if lastgroup == "SYM" else (lastgroup or "UNKNOWN")
+        val = m.group(lastgroup) if lastgroup else m.group(0)
         
-        # Нормализирай идентификатори и ключови думи до NFC
+        # Нормализирай идентификатори до NFC
         if kind == "ID":
             val = normalize_to_nfc(val)
-            if val in KEYWORDS:
-                kind = KEYWORDS[val]
         
         # Обработка на числа: конвертирай запетая в точка (ако е разрешена)
         if kind == "NUM" and config.allow_comma_decimal and "," in val:
             val = val.replace(",", ".")
         
-        out.append(Tok(kind, val, m.start()))
+        tokens_list.append((kind, val, m.start()))
+    
+    # Обработка на фразови ключови думи с интервали (след NFC нормализация)
+    # Проверяваме дали последователни ID токени + интервали формират фразова ключова дума
+    j = 0
+    while j < len(tokens_list):
+        kind, val, pos = tokens_list[j]
+        
+        # Пропусни whitespace (той се обработва при фразовите ключови думи)
+        if kind == "WS":
+            j += 1
+            continue
+        
+        # Ако е ID, провери за фразова ключова дума
+        if kind == "ID":
+            # Първо провери за фразова ключова дума (с интервали)
+            # Фразовите ключови думи се проверяват след NFC нормализация
+            phrasal_result = check_phrasal_keyword(tokens_list, j)
+            if phrasal_result:
+                token_kind, consumed = phrasal_result
+                # Комбинирай всички ID токени в една стойност (с интервали между тях)
+                # Взимаме ID токените и whitespace между тях
+                id_tokens = []
+                idx = j
+                while idx < len(tokens_list) and idx < j + consumed:
+                    if tokens_list[idx][0] == "ID":
+                        id_tokens.append(tokens_list[idx][1])
+                    elif tokens_list[idx][0] == "WS":
+                        pass  # Пропускаме whitespace, но го запазваме в комбинираната стойност
+                    idx += 1
+                # Комбинирай с интервали (като в оригиналния код)
+                combined_value = " ".join(id_tokens)
+                out.append(Tok(token_kind, combined_value, pos))
+                j += consumed
+                continue
+            
+            # Проверка за единична ключова дума (нормализирана до NFC)
+            normalized_val = normalize_to_nfc(val)
+            if normalized_val in KEYWORDS:
+                out.append(Tok(KEYWORDS[normalized_val], val, pos))
+            else:
+                out.append(Tok(kind, val, pos))
+            j += 1
+        else:
+            out.append(Tok(kind, val, pos))
+            j += 1
     
     if i < len(src):
         raise SyntaxError(f"Непознат символ при {i}: {src[i]!r}")

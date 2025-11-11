@@ -22,6 +22,7 @@
 
 use pyo3::prelude::*;
 use std::collections::HashMap;
+use crate::unicode_utils::{normalize_to_nfc, normalize_keyword};
 
 /// Bulgarian keywords mapping
 pub struct BulgarianKeywords {
@@ -134,13 +135,19 @@ impl BulgarianKeywords {
     }
 
     /// Check if a word is a Bulgarian keyword
+    /// 
+    /// Ключовите думи се нормализират до NFC преди проверка.
     pub fn is_keyword(&self, word: &str) -> bool {
-        self.keywords.contains_key(word)
+        let normalized = normalize_to_nfc(word);
+        self.keywords.contains_key(&normalized)
     }
 
     /// Get keyword token type
+    /// 
+    /// Ключовите думи се нормализират до NFC преди проверка.
     pub fn get_keyword_token(&self, word: &str) -> Option<&String> {
-        self.keywords.get(word)
+        let normalized = normalize_to_nfc(word);
+        self.keywords.get(&normalized)
     }
 
     /// Check if a word is a word operator

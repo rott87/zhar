@@ -2,14 +2,16 @@
  * ЖАР C++ Core v2 - Lexer Implementation
  * 
  * Unicode-first, правилен и устойчив лексер с пълно сканиране
+ * Не разчита на isalpha/isalnum - използва Unicode утилити
  */
 
 #include "token.h"
-#include <cctype>
+#include "../unicode_utils.h"
 #include <algorithm>
 #include <stdexcept>
 #include <locale>
 #include <codecvt>
+#include <string_view>
 
 namespace zhar {
 namespace frontend {
@@ -240,23 +242,9 @@ const char* Token::kind_to_string(TokenKind kind) {
     }
 }
 
-// Helper function to check if character is Unicode letter (including Cyrillic)
-static bool is_unicode_letter(char32_t c) {
-    // ASCII letters
-    if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) {
-        return true;
-    }
-    // Cyrillic letters (А-Я, а-я)
-    if ((c >= 0x0410 && c <= 0x044F) || c == 0x0401 || c == 0x0451) {
-        return true;
-    }
-    return false;
-}
-
-// Helper function to check if character is Unicode alphanumeric
-static bool is_unicode_alnum(char32_t c) {
-    return is_unicode_letter(c) || (c >= '0' && c <= '9');
-}
+// Използвай Unicode утилити от unicode_utils.h
+// Не разчита на std::isalpha/isalnum - използва Unicode категории (ICU или fallback)
+// Функциите са в namespace zhar::unicode
 
 // Helper to read UTF-8 character and advance
 static char32_t read_utf8_char(const std::string& str, size_t& pos) {
@@ -356,7 +344,15 @@ Token Lexer::next_token() {
     }
     
     // Identifiers and keywords (Unicode-first)
-    if (std::isalpha(c) || c == '_' || (static_cast<unsigned char>(c) >= 0x80)) {
+    // Не разчита на std::isalpha() - използва Unicode утилити
+    // Конвертирай char до char32_t за Unicode функции
+    char32_t c32 = static_cast<unsigned char>(c);
+    if (c >= 0x80) {
+        // UTF-8 multi-byte character - прочети пълния UTF-8 char
+        size_t temp_pos = pos - 1;
+        c32 = read_utf8_char(source, temp_pos);
+    }
+    if (zhar::unicode::is_unicode_identifier_start(c32) || c == '_') {
         return scan_identifier();
     }
     
@@ -626,8 +622,9 @@ Token Lexer::scan_identifier() {
     size_t temp_pos = pos;
     
     // Read first character (must be letter or _)
+    // Не разчита на локални функции - използва Unicode утилити
     char32_t first = read_utf8_char(source, temp_pos);
-    if (is_unicode_letter(first) || first == '_') {
+    if (zhar::unicode::is_unicode_identifier_start(first) || first == U'_') {
         // Convert back to UTF-8 for storage
         if (first < 0x80) {
             value += static_cast<char>(first);
@@ -650,7 +647,8 @@ Token Lexer::scan_identifier() {
         temp_pos = pos;
         char32_t c = read_utf8_char(source, temp_pos);
         
-        if (is_unicode_alnum(c) || c == '_') {
+        // Не разчита на локални функции - използва Unicode утилити
+        if (zhar::unicode::is_unicode_identifier_continue(c) || c == U'_') {
             if (c < 0x80) {
                 value += static_cast<char>(c);
                 pos = temp_pos;
@@ -666,18 +664,22 @@ Token Lexer::scan_identifier() {
         }
     }
     
-    // Normalize and check for keywords (including phrasal keywords)
-    TokenKind kind = normalize_keyword(value);
+    // Normalize to NFC and check for keywords (including phrasal keywords)
+    // Нормализирай до NFC преди проверка за ключова дума
+    std::string normalized_value = zhar::unicode::normalize_to_nfc(value);
+    TokenKind kind = normalize_keyword(normalized_value);
     
     return make_token(kind, value, start, start_line, start_col);
 }
 
 // Normalize keyword - matches Python KEYWORDS map including phrasal keywords
+// Стойността вече е нормализирана до NFC преди извикването на тази функция
 TokenKind Lexer::normalize_keyword(const std::string& value) {
-    // Single-word keywords
+    // Single-word keywords (нормализирани до NFC)
     if (value == "ако" || value == "когато" || value == "щом") return TokenKind::KW_АКО;
     if (value == "иначе" || value == "инак" || value == "другояче") return TokenKind::KW_ИНАЧЕ;
     if (value == "иначе_ако") return TokenKind::KW_ИНАЧЕ_АКО;
+    // Забележка: Фразовите ключови думи с интервали се обработват на по-високо ниво
     if (value == "тогава") return TokenKind::KW_ТОГАВА;
     if (value == "докато" || value == "повтаряй") return TokenKind::KW_ДОКАТО;
     if (value == "за") return TokenKind::KW_ЗА;
