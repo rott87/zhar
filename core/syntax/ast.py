@@ -125,3 +125,25 @@ class TypeAnnotation(Node):
     is_dict: bool = False  # За речник<K, V>
     key_type: Optional["TypeAnnotation"] = None  # За речник<K, V>
     value_type: Optional["TypeAnnotation"] = None  # За речник<K, V>
+
+
+@dataclass
+class Parameter(Node):
+    """Параметър на функция с опционална type annotation"""
+    name: str
+    type_annotation: Optional[TypeAnnotation] = None
+
+
+@dataclass
+class Function(Stmt):
+    """Дефиниция на функция: функция име(параметри) [-> тип] { тело }"""
+    name: str
+    params: List[Parameter]  # Списък от параметри с type annotations
+    body: List[Stmt]
+    return_type: Optional[TypeAnnotation] = None  # Опционален return type
+
+
+@dataclass
+class Return(Stmt):
+    """Return statement: връщай [expression]"""
+    value: Optional[Expr] = None

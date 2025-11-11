@@ -205,6 +205,18 @@ class Parser:
             import_call = Call(it.line, it.col, "импортирай", [String(it.line, it.col, module_name)])
             return ExprStmt(it.line, it.col, import_call)
 
+        # FUNCTION дефиниция: функция име([параметри]) [-> тип] { тело }
+        if self.cur().kind == "FUNC":
+            return self.parse_function()
+        
+        # RETURN statement: връщай [expr]
+        if self.cur().kind == "RETURN":
+            rt = self.expect("RETURN")
+            value = None
+            if self.cur().kind != "EOF" and self.cur().kind != "END":
+                value = self.expr_bp(0)
+            return Return(rt.line, rt.col, value)
+        
         # присвояване: Име = expr
         if (
             self.cur().kind == "IDENT"
@@ -300,6 +312,10 @@ class Parser:
             self.i += 1
             # позволяваме директни повиквания на функции с Unicode име
             node = Name(t.line, t.col, t.value)
+        elif t.kind == "PRINT":
+            # PRINT (печат) може да се използва като функция в изрази
+            self.i += 1
+            node = Name(t.line, t.col, "печат")
         elif t.kind == "(":
             self.i += 1
             node = self.expr_bp(0)
@@ -508,6 +524,68 @@ class Parser:
             f"{src_line}\n{pointer}\n"
             f"Очаквах тип (цяло, реално, низ, булев, списък<тип>, речник<тип, тип>), получих {t.kind}('{t.value}')"
         )
+
+    def parse_parameter(self) -> Parameter:
+        """Парсира параметър: име [: тип]"""
+        from .ast import Parameter
+        
+        # Параметърът е идентификатор
+        param_tok = self.expect("IDENT")
+        param_name = param_tok.value
+        
+        # Проверяваме за опционална type annotation
+        type_ann = None
+        if self.cur().kind == ":":
+            self.expect(":", None)
+            type_ann = self.parse_type_annotation()
+        
+        return Parameter(param_tok.line, param_tok.col, param_name, type_ann)
+
+    def parse_function(self) -> Function:
+        """Парсира функция: функция име([параметри]) [-> тип] { тело }"""
+        from .ast import Function, Parameter, Return
+        
+        func_tok = self.expect("FUNC")
+        func_name = self.expect("IDENT").value
+        
+        # Параметри
+        self.expect("(", None)
+        params: List[Parameter] = []
+        if self.cur().kind != ")":
+            # Има поне един параметър
+            params.append(self.parse_parameter())
+            while self.cur().kind == ",":
+                self.expect(",", None)
+                params.append(self.parse_parameter())
+        self.expect(")", None)
+        
+        # Проверяваме за return type annotation (-> тип)
+        return_type = None
+        if self.cur().kind == "OP" and self.cur().value == "->":
+            self.expect("OP", "->")
+            return_type = self.parse_type_annotation()
+        
+        # Тяло на функцията (може да започва с { или директно statements)
+        body: List[Stmt] = []
+        if self.cur().kind == "{":
+            self.expect("{", None)
+            while self.cur().kind != "}" and self.cur().kind != "EOF":
+                body.append(self.statement())
+                # Опционален ; след statement
+                if self.cur().kind == ";":
+                    self.expect(";", None)
+            self.expect("}", None)
+        else:
+            # Тяло без скоби - парсираме до "край"
+            while self.cur().kind != "END" and self.cur().kind != "EOF":
+                body.append(self.statement())
+                # Опционален ; след statement
+                if self.cur().kind == ";":
+                    self.expect(";", None)
+            if self.cur().kind == "END":
+                self.expect("END", None)
+        
+        return Function(func_tok.line, func_tok.col, func_name, params, body, return_type)
 
 
 def parse(src: str) -> Program:
