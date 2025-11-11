@@ -1,0 +1,240 @@
+# ЖАР C++ Core v2 - C ABI API Reference
+
+## Безопасен FFI интерфейс
+
+Всички функции използват **C linkage** (`extern "C"`) за максимална съвместимост с различни езици и системи.
+
+## API Функции
+
+### Version
+
+```c
+const char* zhar_version(void);
+```
+Връща версията на библиотеката като C string (напр. "2.0.0").
+
+---
+
+### Vector Sum (i64)
+
+```c
+int64_t zhar_vector_sum_i64(const int64_t* data, size_t len);
+```
+
+**Параметри:**
+- `data` - указател към масив от `int64_t`
+- `len` - дължина на масива
+
+**Връща:** Сумата на всички елементи
+
+**Безопасност:** Връща 0 при `NULL` указател или `len == 0`
+
+---
+
+### Vector Sum (f64)
+
+```c
+double zhar_vector_sum_f64(const double* data, size_t len);
+```
+
+**Параметри:**
+- `data` - указател към масив от `double`
+- `len` - дължина на масива
+
+**Връща:** Сумата на всички елементи
+
+**Безопасност:** Връща 0.0 при `NULL` указател или `len == 0`
+
+---
+
+### Vector Dot Product (i64)
+
+```c
+int64_t zhar_vector_dot_i64(const int64_t* a, const int64_t* b, size_t len);
+```
+
+**Параметри:**
+- `a` - указател към първи масив от `int64_t`
+- `b` - указател към втори масив от `int64_t`
+- `len` - дължина на масивите (трябва да са равни)
+
+**Връща:** Dot product = Σ(a[i] * b[i])
+
+**Безопасност:** Връща 0 при `NULL` указатели или `len == 0`
+
+---
+
+### Vector Dot Product (f64)
+
+```c
+double zhar_vector_dot_f64(const double* a, const double* b, size_t len);
+```
+
+**Параметри:**
+- `a` - указател към първи масив от `double`
+- `b` - указател към втори масив от `double`
+- `len` - дължина на масивите (трябва да са равни)
+
+**Връща:** Dot product = Σ(a[i] * b[i])
+
+**Безопасност:** Връща 0.0 при `NULL` указатели или `len == 0`
+
+---
+
+### Vector Addition (i64) - In-place
+
+```c
+int zhar_vector_add_i64(int64_t* a, const int64_t* b, size_t len);
+```
+
+**Параметри:**
+- `a` - указател към първи масив (модифицира се in-place)
+- `b` - указател към втори масив (read-only)
+- `len` - дължина на масивите (трябва да са равни)
+
+**Връща:** 
+- `0` при успех
+- `-1` при грешка (NULL указатели или `len == 0`)
+
+**Операция:** `a[i] = a[i] + b[i]` за всички `i`
+
+---
+
+### Vector Addition (f64) - In-place
+
+```c
+int zhar_vector_add_f64(double* a, const double* b, size_t len);
+```
+
+**Параметри:**
+- `a` - указател към първи масив (модифицира се in-place)
+- `b` - указател към втори масив (read-only)
+- `len` - дължина на масивите (трябва да са равни)
+
+**Връща:** 
+- `0` при успех
+- `-1` при грешка (NULL указатели или `len == 0`)
+
+**Операция:** `a[i] = a[i] + b[i]` за всички `i`
+
+---
+
+### Vector Addition (i64) - Out-of-place
+
+```c
+int zhar_vector_add_i64_out(const int64_t* a, const int64_t* b, int64_t* out, size_t len);
+```
+
+**Параметри:**
+- `a` - указател към първи масив (read-only)
+- `b` - указател към втори масив (read-only)
+- `out` - указател към изходен масив (записва се резултатът)
+- `len` - дължина на масивите (трябва да са равни)
+
+**Връща:** 
+- `0` при успех
+- `-1` при грешка (NULL указатели или `len == 0`)
+
+**Операция:** `out[i] = a[i] + b[i]` за всички `i`
+
+---
+
+### Vector Addition (f64) - Out-of-place
+
+```c
+int zhar_vector_add_f64_out(const double* a, const double* b, double* out, size_t len);
+```
+
+**Параметри:**
+- `a` - указател към първи масив (read-only)
+- `b` - указател към втори масив (read-only)
+- `out` - указател към изходен масив (записва се резултатът)
+- `len` - дължина на масивите (трябва да са равни)
+
+**Връща:** 
+- `0` при успех
+- `-1` при грешка (NULL указатели или `len == 0`)
+
+**Операция:** `out[i] = a[i] + b[i]` за всички `i`
+
+---
+
+## Оптимизации
+
+### По подразбиране (Release build)
+
+- **`-O3`** - максимални оптимизации
+- **`-march=native`** - CPU-специфични инструкции
+- **`-fPIC`** - Position Independent Code (за shared libraries)
+- **`-fvisibility=hidden`** - скриване на символи (по-малък binary, по-бързо зареждане)
+
+### OpenMP паралелизация
+
+Активира се автоматично за масиви > 10000 елемента (ако OpenMP е включен).
+
+**Включване:**
+```bash
+cmake .. -DZHAR_ENABLE_OPENMP=ON
+```
+
+---
+
+## Примерна употреба (C)
+
+```c
+#include "zhar_cpp_core.h"
+#include <stdio.h>
+
+int main() {
+    // Version
+    printf("Version: %s\n", zhar_version());
+    
+    // Vector sum
+    int64_t data[] = {1, 2, 3, 4, 5};
+    int64_t sum = zhar_vector_sum_i64(data, 5);
+    printf("Sum: %ld\n", sum);  // 15
+    
+    // Dot product
+    int64_t a[] = {1, 2, 3};
+    int64_t b[] = {4, 5, 6};
+    int64_t dot = zhar_vector_dot_i64(a, b, 3);
+    printf("Dot: %ld\n", dot);  // 32 (1*4 + 2*5 + 3*6)
+    
+    // Vector add (in-place)
+    int64_t x[] = {1, 2, 3};
+    int64_t y[] = {10, 20, 30};
+    zhar_vector_add_i64(x, y, 3);
+    // x is now [11, 22, 33]
+    
+    // Vector add (out-of-place)
+    int64_t result[3];
+    zhar_vector_add_i64_out(a, b, result, 3);
+    // result is [5, 7, 9]
+    
+    return 0;
+}
+```
+
+---
+
+## Безопасност
+
+- Всички функции проверяват за `NULL` указатели
+- Празни масиви (`len == 0`) се обработват безопасно
+- Няма buffer overflow рискове (използва се `len` параметър)
+- Read-only параметри са маркирани с `const`
+- Всички функции са thread-safe (ако не се модифицират общи данни)
+
+---
+
+## Производителност
+
+- **Малки масиви (< 10000)**: Последователна обработка (по-нисък overhead)
+- **Големи масиви (≥ 10000)**: Автоматична OpenMP паралелизация
+- **SIMD оптимизации**: Чрез `-march=native` компилаторът използва векторни инструкции
+- **Cache-friendly**: Последователен достъп до паметта
+
+---
+
+**ЖАР C++ Core v2** - Безопасен и високопроизводителен C ABI за FFI! 🚀
+
