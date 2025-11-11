@@ -438,7 +438,7 @@ class Parser:
                 key_type = self.parse_type_annotation()
                 self.expect(",", None)
                 value_type = self.parse_type_annotation()
-                self.expect(">", None)
+                self.expect("OP", ">")
                 return TypeAnnotation(
                     dict_tok.line, dict_tok.col,
                     type_name="речник",
