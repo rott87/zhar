@@ -124,16 +124,40 @@ class Parser:
         # LET присвояване: нека име [ : тип ] = expr
         if self.cur().kind == "LET":
             lt = self.expect("LET")
-            # Името може да е IDENT или тип (ако името съвпада с тип)
+            # Името може да е IDENT, LIST, DICT или друг тип токен
+            # Проверяваме дали следва ":" - ако да, значи текущият токен е име на променлива
             name_tok = self.cur()
-            if name_tok.kind == "IDENT":
-                name = self.expect("IDENT").value
-            elif name_tok.kind in ("LIST", "DICT", "KW_LIST", "KW_DICT"):
-                # Името съвпада с тип - използваме стойността на токена
-                name = name_tok.value
-                self.i += 1
+            name = None
+            
+            # Проверяваме какво следва след текущия токен
+            peek_idx = self.i + 1
+            if peek_idx < len(self.toks):
+                next_tok = self.toks[peek_idx]
+                # Ако следва ":", значи текущият токен е име на променлива
+                if next_tok.kind == ":":
+                    # Текущият токен е име на променлива, може да е и тип токен
+                    if name_tok.kind == "IDENT":
+                        name = self.expect("IDENT").value
+                    elif name_tok.kind in ("LIST", "DICT", "KW_LIST", "KW_DICT", "STRING", "KW_STRING"):
+                        # Името съвпада с тип - използваме стойността на токена
+                        name = name_tok.value
+                        self.i += 1
+                    else:
+                        # Опитваме се да го третираме като идентификатор
+                        name = name_tok.value
+                        self.i += 1
+                else:
+                    # Не следва ":", значи е нормално име
+                    if name_tok.kind == "IDENT":
+                        name = self.expect("IDENT").value
+                    else:
+                        raise ParseError(f"Очаквах identifier, получих {name_tok.kind}('{name_tok.value}')")
             else:
-                raise ParseError(f"Очаквах identifier, получих {name_tok.kind}('{name_tok.value}')")
+                # Няма следващ токен - третираме като идентификатор
+                if name_tok.kind == "IDENT":
+                    name = self.expect("IDENT").value
+                else:
+                    raise ParseError(f"Очаквах identifier, получих {name_tok.kind}('{name_tok.value}')")
             
             # Проверяваме за опционална type annotation
             type_ann = None
@@ -409,8 +433,8 @@ class Parser:
             self.i += 1  # Преминаваме над типа
             
             # Очакваме <key_type, value_type>
-            if self.cur().kind == "<":
-                self.expect("<", None)
+            if self.cur().kind == "OP" and self.cur().value == "<":
+                self.expect("OP", "<")
                 key_type = self.parse_type_annotation()
                 self.expect(",", None)
                 value_type = self.parse_type_annotation()
@@ -446,10 +470,12 @@ class Parser:
                 return TypeAnnotation(list_tok.line, list_tok.col, type_name="списък")
         
         # Базови типове: цяло, реално, низ, булев
+        # Мапване на токени към типове (включително STRING за "низ")
         type_names = {
             "KW_INT": "цяло",
             "KW_FLOAT": "реално",
             "KW_STRING": "низ",
+            "STRING": "низ",  # Лексерът може да връща STRING за "низ" в някои случаи
             "KW_BOOL": "булев",
             "KW_SET": "множество",
             "KW_TUPLE": "кортеж",
@@ -463,7 +489,8 @@ class Parser:
             return TypeAnnotation(type_tok.line, type_tok.col, type_name=type_name)
         
         # Проверяваме дали е идентификатор с име на тип (fallback)
-        if self.cur().kind == "IDENT":
+        # Специален случай: "низ" може да е STRING токен или IDENT
+        if self.cur().kind == "IDENT" or (self.cur().kind == "STRING" and self.cur().value == "низ"):
             type_tok = self.cur()
             type_name = type_tok.value
             # Проверяваме дали е известен тип
