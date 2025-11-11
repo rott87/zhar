@@ -1,0 +1,17 @@
+[package]
+name = "zhar_std_net"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "ЖАР Standard Library - Network layer (TCP/UDP/HTTP, DNS, sockets)"
+
+[lib]
+name = "net"
+path = "lib.rs"
+
+[dependencies]
+zhar_std_core = { path = "../core" }
+zhar_std_io = { path = "../io" }
+

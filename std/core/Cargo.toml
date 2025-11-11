@@ -1,0 +1,15 @@
+[package]
+name = "zhar_std_core"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "ЖАР Standard Library - Core layer (types, errors, time, strings)"
+
+[lib]
+name = "core"
+path = "lib.rs"
+
+[dependencies]
+

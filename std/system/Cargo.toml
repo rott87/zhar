@@ -1,0 +1,16 @@
+[package]
+name = "zhar_std_system"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "ЖАР Standard Library - System layer (OS access, processes, threads)"
+
+[lib]
+name = "system"
+path = "lib.rs"
+
+[dependencies]
+zhar_std_core = { path = "../core" }
+

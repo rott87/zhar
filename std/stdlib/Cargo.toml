@@ -1,0 +1,27 @@
+[package]
+name = "zhar_stdlib"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "ЖАР Standard Library - Main re-export module"
+
+[lib]
+name = "stdlib"
+path = "lib.rs"
+
+[dependencies]
+zhar_std_core = { path = "../core" }
+zhar_std_io = { path = "../io" }
+zhar_std_math = { path = "../math" }
+zhar_std_net = { path = "../net" }
+zhar_std_text = { path = "../text" }
+zhar_std_crypto = { path = "../crypto" }
+zhar_std_data = { path = "../data" }
+zhar_std_system = { path = "../system" }
+zhar_std_async = { path = "../async" }
+zhar_std_json = { path = "../json" }
+zhar_std_fs = { path = "../fs" }
+zhar_std_ai = { path = "../ai" }
+

@@ -1,0 +1,16 @@
+[package]
+name = "zhar_std_crypto"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "ЖАР Standard Library - Crypto layer (hashes, cryptography)"
+
+[lib]
+name = "crypto"
+path = "lib.rs"
+
+[dependencies]
+zhar_std_core = { path = "../core" }
+
