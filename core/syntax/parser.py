@@ -133,20 +133,34 @@ class Parser:
                     pass
             self.expect("IDENT", "end")
             return While(wt.line, wt.col, cond, body)
-        # for цикъл: за variable в iterable end
+        # for цикъл: за variable в iterable { body } или за variable в iterable ... end
         if self.cur().kind == "FOR":
             ft = self.expect("FOR")
             variable = self.expect("IDENT").value
             self.expect("IN")
             iterable = self.expr_bp(0)
             body = []
-            while self.cur().kind != "IDENT" or self.cur().value != "end":
-                if self.cur().kind == "EOF":
-                    raise ParseError("Незавършен for цикъл (липсва 'end')")
-                body.append(self.statement())
-                if self.accept(";", None):
-                    pass
-            self.expect("IDENT", "end")
+            
+            # Ако следва {, парсираме блок
+            if self.cur().kind == "{":
+                self.expect("{", None)
+                while self.cur().kind != "}" and self.cur().kind != "EOF":
+                    body.append(self.statement())
+                    # Опционален ; след statement
+                    if self.cur().kind == ";":
+                        self.expect(";", None)
+                self.expect("}", None)
+            else:
+                # Без скоби - парсираме до END
+                while self.cur().kind != "IDENT" or self.cur().value != "end":
+                    if self.cur().kind == "EOF":
+                        raise ParseError("Незавършен for цикъл (липсва 'end' или '}')")
+                    body.append(self.statement())
+                    if self.accept(";", None):
+                        pass
+                if self.cur().kind == "IDENT" and self.cur().value == "end":
+                    self.expect("IDENT", "end")
+            
             return For(ft.line, ft.col, variable, iterable, body)
         # LET присвояване: нека име [ : тип ] = expr
         if self.cur().kind == "LET":
