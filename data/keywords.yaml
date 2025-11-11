@@ -20,6 +20,7 @@ keywords:
     token: "KW_ELIF"
     category: "control"
     alternatives: []
+    phrasal: ["иначе", "ако"]  # Фразова ключова дума с интервал
     
   - keyword: "тогава"
     token: "KW_THEN"
@@ -97,6 +98,7 @@ keywords:
     token: "KW_STEP"
     category: "control"
     alternatives: []
+    phrasal: ["със", "стъпка"]  # Фразова ключова дума с интервал
     
   - keyword: "всеки"
     token: "KW_EACH"
@@ -341,26 +343,30 @@ keywords:
     category: "special"
     alternatives: []
     
-  # Завършващи думи
+  # Завършващи думи (фразови ключови думи с интервали)
   - keyword: "крайфункция"
     token: "KW_ENDFUNC"
     category: "control"
     alternatives: []
+    phrasal: ["край", "функция"]  # Фразова ключова дума с интервал
     
   - keyword: "крайако"
     token: "KW_ENDIF"
     category: "control"
     alternatives: []
+    phrasal: ["край", "ако"]  # Фразова ключова дума с интервал
     
   - keyword: "крайдокато"
     token: "KW_ENDWHILE"
     category: "control"
     alternatives: []
+    phrasal: ["край", "докато"]  # Фразова ключова дума с интервал
     
   - keyword: "краймодул"
     token: "KW_ENDMODULE"
     category: "control"
     alternatives: []
+    phrasal: ["край", "модул"]  # Фразова ключова дума с интервал
 
 # Конфигурация за лексери
 lexer_config:

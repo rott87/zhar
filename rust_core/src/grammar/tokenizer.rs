@@ -5,6 +5,7 @@
 
 use crate::bulgarian_support::BulgarianKeywords;
 use crate::grammar::errors::{Span, GrammarError};
+use crate::unicode_utils::{normalize_to_nfc, is_unicode_identifier_start, is_unicode_identifier_continue};
 use bytes::Bytes;
 use std::str;
 
@@ -208,7 +209,9 @@ impl<'a> Tokenizer<'a> {
             '.' => TokenKind::Dot,
             '"' => return self.string(),
             '0'..='9' => return self.number(),
-            'а'..='я' | 'А'..='Я' | '_' => return self.identifier_or_keyword(),
+            // Unicode-осведомена проверка за идентификатори
+            // Не разчитаме на isalpha/isalnum - използваме собствени Unicode функции
+            ch if is_unicode_identifier_start(ch) => return self.identifier_or_keyword(),
             _ => {
                 return Err(GrammarError::unexpected_char(
                     ch,
@@ -224,21 +227,34 @@ impl<'a> Tokenizer<'a> {
     }
     
     /// Scan identifier or keyword
+    /// 
+    /// Не разчита на isalpha/isalnum - използва Unicode функции.
+    /// Поддържа NFC нормализация и фразови ключови думи.
     #[inline]
     fn identifier_or_keyword(&mut self) -> Result<Token, GrammarError> {
         let start_pos = self.position - 1;
         let start_line = self.line;
         let start_col = self.column - 1;
         
-        while self.is_alphanumeric() || self.peek_char() == '_' {
-            self.advance();
+        // Четем идентификатор използвайки Unicode функции
+        // Не разчитаме на is_alphanumeric() - използваме is_unicode_identifier_continue()
+        while !self.is_at_end() {
+            let ch = self.peek_char();
+            if is_unicode_identifier_continue(ch) {
+                self.advance();
+            } else {
+                break;
+            }
         }
         
         let value = self.source[start_pos..self.position].to_string();
         
-        // Check if it's a keyword
-        let kind = if self.keywords.is_keyword(&value) {
-            match value.as_str() {
+        // Нормализирай до NFC преди проверка за ключова дума
+        let normalized_value = normalize_to_nfc(&value);
+        
+        // Check if it's a keyword (използвай нормализираната стойност)
+        let kind = if self.keywords.is_keyword(&normalized_value) {
+            match normalized_value.as_str() {
                 "ако" => TokenKind::If,
                 "иначе" => TokenKind::Else,
                 "докато" => TokenKind::While,
@@ -390,6 +406,9 @@ impl<'a> Tokenizer<'a> {
     }
     
     /// Check if character is digit
+    /// 
+    /// Забележка: За Unicode цифри, използвай char::is_numeric()
+    /// За сега поддържаме само ASCII цифри за числа
     #[inline]
     fn is_digit(&self) -> bool {
         !self.is_at_end() && self.peek_char().is_ascii_digit()
@@ -402,17 +421,7 @@ impl<'a> Tokenizer<'a> {
         ch.is_ascii_digit()
     }
     
-    /// Check if character is alphanumeric
-    #[inline]
-    fn is_alphanumeric(&self) -> bool {
-        !self.is_at_end() && (self.peek_char().is_alphanumeric() || self.is_bulgarian_char())
-    }
-    
-    /// Check if character is Bulgarian
-    #[inline]
-    fn is_bulgarian_char(&self) -> bool {
-        let ch = self.peek_char();
-        matches!(ch, 'а'..='я' | 'А'..='Я')
-    }
+    // Забележка: is_alphanumeric() и is_bulgarian_char() са премахнати
+    // Използваме unicode_utils::is_unicode_identifier_continue() вместо това
 }
 

@@ -48,6 +48,7 @@ pub mod logging;
 
 // Language support
 pub mod bulgarian_support;
+pub mod unicode_utils;
 
 // Grammar module (tokenizer, parser, AST builders)
 pub mod grammar;
