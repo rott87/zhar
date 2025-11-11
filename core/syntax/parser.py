@@ -375,8 +375,8 @@ class Parser:
         # инфикс/сufix loop
         while True:
             t = self.cur()
-            # повикване: Име( args )
-            if t.kind == "(" and isinstance(node, Name):
+            # повикване: Име( args ) или obj.метод( args )
+            if t.kind == "(" and (isinstance(node, Name) or isinstance(node, AttributeAccess)):
                 lpar = self.expect("(", None)
                 args: List[Expr] = []
                 if self.cur().kind != ")":
@@ -385,7 +385,20 @@ class Parser:
                         if not self.accept(",", None):
                             break
                 self.expect(")", None)
-                node = Call(lpar.line, lpar.col, node.id, args)
+                # За Name: използваме node.id
+                # За AttributeAccess: конструираме низ като "obj.attr"
+                if isinstance(node, Name):
+                    func_name = node.id
+                elif isinstance(node, AttributeAccess):
+                    # Конструираме име на функция като "obj.attr"
+                    if isinstance(node.obj, Name):
+                        func_name = f"{node.obj.id}.{node.attr}"
+                    else:
+                        # За по-сложни случаи, използваме само attr
+                        func_name = node.attr
+                else:
+                    func_name = str(node)
+                node = Call(lpar.line, lpar.col, func_name, args)
                 continue
             # индексация: obj[index] или obj[start:end:step]
             if t.kind == "[":
@@ -433,8 +446,25 @@ class Parser:
                 if lbp < min_bp:
                     break
                 self.i += 1
-                attr = self.expect("IDENT", None)
-                node = AttributeAccess(t.line, t.col, obj=node, attr=attr.value)
+                # Атрибутът може да е IDENT или ключова дума (например "нов", "себе_си")
+                if self.cur().kind == "IDENT":
+                    attr = self.expect("IDENT", None)
+                    attr_name = attr.value
+                elif self.cur().kind == "KW_SELF":
+                    attr = self.cur()
+                    attr_name = "себе_си"
+                    self.i += 1
+                elif self.cur().kind.startswith("KW_") and self.cur().value in ("нов", "наследи"):
+                    # Ключова дума като атрибут
+                    attr = self.cur()
+                    attr_name = attr.value
+                    self.i += 1
+                else:
+                    # Опитваме се да вземем стойността на токена
+                    attr = self.cur()
+                    attr_name = attr.value
+                    self.i += 1
+                node = AttributeAccess(t.line, t.col, obj=node, attr=attr_name)
                 continue
             if t.kind not in ("OP", "WORD_OP"):
                 break
@@ -653,12 +683,12 @@ class Parser:
         
         # Проверяваме за наследяване
         base_class = None
-        if self.cur().kind == "INHERIT" or (self.cur().kind == "IDENT" and self.cur().value == "наследи"):
-            if self.cur().kind == "INHERIT":
-                self.expect("INHERIT", None)
-            else:
-                # "наследи" като идентификатор
-                self.expect("IDENT", "наследи")
+        if self.cur().kind == "INHERIT":
+            self.expect("INHERIT", None)
+            base_class = self.expect("IDENT").value
+        elif self.cur().kind == "IDENT" and self.cur().value == "наследи":
+            # "наследи" като идентификатор (fallback)
+            self.expect("IDENT", "наследи")
             base_class = self.expect("IDENT").value
         
         # Очакваме {
