@@ -13,4 +13,6 @@ path = "lib.rs"
 
 [dependencies]
 zhar_std_core = { path = "../core" }
+serde_json = "1.0"
+toml = "0.8"
 
