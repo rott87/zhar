@@ -2,6 +2,71 @@
 
 Всички значими промени в проекта ЖАР са документирани тук.
 
+## [2.2.6] - 2025-11-11
+
+### 🔌 Стабилен FFI ABI интерфейс между runtime и std
+
+#### FFI интерфейс
+- **C ABI интерфейс**: Стабилен Foreign Function Interface за комуникация между runtime и std
+  - `std/ffi/zhar_std_ffi.h` - C header файл с ABI дефиниции
+  - Cross-language compatibility (Python, Rust, C++, Go)
+  - Type-safe интерфейс за работа със стойности
+  - Memory management чрез callback функции
+  - Error handling с ясни резултати
+
+#### Основни компоненти
+- **Runtime контекст**: `zhar_runtime_context_t` за управление на runtime
+  - `zhar_runtime_create()` - Създава runtime контекст
+  - `zhar_runtime_destroy()` - Унищожава runtime контекст
+  - `zhar_runtime_set_std_path()` - Задава път към std
+
+- **Модули**: `zhar_std_module_t` за работа със стандартни модули
+  - `zhar_std_load_module()` - Зарежда модул
+  - `zhar_std_unload_module()` - Освобождава модул
+  - `zhar_std_module_get_export()` - Взима експорт по име
+  - `zhar_std_module_get_all_exports()` - Взима всички експорти
+
+- **Функции**: Извикване на функции от модули
+  - `zhar_std_call_function()` - Извиква функция с аргументи
+
+- **Стойности**: Типобезопасни стойности
+  - `zhar_value_t` - Универсална стойност
+  - `zhar_value_type_t` - Типове (NULL, BOOL, INT, FLOAT, STRING, LIST, DICT, FUNCTION, OBJECT)
+  - Helper функции за създаване на стойности
+
+- **Грешки**: Управление на грешки
+  - `zhar_result_t` - Резултати (OK, ERROR, NOT_FOUND, TYPE_ERROR, MEMORY_ERROR)
+  - `zhar_get_last_error()` - Връща последното съобщение за грешка
+  - `zhar_clear_error()` - Изчиства последната грешка
+
+#### Rust bindings
+- `std/ffi/rust_bindings.rs` - Safe Rust wrapper за FFI интерфейса
+  - `RuntimeContextWrapper` - Safe wrapper за runtime контекст
+  - `StdModuleWrapper` - Safe wrapper за модули
+  - Helper функции за създаване на стойности
+  - Automatic memory management (Drop trait)
+
+#### Документация
+- `std/ffi/README.md` - Пълна документация за FFI интерфейса
+  - API референция
+  - Примери за използване (C, Rust, Python)
+  - Описание на типове и функции
+  - Memory management guidelines
+
+#### Версия
+- FFI версия: `2.2.6` (0x020206)
+- `zhar_std_ffi_get_version()` - Връща версия на FFI интерфейса
+
+### 📝 Версия
+- Обновена версия на всички компоненти: `2.2.5` → `2.2.6`
+  - `pyproject.toml`
+  - `rust_core/Cargo.toml`
+  - `lsp/Cargo.toml`
+  - `zhar.toml`
+  - `rust_core/cbindgen.toml`
+  - `rust_core/pyproject.toml`
+  - `std/Cargo.toml` (workspace)
+
 ## [2.2.5] - 2025-11-11
 
 ### 🏗️ Rust Workspace за стандартната библиотека
