@@ -1,0 +1,116 @@
+name: Test Standard Library
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'std/**'
+      - 'scripts/test_stdlib.py'
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - 'std/**'
+      - 'scripts/test_stdlib.py'
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    strategy:
+      matrix:
+        rust-version: ['stable', 'beta']
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Rust
+        uses: actions-rs/toolchain@v1
+        with:
+          toolchain: ${{ matrix.rust-version }}
+          profile: minimal
+          override: true
+      
+      - name: Cache Cargo dependencies
+        uses: actions/cache@v3
+        with:
+          path: |
+            ~/.cargo/bin/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            std/target/
+          key: ${{ runner.os }}-cargo-${{ matrix.rust-version }}-${{ hashFiles('std/**/Cargo.toml', 'std/Cargo.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-${{ matrix.rust-version }}-
+      
+      - name: Install Python dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install -r requirements.txt || true
+      
+      - name: Run Rust unit tests
+        run: |
+          cd std
+          cargo test --all --workspace --verbose
+      
+      - name: Run ЖАР conformance tests
+        run: |
+          python3 scripts/test_stdlib.py zhar
+      
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v3
+        with:
+          name: test-results-${{ matrix.rust-version }}
+          path: |
+            std/target/test-results/
+            std/target/coverage/
+
+  test-windows:
+    runs-on: windows-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Rust
+        uses: actions-rs/toolchain@v1
+        with:
+          toolchain: stable
+          profile: minimal
+          override: true
+      
+      - name: Run Rust unit tests
+        run: |
+          cd std
+          cargo test --all --workspace --verbose
+      
+      - name: Run ЖАР conformance tests
+        run: |
+          python scripts/test_stdlib.py zhar
+
+  test-macos:
+    runs-on: macos-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Rust
+        uses: actions-rs/toolchain@v1
+        with:
+          toolchain: stable
+          profile: minimal
+          override: true
+      
+      - name: Run Rust unit tests
+        run: |
+          cd std
+          cargo test --all --workspace --verbose
+      
+      - name: Run ЖАР conformance tests
+        run: |
+          python3 scripts/test_stdlib.py zhar
+
