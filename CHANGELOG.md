@@ -2,6 +2,83 @@
 
 Всички значими промени в проекта ЖАР са документирани тук.
 
+## [2.2.7] - 2025-11-11
+
+### 📦 Версиониране и стабилност
+
+#### Семантично версиониране
+- **Semantic Versioning**: Въведено SemVer за стандартната библиотека
+  - `zhar_std_core`: `0.2.0` - Минимален core за embedded/VM
+  - `zhar_stdlib`: `1.0.0` - Главен модул
+  - Други crates: `1.0.0` - Следват workspace версия
+
+#### Feature Flags
+- **Feature flags за специфични части**:
+  ```toml
+  [features]
+  default = []
+  net = ["tokio"]           # Мрежови операции
+  crypto = ["ring"]        # Криптография
+  ai = ["onnxruntime"]     # Машинно обучение
+  full = ["net", "crypto", "ai"]  # Всички features
+  ```
+
+- **Feature flags по crate**:
+  - `zhar_std_net`: `net` feature (tokio)
+  - `zhar_std_crypto`: `crypto` feature (ring)
+  - `zhar_std_ai`: `ai` feature (onnxruntime)
+  - `zhar_stdlib`: `net`, `crypto`, `ai`, `full` features
+
+#### Минимален Core (`std-core`)
+- **Отделен crate**: `zhar_std_core` за embedded/VM
+  - Няма зависимости - минимален за embedded системи
+  - Само основни типове (`нищо`, `булев`, `цяло`, `реално`, `низ`)
+  - Базови операции (аритметика без външни библиотеки)
+  - Версия: `0.2.0`
+
+- **Файлове**:
+  - `std/std-core/Cargo.toml` - Конфигурация
+  - `std/std-core/lib.rs` - Главен модул
+  - `std/std-core/типове.rs` - Основни типове
+  - `std/std-core/операции.rs` - Базови операции
+
+#### Стабилност на API
+- **Стабилни подписи**: Всички публични функции имат стабилен подпис
+- **Документация за съвместимост**: Ясно посочена версия на API
+- **Deprecation policy**: Минимум 2 версии преди премахване
+
+- **Пример**:
+  ```rust
+  /// Събира две числа
+  ///
+  /// # Стабилност
+  /// Стабилен API v0.2.0
+  pub fn събери(a: &Стойност, b: &Стойност) -> Option<Стойност>
+  ```
+
+#### Документация
+- `std/VERSIONING.md` - Пълна документация за версиониране и стабилност
+  - Семантично версиониране
+  - Feature flags
+  - Минимален core
+  - Стабилност на API
+  - Версионна политика
+  - Best practices
+
+#### Workspace обновяване
+- `std/Cargo.toml`: Версия `1.0.0` (семантично версиониране)
+- Добавени workspace dependencies: `tokio`, `ring`, `onnxruntime` (optional)
+- Добавен `std-core` в workspace members
+
+### 📝 Версия
+- Обновена версия на всички компоненти: `2.2.6` → `2.2.7`
+  - `pyproject.toml`
+  - `rust_core/Cargo.toml`
+  - `lsp/Cargo.toml`
+  - `zhar.toml`
+  - `rust_core/cbindgen.toml`
+  - `rust_core/pyproject.toml`
+
 ## [2.2.6] - 2025-11-11
 
 ### 🔌 Стабилен FFI ABI интерфейс между runtime и std

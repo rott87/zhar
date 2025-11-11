@@ -1,5 +1,6 @@
 [workspace]
 members = [
+    "std-core",  # Минимален core за embedded/VM
     "core",
     "io",
     "math",
@@ -17,7 +18,7 @@ members = [
 resolver = "2"
 
 [workspace.package]
-version = "2.2.6"
+version = "1.0.0"  # Семантично версиониране: v1.0.0 за std
 edition = "2021"
 authors = ["ЖАР Team <dev@zhar.bg>"]
 license = "MIT"
@@ -25,4 +26,7 @@ repository = "https://git.vi-lab.eu/orion/zhar"
 
 [workspace.dependencies]
 # Общи зависимости за всички crates
+tokio = { version = "1.0", optional = true, features = ["full"] }
+ring = { version = "0.17", optional = true }
+onnxruntime = { version = "0.1", optional = true }
 

@@ -13,4 +13,9 @@ path = "lib.rs"
 
 [dependencies]
 zhar_std_core = { path = "../core" }
+ring = { workspace = true, optional = true }
+
+[features]
+default = []
+crypto = ["ring"]
 
