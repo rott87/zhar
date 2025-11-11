@@ -1,6 +1,6 @@
 <!--
-  Modern, prioritized README for ЖАР (Bulgarian)
-  Focus: clear progression from start to current state, prioritized by importance
+  ЖАР - Български програмен език
+  Модерен README с история от v1.0.0a1 до днес, подреден по важност
 -->
 
 # 🇧🇬 ЖАР (Zhar)
@@ -10,180 +10,163 @@
 ![Version](https://img.shields.io/static/v1?label=version&message=2.1.1&color=blue)
 ![Status](https://img.shields.io/badge/status-active%20development-green)
 
-**ЖАР** е модерен експериментален програмен език с акцент върху писането на код на български език. Подходящ е за обучение, прототипиране и интеграция с native backends и FFI мостове.
+**ЖАР** е модерен програмен език с акцент върху писането на код на български език. Подходящ е за обучение, прототипиране и интеграция с native backends и FFI мостове.
 
 ---
 
-## 📍 Откъде сме тръгнали
+## 📜 История и развитие
 
-### Начало (v1.0 - v1.8)
+### v1.0.0a1 (25 октомври 2025) - Начало
 
-ЖАР започна като **експериментален проект** с цел да направи програмирането достъпно на български език:
+**Първа алфа версия** с основните компоненти:
 
-- **Python прототип** - първоначална имплементация с базов лексер, парсър и VM
-- **Български ключови думи** - пълна поддръжка на български синтаксис
-- **Базов VM** - stack-based виртуална машина за изпълнение
-- **FFI мостове** - интеграция с Python, Ruby, PHP
+- ✅ **REPL** - интерактивна конзола за тестване
+- ✅ **Import loader** - модулна система за импортиране
+- ✅ **Std skeleton** - структура на стандартната библиотека
+- ✅ **VM builtins** - вградени функции в виртуалната машина
+- ✅ **CLI подкоманди** - команден интерфейс
+- ✅ **Legacy импорти** - съвместимост със стари версии
 
-### Професионализация (v1.8 - v2.0)
+**Основни файлове:**
+- `cli/zhar.py` - CLI интерфейс
+- `core/compiler.py` - компилатор
+- `core/vm.py` - виртуална машина
+- `core/runtime/` - runtime система
 
-С времето проектът се разви в **професионална система**:
+---
+
+### v1.8 - v2.0 - Професионализация
+
+**Развитие в професионална система:**
 
 - ✅ **Модулна система** - ModuleLoader, `импортирай()` функция, module caching
 - ✅ **VM оптимизации** - BytecodeOptimizer, constant folding, instruction caching
 - ✅ **Debug & Profiling** - интерактивен Debugger, breakpoints, performance профилер
-- ✅ **Standard Library** - 6 модула (математика, низове, структури, тестове, мрежа, regex)
+- ✅ **Standard Library** - 59 модула (математика, низове, структури, тестове, мрежа, regex)
 - ✅ **Bridge стабилизация** - BaseBridge архитектура, rate limiting, security sandbox
 
 ---
 
-## 🎯 Къде сме стигнали (Текущо състояние - v2.1.1)
+### v2.1.0 - v2.1.1 (ноември 2025) - Текущо състояние
 
-### 🆕 Последни ъпдейти (v2.1.1 - 2025-11-11)
+**Последни постижения (181 commit-а след v1.0.0a1):**
 
-#### 🧪 Comprehensive Examples Testing
-- ✅ **Test Infrastructure** - създаден comprehensive test runner за всички примери
-  - `scripts/test_all_examples_comprehensive.py` - тества всички .zhar файлове в `examples/`
-  - `scripts/test_examples_report.py` - генератор на markdown отчети
-  - `EXAMPLES_TEST_REPORT.md` - детайлен анализ на резултатите
-- ✅ **Резултати от тестването:**
-  - **29/121 успешни** (24.0%) - основно базови операции
-  - **Най-добри категории:** `basic/` (58.3%), `calculators/` (66.7%), `legacy_1_8/` (66.7%)
-  - **Проблемни категории:** 1.9 примери (0% - изискват `импортирай` и ООП), bridges (0%)
-- ✅ **Анализ на грешките:**
-  - Неподдържан `импортирай` statement (~40 файла) - основен проблем
-  - Неподдържани синтактични конструкции (~30 файла)
-  - Bridge зависимости (~15 файла)
-
-#### 🔧 Golden Tests за EBNF Coverage
-- ✅ **EBNF Coverage Tests** - `tests/golden/ebnf_coverage.py`
-  - Тества всеки синтактичен елемент от EBNF граматиката
-  - Валидира tokenization и parsing за всички production rules
-  - Генерира JSON отчет с резултати
-  - Минимално покритие: 80%
-- ✅ **Покрити EBNF елементи:**
-  - Literals: numbers, strings, booleans, null
-  - Declarations: `нека`, `константа`
-  - Expressions: arithmetic, comparison, equality, logical, unary
-  - Statements: `ако`, `докато`, `за`, `функция`, `връщай`, `печат`, `импортирай`
-  - Complex: nested if, function calls, lists, dicts
-
-#### 📝 Версия обновена
-- ✅ `pyproject.toml`: 2.1.0 → 2.1.1
-- ✅ CHANGELOG обновен с пълни детайли за v2.1.1
-
----
-
-### 🚀 Приоритет 1: Пълна компилаторна архитектура (C++ Core v3)
+#### 🎯 Приоритет 1: Пълна компилаторна архитектура (C++ Core v3)
 
 **Статус**: ✅ **ЗАВЪРШЕНО**
 
-#### Frontend (Lexer/Parser)
 - ✅ **Unicode-first Lexer** - пълна поддръжка на кирилица, фразови ключови думи, алтернативни варианти
 - ✅ **Recursive Descent Parser** - генерира коректен AST за всички конструктиви с Span tracking
 - ✅ **Error Recovery** - синхронизация и graceful degradation при грешки
-- ✅ **EBNF съвместимост** - формална граматика (`docs/grammar/grammar.ebnf`) като референция
-
-#### Frontend API
-- ✅ **Тънък публичен API** - `lex()`, `parse()`, `parse_tokens()`, `lex_and_parse()`
-- ✅ **C ABI интерфейс** - `zhar_lex()`, `zhar_parse()` за Rust/Go/Python интеграция
-- ✅ **Интеграция в CLI** - `--engine=v3` с чист fallback към VM
-
-#### ZIR (Intermediate Representation)
+- ✅ **EBNF съвместимост** - формална граматика (`docs/grammar/grammar.ebnf`)
 - ✅ **ZIR формат** - platform-independent представяне, сериализуемо (binary/JSON)
-- ✅ **Мост към ZIR** - `program_to_zir()`, `compile_to_zir()` интерфейс
 - ✅ **VM execution** - threaded interpreter за ZIR изпълнение
+- ✅ **Frontend API** - тънък публичен API (`lex()`, `parse()`, `lex_and_parse()`)
+- ✅ **C ABI интерфейс** - `zhar_lex()`, `zhar_parse()` за Rust/Go/Python интеграция
 
 **Файлове:**
 - `core/native/cpp/frontend/` - Lexer, Parser, AST
-- `core/native/cpp/v3/include/zhar/v3/frontend_api.h` - Frontend API
-- `core/native/cpp/v3/include/zhar/v3/zir_bridge.h` - ZIR bridge
-- `core/native/cpp/ir/zir/` - ZIR формат и сериализация
+- `core/native/cpp/v3/` - Frontend API, ZIR bridge
+- `core/native/cpp/ir/zir/` - ZIR формат
+- `core/native/cpp/backend/vm/` - VM (threaded interpreter)
 
----
+#### 🎯 Приоритет 2: Unicode стандарт и локализация
 
-### 🚀 Приоритет 2: Тестване и качество
+**Статус**: ✅ **ЗАВЪРШЕНО** (ноември 2025)
+
+**Базов стандарт (важи за всички езици):**
+
+- ✅ **UTF-8, NFC нормализация** - всички файлове в UTF-8, ключови думи нормализирани до NFC
+- ✅ **Централизирана таблица** - `data/keywords.yaml` → генерирани таблици за Python/Rust/C++
+- ✅ **Десетичен разделител** - вътрешно `.`, опционално `,` чрез флаг
+- ✅ **Файлови пътища** - UTF-8, wide API на Windows
+- ✅ **Конзола/терминал** - UTF-8 изход/вход, локализация `bg_BG.UTF-8`
+- ✅ **Regex/Segmentation** - Unicode-осведомени библиотеки
+- ✅ **CI локализация** - `LANG=bg_BG.UTF-8`, валидация под български locale
+
+**Лексер/идентификатори:**
+
+- ✅ **Не разчита на isalpha/isalnum** - собствени Unicode функции
+  - **Python:** `unicodedata.category()` за Unicode категории
+  - **Rust:** `unicode-xid` crate (XID_Start, XID_Continue)
+  - **C++:** ICU (`u_isIDStart`, `u_isIDPart`) или fallback
+- ✅ **Фразови ключови думи** - поддръжка на интервали (`иначе ако`, `край функция`, и др.)
+- ✅ **NFC нормализация** - всички ключови думи нормализирани преди проверка
+
+**Rust Unicode стандарт:**
+
+- ✅ **unicode-xid** - Unicode идентификатори (не използва `isalpha/isalnum`)
+- ✅ **unicode-normalization** - NFC/NFKC нормализация
+- ✅ **unicode-segmentation** - графемни клъстери
+- ✅ **regex** - Unicode by default
+- ✅ **clap/argh** - CLI аргументи с Unicode поддръжка
+- ✅ **ICU** (опционално) - Intl за Rust
+
+**C++ Unicode стандарт:**
+
+- ✅ **C++20/23** - стандарт и UTF-8 компилаторни опции
+- ✅ **ICU4C** (препоръчително) - Unicode нормализация, категории
+- ✅ **utfcpp** (fallback) - header-only UTF-8 обхождане
+- ✅ **{fmt}** - UTF-8 безопасно форматиране
+- ✅ **PCRE2/ICU regex** - Unicode regex с UCP/UTF флагове
+
+**Документация:**
+- `docs/CODING_STANDARD.md` - Базов стандарт за кодиране
+- `docs/LEXER_IDENTIFIERS_IMPLEMENTATION.md` - Имплементация на лексер/идентификатори
+- `docs/RUST_UNICODE_STANDARD.md` - Rust Unicode стандарт
+- `core/native/cpp/CPP_CODING_STANDARD.md` - C++ стандарт
+
+#### 🎯 Приоритет 3: Тестване и качество
 
 **Статус**: ✅ **ЗАВЪРШЕНО**
 
-#### Unit тестове
 - ✅ **Comprehensive lexer тестове** - Unicode, фразови ключови думи, escape-и, коментари
 - ✅ **Comprehensive parser тестове** - всички expression/statement типове, приоритети
 - ✅ **VM тестове** - изпълнение на ZIR, stack операции
-- ✅ **Compiler тестове** - end-to-end компилация до ZIR
-
-#### Property-based тестове
-- ✅ **Hypothesis тестове** - сравнение на C++ и Python frontend
-- ✅ **AST consistency** - валидация на структури и грешки
-
-#### Golden files
-- ✅ **Регресионни тестове** - канонични програми за валидация
-- ✅ **Автоматизирани проверки** - CI интеграция
+- ✅ **Property-based тестове** - Hypothesis тестове, AST consistency
+- ✅ **Golden files** - регресионни тестове, автоматизирани проверки
 - ✅ **EBNF Coverage Tests** - тества всеки синтактичен елемент от граматиката
-- ✅ **Examples Testing** - comprehensive test runner за всички примери (29/121 успешни)
+- ✅ **Examples Testing** - comprehensive test runner (29/121 успешни, 24.0%)
 
 **Файлове:**
 - `core/native/cpp/tests/unit/test_frontend_lexer_comprehensive.cpp`
 - `core/native/cpp/tests/unit/test_frontend_parser_comprehensive.cpp`
 - `tests/property_tests/test_cpp_python_diff.py`
-- `tests/golden/` - golden files
-- `tests/golden/ebnf_coverage.py` - EBNF coverage tests
-- `scripts/test_all_examples_comprehensive.py` - examples test runner
-- `EXAMPLES_TEST_REPORT.md` - examples test report
+- `tests/golden/ebnf_coverage.py`
+- `scripts/test_all_examples_comprehensive.py`
 
----
-
-### 🚀 Приоритет 3: CI/CD и бенчмаркинг
+#### 🎯 Приоритет 4: CI/CD и бенчмаркинг
 
 **Статус**: ✅ **ЗАВЪРШЕНО**
 
-#### CI/CD пайплайни
 - ✅ **GitHub Actions** - build, тестове, benchmarks, regression checks
 - ✅ **Forgejo Actions** - съвместим workflow за self-hosted
 - ✅ **Build matrix** - Release/Debug, sanitizers, benchmarks
-- ✅ **Artifacts** - benchmark резултати се качват автоматично
-
-#### Бенчмарки
 - ✅ **Google Benchmark** - lexer, parser, VM performance
-- ✅ **Регресионни бенчмарки** - минимален "светофар" набор
-- ✅ **Traffic light система** - 🟢 GREEN (<2%), 🟡 YELLOW (2-5%), 🔴 RED (>5%)
+- ✅ **Регресионни бенчмарки** - traffic light система (🟢 GREEN, 🟡 YELLOW, 🔴 RED)
 - ✅ **Автоматично обновяване на baseline** - на main branch
 
 **Файлове:**
 - `.github/workflows/cpp-core.yml`
 - `.forgejo/workflows/cpp-core.yml`
 - `core/native/cpp/tests/bench/bench_regression.cpp`
-- `scripts/check_benchmark_regression.py`
 
----
-
-### ⚡ Приоритет 4: Native Backends и производителност
+#### 🎯 Приоритет 5: Native Backends
 
 **Статус**: ✅ **АКТИВНО**
 
-#### Rust Core
-- ✅ **High-performance backend** - PyO3 интеграция
-- ✅ **SIMD операции** - оптимизирани векторни операции
-- ✅ **Advanced оптимизации** - JIT compilation, memory pools, profiling
-- ✅ **C ABI слой** - стабилен интерфейс за FFI
-
-#### C++ Backends
+- ✅ **Rust Core** - high-performance backend, PyO3 интеграция, SIMD операции
 - ✅ **C++ Core v2** - векторни операции (i64/f64), OpenMP паралелизация
 - ✅ **C++ Core v3** - пълна компилаторна архитектура (frontend + ZIR + VM)
-- ✅ **C ABI** - безопасен FFI интерфейс
-
-#### Go Backends
-- ✅ **Go kernels** - goroutines паралелизация
-- ✅ **CGO интеграция** - C съвместимост
+- ✅ **Go Backends** - goroutines паралелизация, CGO интеграция
+- ✅ **C ABI слой** - безопасен FFI интерфейс
 
 **Файлове:**
 - `rust_core/` - Rust backend
 - `core/native/cpp/` - C++ backends
 - `core/native/go/` - Go kernels
 
----
-
-### 📦 Приоритет 5: Package Manager (ZPM)
+#### 🎯 Приоритет 6: Package Manager (ZPM)
 
 **Статус**: ✅ **ЗАВЪРШЕНО**
 
@@ -195,22 +178,6 @@
 **Файлове:**
 - `zpm/` - Package Manager
 - `docs/ZPM_SPEC.md` - спецификация
-
----
-
-### 📚 Приоритет 6: Документация
-
-**Статус**: ✅ **ЗАВЪРШЕНО**
-
-#### Публични API документации
-- ✅ **Frontend API** - `core/native/cpp/frontend/API.md` - пълен API reference
-- ✅ **Architecture** - `core/native/cpp/ARCHITECTURE.md` - детайлна архитектура
-- ✅ **API Reference** - `core/native/cpp/API.md` - C ABI и C++ API
-
-#### Референции
-- ✅ **EBNF граматика** - `docs/grammar/grammar.ebnf` (замразена референция v1.0)
-- ✅ **Token референция** - `docs/grammar/TOKENS_REFERENCE.md` - всички ключови думи
-- ✅ **Acceptance checklist** - `core/native/cpp/ACCEPTANCE_CHECKLIST.md`
 
 ---
 
@@ -233,8 +200,9 @@
 - ✅ **Покритие** - ≥85% в критични модули
 - ✅ **CI/CD** - автоматизирани тестове и benchmarks
 - ✅ **Документация** - пълна API документация
-- ✅ **Examples Testing** - 29/121 успешни (24.0%), comprehensive анализ
+- ✅ **Examples Testing** - 29/121 успешни (24.0%)
 - ✅ **EBNF Coverage** - тестване на всеки синтактичен елемент
+- ✅ **Unicode поддръжка** - пълна поддръжка на кирилица и Unicode
 
 ---
 
@@ -315,6 +283,19 @@ python cli/zhar.py hello.zhar
 печат удвои(21)  # 42
 ```
 
+### Фразови ключови думи
+```zhar
+ако условие тогава
+    печат "Условие е изпълнено"
+иначе ако друго_условие тогава
+    печат "Друго условие"
+край ако
+
+функция пример()
+    печат "Функция"
+край функция
+```
+
 **Повече примери:** [Примери и употреба](docs/EXAMPLES.md)
 
 ---
@@ -339,10 +320,8 @@ python cli/zhar.py hello.zhar
        VM / Изпълнение (Threaded interpreter)
 ```
 
-> Диаграма: `docs/architecture.svg`
-
 **Компоненти:**
-- **Лексер** — Unicode-first tokenization, фразови ключови думи, алтернативни варианти
+- **Лексер** — Unicode-first tokenization, фразови ключови думи, NFC нормализация
 - **Парсер** — recursive descent, генерира AST с Span tracking
 - **Семантика/Типове** — обхвати, типове и връзки между идентификатори
 - **Компилатор** — превръща AST в ZIR (platform-independent)
@@ -374,8 +353,11 @@ zhar/
 │   ├── unit/               # Unit тестове
 │   ├── property/           # Property-based тестове
 │   └── golden/             # Golden files (регресионни тестове)
+├── data/                   # Данни (ключови думи, конфигурация)
+│   └── keywords.yaml       # Централизирана таблица с ключови думи
 └── docs/                   # Документация
     ├── grammar/            # EBNF граматика, token референция
+    ├── CODING_STANDARD.md  # Базов стандарт за кодиране
     └── status/             # Статус документи
 ```
 
@@ -389,13 +371,18 @@ zhar/
 - **Примери:** [docs/EXAMPLES.md](docs/EXAMPLES.md)
 - **Roadmap:** [docs/ROADMAP.md](docs/ROADMAP.md)
 
+### Unicode и локализация
+- **Базов стандарт:** [docs/CODING_STANDARD.md](docs/CODING_STANDARD.md) - UTF-8, NFC, локализация
+- **Лексер/Идентификатори:** [docs/LEXER_IDENTIFIERS_IMPLEMENTATION.md](docs/LEXER_IDENTIFIERS_IMPLEMENTATION.md)
+- **Rust Unicode:** [docs/RUST_UNICODE_STANDARD.md](docs/RUST_UNICODE_STANDARD.md)
+- **C++ стандарт:** [core/native/cpp/CPP_CODING_STANDARD.md](core/native/cpp/CPP_CODING_STANDARD.md)
+
 ### Техническа документация
 - **Frontend API:** [core/native/cpp/frontend/API.md](core/native/cpp/frontend/API.md) - Lexer/Parser API
 - **Architecture:** [core/native/cpp/ARCHITECTURE.md](core/native/cpp/ARCHITECTURE.md) - C++ Core архитектура
 - **API Reference:** [core/native/cpp/API.md](core/native/cpp/API.md) - C ABI и C++ API
 - **Grammar (EBNF):** [docs/grammar/grammar.ebnf](docs/grammar/grammar.ebnf) - формална граматика
 - **Acceptance Checklist:** [core/native/cpp/ACCEPTANCE_CHECKLIST.md](core/native/cpp/ACCEPTANCE_CHECKLIST.md)
-- **Examples Test Report:** [EXAMPLES_TEST_REPORT.md](EXAMPLES_TEST_REPORT.md) - анализ на тестването на примерите
 
 ### Спецификации
 - **ZPM Specification:** [docs/ZPM_SPEC.md](docs/ZPM_SPEC.md) - Package Manager v1
