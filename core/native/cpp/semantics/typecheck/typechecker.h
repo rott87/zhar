@@ -25,18 +25,34 @@ enum class TypeKind {
     UNKNOWN
 };
 
-// Type structure
-// TODO: Fix recursive type issue - Type cannot contain itself directly
-// Options: Use std::optional<Type>, std::unique_ptr<Type>, or separate FunctionType
-// Currently using std::vector<Type> and Type which causes incomplete type error
+// Forward declaration for FunctionType
+class FunctionType;
+
+// Type structure - използва std::unique_ptr<FunctionType> за функции
+// Това решава recursive type проблема като използваме указател за function types
 struct Type {
     TypeKind kind;
-    // TODO: Fix incomplete type - need to use pointer or separate FunctionType
-    // std::vector<Type> params;  // For functions - causes incomplete type error
-    // Type return_type;          // For functions - causes incomplete type error
+    std::unique_ptr<FunctionType> function_type;  // For FUNCTION kind, nullptr otherwise
     
-    Type() : kind(TypeKind::UNKNOWN) {}
-    explicit Type(TypeKind k) : kind(k) {}
+    Type() : kind(TypeKind::UNKNOWN), function_type(nullptr) {}
+    explicit Type(TypeKind k) : kind(k), function_type(nullptr) {}
+    
+    // Constructor for function types - дефиниран в implementation файла
+    Type(const std::vector<Type>& params, const Type& return_type);
+    
+    // Copy constructor
+    Type(const Type& other);
+    
+    // Copy assignment operator
+    Type& operator=(const Type& other);
+    
+    // Move constructor
+    Type(Type&& other) noexcept = default;
+    
+    // Move assignment operator
+    Type& operator=(Type&& other) noexcept = default;
+    
+    ~Type() = default;
     
     bool operator==(const Type& other) const;
     std::string to_string() const;
@@ -46,6 +62,36 @@ struct Type {
     static Type boolean() { return Type(TypeKind::BOOLEAN); }
     static Type void_type() { return Type(TypeKind::VOID); }
     static Type unknown() { return Type(TypeKind::UNKNOWN); }
+    static Type function(const std::vector<Type>& params, const Type& return_type);
+};
+
+// Function type structure - дефиниран след Type, за да може да използва Type по стойност
+// Използваме std::unique_ptr<Type> за параметрите и return типа, за да избегнем infinite recursion
+class FunctionType {
+public:
+    std::vector<std::unique_ptr<Type>> params;  // Parameter types
+    std::unique_ptr<Type> return_type;          // Return type
+    
+    FunctionType() = default;
+    
+    // Constructor that takes Type values and converts them to unique_ptr
+    FunctionType(const std::vector<Type>& p, const Type& ret);
+    
+    // Copy constructor
+    FunctionType(const FunctionType& other);
+    
+    // Copy assignment operator
+    FunctionType& operator=(const FunctionType& other);
+    
+    // Move constructor
+    FunctionType(FunctionType&& other) noexcept = default;
+    
+    // Move assignment operator
+    FunctionType& operator=(FunctionType&& other) noexcept = default;
+    
+    ~FunctionType() = default;
+    
+    bool operator==(const FunctionType& other) const;
 };
 
 class TypeChecker {

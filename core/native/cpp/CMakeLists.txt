@@ -134,6 +134,7 @@ endif()
 set(ZHAR_CORE_SOURCES
     zhar_cpp_core.cpp
     unicode_utils.cpp
+    semantics/typecheck/typechecker.cpp
 )
 
 # Create shared library libzhar_cpp_core
@@ -295,6 +296,7 @@ if(ZHAR_V3)
         frontend/ast/node.cpp
         frontend/lexer/lexer.cpp
         frontend/parser/parser.cpp
+        semantics/typecheck/typechecker.cpp
         unicode_utils.cpp
     )
 
