@@ -163,12 +163,22 @@ impl LanguageServer for ZharLanguageServer {
         
         if let Some(ident) = identifier {
             // Търси дефиницията на идентификатора
+            // Първо опитваме да намерим символа по име в текущия документ
             let result = {
                 let symbols = self.symbols.lock().await;
+                
+                // Опит 1: Търси по име (за cross-reference в същия документ)
                 if let Some(symbol) = symbols.get_symbol(&ident) {
                     Some(GotoDefinitionResponse::Scalar(symbol.definition.clone()))
                 } else {
-                    None
+                    // Опит 2: Търси на позицията (за дефиниция на тази позиция)
+                    if let Some(symbol) = symbols.find_definition_for_identifier(&ident, position.line, position.character) {
+                        Some(GotoDefinitionResponse::Scalar(symbol.definition.clone()))
+                    } else {
+                        // Опит 3: Търси символа на позицията (fallback)
+                        symbols.find_symbol_at_position(position.line, position.character)
+                            .map(|symbol| GotoDefinitionResponse::Scalar(symbol.definition.clone()))
+                    }
                 }
             };
             Ok(result)
@@ -195,6 +205,7 @@ impl LanguageServer for ZharLanguageServer {
                     location: symbol.definition.clone(),
                     tags: None,
                     container_name: None,
+                    #[allow(deprecated)]
                     deprecated: None, // Deprecated field - използваме tags вместо това
                 })
                 .collect()

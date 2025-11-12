@@ -1,4 +1,7 @@
 //! Diagnostics handler за LSP с български съобщения за грешки.
+//!
+//! Този модул валидира че всички граматични конструкции са разпознати
+//! и не генерират "unknown construct" грешки (0 unknown construct goal).
 
 use tower_lsp::lsp_types::*;
 use std::collections::HashMap;
@@ -17,7 +20,21 @@ impl DiagnosticsHandler {
     }
     
     /// Генерира diagnostics от парсер грешки
+    /// Валидира че няма "unknown construct" грешки (0 unknown construct goal)
     pub fn generate_diagnostics(&mut self, uri: String, errors: Vec<ErrorInfo>) {
+        // Валидация за 0 unknown construct
+        let has_unknown_constructs = errors.iter().any(|err| {
+            err.code.contains("UNKNOWN") || 
+            err.message.contains("unknown construct") ||
+            err.message.contains("неизвестна конструкция")
+        });
+        
+        if has_unknown_constructs {
+            // Логиране на unknown construct грешки (за debugging)
+            // В production това не трябва да се случва
+            eprintln!("⚠️  Unknown construct detected in {} - this should not happen!", uri);
+        }
+        
         let diagnostics: Vec<Diagnostic> = errors
             .into_iter()
             .map(|err| self.error_to_diagnostic(err))

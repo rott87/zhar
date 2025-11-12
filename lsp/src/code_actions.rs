@@ -143,23 +143,250 @@ impl CodeActionsHandler {
     }
     
     /// Поправка на типова грешка
-    fn fix_type_error(&self, _diagnostic: &Diagnostic, _text: &str) -> Option<CodeAction> {
-        // TODO: Имплементирай поправка на типова грешка
-        // Може да предлага конвертиране на типове или поправка на израза
-        None
+    fn fix_type_error(&self, diagnostic: &Diagnostic, text: &str) -> Option<CodeAction> {
+        // Намиране на URI от diagnostic data
+        let uri_str = diagnostic
+            .data
+            .as_ref()
+            .and_then(|d| {
+                if let Some(json_value) = d.get("uri") {
+                    json_value.as_str().map(|s| s.to_string())
+                } else {
+                    None
+                }
+            })?;
+        
+        let uri = uri_str.parse().ok()?;
+        let range = diagnostic.range.clone();
+        
+        // Извличане на типа на грешката от съобщението
+        let message = diagnostic.message.clone();
+        
+        // Предлагане на конвертиране на типове базирано на съобщението
+        // Например: "Очакван тип 'число', но получи 'низ'"
+        let fix_text = if message.contains("число") && message.contains("низ") {
+            // Конвертиране на низ към число
+            let line_text = text.lines().nth(range.start.line as usize)?;
+            let start_char = range.start.character as usize;
+            let end_char = range.end.character as usize;
+            
+            if end_char <= line_text.len() && start_char < end_char {
+                let expr = &line_text[start_char..end_char];
+                format!("число({})", expr)
+            } else {
+                return None;
+            }
+        } else if message.contains("низ") && message.contains("число") {
+            // Конвертиране на число към низ
+            let line_text = text.lines().nth(range.start.line as usize)?;
+            let start_char = range.start.character as usize;
+            let end_char = range.end.character as usize;
+            
+            if end_char <= line_text.len() && start_char < end_char {
+                let expr = &line_text[start_char..end_char];
+                format!("низ({})", expr)
+            } else {
+                return None;
+            }
+        } else {
+            return None;
+        };
+        
+        Some(CodeAction {
+            title: format!("Конвертирай тип: {}", fix_text),
+            kind: Some(CodeActionKind::QUICKFIX),
+            diagnostics: Some(vec![diagnostic.clone()]),
+            edit: Some(WorkspaceEdit {
+                changes: Some({
+                    let mut changes = HashMap::new();
+                    changes.insert(
+                        uri,
+                        vec![TextEdit {
+                            range: range.clone(),
+                            new_text: fix_text,
+                        }],
+                    );
+                    changes
+                }),
+                document_changes: None,
+                change_annotations: None,
+            }),
+            command: None,
+            is_preferred: Some(false),
+            disabled: None,
+            data: None,
+        })
     }
     
     /// Поправка на недефинирана променлива
-    fn fix_undefined_variable(&self, _diagnostic: &Diagnostic, _text: &str) -> Option<CodeAction> {
-        // TODO: Имплементирай поправка на недефинирана променлива
-        // Може да предлага добавяне на декларация или импорт
-        None
+    fn fix_undefined_variable(&self, diagnostic: &Diagnostic, text: &str) -> Option<CodeAction> {
+        // Намиране на URI от diagnostic data
+        let uri_str = diagnostic
+            .data
+            .as_ref()
+            .and_then(|d| {
+                if let Some(json_value) = d.get("uri") {
+                    json_value.as_str().map(|s| s.to_string())
+                } else {
+                    None
+                }
+            })?;
+        
+        let uri = uri_str.parse().ok()?;
+        let range = diagnostic.range.clone();
+        
+        // Извличане на името на променливата от съобщението
+        let message = diagnostic.message.clone();
+        let var_name = if let Some(start) = message.find("'") {
+            if let Some(end) = message[start+1..].find("'") {
+                &message[start+1..start+1+end]
+            } else {
+                return None;
+            }
+        } else {
+            // Опитваме се да извлечем от range
+            let line_text = text.lines().nth(range.start.line as usize)?;
+            let start_char = range.start.character as usize;
+            let end_char = range.end.character as usize;
+            
+            if end_char <= line_text.len() && start_char < end_char {
+                &line_text[start_char..end_char]
+            } else {
+                return None;
+            }
+        };
+        
+        // Предлагане на добавяне на декларация
+        let declaration = format!("нека {} = ", var_name);
+        
+        Some(CodeAction {
+            title: format!("Добави декларация за '{}'", var_name),
+            kind: Some(CodeActionKind::QUICKFIX),
+            diagnostics: Some(vec![diagnostic.clone()]),
+            edit: Some(WorkspaceEdit {
+                changes: Some({
+                    let mut changes = HashMap::new();
+                    changes.insert(
+                        uri,
+                        vec![TextEdit {
+                            range: Range {
+                                start: Position {
+                                    line: range.start.line,
+                                    character: 0,
+                                },
+                                end: Position {
+                                    line: range.start.line,
+                                    character: 0,
+                                },
+                            },
+                            new_text: format!("{}\n", declaration),
+                        }],
+                    );
+                    changes
+                }),
+                document_changes: None,
+                change_annotations: None,
+            }),
+            command: None,
+            is_preferred: Some(true),
+            disabled: None,
+            data: None,
+        })
     }
     
     /// Поправка на липсващ параметър
-    fn fix_missing_parameter(&self, _diagnostic: &Diagnostic, _text: &str) -> Option<CodeAction> {
-        // TODO: Имплементирай поправка на липсващ параметър
-        // Може да предлага добавяне на параметър в дефиницията на функцията
+    fn fix_missing_parameter(&self, diagnostic: &Diagnostic, text: &str) -> Option<CodeAction> {
+        // Намиране на URI от diagnostic data
+        let uri_str = diagnostic
+            .data
+            .as_ref()
+            .and_then(|d| {
+                if let Some(json_value) = d.get("uri") {
+                    json_value.as_str().map(|s| s.to_string())
+                } else {
+                    None
+                }
+            })?;
+        
+        let uri = uri_str.parse().ok()?;
+        let range = diagnostic.range.clone();
+        
+        // Извличане на името на параметъра от съобщението
+        let message = diagnostic.message.clone();
+        let param_name = if let Some(start) = message.find("'") {
+            if let Some(end) = message[start+1..].find("'") {
+                &message[start+1..start+1+end]
+            } else {
+                return None;
+            }
+        } else {
+            return None;
+        };
+        
+        // Намиране на функцията където трябва да се добави параметърът
+        // Търсим назад от позицията на грешката за дефиниция на функция
+        let lines: Vec<&str> = text.lines().collect();
+        let error_line = range.start.line as usize;
+        
+        // Търсим функция преди грешката
+        for i in (0..error_line.min(lines.len())).rev() {
+            let line = lines[i];
+            if line.contains("функция") || line.contains("function") {
+                // Намираме позицията на скобите
+                if let Some(params_start) = line.find('(') {
+                    if let Some(params_end) = line.find(')') {
+                        // Добавяме параметър в списъка
+                        let before_params = &line[..params_start+1];
+                        let after_params = &line[params_end..];
+                        
+                        // Проверка дали вече има параметри
+                        let params_content = &line[params_start+1..params_end];
+                        let param_text = if params_content.trim().is_empty() {
+                            param_name.to_string()
+                        } else {
+                            format!("{}, {}", params_content.trim(), param_name)
+                        };
+                        
+                        let new_line = format!("{}{}{}", before_params, param_text, after_params);
+                        
+                        return Some(CodeAction {
+                            title: format!("Добави параметър '{}'", param_name),
+                            kind: Some(CodeActionKind::QUICKFIX),
+                            diagnostics: Some(vec![diagnostic.clone()]),
+                            edit: Some(WorkspaceEdit {
+                                changes: Some({
+                                    let mut changes = HashMap::new();
+                                    changes.insert(
+                                        uri,
+                                        vec![TextEdit {
+                                            range: Range {
+                                                start: Position {
+                                                    line: i as u32,
+                                                    character: 0,
+                                                },
+                                                end: Position {
+                                                    line: i as u32,
+                                                    character: line.len() as u32,
+                                                },
+                                            },
+                                            new_text: new_line,
+                                        }],
+                                    );
+                                    changes
+                                }),
+                                document_changes: None,
+                                change_annotations: None,
+                            }),
+                            command: None,
+                            is_preferred: Some(true),
+                            disabled: None,
+                            data: None,
+                        });
+                    }
+                }
+            }
+        }
+        
         None
     }
     

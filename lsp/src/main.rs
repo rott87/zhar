@@ -12,6 +12,7 @@ use tower_lsp::{LspService, Server};
 mod handlers;
 mod server;
 mod diagnostics;
+mod grammar_validation;
 mod semantic_tokens;
 mod parser_bridge;
 mod symbols;

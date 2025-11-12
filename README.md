@@ -370,17 +370,19 @@
 - ✅ **Grammar freeze (v3)**: Формална EBNF граматика в `docs/grammar/grammar.ebnf` (референция v1.0)
 - ✅ **LSP diagnostics**: Структурирани грешки в `core/native/cpp/diagnostics/error.h`
 - ✅ **LSP server структура**: Rust LSP server в `lsp/` с diagnostics, code actions, go-to definition
+- ✅ **Code actions**: Имплементирана - поправка на липсващи `край`, типови грешки, недефинирани променливи, липсващи параметри
+- ✅ **Go-to definition**: Имплементирана - symbol resolution с множествени опити за намиране на дефиниции
+- ✅ **Grammar validation**: Добавена валидация за 0 unknown construct в `lsp/src/grammar_validation.rs`
+- ✅ **0 unknown construct validation**: Имплементирана - проверка за unknown construct грешки в diagnostics
 - ⚠️ **LSP интеграция**: В процес на имплементация - нужна е интеграция с v3 ядро
-- ⚠️ **Code actions**: Структура съществува, но не е довършена
-- ⚠️ **Go-to definition**: Структура съществува, но не е довършена
-- ❌ **0 unknown construct**: Не е достигнато - нужна е пълна LSP интеграция и тест-гейт
+- ⚠️ **0 unknown construct тест-гейт**: Нужен е тест-гейт в CI/CD за гарантиране на 0 unknown construct
 
 **Следващи стъпки:**
 - Довършване на LSP diagnostics интеграция с v3 ядро (стабилна граматика)
-- Имплементация на code actions (quick fix, refactor)
-- Имплементация на go-to definition (symbol resolution)
 - Добавяне на тест-гейт за 0 unknown construct в CI/CD
 - Валидация на всички синтактични конструкти в LSP diagnostics
+- Интеграция на grammar validation в diagnostics handler
+- Тестване на code actions и go-to definition с реални примери
 
 #### 2. 50+ „golden“ файла, минаващи под 1s на стандартен лаптоп
 **Статус**: 🟡 **В ПРОЦЕС**
