@@ -1007,7 +1007,33 @@ class VM:
             if op == "BINARY_SUB":
                 b = fr.stack.pop()
                 a = fr.stack.pop()
-                fr.stack.append(a - b)
+                # Специална обработка за списъци - не поддържаме изваждане на списъци
+                # Проверяваме дали операндите са числови типове
+                if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+                    fr.stack.append(a - b)
+                elif isinstance(a, (int, float)) or isinstance(b, (int, float)):
+                    # Смесени типове - конвертираме към float
+                    try:
+                        a_val = float(a) if not isinstance(a, (int, float)) else a
+                        b_val = float(b) if not isinstance(b, (int, float)) else b
+                        fr.stack.append(a_val - b_val)
+                    except (TypeError, ValueError):
+                        # Ако не може да се конвертира, хвърляме грешка
+                        error = ZharTypeError(
+                            f"Неподдържана операция '-' между {type(a).__name__} и {type(b).__name__}"
+                        )
+                        error.location = fr.get_location()
+                        self._add_stack_trace(error)
+                        raise error
+                else:
+                    # И двата операнда не са числови - хвърляме грешка
+                    error = ZharTypeError(
+                        f"Неподдържана операция '-' между {type(a).__name__} и {type(b).__name__}. "
+                        f"Операндите трябва да са числа."
+                    )
+                    error.location = fr.get_location()
+                    self._add_stack_trace(error)
+                    raise error
                 continue
             if op == "BINARY_MUL":
                 b = fr.stack.pop()
