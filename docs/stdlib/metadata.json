@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "generated_at": "2025-11-12T18:13:22.843873",
+  "generated_at": "2025-11-12T20:02:45.003758",
   "modules": [
     {
       "name": "Машинно_обучение",
@@ -727,7 +727,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 4,
           "col": 1
         },
@@ -738,7 +738,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 9,
           "col": 1
         },
@@ -749,7 +749,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 14,
           "col": 1
         },
@@ -760,7 +760,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 19,
           "col": 1
         },
@@ -771,7 +771,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 24,
           "col": 1
         },
@@ -782,7 +782,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 29,
           "col": 1
         }
@@ -806,7 +806,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 4,
           "col": 1
         },
@@ -817,7 +817,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 9,
           "col": 1
         },
@@ -828,7 +828,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 14,
           "col": 1
         },
@@ -839,7 +839,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 19,
           "col": 1
         },
@@ -850,7 +850,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 24,
           "col": 1
         },
@@ -861,7 +861,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 29,
           "col": 1
         }
@@ -884,7 +884,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 4,
           "col": 1
         },
@@ -895,7 +895,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 9,
           "col": 1
         },
@@ -906,7 +906,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 13,
           "col": 1
         },
@@ -917,7 +917,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 17,
           "col": 1
         },
@@ -928,7 +928,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 22,
           "col": 1
         }
@@ -982,7 +982,7 @@
           "params": [],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 5,
           "col": 1
         },
@@ -993,7 +993,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 12,
           "col": 1
         },
@@ -1004,7 +1004,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 19,
           "col": 1
         },
@@ -1015,7 +1015,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 24,
           "col": 1
         },
@@ -1026,7 +1026,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 31,
           "col": 1
         }
@@ -1049,7 +1049,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 7,
           "col": 1
         },
@@ -1060,7 +1060,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 12,
           "col": 1
         },
@@ -1072,7 +1072,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 18,
           "col": 1
         },
@@ -1084,7 +1084,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 23,
           "col": 1
         },
@@ -1095,7 +1095,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 29,
           "col": 1
         },
@@ -1106,7 +1106,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 35,
           "col": 1
         },
@@ -1117,7 +1117,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 41,
           "col": 1
         },
@@ -1128,7 +1128,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 47,
           "col": 1
         },
@@ -1139,7 +1139,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 53,
           "col": 1
         },
@@ -1150,7 +1150,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 58,
           "col": 1
         },
@@ -1161,7 +1161,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 64,
           "col": 1
         },
@@ -1172,7 +1172,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 70,
           "col": 1
         },
@@ -1183,7 +1183,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 76,
           "col": 1
         },
@@ -1195,7 +1195,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 82,
           "col": 1
         },
@@ -1207,7 +1207,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 88,
           "col": 1
         },
@@ -1219,7 +1219,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 94,
           "col": 1
         }
@@ -1712,7 +1712,7 @@
           ],
           "description_bg": "Създава нов полином от списък коефициенти. Клонираме списъка, за да не се обвие в друг списък",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 11,
           "col": 1
         },
@@ -1723,7 +1723,7 @@
           ],
           "description_bg": "Връща степента на полинома (най-високия индекс с ненулев коефициент)",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 17,
           "col": 1
         },
@@ -1734,7 +1734,7 @@
           ],
           "description_bg": "Премахва водещи нули от полинома",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 26,
           "col": 1
         },
@@ -1746,7 +1746,7 @@
           ],
           "description_bg": "Събира два полинома",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 36,
           "col": 1
         },
@@ -1758,7 +1758,7 @@
           ],
           "description_bg": "Изважда втория полином от първия",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 60,
           "col": 1
         },
@@ -1770,7 +1770,7 @@
           ],
           "description_bg": "Умножава два полинома",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 81,
           "col": 1
         },
@@ -1782,7 +1782,7 @@
           ],
           "description_bg": "Изчислява стойността на полинома в дадена точка x",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 103,
           "col": 1
         },
@@ -1793,7 +1793,7 @@
           ],
           "description_bg": "Конвертира полином в четим низ",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 120,
           "col": 1
         },
@@ -1805,7 +1805,7 @@
           ],
           "description_bg": "Най-голям общ делител (алгоритъм на Евклид)",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 162,
           "col": 1
         },
@@ -1817,7 +1817,7 @@
           ],
           "description_bg": "Най-малко общо кратно",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 176,
           "col": 1
         },
@@ -1829,7 +1829,7 @@
           ],
           "description_bg": "Разширен алгоритъм на Евклид - връща [НОД, x, y] където a*x + b*y = НОД",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 181,
           "col": 1
         },
@@ -1840,7 +1840,7 @@
           ],
           "description_bg": "НОД за списък от числа",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 198,
           "col": 1
         },
@@ -1851,7 +1851,7 @@
           ],
           "description_bg": "НОК за списък от числа",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 212,
           "col": 1
         },
@@ -1864,7 +1864,7 @@
           ],
           "description_bg": "(a + b) mod мод",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 230,
           "col": 1
         },
@@ -1877,7 +1877,7 @@
           ],
           "description_bg": "(a * b) mod мод",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 235,
           "col": 1
         },
@@ -1890,7 +1890,7 @@
           ],
           "description_bg": "Бързо степенуване по модул - база^експонент mod мод",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 240,
           "col": 1
         },
@@ -1902,7 +1902,7 @@
           ],
           "description_bg": "Намира обратната стойност на 'a' по модул 'мод' (ако съществува)",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 256,
           "col": 1
         }
@@ -1969,7 +1969,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 4,
           "col": 1
         },
@@ -1980,7 +1980,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 9,
           "col": 1
         },
@@ -1991,7 +1991,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 14,
           "col": 1
         },
@@ -2002,7 +2002,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 19,
           "col": 1
         }
@@ -2047,7 +2047,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 6,
           "col": 1
         },
@@ -2061,7 +2061,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 13,
           "col": 1
         },
@@ -2072,7 +2072,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 19,
           "col": 1
         },
@@ -2083,7 +2083,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 25,
           "col": 1
         }
@@ -2273,7 +2273,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 4,
           "col": 1
         },
@@ -2284,7 +2284,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 9,
           "col": 1
         },
@@ -2295,7 +2295,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 14,
           "col": 1
         },
@@ -2304,7 +2304,7 @@
           "params": [],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 19,
           "col": 1
         },
@@ -2315,7 +2315,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 24,
           "col": 1
         },
@@ -2326,7 +2326,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 29,
           "col": 1
         }
@@ -2674,7 +2674,7 @@
           ],
           "description_bg": "",
           "description_en": "",
-          "return_type": null,
+          "return_type": "",
           "line": 8,
           "col": 1
         }
