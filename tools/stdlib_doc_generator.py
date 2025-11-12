@@ -484,15 +484,22 @@ class StdlibDocGenerator:
         if module.functions:
             doc += "## Функции\n\n"
             for func in module.functions:
-                doc += f"### `{func.name}({', '.join(func.params)})`\n\n"
+                # Форматираме сигнатурата с return type, ако има такъв
+                params_str = ', '.join(func.params)
+                signature = f"### `{func.name}({params_str})`"
+                if func.return_type:
+                    signature += f" -> `{func.return_type}`"
+                doc += f"{signature}\n\n"
+                
                 if func.description_bg:
                     doc += f"{func.description_bg}\n\n"
-                if func.return_type:
-                    doc += f"**Връща:** `{func.return_type}`\n\n"
+                
+                # Добавяме примери, ако има такива
                 if func.examples:
                     doc += "**Примери:**\n\n"
                     for example in func.examples:
                         doc += f"```zhar\n{example}\n```\n\n"
+                
                 doc += "---\n\n"
         
         return doc
