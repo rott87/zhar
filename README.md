@@ -373,9 +373,10 @@
 - ✅ **Code actions**: Имплементирана - поправка на липсващи `край`, типови грешки, недефинирани променливи, липсващи параметри
 - ✅ **Go-to definition**: Имплементирана - symbol resolution с множествени опити за намиране на дефиниции
 - ✅ **Grammar validation**: Добавена валидация за 0 unknown construct в `lsp/src/grammar_validation.rs`
-- ✅ **0 unknown construct validation**: Имплементирана - проверка за unknown construct грешки в diagnostics
+- ✅ **0 unknown construct validation**: Имплементирана - проверка за unknown construct грешки в diagnostics с grammar validation модул
 - ✅ **0 unknown construct тест-гейт**: Добавен тест-гейт в CI/CD (`tests/lsp/test_unknown_construct_validation.py`)
 - ✅ **LSP интеграционни тестове**: Добавени тестове за code actions и go-to definition (`tests/lsp/test_lsp_integration.py`)
+- ✅ **Grammar validation интеграция**: Интегриран `grammar_validation` модул в diagnostics handler
 - ⚠️ **LSP интеграция**: В процес на имплементация - нужна е интеграция с v3 ядро
 
 **Следващи стъпки:**

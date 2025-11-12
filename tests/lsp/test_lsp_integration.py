@@ -166,8 +166,8 @@ def test_diagnostics_validation():
             
             # Проверка за unknown construct грешки
             has_unknown = any(
-                err["code"].contains("UNKNOWN") or 
-                "unknown construct" in err["message"].lower()
+                "UNKNOWN" in err.get("code", "") or 
+                "unknown construct" in err.get("message", "").lower()
                 for err in errors
             )
             
