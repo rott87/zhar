@@ -1,325 +1,12 @@
 {
   "version": "1.0.0",
-  "generated_at": "2025-11-12T17:58:05.902183",
+  "generated_at": "2025-11-12T18:04:55.868673",
   "modules": [
     {
-      "name": "алгебра",
-      "path": "std/алгебра.zhar",
+      "name": "Машинно_обучение",
+      "path": "std/ai/Машинно_обучение.zhar",
       "version": "1.0.0",
       "description_bg": "",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [
-        "НовПолином",
-        "СтепенПолином",
-        "ПочистиПолином",
-        "СъбериПолиноми",
-        "ИзвадиПолиноми",
-        "УмножиПолиноми",
-        "ИзчислиПолином",
-        "ПолиномКъмНиз",
-        "НОД",
-        "НОК",
-        "РазширенНОД",
-        "НОДСписък",
-        "НОКСписък",
-        "МодулноСъбиране",
-        "МодулноУмножение",
-        "МодулнаСтепен",
-        "МодулнаОбратна"
-      ],
-      "functions": [
-        {
-          "name": "НовПолином",
-          "params": [
-            "коефициенти"
-          ],
-          "description_bg": "ПОЛИНОМИ Полином се представя като списък от коефициенти [a0, a1, a2, ...] за a0 + a1*x + a2*x^2 + ...",
-          "description_en": "",
-          "return_type": null,
-          "line": 11,
-          "col": 1
-        },
-        {
-          "name": "СтепенПолином",
-          "params": [
-            "полином"
-          ],
-          "description_bg": "Полином се представя като списък от коефициенти [a0, a1, a2, ...] за a0 + a1*x + a2*x^2 + ... Създава нов полином от списък коефициенти Клонираме списъка, за да не се обвие в друг списък",
-          "description_en": "",
-          "return_type": null,
-          "line": 17,
-          "col": 1
-        },
-        {
-          "name": "ПочистиПолином",
-          "params": [
-            "полином"
-          ],
-          "description_bg": "Връща степента на полинома (най-високия индекс с ненулев коефициент)",
-          "description_en": "",
-          "return_type": null,
-          "line": 26,
-          "col": 1
-        },
-        {
-          "name": "СъбериПолиноми",
-          "params": [
-            "полином1",
-            "полином2"
-          ],
-          "description_bg": "Премахва водещи нули от полинома",
-          "description_en": "",
-          "return_type": null,
-          "line": 36,
-          "col": 1
-        },
-        {
-          "name": "ИзвадиПолиноми",
-          "params": [
-            "полином1",
-            "полином2"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 60,
-          "col": 1
-        },
-        {
-          "name": "УмножиПолиноми",
-          "params": [
-            "полином1",
-            "полином2"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 81,
-          "col": 1
-        },
-        {
-          "name": "ИзчислиПолином",
-          "params": [
-            "полином",
-            "x"
-          ],
-          "description_bg": "Умножаваме всеки коефициент от първия с всеки от втория",
-          "description_en": "",
-          "return_type": null,
-          "line": 103,
-          "col": 1
-        },
-        {
-          "name": "ПолиномКъмНиз",
-          "params": [
-            "полином"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 120,
-          "col": 1
-        },
-        {
-          "name": "НОД",
-          "params": [
-            "a",
-            "b"
-          ],
-          "description_bg": "НОД И НОК ОПЕРАЦИИ",
-          "description_en": "",
-          "return_type": null,
-          "line": 162,
-          "col": 1
-        },
-        {
-          "name": "НОК",
-          "params": [
-            "a",
-            "b"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 176,
-          "col": 1
-        },
-        {
-          "name": "РазширенНОД",
-          "params": [
-            "a",
-            "b"
-          ],
-          "description_bg": "Най-малко общо кратно",
-          "description_en": "",
-          "return_type": null,
-          "line": 181,
-          "col": 1
-        },
-        {
-          "name": "НОДСписък",
-          "params": [
-            "числа"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 198,
-          "col": 1
-        },
-        {
-          "name": "НОКСписък",
-          "params": [
-            "числа"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 212,
-          "col": 1
-        },
-        {
-          "name": "МодулноСъбиране",
-          "params": [
-            "a",
-            "b",
-            "мод"
-          ],
-          "description_bg": "МОДУЛНА АРИТМЕТИКА",
-          "description_en": "",
-          "return_type": null,
-          "line": 230,
-          "col": 1
-        },
-        {
-          "name": "МодулноУмножение",
-          "params": [
-            "a",
-            "b",
-            "мод"
-          ],
-          "description_bg": "МОДУЛНА АРИТМЕТИКА (a + b) mod мод",
-          "description_en": "",
-          "return_type": null,
-          "line": 235,
-          "col": 1
-        },
-        {
-          "name": "МодулнаСтепен",
-          "params": [
-            "база",
-            "експонент",
-            "мод"
-          ],
-          "description_bg": "(a + b) mod мод (a * b) mod мод",
-          "description_en": "",
-          "return_type": null,
-          "line": 240,
-          "col": 1
-        },
-        {
-          "name": "МодулнаОбратна",
-          "params": [
-            "a",
-            "мод"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 256,
-          "col": 1
-        }
-      ]
-    },
-    {
-      "name": "математика",
-      "path": "std/математика.zhar",
-      "version": "1.0.0",
-      "description_bg": "",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [
-        "Факториел",
-        "Фибоначи",
-        "НОД",
-        "НОК",
-        "ПростоЛи",
-        "НайдиПрости",
-        "НоваМатрица",
-        "ЕдиничнаМатрица",
-        "ТранспониранаМатрица",
-        "УмножиМатрици",
-        "Детерминанта",
-        "ГаусовЕлиминация",
-        "РешиСистема",
-        "ОбратнаМатрица"
-      ],
-      "functions": []
-    },
-    {
-      "name": "мрежа",
-      "path": "std/мрежа.zhar",
-      "version": "1.0.0",
-      "description_bg": "Имплементация чрез Python bridge",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "низове",
-      "path": "std/низове.zhar",
-      "version": "1.0.0",
-      "description_bg": "Премахва излишни интервали и специални символи",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": [
-        {
-          "name": "ПочиствайТекст",
-          "params": [
-            "текст"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 8,
-          "col": 1
-        }
-      ]
-    },
-    {
-      "name": "списъци",
-      "path": "std/списъци.zhar",
-      "version": "1.0.0",
-      "description_bg": "",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "структури",
-      "path": "std/структури.zhar",
-      "version": "1.0.0",
-      "description_bg": "",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "тестове",
-      "path": "std/тестове.zhar",
-      "version": "1.0.0",
-      "description_bg": "Глобален регистър за тестове",
       "description_en": "",
       "author": "",
       "dependencies": [],
@@ -382,21 +69,10 @@
       "functions": []
     },
     {
-      "name": "импортирай",
-      "path": "std/core/импортирай.zhar",
+      "name": "clock",
+      "path": "std/core/clock.zhar",
       "version": "1.0.0",
-      "description_bg": "импортирай.zhar - регистр/импорт на стандартните модули",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "модули",
-      "path": "std/core/модули.zhar",
-      "version": "1.0.0",
-      "description_bg": "модули.zhar - регистр/импорт на стандартните модули",
+      "description_bg": "std/time/clock.zhar Основни функции за работа с време Сега() - връща текущото време в милисекунди от epoch Хронометър() - създава обект за измерване на време МилисекундиВСекунди(ms) - конвертира милисекунди в секунди",
       "description_en": "",
       "author": "",
       "dependencies": [],
@@ -426,17 +102,6 @@
       "functions": []
     },
     {
-      "name": "clock",
-      "path": "std/core/clock.zhar",
-      "version": "1.0.0",
-      "description_bg": "std/time/clock.zhar Основни функции за работа с време Сега() - връща текущото време в милисекунди от epoch Хронометър() - създава обект за измерване на време МилисекундиВСекунди(ms) - конвертира милисекунди в секунди",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
       "name": "Време",
       "path": "std/core/Време.zhar",
       "version": "1.0.0",
@@ -446,6 +111,106 @@
       "dependencies": [],
       "exports": [],
       "functions": []
+    },
+    {
+      "name": "време",
+      "path": "std/core/време.zhar",
+      "version": "1.0.0",
+      "description_bg": "",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": [
+        {
+          "name": "Сега",
+          "params": [],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 4,
+          "col": 0
+        },
+        {
+          "name": "Дата",
+          "params": [],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 9,
+          "col": 0
+        },
+        {
+          "name": "ФорматирайДата",
+          "params": [
+            "милисекунди",
+            "формат"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 14,
+          "col": 0
+        },
+        {
+          "name": "ИзмериВреме",
+          "params": [
+            "функция_за_изпълнение"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 19,
+          "col": 0
+        }
+      ]
+    },
+    {
+      "name": "грешки",
+      "path": "std/core/грешки.zhar",
+      "version": "1.0.0",
+      "description_bg": "",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": [
+        {
+          "name": "Опитай",
+          "params": [
+            "функция_за_изпълнение",
+            "обработчик_на_грешка"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 4,
+          "col": 0
+        },
+        {
+          "name": "Хвърли",
+          "params": [
+            "съобщение"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 16,
+          "col": 0
+        },
+        {
+          "name": "Провери",
+          "params": [
+            "условие",
+            "съобщение"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 21,
+          "col": 0
+        }
+      ]
     },
     {
       "name": "дата_формати",
@@ -468,6 +233,146 @@
       "dependencies": [],
       "exports": [],
       "functions": []
+    },
+    {
+      "name": "импортирай",
+      "path": "std/core/импортирай.zhar",
+      "version": "1.0.0",
+      "description_bg": "импортирай.zhar - регистр/импорт на стандартните модули",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "модули",
+      "path": "std/core/модули.zhar",
+      "version": "1.0.0",
+      "description_bg": "модули.zhar - регистр/импорт на стандартните модули",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "низове",
+      "path": "std/core/низове.zhar",
+      "version": "1.0.0",
+      "description_bg": "",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": [
+        {
+          "name": "Дължина",
+          "params": [
+            "низ"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 4,
+          "col": 0
+        },
+        {
+          "name": "Подстрижи",
+          "params": [
+            "низ"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 9,
+          "col": 0
+        },
+        {
+          "name": "ЗапочваС",
+          "params": [
+            "низ",
+            "префикс"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 14,
+          "col": 0
+        },
+        {
+          "name": "СвършваС",
+          "params": [
+            "низ",
+            "суфикс"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 19,
+          "col": 0
+        },
+        {
+          "name": "Съедини",
+          "params": [
+            "списък",
+            "разделител"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 24,
+          "col": 0
+        },
+        {
+          "name": "Раздели",
+          "params": [
+            "низ",
+            "разделител"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 29,
+          "col": 0
+        },
+        {
+          "name": "Замени",
+          "params": [
+            "низ",
+            "стар",
+            "нов",
+            "брой"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 34,
+          "col": 0
+        },
+        {
+          "name": "ГорниБукви",
+          "params": [
+            "низ"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 39,
+          "col": 0
+        },
+        {
+          "name": "ДолниБукви",
+          "params": [
+            "низ"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 44,
+          "col": 0
+        }
+      ]
     },
     {
       "name": "текущ_час",
@@ -614,8 +519,8 @@
       ]
     },
     {
-      "name": "грешки",
-      "path": "std/core/грешки.zhar",
+      "name": "hash",
+      "path": "std/crypto/hash.zhar",
       "version": "1.0.0",
       "description_bg": "",
       "description_en": "",
@@ -624,168 +529,42 @@
       "exports": [],
       "functions": [
         {
-          "name": "Опитай",
+          "name": "SHA256Хеш",
           "params": [
-            "функция_за_изпълнение",
-            "обработчик_на_грешка"
+            "данни"
           ],
           "description_bg": "",
           "description_en": "",
           "return_type": null,
-          "line": 4,
+          "line": 10,
           "col": 0
         },
         {
-          "name": "Хвърли",
+          "name": "MD5",
           "params": [
-            "съобщение"
+            "данни"
           ],
           "description_bg": "",
           "description_en": "",
           "return_type": null,
-          "line": 16,
+          "line": 15,
           "col": 0
         },
         {
-          "name": "Провери",
+          "name": "SHA1",
           "params": [
-            "условие",
-            "съобщение"
+            "данни"
           ],
           "description_bg": "",
           "description_en": "",
           "return_type": null,
-          "line": 21,
-          "col": 0
-        }
-      ]
-    },
-    {
-      "name": "време",
-      "path": "std/core/време.zhar",
-      "version": "1.0.0",
-      "description_bg": "",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": [
-        {
-          "name": "Сега",
-          "params": [],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 4,
+          "line": 22,
           "col": 0
         },
         {
-          "name": "Дата",
-          "params": [],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 9,
-          "col": 0
-        },
-        {
-          "name": "ФорматирайДата",
+          "name": "SHA512",
           "params": [
-            "милисекунди",
-            "формат"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 14,
-          "col": 0
-        },
-        {
-          "name": "ИзмериВреме",
-          "params": [
-            "функция_за_изпълнение"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 19,
-          "col": 0
-        }
-      ]
-    },
-    {
-      "name": "низове",
-      "path": "std/core/низове.zhar",
-      "version": "1.0.0",
-      "description_bg": "",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": [
-        {
-          "name": "Дължина",
-          "params": [
-            "низ"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 4,
-          "col": 0
-        },
-        {
-          "name": "Подстрижи",
-          "params": [
-            "низ"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 9,
-          "col": 0
-        },
-        {
-          "name": "ЗапочваС",
-          "params": [
-            "низ",
-            "префикс"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 14,
-          "col": 0
-        },
-        {
-          "name": "СвършваС",
-          "params": [
-            "низ",
-            "суфикс"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 19,
-          "col": 0
-        },
-        {
-          "name": "Съедини",
-          "params": [
-            "списък",
-            "разделител"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 24,
-          "col": 0
-        },
-        {
-          "name": "Раздели",
-          "params": [
-            "низ",
-            "разделител"
+            "данни"
           ],
           "description_bg": "",
           "description_en": "",
@@ -794,40 +573,364 @@
           "col": 0
         },
         {
-          "name": "Замени",
+          "name": "Хеш",
           "params": [
-            "низ",
-            "стар",
-            "нов",
-            "брой"
+            "данни",
+            "алгоритъм"
           ],
           "description_bg": "",
           "description_en": "",
           "return_type": null,
-          "line": 34,
+          "line": 36,
           "col": 0
         },
         {
-          "name": "ГорниБукви",
+          "name": "Base64Кодиране",
           "params": [
-            "низ"
+            "данни"
           ],
           "description_bg": "",
           "description_en": "",
           "return_type": null,
-          "line": 39,
+          "line": 55,
           "col": 0
         },
         {
-          "name": "ДолниБукви",
+          "name": "Base64Декодиране",
           "params": [
-            "низ"
+            "данни"
           ],
           "description_bg": "",
           "description_en": "",
           "return_type": null,
-          "line": 44,
+          "line": 64,
           "col": 0
+        }
+      ]
+    },
+    {
+      "name": "Колекции",
+      "path": "std/data/Колекции.zhar",
+      "version": "1.0.0",
+      "description_bg": "Модул Колекции - операции върху списъци. върни нов списък",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "масиви",
+      "path": "std/data/масиви.zhar",
+      "version": "1.0.0",
+      "description_bg": "",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": [
+        {
+          "name": "Масив",
+          "params": [
+            "дължина",
+            "стойност"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 4,
+          "col": 0
+        },
+        {
+          "name": "Запълни",
+          "params": [
+            "масив",
+            "стойност"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 13,
+          "col": 0
+        },
+        {
+          "name": "Обърни",
+          "params": [
+            "масив"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 22,
+          "col": 0
+        }
+      ]
+    },
+    {
+      "name": "множества",
+      "path": "std/data/множества.zhar",
+      "version": "1.0.0",
+      "description_bg": "множества - част от стандартната библиотека на езика Жар",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "опашки_стек",
+      "path": "std/data/опашки_стек.zhar",
+      "version": "1.0.0",
+      "description_bg": "опашки_стек - част от стандартната библиотека на езика Жар",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "речници",
+      "path": "std/data/речници.zhar",
+      "version": "1.0.0",
+      "description_bg": "речници - част от стандартната библиотека на езика Жар",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "списъци",
+      "path": "std/data/списъци.zhar",
+      "version": "1.0.0",
+      "description_bg": "списъци - част от стандартната библиотека на езика Жар",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "директории",
+      "path": "std/fs/директории.zhar",
+      "version": "1.0.0",
+      "description_bg": "",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": [
+        {
+          "name": "СъздайДиректория",
+          "params": [
+            "път"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 4,
+          "col": 1
+        },
+        {
+          "name": "ИзтрийДиректория",
+          "params": [
+            "път"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 9,
+          "col": 1
+        },
+        {
+          "name": "СписъкФайлове",
+          "params": [
+            "път"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 14,
+          "col": 1
+        },
+        {
+          "name": "СписъкДиректории",
+          "params": [
+            "път"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 19,
+          "col": 1
+        },
+        {
+          "name": "Съществува",
+          "params": [
+            "път"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 24,
+          "col": 1
+        },
+        {
+          "name": "ЕДиректория",
+          "params": [
+            "път"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 29,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "name": "пътища",
+      "path": "std/fs/пътища.zhar",
+      "version": "1.0.0",
+      "description_bg": "",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": [
+        {
+          "name": "СъединиПътища",
+          "params": [
+            "път1",
+            "път2"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 4,
+          "col": 1
+        },
+        {
+          "name": "РазделиПът",
+          "params": [
+            "път"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 9,
+          "col": 1
+        },
+        {
+          "name": "БазовоИме",
+          "params": [
+            "път"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 14,
+          "col": 1
+        },
+        {
+          "name": "Директория",
+          "params": [
+            "път"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 19,
+          "col": 1
+        },
+        {
+          "name": "Разширение",
+          "params": [
+            "път"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 24,
+          "col": 1
+        },
+        {
+          "name": "АбсолютенПът",
+          "params": [
+            "път"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 29,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "name": "файлова_система",
+      "path": "std/fs/файлова_система.zhar",
+      "version": "1.0.0",
+      "description_bg": "",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": [
+        {
+          "name": "РазмерФайл",
+          "params": [
+            "път"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 4,
+          "col": 1
+        },
+        {
+          "name": "МожеЧетене",
+          "params": [
+            "път"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 9,
+          "col": 1
+        },
+        {
+          "name": "МожеЗапис",
+          "params": [
+            "път"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 13,
+          "col": 1
+        },
+        {
+          "name": "МожеИзпълнение",
+          "params": [
+            "път"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 17,
+          "col": 1
+        },
+        {
+          "name": "Метаданни",
+          "params": [
+            "път"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 22,
+          "col": 1
         }
       ]
     },
@@ -865,206 +968,8 @@
       "functions": []
     },
     {
-      "name": "булева_логика",
-      "path": "std/logic/булева_логика.zhar",
-      "version": "1.0.0",
-      "description_bg": "булева_логика - част от стандартната библиотека на езика Жар",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "логически_операции",
-      "path": "std/logic/логически_операции.zhar",
-      "version": "1.0.0",
-      "description_bg": "логически_операции - част от стандартната библиотека на езика Жар",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "сравнения",
-      "path": "std/logic/сравнения.zhar",
-      "version": "1.0.0",
-      "description_bg": "сравнения - част от стандартната библиотека на езика Жар",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "Комплекс",
-      "path": "std/math/Комплекс.zhar",
-      "version": "1.0.0",
-      "description_bg": "Комплексни числа",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "ЛинАлг",
-      "path": "std/math/ЛинАлг.zhar",
-      "version": "1.0.0",
-      "description_bg": "Линейна алгебра (thin wrappers) без NumPy - построяваме 2D списък n×n fallback конструиране:",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "Математика",
-      "path": "std/math/Математика.zhar",
-      "version": "1.0.0",
-      "description_bg": "Модул Математика - тънък слой над нативните функции за скорост. Константи",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "Специални",
-      "path": "std/math/Специални.zhar",
-      "version": "1.0.0",
-      "description_bg": "Специални функции (math.*)",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "Стат",
-      "path": "std/math/Стат.zhar",
-      "version": "1.0.0",
-      "description_bg": "Прости статистики без NumPy копие и сортиране (селективно)",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "Тригонометрия",
-      "path": "std/math/Тригонометрия.zhar",
-      "version": "1.0.0",
-      "description_bg": "Градуси ↔ радиани + удобства",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "алгебра",
-      "path": "std/math/алгебра.zhar",
-      "version": "1.0.0",
-      "description_bg": "алгебра - част от стандартната библиотека на езика Жар",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "аритметика",
-      "path": "std/math/аритметика.zhar",
-      "version": "1.0.0",
-      "description_bg": "Модул: аритметика Описание: Основни аритметични функции - събиране, изваждане, умножение, деление, модул, факториал Автор: Живко Версия: 0.1 Функция: сума Връща сумата на две числа Функция: модул Връща абсолютната стойност на цяло число",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "аритметика–тест",
-      "path": "std/math/аритметика–тест.zhar",
-      "version": "1.0.0",
-      "description_bg": "Тест за функцията сума Тест за функцията модул",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "вероятности",
-      "path": "std/math/вероятности.zhar",
-      "version": "1.0.0",
-      "description_bg": "вероятности - част от стандартната библиотека на езика Жар",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "геометрия",
-      "path": "std/math/геометрия.zhar",
-      "version": "1.0.0",
-      "description_bg": "геометрия - част от стандартната библиотека на езика Жар",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "__init__",
-      "path": "std/math/__init__.zhar",
-      "version": "1.0.0",
-      "description_bg": "This module will be implemented in Rust with SIMD acceleration For now, it's a placeholder",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "http",
-      "path": "std/net/http.zhar",
-      "version": "1.0.0",
-      "description_bg": "http - част от стандартната библиотека на езика Жар",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "tcp",
-      "path": "std/net/tcp.zhar",
-      "version": "1.0.0",
-      "description_bg": "tcp - част от стандартната библиотека на езика Жар",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "сокети",
-      "path": "std/net/сокети.zhar",
-      "version": "1.0.0",
-      "description_bg": "сокети - част от стандартната библиотека на езика Жар",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "udp",
-      "path": "std/net/udp.zhar",
+      "name": "console",
+      "path": "std/io/console.zhar",
       "version": "1.0.0",
       "description_bg": "",
       "description_en": "",
@@ -1073,355 +978,40 @@
       "exports": [],
       "functions": [
         {
-          "name": "СъздайUDPСокет",
-          "params": [
-            "порт"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 6,
-          "col": 1
-        },
-        {
-          "name": "ИзпратиДо",
-          "params": [
-            "сокет",
-            "данни",
-            "хост",
-            "порт"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 13,
-          "col": 1
-        },
-        {
-          "name": "ПриемиОт",
-          "params": [
-            "сокет"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 19,
-          "col": 1
-        },
-        {
-          "name": "Затвори",
-          "params": [
-            "сокет"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 25,
-          "col": 1
-        }
-      ]
-    },
-    {
-      "name": "url",
-      "path": "std/net/url.zhar",
-      "version": "1.0.0",
-      "description_bg": "",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": [
-        {
-          "name": "ПарсURL",
-          "params": [
-            "URL"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 5,
-          "col": 0
-        },
-        {
-          "name": "КъмНиз",
-          "params": [
-            "URL"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 59,
-          "col": 0
-        },
-        {
-          "name": "Път",
-          "params": [
-            "URL"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 86,
-          "col": 0
-        },
-        {
-          "name": "Заявка",
-          "params": [
-            "URL"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 94,
-          "col": 0
-        },
-        {
-          "name": "Фрагмент",
-          "params": [
-            "URL"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 102,
-          "col": 0
-        },
-        {
-          "name": "Хост",
-          "params": [
-            "URL"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 110,
-          "col": 0
-        },
-        {
-          "name": "Порт",
-          "params": [
-            "URL"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 118,
-          "col": 0
-        },
-        {
-          "name": "Протокол",
-          "params": [
-            "URL"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 126,
-          "col": 0
-        }
-      ]
-    },
-    {
-      "name": "dns",
-      "path": "std/net/dns.zhar",
-      "version": "1.0.0",
-      "description_bg": "",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": [
-        {
-          "name": "Резолвирай",
-          "params": [
-            "име"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 4,
-          "col": 1
-        },
-        {
-          "name": "ОбратнаРезолюция",
-          "params": [
-            "ip"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 9,
-          "col": 1
-        },
-        {
-          "name": "MXЗаписи",
-          "params": [
-            "домейн"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 14,
-          "col": 1
-        },
-        {
-          "name": "TXTЗаписи",
-          "params": [
-            "домейн"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 19,
-          "col": 1
-        }
-      ]
-    },
-    {
-      "name": "аргументи",
-      "path": "std/system/аргументи.zhar",
-      "version": "1.0.0",
-      "description_bg": "",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "дневник",
-      "path": "std/system/дневник.zhar",
-      "version": "1.0.0",
-      "description_bg": "",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "команда_обвивка",
-      "path": "std/system/команда_обвивка.zhar",
-      "version": "1.0.0",
-      "description_bg": "команда_обвивка - част от стандартната библиотека на езика Жар",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "модул",
-      "path": "std/system/модул.zhar",
-      "version": "1.0.0",
-      "description_bg": "",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": [
-        {
-          "name": "печатай",
-          "params": [
-            "…аргументи"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 1,
-          "col": 0
-        }
-      ]
-    },
-    {
-      "name": "променливи_на_средата",
-      "path": "std/system/променливи_на_средата.zhar",
-      "version": "1.0.0",
-      "description_bg": "променливи_на_средата - част от стандартната библиотека на езика Жар",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "процеси",
-      "path": "std/system/процеси.zhar",
-      "version": "1.0.0",
-      "description_bg": "процеси - част от стандартната библиотека на езика Жар",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "среда",
-      "path": "std/system/среда.zhar",
-      "version": "1.0.0",
-      "description_bg": "",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "нишки",
-      "path": "std/system/нишки.zhar",
-      "version": "1.0.0",
-      "description_bg": "",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": [
-        {
-          "name": "СъздайНишка",
-          "params": [
-            "функция_за_изпълнение"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 4,
-          "col": 1
-        },
-        {
-          "name": "ИзчакайНишка",
-          "params": [
-            "нишка"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 9,
-          "col": 1
-        },
-        {
-          "name": "Сън",
-          "params": [
-            "секунди"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 14,
-          "col": 1
-        },
-        {
-          "name": "Мютекс",
+          "name": "Вход",
           "params": [],
           "description_bg": "",
           "description_en": "",
           "return_type": null,
+          "line": 5,
+          "col": 1
+        },
+        {
+          "name": "ВходРед",
+          "params": [
+            "подсказка"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 12,
+          "col": 1
+        },
+        {
+          "name": "Изход",
+          "params": [
+            "текст"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
           "line": 19,
           "col": 1
         },
         {
-          "name": "Заключи",
+          "name": "Грешка",
           "params": [
-            "мютекс"
+            "текст"
           ],
           "description_bg": "",
           "description_en": "",
@@ -1430,14 +1020,14 @@
           "col": 1
         },
         {
-          "name": "Отключи",
+          "name": "ИзходБезНовРед",
           "params": [
-            "мютекс"
+            "текст"
           ],
           "description_bg": "",
           "description_en": "",
           "return_type": null,
-          "line": 29,
+          "line": 31,
           "col": 1
         }
       ]
@@ -1717,8 +1307,8 @@
       ]
     },
     {
-      "name": "console",
-      "path": "std/io/console.zhar",
+      "name": "json",
+      "path": "std/json/json.zhar",
       "version": "1.0.0",
       "description_bg": "",
       "description_en": "",
@@ -1727,29 +1317,758 @@
       "exports": [],
       "functions": [
         {
-          "name": "Вход",
-          "params": [],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 5,
-          "col": 1
-        },
-        {
-          "name": "ВходРед",
+          "name": "КъмJSON",
           "params": [
-            "подсказка"
+            "стойност"
           ],
           "description_bg": "",
           "description_en": "",
           "return_type": null,
-          "line": 12,
+          "line": 4,
+          "col": 0
+        },
+        {
+          "name": "ОтJSON",
+          "params": [
+            "низ"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 9,
+          "col": 0
+        },
+        {
+          "name": "ФорматирайJSON",
+          "params": [
+            "стойност",
+            "отстъп"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 14,
+          "col": 0
+        }
+      ]
+    },
+    {
+      "name": "serialization",
+      "path": "std/json/serialization.zhar",
+      "version": "1.0.0",
+      "description_bg": "",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": [
+        {
+          "name": "КъмJSON",
+          "params": [
+            "обект"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 7,
+          "col": 0
+        },
+        {
+          "name": "ОтJSON",
+          "params": [
+            "json"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 13,
+          "col": 0
+        },
+        {
+          "name": "ПрочетиJSON",
+          "params": [
+            "път"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 18,
+          "col": 0
+        },
+        {
+          "name": "ЗапишиJSON",
+          "params": [
+            "път",
+            "обект"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 24,
+          "col": 0
+        },
+        {
+          "name": "КъмTOML",
+          "params": [
+            "обект"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 30,
+          "col": 0
+        },
+        {
+          "name": "ОтTOML",
+          "params": [
+            "toml"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 36,
+          "col": 0
+        },
+        {
+          "name": "КъмYAML",
+          "params": [
+            "обект"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 43,
+          "col": 0
+        },
+        {
+          "name": "ОтYAML",
+          "params": [
+            "yaml"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 49,
+          "col": 0
+        },
+        {
+          "name": "ПрочетиTOML",
+          "params": [
+            "път"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 56,
+          "col": 0
+        },
+        {
+          "name": "ЗапишиTOML",
+          "params": [
+            "път",
+            "обект"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 62,
+          "col": 0
+        },
+        {
+          "name": "ПрочетиYAML",
+          "params": [
+            "път"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 68,
+          "col": 0
+        },
+        {
+          "name": "ЗапишиYAML",
+          "params": [
+            "път",
+            "обект"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 74,
+          "col": 0
+        }
+      ]
+    },
+    {
+      "name": "toml",
+      "path": "std/json/toml.zhar",
+      "version": "1.0.0",
+      "description_bg": "",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": [
+        {
+          "name": "КъмTOML",
+          "params": [
+            "стойност"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 4,
+          "col": 0
+        },
+        {
+          "name": "ОтTOML",
+          "params": [
+            "низ"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 9,
+          "col": 0
+        }
+      ]
+    },
+    {
+      "name": "yaml",
+      "path": "std/json/yaml.zhar",
+      "version": "1.0.0",
+      "description_bg": "",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": [
+        {
+          "name": "КъмYAML",
+          "params": [
+            "стойност"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 4,
+          "col": 0
+        },
+        {
+          "name": "ОтYAML",
+          "params": [
+            "низ"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 9,
+          "col": 0
+        }
+      ]
+    },
+    {
+      "name": "булева_логика",
+      "path": "std/logic/булева_логика.zhar",
+      "version": "1.0.0",
+      "description_bg": "булева_логика - част от стандартната библиотека на езика Жар",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "логически_операции",
+      "path": "std/logic/логически_операции.zhar",
+      "version": "1.0.0",
+      "description_bg": "логически_операции - част от стандартната библиотека на езика Жар",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "сравнения",
+      "path": "std/logic/сравнения.zhar",
+      "version": "1.0.0",
+      "description_bg": "сравнения - част от стандартната библиотека на езика Жар",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "__init__",
+      "path": "std/math/__init__.zhar",
+      "version": "1.0.0",
+      "description_bg": "This module will be implemented in Rust with SIMD acceleration For now, it's a placeholder",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "Комплекс",
+      "path": "std/math/Комплекс.zhar",
+      "version": "1.0.0",
+      "description_bg": "Комплексни числа",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "ЛинАлг",
+      "path": "std/math/ЛинАлг.zhar",
+      "version": "1.0.0",
+      "description_bg": "Линейна алгебра (thin wrappers) без NumPy - построяваме 2D списък n×n fallback конструиране:",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "Математика",
+      "path": "std/math/Математика.zhar",
+      "version": "1.0.0",
+      "description_bg": "Модул Математика - тънък слой над нативните функции за скорост. Константи",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "Специални",
+      "path": "std/math/Специални.zhar",
+      "version": "1.0.0",
+      "description_bg": "Специални функции (math.*)",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "Стат",
+      "path": "std/math/Стат.zhar",
+      "version": "1.0.0",
+      "description_bg": "Прости статистики без NumPy копие и сортиране (селективно)",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "Тригонометрия",
+      "path": "std/math/Тригонометрия.zhar",
+      "version": "1.0.0",
+      "description_bg": "Градуси ↔ радиани + удобства",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "алгебра",
+      "path": "std/алгебра.zhar",
+      "version": "1.0.0",
+      "description_bg": "",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [
+        "НовПолином",
+        "СтепенПолином",
+        "ПочистиПолином",
+        "СъбериПолиноми",
+        "ИзвадиПолиноми",
+        "УмножиПолиноми",
+        "ИзчислиПолином",
+        "ПолиномКъмНиз",
+        "НОД",
+        "НОК",
+        "РазширенНОД",
+        "НОДСписък",
+        "НОКСписък",
+        "МодулноСъбиране",
+        "МодулноУмножение",
+        "МодулнаСтепен",
+        "МодулнаОбратна"
+      ],
+      "functions": [
+        {
+          "name": "НовПолином",
+          "params": [
+            "коефициенти"
+          ],
+          "description_bg": "ПОЛИНОМИ Полином се представя като списък от коефициенти [a0, a1, a2, ...] за a0 + a1*x + a2*x^2 + ...",
+          "description_en": "",
+          "return_type": null,
+          "line": 11,
           "col": 1
         },
         {
-          "name": "Изход",
+          "name": "СтепенПолином",
           "params": [
-            "текст"
+            "полином"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 17,
+          "col": 1
+        },
+        {
+          "name": "ПочистиПолином",
+          "params": [
+            "полином"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 26,
+          "col": 1
+        },
+        {
+          "name": "СъбериПолиноми",
+          "params": [
+            "полином1",
+            "полином2"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 36,
+          "col": 1
+        },
+        {
+          "name": "ИзвадиПолиноми",
+          "params": [
+            "полином1",
+            "полином2"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 60,
+          "col": 1
+        },
+        {
+          "name": "УмножиПолиноми",
+          "params": [
+            "полином1",
+            "полином2"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 81,
+          "col": 1
+        },
+        {
+          "name": "ИзчислиПолином",
+          "params": [
+            "полином",
+            "x"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 103,
+          "col": 1
+        },
+        {
+          "name": "ПолиномКъмНиз",
+          "params": [
+            "полином"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 120,
+          "col": 1
+        },
+        {
+          "name": "НОД",
+          "params": [
+            "a",
+            "b"
+          ],
+          "description_bg": "НОД И НОК ОПЕРАЦИИ",
+          "description_en": "",
+          "return_type": null,
+          "line": 162,
+          "col": 1
+        },
+        {
+          "name": "НОК",
+          "params": [
+            "a",
+            "b"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 176,
+          "col": 1
+        },
+        {
+          "name": "РазширенНОД",
+          "params": [
+            "a",
+            "b"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 181,
+          "col": 1
+        },
+        {
+          "name": "НОДСписък",
+          "params": [
+            "числа"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 198,
+          "col": 1
+        },
+        {
+          "name": "НОКСписък",
+          "params": [
+            "числа"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 212,
+          "col": 1
+        },
+        {
+          "name": "МодулноСъбиране",
+          "params": [
+            "a",
+            "b",
+            "мод"
+          ],
+          "description_bg": "МОДУЛНА АРИТМЕТИКА",
+          "description_en": "",
+          "return_type": null,
+          "line": 230,
+          "col": 1
+        },
+        {
+          "name": "МодулноУмножение",
+          "params": [
+            "a",
+            "b",
+            "мод"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 235,
+          "col": 1
+        },
+        {
+          "name": "МодулнаСтепен",
+          "params": [
+            "база",
+            "експонент",
+            "мод"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 240,
+          "col": 1
+        },
+        {
+          "name": "МодулнаОбратна",
+          "params": [
+            "a",
+            "мод"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 256,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "name": "аритметика",
+      "path": "std/math/аритметика.zhar",
+      "version": "1.0.0",
+      "description_bg": "Модул: аритметика Описание: Основни аритметични функции - събиране, изваждане, умножение, деление, модул, факториал Автор: Живко Версия: 0.1 Функция: сума Връща сумата на две числа Функция: модул Връща абсолютната стойност на цяло число",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "аритметика–тест",
+      "path": "std/math/аритметика–тест.zhar",
+      "version": "1.0.0",
+      "description_bg": "Тест за функцията сума Тест за функцията модул",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "вероятности",
+      "path": "std/math/вероятности.zhar",
+      "version": "1.0.0",
+      "description_bg": "вероятности - част от стандартната библиотека на езика Жар",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "геометрия",
+      "path": "std/math/геометрия.zhar",
+      "version": "1.0.0",
+      "description_bg": "геометрия - част от стандартната библиотека на езика Жар",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "dns",
+      "path": "std/net/dns.zhar",
+      "version": "1.0.0",
+      "description_bg": "",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": [
+        {
+          "name": "Резолвирай",
+          "params": [
+            "име"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 4,
+          "col": 1
+        },
+        {
+          "name": "ОбратнаРезолюция",
+          "params": [
+            "ip"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 9,
+          "col": 1
+        },
+        {
+          "name": "MXЗаписи",
+          "params": [
+            "домейн"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 14,
+          "col": 1
+        },
+        {
+          "name": "TXTЗаписи",
+          "params": [
+            "домейн"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 19,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "name": "http",
+      "path": "std/net/http.zhar",
+      "version": "1.0.0",
+      "description_bg": "http - част от стандартната библиотека на езика Жар",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "tcp",
+      "path": "std/net/tcp.zhar",
+      "version": "1.0.0",
+      "description_bg": "tcp - част от стандартната библиотека на езика Жар",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "udp",
+      "path": "std/net/udp.zhar",
+      "version": "1.0.0",
+      "description_bg": "",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": [
+        {
+          "name": "СъздайUDPСокет",
+          "params": [
+            "порт"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 6,
+          "col": 1
+        },
+        {
+          "name": "ИзпратиДо",
+          "params": [
+            "сокет",
+            "данни",
+            "хост",
+            "порт"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 13,
+          "col": 1
+        },
+        {
+          "name": "ПриемиОт",
+          "params": [
+            "сокет"
           ],
           "description_bg": "",
           "description_en": "",
@@ -1758,9 +2077,241 @@
           "col": 1
         },
         {
-          "name": "Грешка",
+          "name": "Затвори",
           "params": [
-            "текст"
+            "сокет"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 25,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "name": "url",
+      "path": "std/net/url.zhar",
+      "version": "1.0.0",
+      "description_bg": "",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": [
+        {
+          "name": "ПарсURL",
+          "params": [
+            "URL"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 5,
+          "col": 0
+        },
+        {
+          "name": "КъмНиз",
+          "params": [
+            "URL"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 59,
+          "col": 0
+        },
+        {
+          "name": "Път",
+          "params": [
+            "URL"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 86,
+          "col": 0
+        },
+        {
+          "name": "Заявка",
+          "params": [
+            "URL"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 94,
+          "col": 0
+        },
+        {
+          "name": "Фрагмент",
+          "params": [
+            "URL"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 102,
+          "col": 0
+        },
+        {
+          "name": "Хост",
+          "params": [
+            "URL"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 110,
+          "col": 0
+        },
+        {
+          "name": "Порт",
+          "params": [
+            "URL"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 118,
+          "col": 0
+        },
+        {
+          "name": "Протокол",
+          "params": [
+            "URL"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 126,
+          "col": 0
+        }
+      ]
+    },
+    {
+      "name": "сокети",
+      "path": "std/net/сокети.zhar",
+      "version": "1.0.0",
+      "description_bg": "сокети - част от стандартната библиотека на езика Жар",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "аргументи",
+      "path": "std/system/аргументи.zhar",
+      "version": "1.0.0",
+      "description_bg": "",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "дневник",
+      "path": "std/system/дневник.zhar",
+      "version": "1.0.0",
+      "description_bg": "",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "команда_обвивка",
+      "path": "std/system/команда_обвивка.zhar",
+      "version": "1.0.0",
+      "description_bg": "команда_обвивка - част от стандартната библиотека на езика Жар",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "модул",
+      "path": "std/system/модул.zhar",
+      "version": "1.0.0",
+      "description_bg": "",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": [
+        {
+          "name": "печатай",
+          "params": [
+            "…аргументи"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 1,
+          "col": 0
+        }
+      ]
+    },
+    {
+      "name": "нишки",
+      "path": "std/system/нишки.zhar",
+      "version": "1.0.0",
+      "description_bg": "",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": [
+        {
+          "name": "СъздайНишка",
+          "params": [
+            "функция_за_изпълнение"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 4,
+          "col": 1
+        },
+        {
+          "name": "ИзчакайНишка",
+          "params": [
+            "нишка"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 9,
+          "col": 1
+        },
+        {
+          "name": "Сън",
+          "params": [
+            "секунди"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 14,
+          "col": 1
+        },
+        {
+          "name": "Мютекс",
+          "params": [],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 19,
+          "col": 1
+        },
+        {
+          "name": "Заключи",
+          "params": [
+            "мютекс"
           ],
           "description_bg": "",
           "description_en": "",
@@ -1769,17 +2320,50 @@
           "col": 1
         },
         {
-          "name": "ИзходБезНовРед",
+          "name": "Отключи",
           "params": [
-            "текст"
+            "мютекс"
           ],
           "description_bg": "",
           "description_en": "",
           "return_type": null,
-          "line": 31,
+          "line": 29,
           "col": 1
         }
       ]
+    },
+    {
+      "name": "променливи_на_средата",
+      "path": "std/system/променливи_на_средата.zhar",
+      "version": "1.0.0",
+      "description_bg": "променливи_на_средата - част от стандартната библиотека на езика Жар",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "процеси",
+      "path": "std/system/процеси.zhar",
+      "version": "1.0.0",
+      "description_bg": "процеси - част от стандартната библиотека на езика Жар",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "среда",
+      "path": "std/system/среда.zhar",
+      "version": "1.0.0",
+      "description_bg": "",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
     },
     {
       "name": "assert",
@@ -2040,8 +2624,65 @@
       ]
     },
     {
-      "name": "hash",
-      "path": "std/crypto/hash.zhar",
+      "name": "основен",
+      "path": "std/tests/conformance/основен.zhar",
+      "version": "1.0.0",
+      "description_bg": "",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "рефлексия",
+      "path": "std/tests/conformance/рефлексия.zhar",
+      "version": "1.0.0",
+      "description_bg": "",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "универсални",
+      "path": "std/tests/conformance/универсални.zhar",
+      "version": "1.0.0",
+      "description_bg": "",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "regex",
+      "path": "std/text/regex.zhar",
+      "version": "1.0.0",
+      "description_bg": "Опростена regex имплементация - основни pattern-и Точно съвпадение Wildcard * - съвпада с всичко Започва с Свършва с",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": [
+        {
+          "name": "Съвпада",
+          "params": [
+            "текст",
+            "шаблон"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 8,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "name": "unicode",
+      "path": "std/text/unicode.zhar",
       "version": "1.0.0",
       "description_bg": "",
       "description_en": "",
@@ -2050,9 +2691,21 @@
       "exports": [],
       "functions": [
         {
-          "name": "SHA256Хеш",
+          "name": "Нормализирай",
           "params": [
-            "данни"
+            "низ",
+            "форма"
+          ],
+          "description_bg": "",
+          "description_en": "",
+          "return_type": null,
+          "line": 4,
+          "col": 0
+        },
+        {
+          "name": "UnicodeДължина",
+          "params": [
+            "низ"
           ],
           "description_bg": "",
           "description_en": "",
@@ -2061,70 +2714,94 @@
           "col": 0
         },
         {
-          "name": "MD5",
+          "name": "СортирайБългарски",
           "params": [
-            "данни"
+            "списък"
           ],
           "description_bg": "",
           "description_en": "",
           "return_type": null,
           "line": 15,
           "col": 0
-        },
+        }
+      ]
+    },
+    {
+      "name": "Низове",
+      "path": "std/text/Низове.zhar",
+      "version": "1.0.0",
+      "description_bg": "Модул Низове - тънки обвивки + удобства.",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "кодиране",
+      "path": "std/text/кодиране.zhar",
+      "version": "1.0.0",
+      "description_bg": "кодиране - част от стандартната библиотека на езика Жар",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "операции_с_низове",
+      "path": "std/text/операции_с_низове.zhar",
+      "version": "1.0.0",
+      "description_bg": "операции_с_низове - част от стандартната библиотека на езика Жар",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "форматиране",
+      "path": "std/text/форматиране.zhar",
+      "version": "1.0.0",
+      "description_bg": "форматиране - част от стандартната библиотека на езика Жар",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": []
+    },
+    {
+      "name": "шаблони",
+      "path": "std/text/шаблони.zhar",
+      "version": "1.0.0",
+      "description_bg": "",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [],
+      "functions": [
         {
-          "name": "SHA1",
+          "name": "Форматирай",
           "params": [
+            "шаблон",
             "данни"
           ],
           "description_bg": "",
           "description_en": "",
           "return_type": null,
-          "line": 22,
+          "line": 4,
           "col": 0
         },
         {
-          "name": "SHA512",
+          "name": "Интерполирай",
           "params": [
+            "шаблон",
             "данни"
           ],
           "description_bg": "",
           "description_en": "",
           "return_type": null,
-          "line": 29,
-          "col": 0
-        },
-        {
-          "name": "Хеш",
-          "params": [
-            "данни",
-            "алгоритъм"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 36,
-          "col": 0
-        },
-        {
-          "name": "Base64Кодиране",
-          "params": [
-            "данни"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 55,
-          "col": 0
-        },
-        {
-          "name": "Base64Декодиране",
-          "params": [
-            "данни"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 64,
+          "line": 14,
           "col": 0
         }
       ]
@@ -2284,10 +2961,36 @@
       ]
     },
     {
-      "name": "Колекции",
-      "path": "std/data/Колекции.zhar",
+      "name": "математика",
+      "path": "std/математика.zhar",
       "version": "1.0.0",
-      "description_bg": "Модул Колекции - операции върху списъци. върни нов списък",
+      "description_bg": "",
+      "description_en": "",
+      "author": "",
+      "dependencies": [],
+      "exports": [
+        "Факториел",
+        "Фибоначи",
+        "НОД",
+        "НОК",
+        "ПростоЛи",
+        "НайдиПрости",
+        "НоваМатрица",
+        "ЕдиничнаМатрица",
+        "ТранспониранаМатрица",
+        "УмножиМатрици",
+        "Детерминанта",
+        "ГаусовЕлиминация",
+        "РешиСистема",
+        "ОбратнаМатрица"
+      ],
+      "functions": []
+    },
+    {
+      "name": "мрежа",
+      "path": "std/мрежа.zhar",
+      "version": "1.0.0",
+      "description_bg": "Имплементация чрез Python bridge",
       "description_en": "",
       "author": "",
       "dependencies": [],
@@ -2295,734 +2998,8 @@
       "functions": []
     },
     {
-      "name": "множества",
-      "path": "std/data/множества.zhar",
-      "version": "1.0.0",
-      "description_bg": "множества - част от стандартната библиотека на езика Жар",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "опашки_стек",
-      "path": "std/data/опашки_стек.zhar",
-      "version": "1.0.0",
-      "description_bg": "опашки_стек - част от стандартната библиотека на езика Жар",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "речници",
-      "path": "std/data/речници.zhar",
-      "version": "1.0.0",
-      "description_bg": "речници - част от стандартната библиотека на езика Жар",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "списъци",
-      "path": "std/data/списъци.zhar",
-      "version": "1.0.0",
-      "description_bg": "списъци - част от стандартната библиотека на езика Жар",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "масиви",
-      "path": "std/data/масиви.zhar",
-      "version": "1.0.0",
-      "description_bg": "",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": [
-        {
-          "name": "Масив",
-          "params": [
-            "дължина",
-            "стойност"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 4,
-          "col": 0
-        },
-        {
-          "name": "Запълни",
-          "params": [
-            "масив",
-            "стойност"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 13,
-          "col": 0
-        },
-        {
-          "name": "Обърни",
-          "params": [
-            "масив"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 22,
-          "col": 0
-        }
-      ]
-    },
-    {
-      "name": "regex",
-      "path": "std/text/regex.zhar",
-      "version": "1.0.0",
-      "description_bg": "Опростена regex имплементация - основни pattern-и Точно съвпадение Wildcard * - съвпада с всичко Започва с Свършва с",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": [
-        {
-          "name": "Съвпада",
-          "params": [
-            "текст",
-            "шаблон"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 8,
-          "col": 1
-        }
-      ]
-    },
-    {
-      "name": "кодиране",
-      "path": "std/text/кодиране.zhar",
-      "version": "1.0.0",
-      "description_bg": "кодиране - част от стандартната библиотека на езика Жар",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "Низове",
-      "path": "std/text/Низове.zhar",
-      "version": "1.0.0",
-      "description_bg": "Модул Низове - тънки обвивки + удобства.",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "операции_с_низове",
-      "path": "std/text/операции_с_низове.zhar",
-      "version": "1.0.0",
-      "description_bg": "операции_с_низове - част от стандартната библиотека на езика Жар",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "форматиране",
-      "path": "std/text/форматиране.zhar",
-      "version": "1.0.0",
-      "description_bg": "форматиране - част от стандартната библиотека на езика Жар",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "unicode",
-      "path": "std/text/unicode.zhar",
-      "version": "1.0.0",
-      "description_bg": "",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": [
-        {
-          "name": "Нормализирай",
-          "params": [
-            "низ",
-            "форма"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 4,
-          "col": 0
-        },
-        {
-          "name": "UnicodeДължина",
-          "params": [
-            "низ"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 10,
-          "col": 0
-        },
-        {
-          "name": "СортирайБългарски",
-          "params": [
-            "списък"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 15,
-          "col": 0
-        }
-      ]
-    },
-    {
-      "name": "шаблони",
-      "path": "std/text/шаблони.zhar",
-      "version": "1.0.0",
-      "description_bg": "",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": [
-        {
-          "name": "Форматирай",
-          "params": [
-            "шаблон",
-            "данни"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 4,
-          "col": 0
-        },
-        {
-          "name": "Интерполирай",
-          "params": [
-            "шаблон",
-            "данни"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 14,
-          "col": 0
-        }
-      ]
-    },
-    {
-      "name": "serialization",
-      "path": "std/json/serialization.zhar",
-      "version": "1.0.0",
-      "description_bg": "",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": [
-        {
-          "name": "КъмJSON",
-          "params": [
-            "обект"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 7,
-          "col": 0
-        },
-        {
-          "name": "ОтJSON",
-          "params": [
-            "json"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 13,
-          "col": 0
-        },
-        {
-          "name": "ПрочетиJSON",
-          "params": [
-            "път"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 18,
-          "col": 0
-        },
-        {
-          "name": "ЗапишиJSON",
-          "params": [
-            "път",
-            "обект"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 24,
-          "col": 0
-        },
-        {
-          "name": "КъмTOML",
-          "params": [
-            "обект"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 30,
-          "col": 0
-        },
-        {
-          "name": "ОтTOML",
-          "params": [
-            "toml"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 36,
-          "col": 0
-        },
-        {
-          "name": "КъмYAML",
-          "params": [
-            "обект"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 43,
-          "col": 0
-        },
-        {
-          "name": "ОтYAML",
-          "params": [
-            "yaml"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 49,
-          "col": 0
-        },
-        {
-          "name": "ПрочетиTOML",
-          "params": [
-            "път"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 56,
-          "col": 0
-        },
-        {
-          "name": "ЗапишиTOML",
-          "params": [
-            "път",
-            "обект"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 62,
-          "col": 0
-        },
-        {
-          "name": "ПрочетиYAML",
-          "params": [
-            "път"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 68,
-          "col": 0
-        },
-        {
-          "name": "ЗапишиYAML",
-          "params": [
-            "път",
-            "обект"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 74,
-          "col": 0
-        }
-      ]
-    },
-    {
-      "name": "json",
-      "path": "std/json/json.zhar",
-      "version": "1.0.0",
-      "description_bg": "",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": [
-        {
-          "name": "КъмJSON",
-          "params": [
-            "стойност"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 4,
-          "col": 0
-        },
-        {
-          "name": "ОтJSON",
-          "params": [
-            "низ"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 9,
-          "col": 0
-        },
-        {
-          "name": "ФорматирайJSON",
-          "params": [
-            "стойност",
-            "отстъп"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 14,
-          "col": 0
-        }
-      ]
-    },
-    {
-      "name": "toml",
-      "path": "std/json/toml.zhar",
-      "version": "1.0.0",
-      "description_bg": "",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": [
-        {
-          "name": "КъмTOML",
-          "params": [
-            "стойност"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 4,
-          "col": 0
-        },
-        {
-          "name": "ОтTOML",
-          "params": [
-            "низ"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 9,
-          "col": 0
-        }
-      ]
-    },
-    {
-      "name": "yaml",
-      "path": "std/json/yaml.zhar",
-      "version": "1.0.0",
-      "description_bg": "",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": [
-        {
-          "name": "КъмYAML",
-          "params": [
-            "стойност"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 4,
-          "col": 0
-        },
-        {
-          "name": "ОтYAML",
-          "params": [
-            "низ"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 9,
-          "col": 0
-        }
-      ]
-    },
-    {
-      "name": "пътища",
-      "path": "std/fs/пътища.zhar",
-      "version": "1.0.0",
-      "description_bg": "",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": [
-        {
-          "name": "СъединиПътища",
-          "params": [
-            "път1",
-            "път2"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 4,
-          "col": 1
-        },
-        {
-          "name": "РазделиПът",
-          "params": [
-            "път"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 9,
-          "col": 1
-        },
-        {
-          "name": "БазовоИме",
-          "params": [
-            "път"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 14,
-          "col": 1
-        },
-        {
-          "name": "Директория",
-          "params": [
-            "път"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 19,
-          "col": 1
-        },
-        {
-          "name": "Разширение",
-          "params": [
-            "път"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 24,
-          "col": 1
-        },
-        {
-          "name": "АбсолютенПът",
-          "params": [
-            "път"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 29,
-          "col": 1
-        }
-      ]
-    },
-    {
-      "name": "директории",
-      "path": "std/fs/директории.zhar",
-      "version": "1.0.0",
-      "description_bg": "",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": [
-        {
-          "name": "СъздайДиректория",
-          "params": [
-            "път"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 4,
-          "col": 1
-        },
-        {
-          "name": "ИзтрийДиректория",
-          "params": [
-            "път"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 9,
-          "col": 1
-        },
-        {
-          "name": "СписъкФайлове",
-          "params": [
-            "път"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 14,
-          "col": 1
-        },
-        {
-          "name": "СписъкДиректории",
-          "params": [
-            "път"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 19,
-          "col": 1
-        },
-        {
-          "name": "Съществува",
-          "params": [
-            "път"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 24,
-          "col": 1
-        },
-        {
-          "name": "ЕДиректория",
-          "params": [
-            "път"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 29,
-          "col": 1
-        }
-      ]
-    },
-    {
-      "name": "файлова_система",
-      "path": "std/fs/файлова_система.zhar",
-      "version": "1.0.0",
-      "description_bg": "",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": [
-        {
-          "name": "РазмерФайл",
-          "params": [
-            "път"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 4,
-          "col": 1
-        },
-        {
-          "name": "МожеЧетене",
-          "params": [
-            "път"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 9,
-          "col": 1
-        },
-        {
-          "name": "МожеЗапис",
-          "params": [
-            "път"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 13,
-          "col": 1
-        },
-        {
-          "name": "МожеИзпълнение",
-          "params": [
-            "път"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 17,
-          "col": 1
-        },
-        {
-          "name": "Метаданни",
-          "params": [
-            "път"
-          ],
-          "description_bg": "",
-          "description_en": "",
-          "return_type": null,
-          "line": 22,
-          "col": 1
-        }
-      ]
-    },
-    {
-      "name": "Машинно_обучение",
-      "path": "std/ai/Машинно_обучение.zhar",
+      "name": "структури",
+      "path": "std/структури.zhar",
       "version": "1.0.0",
       "description_bg": "",
       "description_en": "",
@@ -3032,32 +3009,10 @@
       "functions": []
     },
     {
-      "name": "основен",
-      "path": "std/tests/conformance/основен.zhar",
+      "name": "тестове",
+      "path": "std/тестове.zhar",
       "version": "1.0.0",
-      "description_bg": "",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "рефлексия",
-      "path": "std/tests/conformance/рефлексия.zhar",
-      "version": "1.0.0",
-      "description_bg": "",
-      "description_en": "",
-      "author": "",
-      "dependencies": [],
-      "exports": [],
-      "functions": []
-    },
-    {
-      "name": "универсални",
-      "path": "std/tests/conformance/универсални.zhar",
-      "version": "1.0.0",
-      "description_bg": "",
+      "description_bg": "Глобален регистър за тестове",
       "description_en": "",
       "author": "",
       "dependencies": [],

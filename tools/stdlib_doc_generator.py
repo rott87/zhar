@@ -177,22 +177,26 @@ class StdlibDocGenerator:
                                 # Съединяваме коментарите
                                 if comment_lines_list:
                                     # Взимаме само последния коментар (най-близкия до функцията)
-                                    # или съединяваме всички ако са кратки
-                                    if len(comment_lines_list) == 1:
-                                        description_bg = comment_lines_list[0]
-                                    else:
-                                        # Взимаме последния коментар като основен
-                                        description_bg = comment_lines_list[-1]
-                                        # Ако е кратък, добавяме и предишния
-                                        if len(description_bg) < 100 and len(comment_lines_list) > 1:
-                                            prev_comment = comment_lines_list[-2]
-                                            # Добавяме предишния само ако не е разделител
-                                            if prev_comment and not prev_comment.startswith("═"):
-                                                description_bg = f"{prev_comment} {description_bg}"
+                                    # Това е коментарът непосредствено преди функцията
+                                    description_bg = comment_lines_list[-1] if comment_lines_list else ""
+                                    
+                                    # Ако коментарът е кратък (< 50 символа), опитваме се да добавим предишния
+                                    # Но само ако предишният е релевантен (не е разделител или секция)
+                                    if len(description_bg) < 50 and len(comment_lines_list) > 1:
+                                        prev_comment = comment_lines_list[-2]
+                                        # Добавяме предишния само ако:
+                                        # 1. Не е разделител (═)
+                                        # 2. Не е секция заглавие (с големи букви)
+                                        # 3. Не е много дълъг (вероятно не е релевантен)
+                                        if (prev_comment and 
+                                            not prev_comment.startswith("═") and
+                                            not prev_comment.isupper() and
+                                            len(prev_comment) < 100):
+                                            description_bg = f"{prev_comment}. {description_bg}"
                                     
                                     # Ограничаваме дължината на описанието
-                                    if len(description_bg) > 300:
-                                        description_bg = description_bg[:300] + "..."
+                                    if len(description_bg) > 200:
+                                        description_bg = description_bg[:200] + "..."
                         
                         func_doc = FunctionDoc(
                             name=stmt.name,
