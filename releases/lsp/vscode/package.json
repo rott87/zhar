@@ -1,0 +1,64 @@
+{
+  "name": "zhar-language-server",
+  "displayName": "ЖАР Language Server",
+  "description": "Language Server Protocol support for ЖАР programming language with Bulgarian autocomplete",
+  "version": "2.2.16",
+  "publisher": "zhar-lang",
+  "engines": {
+    "vscode": "^1.60.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters"
+  ],
+  "activationEvents": [
+    "onLanguage:zhar"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "zhar",
+        "aliases": [
+          "ЖАР",
+          "zhar"
+        ],
+        "extensions": [
+          ".zhar"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "zhar",
+        "scopeName": "source.zhar",
+        "path": "./syntaxes/zhar.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "ЖАР Language Server",
+      "properties": {
+        "zhar.languageServerPath": {
+          "type": "string",
+          "default": "zhar_lsp",
+          "description": "Path to ЖАР Language Server binary"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.60.0",
+    "@types/node": "^16.x",
+    "typescript": "^4.5.0"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^8.0.0"
+  }
+}
+
