@@ -172,11 +172,7 @@ Type TypeChecker::check_call(const frontend::ast::CallExpr& expr) {
 }
 
 void TypeChecker::error(const Span& span, const std::string& message) {
-    error(span, ErrorCode::TYPE_UNKNOWN, message);
-}
-
-void TypeChecker::error(const Span& span, ErrorCode code, const std::string& message) {
-    errors.push_back(Error(code, span, message));
+    errors.push_back(Error(ErrorCode::TYPE_UNKNOWN, span, message));
 }
 
 } // namespace semantics
