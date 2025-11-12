@@ -129,12 +129,18 @@ class StdlibDocGenerator:
                 for stmt in ast.body:
                     # Проверяваме дали е Function statement
                     if isinstance(stmt, Function):
-                        # Извличаме параметри
+                        # Извличаме параметри с типови анотации
                         params = []
                         if hasattr(stmt, 'params') and stmt.params:
                             for param in stmt.params:
                                 if isinstance(param, Parameter):
-                                    params.append(param.name)
+                                    param_name = param.name
+                                    # Добавяме типова анотация, ако има такава
+                                    if hasattr(param, 'type_annotation') and param.type_annotation:
+                                        param_type = self._extract_type_annotation(param.type_annotation)
+                                        if param_type:
+                                            param_name = f"{param_name}: {param_type}"
+                                    params.append(param_name)
                                 elif hasattr(param, 'name'):
                                     params.append(param.name)
                                 elif isinstance(param, str):
@@ -144,6 +150,11 @@ class StdlibDocGenerator:
                         description_bg = ""
                         description_en = ""
                         examples = []
+                        return_type_str = ""
+                        
+                        # Извличаме return type от AST
+                        if hasattr(stmt, 'return_type') and stmt.return_type:
+                            return_type_str = self._extract_type_annotation(stmt.return_type)
                         
                         # Търсим коментари преди функцията и в началото на тялото
                         func_line = getattr(stmt, 'line', 0)
@@ -233,6 +244,9 @@ class StdlibDocGenerator:
                                     # Ограничаваме дължината на описанието
                                     if len(description_bg) > 200:
                                         description_bg = description_bg[:200] + "..."
+                                    
+                                    # Извличаме примери от коментарите
+                                    examples = self._extract_examples_from_comments(all_comments)
                         
                         func_doc = FunctionDoc(
                             name=stmt.name,
@@ -240,6 +254,7 @@ class StdlibDocGenerator:
                             description_bg=description_bg.strip(),
                             description_en=description_en.strip(),
                             examples=examples,
+                            return_type=return_type_str,
                             line=func_line,
                             col=getattr(stmt, 'col', 0)
                         )
@@ -363,6 +378,88 @@ class StdlibDocGenerator:
         # Конвертираме dict в list
         modules = [module for module, _ in modules_by_name.values()]
         return modules
+    
+    def _extract_type_annotation(self, type_annotation) -> str:
+        """Извлича типова анотация като низ."""
+        if not type_annotation:
+            return ""
+        
+        try:
+            # Ако е TypeAnnotation node, извличаме името
+            if hasattr(type_annotation, 'type_name'):
+                type_name = type_annotation.type_name
+                # Ако има generic аргументи, добавяме ги
+                if hasattr(type_annotation, 'generic_args') and type_annotation.generic_args:
+                    args = [self._extract_type_annotation(arg) for arg in type_annotation.generic_args]
+                    return f"{type_name}<{', '.join(args)}>"
+                # Ако е речник, добавяме key и value типове
+                if hasattr(type_annotation, 'is_dict') and type_annotation.is_dict:
+                    if hasattr(type_annotation, 'key_type') and hasattr(type_annotation, 'value_type'):
+                        key_type = self._extract_type_annotation(type_annotation.key_type)
+                        value_type = self._extract_type_annotation(type_annotation.value_type)
+                        return f"речник<{key_type}, {value_type}>"
+                return type_name
+            # Ако е низ, връщаме го директно
+            if isinstance(type_annotation, str):
+                return type_annotation
+            # Ако има name attribute, използваме го
+            if hasattr(type_annotation, 'name'):
+                return type_annotation.name
+            # Ако има __str__ метод, използваме го
+            return str(type_annotation)
+        except Exception as e:
+            # При грешка, връщаме празен низ
+            return ""
+    
+    def _extract_examples_from_comments(self, comments: List[str]) -> List[str]:
+        """Извлича примери от коментари."""
+        examples = []
+        in_example = False
+        current_example = []
+        
+        for comment in comments:
+            comment_lower = comment.lower().strip()
+            # Проверяваме дали коментарът започва с маркер за пример
+            example_markers = ["пример:", "примери:", "example:", "examples:", "usage:", "употреба:"]
+            has_marker = any(comment_lower.startswith(marker) for marker in example_markers)
+            
+            if has_marker:
+                # Започваме нов пример
+                if current_example:
+                    examples.append(" ".join(current_example))
+                # Премахваме маркера и добавяме коментара
+                for marker in example_markers:
+                    if comment_lower.startswith(marker):
+                        example_text = comment[len(marker):].strip()
+                        if example_text:
+                            current_example = [example_text]
+                        else:
+                            current_example = []
+                        break
+                in_example = True
+            elif in_example:
+                # Ако сме в пример, добавяме коментара
+                if comment.strip():
+                    current_example.append(comment)
+                # Ако коментарът е много дълъг или не прилича на код, спираме
+                if len(current_example) > 5:
+                    examples.append(" ".join(current_example[:5]))
+                    current_example = []
+                    in_example = False
+        
+        # Добавяме последния пример, ако има такъв
+        if current_example:
+            examples.append(" ".join(current_example))
+        
+        # Филтрираме примерите - премахваме тези, които са твърде кратки или не приличат на код
+        filtered_examples = []
+        for example in examples[:3]:
+            example_trimmed = example.strip()
+            # Пропускаме примери, които са твърде кратки или не приличат на код
+            if len(example_trimmed) > 10 and any(marker in example_trimmed for marker in ["(", "=", "функция", "нека", "let", "function"]):
+                filtered_examples.append(example_trimmed)
+        
+        return filtered_examples
 
     def generate_module_doc_bg(self, module: ModuleDoc) -> str:
         """Генерира BG документация за модул."""

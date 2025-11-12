@@ -1,6 +1,6 @@
 # ЖАР Standard Library
 
-Auto-generated documentation on 2025-11-12 18:13:22
+Auto-generated documentation on 2025-11-12 18:23:13
 
 ## Modules
 
