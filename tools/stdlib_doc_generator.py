@@ -140,32 +140,66 @@ class StdlibDocGenerator:
                                 elif isinstance(param, str):
                                     params.append(param)
                         
-                        # Извличаме коментари преди функцията от source
+                        # Извличаме коментари преди функцията и в началото на тялото от source
                         description_bg = ""
                         description_en = ""
                         examples = []
                         
-                        # Търсим коментари преди функцията в source
+                        # Търсим коментари преди функцията и в началото на тялото
                         func_line = getattr(stmt, 'line', 0)
                         if func_line > 0:
-                            # Търсим коментари преди функцията (до 3 реда назад)
                             # func_line е 1-based, но lines е 0-based
                             line_idx = func_line - 1
                             if 0 <= line_idx < len(lines):
-                                # Събираме коментари от най-близкия до най-далечния
                                 comment_lines_list = []
-                                # Обхождаме от най-близкия ред до функцията назад (до 3 реда)
-                                # Спираме при първи не-коментар ред или при празен ред
-                                for j in range(line_idx - 1, max(-1, line_idx - 4), -1):
+                                
+                                # Първо търсим коментари ПРЕДИ функцията (до 2 реда назад)
+                                for j in range(line_idx - 1, max(-1, line_idx - 3), -1):
                                     if 0 <= j < len(lines):
                                         line = lines[j].strip()
                                         # Пропускаме празни редове
                                         if not line:
-                                            # Ако имаме вече коментари, спираме (достигнахме до празен ред)
                                             if comment_lines_list:
                                                 break
                                             continue
-                                        # Ако не е коментар, спираме (достигнахме до код)
+                                        # Ако не е коментар, спираме
+                                        if not line.startswith("#"):
+                                            break
+                                        comment = line[1:].strip()
+                                        # Пропускаме метаданни, разделители и секционни заглавия
+                                        if (comment and 
+                                            not comment.startswith("@") and 
+                                            not comment.startswith("═") and
+                                            not comment.startswith("══════") and
+                                            len(comment) > 0 and
+                                            not comment.isspace()):
+                                            is_section_header = (
+                                                (comment.isupper() and len(comment) > 15)
+                                                or "══════" in comment
+                                                or comment.startswith("═")
+                                            )
+                                            if not is_section_header:
+                                                comment_lines_list.insert(0, comment)
+                                
+                                # След това търсим коментари В НАЧАЛОТО на тялото на функцията (до 3 реда напред)
+                                # Функцията започва на line_idx, тялото започва след {
+                                body_start = line_idx
+                                # Търсим отварящата скоба {
+                                for j in range(line_idx, min(len(lines), line_idx + 5)):
+                                    if 0 <= j < len(lines):
+                                        line = lines[j]
+                                        if "{" in line:
+                                            body_start = j + 1
+                                            break
+                                
+                                # Търсим коментари в началото на тялото
+                                body_comments = []
+                                for j in range(body_start, min(len(lines), body_start + 3)):
+                                    if 0 <= j < len(lines):
+                                        line = lines[j].strip()
+                                        # Ако не е коментар или празен ред, спираме
+                                        if not line:
+                                            continue
                                         if not line.startswith("#"):
                                             break
                                         comment = line[1:].strip()
@@ -173,32 +207,28 @@ class StdlibDocGenerator:
                                         if (comment and 
                                             not comment.startswith("@") and 
                                             not comment.startswith("═") and
-                                            not comment.startswith("══════") and
                                             len(comment) > 0 and
                                             not comment.isspace()):
-                                            # Пропускаме секционни заглавия (само големи букви или много символи)
-                                            # Но запазваме нормални коментари
-                                            is_section_header = (
-                                                (comment.isupper() and len(comment) > 15)  # Дълги заглавия с големи букви
-                                                or "══════" in comment  # Разделители
-                                                or comment.startswith("═")
-                                            )
-                                            if not is_section_header:
-                                                # Добавяме коментара в началото (за да запазим реда)
-                                                comment_lines_list.insert(0, comment)
+                                            body_comments.append(comment)
+                                
+                                # Комбинираме коментарите от преди функцията и от тялото
+                                all_comments = comment_lines_list + body_comments
                                 
                                 # Съединяваме коментарите
-                                if comment_lines_list:
-                                    # Взимаме коментарите, които са непосредствено преди функцията
-                                    # Ако имаме само един коментар, използваме него
-                                    if len(comment_lines_list) == 1:
-                                        description_bg = comment_lines_list[0]
-                                    elif len(comment_lines_list) == 2:
+                                if all_comments:
+                                    # Взимаме коментарите, които са най-релевантни за функцията
+                                    if len(all_comments) == 1:
+                                        description_bg = all_comments[0]
+                                    elif len(all_comments) == 2:
                                         # Ако имаме два коментара, съединяваме ги
-                                        description_bg = ". ".join(comment_lines_list)
+                                        description_bg = ". ".join(all_comments)
                                     else:
-                                        # Ако имаме повече коментари, взимаме последните два
-                                        description_bg = ". ".join(comment_lines_list[-2:])
+                                        # Ако имаме повече коментари, взимаме първите два от тялото
+                                        # (те са по-релевантни) или всички ако са малко
+                                        if body_comments:
+                                            description_bg = ". ".join(body_comments[:2])
+                                        else:
+                                            description_bg = ". ".join(all_comments[:2])
                                     
                                     # Ограничаваме дължината на описанието
                                     if len(description_bg) > 200:
