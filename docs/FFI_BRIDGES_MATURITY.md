@@ -196,10 +196,22 @@ FFI/bridges системата на ЖАР предоставя интерфей
 
 **Приоритет:** 🔴 Висок
 
-1. **Process isolation за Python**
-   - [ ] Рефакториране на Python bridge за subprocess execution
-   - [ ] Тестване на process isolation
-   - [ ] Документация
+1. **Process isolation за Python** ✅ **ЗАВЪРШЕНО**
+   - [x] Рефакториране на Python bridge за subprocess execution
+   - [x] Тестване на process isolation
+   - [x] Документация
+   - **Файлове:**
+     - `core/bridges/python_server.py` - Изолиран subprocess server
+     - `core/bridges/python_bridge_isolated.py` - IsolatedPythonBridge клас
+     - `docs/PYTHON_BRIDGE_ISOLATION.md` - Пълна документация
+   - **Features:**
+     - Process isolation (subprocess.Popen)
+     - Resource limits (RLIMIT_CPU, RLIMIT_AS, RLIMIT_NOFILE)
+     - Timeout enforcement
+     - Security profiles интеграция
+     - Error handling и recovery
+     - Backward compatibility
+   - **Активиране:** `ZHAR_PYTHON_BRIDGE_ISOLATED=1`
 
 2. **Guaranteed resource limits**
    - [ ] Cgroups интеграция за CPU/memory
