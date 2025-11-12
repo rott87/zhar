@@ -47,13 +47,15 @@ def compile_program(prog: List[Tuple]) -> Code:
     return Code(em.consts, em.names, em.code, name="<module>")
 
 
-def emit_block(em: Emitter, block):
+def emit_block(em: Emitter, block, loop_start=None, loop_end=None, break_positions=None):
     assert block[0] == "BLOCK"
+    if break_positions is None:
+        break_positions = []
     for st in block[1]:
-        emit_stmt(em, st)
+        emit_stmt(em, st, loop_start=loop_start, loop_end=loop_end, break_positions=break_positions)
 
 
-def emit_stmt(em: Emitter, s):
+def emit_stmt(em: Emitter, s, loop_start=None, loop_end=None, break_positions=None):
     tag = s[0]
     if tag == "PRINT":
         emit_expr(em, s[1])
@@ -84,26 +86,36 @@ def emit_stmt(em: Emitter, s):
         cond, then_blk, else_blk = s[1], s[2], s[3]
         emit_expr(em, cond)
         jfalse = em.emit("JUMP_IF_FALSE", None)
-        emit_block(em, then_blk)
+        emit_block(em, then_blk, loop_start=loop_start, loop_end=loop_end, break_positions=break_positions)
         jend = em.emit("JUMP", None)
         em.patch(jfalse, len(em.code))
         if else_blk:
-            emit_block(em, else_blk)
+            emit_block(em, else_blk, loop_start=loop_start, loop_end=loop_end, break_positions=break_positions)
         em.patch(jend, len(em.code))
         return
     if tag == "WHILE":
-        loop_start = len(em.code)
+        # Запазваме позициите на BREAK инструкциите за патчване
+        break_positions = []
+        current_loop_start = len(em.code)
         emit_expr(em, s[1])
         jexit = em.emit("JUMP_IF_FALSE", None)
-        emit_block(em, s[2])
-        em.emit("JUMP", loop_start)
-        em.patch(jexit, len(em.code))
+        # Компилираме тялото на цикъла с loop_start и loop_end=None (ще се патчне)
+        # Събираме позициите на BREAK инструкциите
+        emit_block(em, s[2], loop_start=current_loop_start, loop_end=None, break_positions=break_positions)
+        em.emit("JUMP", current_loop_start)
+        current_loop_end = len(em.code)  # Адрес след цикъла
+        em.patch(jexit, current_loop_end)
+        # Патчваме всички BREAK инструкции да скачат до loop_end
+        for break_pos in break_positions:
+            em.patch(break_pos, current_loop_end)
         return
     if tag == "FOR":
         var, iterable, body = s[1], s[2], s[3]
+        # Запазваме позициите на BREAK инструкциите за патчване
+        for_break_positions = []
         emit_expr(em, iterable)  # Стекът: iterable
         em.emit("GET_ITER")  # Стекът: iterator
-        loop_start = len(em.code)
+        for_loop_start = len(em.code)
         em.emit(
             "FOR_ITER", None
         )  # Стекът: iterator, next_item (или iterator се премахва при jump)
@@ -112,17 +124,22 @@ def emit_stmt(em: Emitter, s):
         em.emit(
             "STORE_NAME", em.add_name(var)
         )  # Стекът: iterator (запаметява next_item)
-        emit_block(em, body)  # Стекът: iterator
-        em.emit("JUMP", loop_start)
+        emit_block(em, body, loop_start=for_loop_start, loop_end=None, break_positions=for_break_positions)  # Стекът: iterator
+        em.emit("JUMP", for_loop_start)
+        for_loop_end = len(em.code)  # Адрес след цикъла
+        # Патчваме всички BREAK инструкции да скачат до loop_end
+        for break_pos in for_break_positions:
+            em.patch(break_pos, for_loop_end)
         # Адресът където FOR_ITER да скочи при край
-        em.patch(jdone, len(em.code))
+        em.patch(jdone, for_loop_end)
         return
     if tag == "FUNC_DEF":
         name, params, body = s[1], s[2], s[3]
         argnames = [p[0] if isinstance(p, tuple) else p for p in params]
         fem = Emitter(name)
         fem.argnames = argnames
-        emit_block(fem, body)
+        # Функциите нямат цикли, така че loop_start и loop_end са None
+        emit_block(fem, body, loop_start=None, loop_end=None, break_positions=None)
         fem.emit("RETURN")
         fcode = Code(fem.consts, fem.names, fem.code, argnames=argnames, name=name)
         cidx = em.add_const(fcode)
@@ -134,15 +151,27 @@ def emit_stmt(em: Emitter, s):
         em.emit("RETURN")
         return
     if tag == "BLOCK":
-        emit_block(em, s)
+        emit_block(em, s, loop_start=loop_start, loop_end=loop_end, break_positions=break_positions)
         return
     if tag == "CONTINUE":
-        # Continue statement: конвертираме към CONTINUE opcode
-        em.emit("CONTINUE")
+        # Continue statement: скача до началото на цикъла
+        if loop_start is not None:
+            em.emit("JUMP", loop_start)
+        else:
+            # CONTINUE извън цикъл - VM ще хвърли грешка
+            em.emit("CONTINUE")
         return
     if tag == "BREAK":
-        # Break statement: конвертираме към BREAK opcode
-        em.emit("BREAK")
+        # Break statement: скача до края на цикъла
+        if loop_end is not None:
+            em.emit("JUMP", loop_end)
+        elif break_positions is not None:
+            # Запазваме позицията за патчване след компилиране на цикъла
+            break_pos = em.emit("JUMP", None)  # Плейсхолдер
+            break_positions.append(break_pos)
+        else:
+            # BREAK извън цикъл - VM ще хвърли грешка
+            em.emit("BREAK")
         return
     if tag == "IMPORT":
         # Import statement: импортирай "module" [като alias]

@@ -44,6 +44,17 @@ from .exceptions import (
 from .optimizer import ProfileData, bytecode_optimizer, instruction_cache
 
 
+# Exception classes for BREAK and CONTINUE
+class BreakException(Exception):
+    """Exception raised by BREAK statement to exit the innermost loop."""
+    pass
+
+
+class ContinueException(Exception):
+    """Exception raised by CONTINUE statement to jump to the start of the innermost loop."""
+    pass
+
+
 class Frame:
     __slots__ = (
         "code",
@@ -165,6 +176,7 @@ class VM:
             self.observability = None
         
         self.iterators: list = []  # Stack за итератори
+        self.loop_stack: list[tuple[int, int]] = []  # Stack за цикли: (loop_start, loop_end)
         self.debug_mode = False
         self.optimization_enabled = True
         self.profiling_enabled = False
@@ -1092,6 +1104,13 @@ class VM:
                         raise RuntimeError("JUMP_IF_FALSE: arg не може да бъде None")
                     fr.ip = int(arg)
                 continue
+            if op == "JUMP_IF_TRUE":
+                a = fr.stack.pop()
+                if self.truth(a):
+                    if arg is None:
+                        raise RuntimeError("JUMP_IF_TRUE: arg не може да бъде None")
+                    fr.ip = int(arg)
+                continue
 
             if op == "MAKE_FUNCTION":
                 if arg is None:
@@ -1147,48 +1166,6 @@ class VM:
                     fr.stack.append(true_val)
                 else:
                     fr.stack.append(false_val)
-                continue
-
-            if op == "CALL":
-                if arg is None:
-                    raise RuntimeError("CALL: arg не може да бъде None")
-                nargs = int(arg)
-                args = [fr.stack.pop() for _ in range(nargs)][::-1]
-                fn = fr.stack.pop()
-                
-                if isinstance(fn, Function):
-                    lcls = {}
-                    for i, name in enumerate(fn.code.argnames or []):
-                        if i < len(args):
-                            lcls[name] = args[i]
-                    nfr = Frame(fn.code, fn.globals, lcls)
-                    self.frames.append(nfr)
-                    try:
-                        retval = self._exec_frame(nfr)
-                    finally:
-                        self.frames.pop()
-                    fr.stack.append(retval)
-                elif callable(fn):
-                    result = fn(*args)
-                    if fn in (
-                        print,
-                        self.builtins["Печат"],
-                        self.builtins["Печати"],
-                        self.builtins["покажи"],
-                    ):
-                        # Print функциите не връщат стойност която трябва да се използва
-                        fr.stack.append(None)
-                    else:
-                        fr.stack.append(result)
-                else:
-                    call_func_error: ZharTypeError = create_type_error("function", type(fn).__name__, fn)
-                    call_func_error.message = f"Обектът не е функция: {fn}"
-                    call_func_error.location = fr.get_location()
-                    self._add_stack_trace(call_func_error)
-                    call_func_error.add_hint(
-                        "Проверете дали обектът е функция преди да го извикате"
-                    )
-                    raise call_func_error
                 continue
 
             if op == "LOAD_ATTR":
@@ -1446,6 +1423,27 @@ class VM:
 
             if op == "RETURN":
                 return fr.stack.pop() if fr.stack else None
+            
+            if op == "BREAK":
+                # BREAK statement: излиза от най-близкия цикъл
+                # BREAK трябва да бъде компилиран като JUMP до loop_end
+                # Ако все още се срещне BREAK инструкция (не е компилиран като JUMP),
+                # значи BREAK е извън цикъл - хвърляме грешка
+                error = ZharRuntimeError("BREAK statement може да се използва само в цикъл")
+                error.location = fr.get_location()
+                self._add_stack_trace(error)
+                raise error
+            
+            if op == "CONTINUE":
+                # CONTINUE statement: скача до началото на най-близкия цикъл
+                # CONTINUE трябва да бъде компилиран като JUMP до loop_start
+                # Ако все още се срещне CONTINUE инструкция (не е компилиран като JUMP),
+                # значи CONTINUE е извън цикъл - хвърляме грешка
+                error = ZharRuntimeError("CONTINUE statement може да се използва само в цикъл")
+                error.location = fr.get_location()
+                self._add_stack_trace(error)
+                raise error
+            
             raise RuntimeError(f"Неизвестна инструкция: {op}")
         return None
 

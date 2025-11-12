@@ -109,8 +109,15 @@ class Parser:
 
             # Проверяваме за else клауза
             if self.accept("ELSE"):
+                # Проверяваме за "иначе ако" (else if) конструкция
+                # Ако след ELSE има IF, парсираме като else if (вложен If в else клауза)
+                if self.cur().kind == "IF" or (self.cur().kind == "IDENT" and self.cur().value == "ако"):
+                    # Парсираме вложен If statement като else if
+                    else_if_stmt = self.statement()
+                    # Създаваме блок с един statement (вложения If)
+                    else_body = [else_if_stmt]
                 # Ако следва {, парсираме блок
-                if self.cur().kind == "{":
+                elif self.cur().kind == "{":
                     self.expect("{", None)
                     while self.cur().kind != "}" and self.cur().kind != "EOF":
                         # Проверяваме дали не е }, за да не опитваме да парсираме } като statement
@@ -647,6 +654,28 @@ class Parser:
             # PRINT (печат) може да се използва като функция в изрази
             self.i += 1
             node = Name(t.line, t.col, "печат")
+        elif t.kind == "IMPORT":
+            # IMPORT (импортирай) може да се използва като функция в изрази: импортирай("модул")
+            # Парсираме като Call expression
+            self.i += 1
+            # Очакваме ( за повикване
+            if self.cur().kind != "(":
+                raise ParseError(
+                    f"Очаквах '(' след 'импортирай' на ред {t.line}, колона {t.col}"
+                )
+            lpar = self.expect("(", None)
+            # Парсираме аргументите
+            args = []
+            if self.cur().kind != ")":
+                while True:
+                    args.append(self.expr_bp(0))
+                    if self.cur().kind == ",":
+                        self.expect(",", None)
+                    else:
+                        break
+            self.expect(")", None)
+            # Създаваме Call expression с Name("импортирай") като func
+            node = Call(t.line, t.col, Name(t.line, t.col, "импортирай"), args)
         elif t.kind == "KW_SELF" or (t.kind.startswith("KW_") and t.value in ("себе_си", "нов", "наследи")):
             # Ключови думи като "себе_си", "нов", "наследи" могат да се използват като идентификатори в изрази
             self.i += 1
