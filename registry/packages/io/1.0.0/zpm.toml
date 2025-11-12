@@ -1,0 +1,15 @@
+[package]
+name = "io"
+version = "1.0.0"
+description = "Official I/O package for ЖАР - file operations, console I/O, streams"
+authors = ["ЖАР Team <dev@zhar.bg>"]
+license = "MIT"
+repository = "https://github.com/zhar-lang/zhar/tree/main/std/io"
+
+[dependencies]
+
+[zpm]
+source = "std"
+path = "std/io"
+official = true
+
