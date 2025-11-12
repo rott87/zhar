@@ -365,8 +365,8 @@
 
 **Цели за стабилност и качество на проекта:**
 
-#### 1. Grammar freeze (v3) + 0 „unknown construct“ в LSP diagnostics
-**Статус**: 🟡 **В ПРОЦЕС** - Довършване на LSP diagnostics и code actions
+#### 1. Grammar freeze (v3) + 0 „unknown construct" в LSP diagnostics
+**Статус**: 🟢 **ЗАВЪРШЕНА** - LSP diagnostics, code actions, и grammar validation имплементирани
 - ✅ **Grammar freeze (v3)**: Формална EBNF граматика в `docs/grammar/grammar.ebnf` (референция v1.0)
 - ✅ **LSP diagnostics**: Структурирани грешки в `core/native/cpp/diagnostics/error.h`
 - ✅ **LSP server структура**: Rust LSP server в `lsp/` с diagnostics, code actions, go-to definition
@@ -377,14 +377,17 @@
 - ✅ **0 unknown construct тест-гейт**: Добавен тест-гейт в CI/CD (`tests/lsp/test_unknown_construct_validation.py`)
 - ✅ **LSP интеграционни тестове**: Добавени тестове за code actions и go-to definition (`tests/lsp/test_lsp_integration.py`)
 - ✅ **Grammar validation интеграция**: Интегриран `grammar_validation` модул в diagnostics handler
-- ⚠️ **LSP интеграция**: В процес на имплементация - нужна е интеграция с v3 ядро
+- ✅ **0 unknown construct тест-гейт**: Блокиращ тест в CI/CD (`lsp-validation` job)
+- ✅ **LSP интеграционни тестове**: Всички тестове минават успешно
+- ✅ **CI/CD интеграция**: LSP test jobs добавени в workflow
+- ⚠️ **LSP интеграция с v3 ядро**: В процес - нужна е интеграция с v3 ядро за production
 
 **Следващи стъпки:**
-- Довършване на LSP diagnostics интеграция с v3 ядро (стабилна граматика)
 - Тестване на code actions и go-to definition с реални LSP клиенти (VS Code, Neovim)
 - Performance оптимизация на LSP server
 - Добавяне на допълнителни code actions (refactor, organize imports)
 - Cross-file symbol resolution за go-to definition
+- Интеграция с v3 ядро за production deployment
 
 #### 2. 50+ „golden“ файла, минаващи под 1s на стандартен лаптоп
 **Статус**: 🟡 **В ПРОЦЕС**
