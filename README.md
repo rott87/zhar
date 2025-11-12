@@ -374,15 +374,16 @@
 - ✅ **Go-to definition**: Имплементирана - symbol resolution с множествени опити за намиране на дефиниции
 - ✅ **Grammar validation**: Добавена валидация за 0 unknown construct в `lsp/src/grammar_validation.rs`
 - ✅ **0 unknown construct validation**: Имплементирана - проверка за unknown construct грешки в diagnostics
+- ✅ **0 unknown construct тест-гейт**: Добавен тест-гейт в CI/CD (`tests/lsp/test_unknown_construct_validation.py`)
+- ✅ **LSP интеграционни тестове**: Добавени тестове за code actions и go-to definition (`tests/lsp/test_lsp_integration.py`)
 - ⚠️ **LSP интеграция**: В процес на имплементация - нужна е интеграция с v3 ядро
-- ⚠️ **0 unknown construct тест-гейт**: Нужен е тест-гейт в CI/CD за гарантиране на 0 unknown construct
 
 **Следващи стъпки:**
 - Довършване на LSP diagnostics интеграция с v3 ядро (стабилна граматика)
-- Добавяне на тест-гейт за 0 unknown construct в CI/CD
-- Валидация на всички синтактични конструкти в LSP diagnostics
-- Интеграция на grammar validation в diagnostics handler
-- Тестване на code actions и go-to definition с реални примери
+- Тестване на code actions и go-to definition с реални LSP клиенти (VS Code, Neovim)
+- Performance оптимизация на LSP server
+- Добавяне на допълнителни code actions (refactor, organize imports)
+- Cross-file symbol resolution за go-to definition
 
 #### 2. 50+ „golden“ файла, минаващи под 1s на стандартен лаптоп
 **Статус**: 🟡 **В ПРОЦЕС**

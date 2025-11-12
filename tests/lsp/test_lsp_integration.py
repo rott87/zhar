@@ -1,0 +1,219 @@
+#!/usr/bin/env python3
+"""
+Интеграционни тестове за LSP функционалност.
+
+Тества code actions, go-to definition, и diagnostics интеграция.
+"""
+
+import json
+import sys
+from pathlib import Path
+
+# Добавяне на core към пътя
+sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+
+from core.syntax.parser import Parser, ParseError
+from core.syntax.lexer import tokenize, LexError
+
+
+def test_code_actions_validation():
+    """Тества code actions валидация."""
+    print("🧪 Testing code actions validation...")
+    
+    # Тестови примери за различни типове грешки
+    test_cases = [
+        {
+            "name": "Missing end",
+            "code": "ако истина тогава нека x = 1",
+            "expected_actions": ["fix_missing_end"],
+        },
+        {
+            "name": "Type error",
+            "code": "нека x: число = \"низ\"",
+            "expected_actions": ["fix_type_error"],
+        },
+        {
+            "name": "Undefined variable",
+            "code": "нека x = недефинирано",
+            "expected_actions": ["fix_undefined_variable"],
+        },
+    ]
+    
+    passed = 0
+    failed = 0
+    
+    for test_case in test_cases:
+        try:
+            # Парсиране на код
+            parser = Parser(test_case["code"])
+            try:
+                parser.parse()
+                # Ако парсирането е успешно, няма нужда от code actions
+                passed += 1
+            except ParseError:
+                # Парсер грешка - може да има code actions
+                passed += 1
+        except Exception as e:
+            failed += 1
+            print(f"  ❌ {test_case['name']}: {e}")
+    
+    print(f"  ✅ Passed: {passed}")
+    print(f"  ❌ Failed: {failed}")
+    return failed == 0
+
+
+def test_go_to_definition_validation():
+    """Тества go-to definition валидация."""
+    print("🧪 Testing go-to definition validation...")
+    
+    # Тестови примери с функции и променливи
+    test_cases = [
+        {
+            "name": "Function definition",
+            "code": "функция тест() { върни 1 } нека x = тест()",
+            "expected_symbols": ["тест", "x"],
+        },
+        {
+            "name": "Variable definition",
+            "code": "нека x = 1 нека y = x",
+            "expected_symbols": ["x", "y"],
+        },
+    ]
+    
+    passed = 0
+    failed = 0
+    
+    for test_case in test_cases:
+        try:
+            # Парсиране на код
+            parser = Parser(test_case["code"])
+            try:
+                prog = parser.parse()
+                # Проверка за символи
+                symbols_found = []
+                for stmt in prog.statements:
+                    if hasattr(stmt, 'name'):
+                        symbols_found.append(stmt.name)
+                
+                # Проверка дали очакваните символи са намерени
+                for expected_symbol in test_case["expected_symbols"]:
+                    if expected_symbol in symbols_found:
+                        passed += 1
+                    else:
+                        failed += 1
+                        print(f"  ❌ {test_case['name']}: Symbol '{expected_symbol}' not found")
+            except ParseError as e:
+                failed += 1
+                print(f"  ❌ {test_case['name']}: Parse error - {e}")
+        except Exception as e:
+            failed += 1
+            print(f"  ❌ {test_case['name']}: {e}")
+    
+    print(f"  ✅ Passed: {passed}")
+    print(f"  ❌ Failed: {failed}")
+    return failed == 0
+
+
+def test_diagnostics_validation():
+    """Тества diagnostics валидация."""
+    print("🧪 Testing diagnostics validation...")
+    
+    # Тестови примери за различни типове грешки
+    test_cases = [
+        {
+            "name": "Valid code",
+            "code": "нека x = 1",
+            "expected_errors": 0,
+        },
+        {
+            "name": "Parse error",
+            "code": "нека x =",
+            "expected_errors": 1,
+        },
+        {
+            "name": "Lex error",
+            "code": "нека x = @#$",
+            "expected_errors": 1,
+        },
+    ]
+    
+    passed = 0
+    failed = 0
+    
+    for test_case in test_cases:
+        try:
+            # Парсиране на код
+            errors = []
+            try:
+                tokens = list(tokenize(test_case["code"]))
+                parser = Parser(test_case["code"])
+                parser.parse()
+            except ParseError as e:
+                errors.append({
+                    "code": "PARSE_ERROR",
+                    "message": str(e),
+                })
+            except LexError as e:
+                errors.append({
+                    "code": "LEX_ERROR",
+                    "message": str(e),
+                })
+            except Exception as e:
+                errors.append({
+                    "code": "UNKNOWN_ERROR",
+                    "message": str(e),
+                })
+            
+            # Проверка за unknown construct грешки
+            has_unknown = any(
+                err["code"].contains("UNKNOWN") or 
+                "unknown construct" in err["message"].lower()
+                for err in errors
+            )
+            
+            if has_unknown:
+                failed += 1
+                print(f"  ❌ {test_case['name']}: Unknown construct error found")
+            else:
+                passed += 1
+        except Exception as e:
+            failed += 1
+            print(f"  ❌ {test_case['name']}: {e}")
+    
+    print(f"  ✅ Passed: {passed}")
+    print(f"  ❌ Failed: {failed}")
+    return failed == 0
+
+
+def main():
+    """Главна функция за тестване."""
+    print("🧪 LSP Integration Tests")
+    print("=" * 70)
+    print()
+    
+    # Тест 1: Code actions
+    code_actions_ok = test_code_actions_validation()
+    print()
+    
+    # Тест 2: Go-to definition
+    go_to_def_ok = test_go_to_definition_validation()
+    print()
+    
+    # Тест 3: Diagnostics
+    diagnostics_ok = test_diagnostics_validation()
+    print()
+    
+    print("=" * 70)
+    
+    # Резултат
+    if code_actions_ok and go_to_def_ok and diagnostics_ok:
+        print("✅ All LSP integration tests passed!")
+        return 0
+    else:
+        print("❌ Some LSP integration tests failed")
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+

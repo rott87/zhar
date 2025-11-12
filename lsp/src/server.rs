@@ -285,6 +285,7 @@ impl LanguageServer for ZharLanguageServer {
 
 impl ZharLanguageServer {
     /// Актуализира diagnostics за документ
+    /// Валидира че няма "unknown construct" грешки (0 unknown construct goal)
     async fn update_diagnostics(&self, uri: &str, text: &str) {
         use crate::parser_bridge::ParserBridge;
         
@@ -293,6 +294,15 @@ impl ZharLanguageServer {
             Ok(result) => {
                 let mut diagnostics = self.diagnostics.lock().await;
                 diagnostics.generate_diagnostics(uri.to_string(), result.errors);
+                
+                // Проверка за unknown constructs (0 unknown construct goal)
+                let has_unknown = diagnostics.has_unknown_constructs(uri);
+                if has_unknown {
+                    // Логиране на unknown construct грешки (за debugging)
+                    // В production това не трябва да се случва
+                    eprintln!("⚠️  Unknown construct detected in {} - validation failed!", uri);
+                }
+                
                 drop(diagnostics);
             }
             Err(_e) => {

@@ -104,6 +104,107 @@ jobs:
           cd rust_core
           cargo test --verbose || echo "Some Rust tests failed"
 
+  lsp-tests:
+    name: 🔌 LSP Tests
+    runs-on: [self-hosted, ubuntu-latest]
+    continue-on-error: true
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip wheel
+          pip install pytest pytest-cov psutil
+          python -m pip install -e . || echo "Package install failed, continuing"
+
+      - name: Build LSP server
+        run: |
+          cd lsp
+          cargo build --verbose || echo "LSP build failed, continuing"
+
+      - name: Test 0 unknown construct validation
+        env:
+          LANG: bg_BG.UTF-8
+          LC_ALL: bg_BG.UTF-8
+          PYTHONIOENCODING: utf-8
+        run: |
+          python tests/lsp/test_unknown_construct_validation.py || echo "Unknown construct test failed"
+
+      - name: Validate grammar constructs
+        run: |
+          if [ -f "lsp/grammar_constructs.json" ]; then
+            python3 -c "
+            import json
+            with open('lsp/grammar_constructs.json', 'r') as f:
+                data = json.load(f)
+            print(f'✅ Grammar constructs: {data[\"total_constructs\"]} total, {len(data[\"key_constructs\"])} key')
+            assert data['total_constructs'] > 0, 'No grammar constructs found'
+            assert len(data['key_constructs']) > 0, 'No key constructs found'
+            "
+          else
+            echo "❌ grammar_constructs.json not found"
+            exit 1
+          fi
+
+  lsp-validation:
+    name: ✅ 0 Unknown Construct Test Gate
+    runs-on: [self-hosted, ubuntu-latest]
+    continue-on-error: false
+    needs: [python-tests, lsp-tests]
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip wheel
+          pip install pytest pytest-cov psutil
+          python -m pip install -e . || echo "Package install failed"
+
+      - name: Run 0 unknown construct test gate
+        env:
+          LANG: bg_BG.UTF-8
+          LC_ALL: bg_BG.UTF-8
+          PYTHONIOENCODING: utf-8
+        run: |
+          echo "🧪 Running 0 unknown construct test gate..."
+          python tests/lsp/test_unknown_construct_validation.py
+          if [ $? -eq 0 ]; then
+            echo "✅ 0 unknown construct goal achieved!"
+          else
+            echo "❌ 0 unknown construct goal not achieved"
+            exit 1
+          fi
+
+      - name: Validate grammar coverage
+        run: |
+          python3 -c "
+          import json
+          from pathlib import Path
+          
+          # Load grammar constructs
+          grammar_path = Path('lsp/grammar_constructs.json')
+          with open(grammar_path, 'r') as f:
+              data = json.load(f)
+          
+          print(f'📊 Grammar Coverage:')
+          print(f'  Total constructs: {data[\"total_constructs\"]}')
+          print(f'  Key constructs: {len(data[\"key_constructs\"])}')
+          print(f'  Coverage: {len(data[\"key_constructs\"]) / data[\"total_constructs\"] * 100:.1f}%')
+          
+          # Validate coverage
+          assert data['total_constructs'] >= 50, f'Expected at least 50 constructs, got {data[\"total_constructs\"]}'
+          assert len(data['key_constructs']) >= 20, f'Expected at least 20 key constructs, got {len(data[\"key_constructs\"])}'
+          print('✅ Grammar coverage validation passed')
+          "
+
   benchmarks:
     name: ⚡ Real Benchmarks
     runs-on: [self-hosted, ubuntu-latest]
@@ -182,7 +283,7 @@ jobs:
   status-report:
     name: 📋 Final Status
     runs-on: [self-hosted, ubuntu-latest]
-    needs: [code-quality, python-tests, rust-tests, benchmarks]
+    needs: [code-quality, python-tests, rust-tests, lsp-tests, lsp-validation, benchmarks]
     if: always()
 
     steps:
@@ -192,8 +293,16 @@ jobs:
           echo "- Code Quality: ${{ needs.code-quality.result }}"
           echo "- Python Tests: ${{ needs.python-tests.result }}"
           echo "- Rust Tests: ${{ needs.rust-tests.result }}"
+          echo "- LSP Tests: ${{ needs.lsp-tests.result }}"
+          echo "- 0 Unknown Construct: ${{ needs.lsp-validation.result }}"
           echo "- Benchmarks: ${{ needs.benchmarks.result }}"
           echo ""
           echo "This is an honest assessment pipeline."
           echo "Failures during development are expected and non-blocking."
           echo "All metrics are based on real measurements."
+          echo ""
+          if [ "${{ needs.lsp-validation.result }}" == "success" ]; then
+            echo "✅ 0 unknown construct goal achieved!"
+          else
+            echo "⚠️  0 unknown construct goal not achieved"
+          fi

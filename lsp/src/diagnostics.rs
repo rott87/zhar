@@ -23,16 +23,25 @@ impl DiagnosticsHandler {
     /// Валидира че няма "unknown construct" грешки (0 unknown construct goal)
     pub fn generate_diagnostics(&mut self, uri: String, errors: Vec<ErrorInfo>) {
         // Валидация за 0 unknown construct
-        let has_unknown_constructs = errors.iter().any(|err| {
-            err.code.contains("UNKNOWN") || 
-            err.message.contains("unknown construct") ||
-            err.message.contains("неизвестна конструкция")
-        });
+        // Проверка за unknown construct грешки в кода на грешката или съобщението
+        let unknown_construct_errors: Vec<&ErrorInfo> = errors.iter()
+            .filter(|err| {
+                err.code.contains("UNKNOWN") || 
+                err.code == "UNKNOWN_ERROR" ||
+                err.message.to_lowercase().contains("unknown construct") ||
+                err.message.to_lowercase().contains("неизвестна конструкция") ||
+                (err.message.to_lowercase().contains("unexpected") && err.code.starts_with("PARSE_") && 
+                 !err.message.to_lowercase().contains("token") && !err.message.to_lowercase().contains("expected"))
+            })
+            .collect();
         
-        if has_unknown_constructs {
+        if !unknown_construct_errors.is_empty() {
             // Логиране на unknown construct грешки (за debugging)
-            // В production това не трябва да се случва
-            eprintln!("⚠️  Unknown construct detected in {} - this should not happen!", uri);
+            // В production това не трябва да се случва - всички конструкции трябва да са разпознати
+            eprintln!("⚠️  Unknown construct detected in {}: {} errors", uri, unknown_construct_errors.len());
+            for err in &unknown_construct_errors {
+                eprintln!("   - {}: {} (line {}, col {})", err.code, err.message, err.line, err.column);
+            }
         }
         
         let diagnostics: Vec<Diagnostic> = errors
@@ -102,6 +111,21 @@ impl DiagnosticsHandler {
     /// Изчиства diagnostics за URI
     pub fn clear_diagnostics(&mut self, uri: &str) {
         self.diagnostics.remove(uri);
+    }
+    
+    /// Проверява дали има unknown construct грешки
+    pub fn has_unknown_constructs(&self, uri: &str) -> bool {
+        if let Some(diags) = self.diagnostics.get(uri) {
+            diags.iter().any(|diag| {
+                if let Some(NumberOrString::String(code)) = &diag.code {
+                    code.contains("UNKNOWN") || code == "UNKNOWN_ERROR"
+                } else {
+                    false
+                }
+            })
+        } else {
+            false
+        }
     }
 }
 
