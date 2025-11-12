@@ -3,13 +3,17 @@
 // Initialize CodeMirror
 const editorTextarea = document.getElementById('editor');
 const editor = CodeMirror.fromTextArea(editorTextarea, {
-    mode: 'javascript', // We'll use JavaScript mode as a base
+    mode: 'text/x-zhar', // ЖАР language mode
     theme: 'monokai',
     lineNumbers: true,
     indentUnit: 4,
     indentWithTabs: false,
     autofocus: true,
     lineWrapping: true,
+    matchBrackets: true,
+    autoCloseBrackets: true,
+    foldGutter: true,
+    gutters: ["CodeMirror-linenumbers", "CodeMirror-foldgutter"],
 });
 
 // Get elements
@@ -177,7 +181,12 @@ docBtn.addEventListener('click', async () => {
         const result = await response.json();
         
         if (result.success) {
-            documentation.innerHTML = `<pre>${escapeHtml(result.documentation)}</pre>`;
+            // Render markdown if marked is available
+            if (typeof marked !== 'undefined') {
+                documentation.innerHTML = marked.parse(result.documentation);
+            } else {
+                documentation.innerHTML = `<pre>${escapeHtml(result.documentation)}</pre>`;
+            }
         } else {
             documentation.innerHTML = `<div class="error">Грешка: ${escapeHtml(result.error)}</div>`;
         }
@@ -268,6 +277,53 @@ function escapeHtml(text) {
     div.textContent = text;
     return div.innerHTML;
 }
+
+// Error highlighting in editor
+function highlightErrors(errors) {
+    // Clear previous markers
+    if (window.errorMarkers) {
+        window.errorMarkers.forEach(marker => marker.clear());
+    }
+    window.errorMarkers = [];
+    
+    // Add markers for each error
+    errors.forEach(err => {
+        if (err.line) {
+            const line = err.line - 1; // CodeMirror uses 0-based line numbers
+            const col = err.column || 0;
+            const length = err.length || 1;
+            
+            // Add line marker
+            const marker = editor.addLineClass(line, 'background', 'error-line');
+            window.errorMarkers.push({ clear: () => editor.removeLineClass(line, 'background', 'error-line') });
+            
+            // Add text marker if column is available
+            if (col > 0) {
+                const from = { line: line, ch: col - 1 };
+                const to = { line: line, ch: col - 1 + length };
+                const textMarker = editor.markText(from, to, {
+                    className: 'error-text',
+                    title: err.message || err.error || 'Error'
+                });
+                window.errorMarkers.push(textMarker);
+            }
+        }
+    });
+}
+
+// Clear error highlights
+function clearErrorHighlights() {
+    if (window.errorMarkers) {
+        window.errorMarkers.forEach(marker => marker.clear());
+        window.errorMarkers = [];
+    }
+}
+
+// Clear errors when editor changes
+editor.on('change', () => {
+    clearErrorHighlights();
+    errors.innerHTML = '';
+});
 
 // Check server status on load
 fetch('/api/status')

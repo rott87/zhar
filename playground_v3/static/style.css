@@ -216,6 +216,33 @@ header p {
     color: #f48771;
 }
 
+.errors .error-location {
+    color: #858585;
+    font-size: 0.9em;
+    margin-bottom: 3px;
+}
+
+.errors .error-suggestion {
+    color: #4ec9b0;
+    font-size: 0.9em;
+    margin-top: 5px;
+    padding: 5px;
+    background: #2d2d30;
+    border-radius: 4px;
+}
+
+/* Error highlighting in editor */
+.error-line {
+    background: #3c2d2d !important;
+}
+
+.error-text {
+    background: #f48771;
+    color: white;
+    border-radius: 2px;
+    padding: 1px 2px;
+}
+
 /* CodeMirror customization */
 .CodeMirror {
     height: 400px;

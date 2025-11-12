@@ -169,10 +169,37 @@ if FLASK_AVAILABLE:
     
     def format_code(code: str) -> Dict[str, Any]:
         """Format ЖАР code."""
+        if parse is None:
+            return {
+                'success': False,
+                'formatted': code,
+                'error': 'ЖАР core components not available. Make sure you\'re running from the project root.',
+                'error_type': 'ImportError',
+            }
+        
         try:
-            # Parse code to validate syntax
-            ast = parse(code)
-            
+            # Use advanced formatter
+            try:
+                from .formatter import ZharFormatter
+                
+                formatter = ZharFormatter(indent_size=4)
+                formatted_code = formatter.format(code)
+                
+                return {
+                    'success': True,
+                    'formatted': formatted_code,
+                    'error': None,
+                }
+            except ImportError:
+                # Fallback to basic formatting if formatter not available
+                pass
+        
+        except Exception as e:
+            # Fallback to basic formatting
+            pass
+        
+        # Basic formatting fallback
+        try:
             # Basic formatting: normalize whitespace and indentation
             lines = code.splitlines()
             formatted_lines = []
@@ -190,7 +217,6 @@ if FLASK_AVAILABLE:
                 
                 # Calculate indentation
                 stripped = clean_line.lstrip()
-                current_indent = len(clean_line) - len(stripped)
                 
                 # Adjust indent level based on keywords
                 if stripped.startswith(('край', 'иначе', 'иначе ако')):
@@ -216,24 +242,29 @@ if FLASK_AVAILABLE:
                 'formatted': formatted_code,
                 'error': None,
             }
-        
-        except Exception as e:
+        except Exception as e2:
             return {
                 'success': False,
                 'formatted': code,
-                'error': f'Formatting error: {str(e)}',
+                'error': f'Formatting error: {str(e2)}',
                 'error_type': 'FormatError',
             }
     
     
     def generate_documentation(code: str) -> Dict[str, Any]:
         """Generate documentation from ЖАР code."""
+        if parse is None:
+            return {
+                'success': False,
+                'documentation': '',
+                'elements': [],
+                'error': 'ЖАР core components not available. Make sure you\'re running from the project root.',
+                'error_type': 'ImportError',
+            }
+        
         try:
             # Parse code
             ast = parse(code)
-            
-            # Import AST types
-            from core.syntax.ast import Program, Function, Class, Parameter, Field
             
             # Extract documentation elements
             doc_elements = []
@@ -251,29 +282,35 @@ if FLASK_AVAILABLE:
                         # Format parameters
                         param_list = []
                         for p in params:
-                            if isinstance(p, Parameter):
+                            if Parameter is not None and isinstance(p, Parameter):
                                 param_info = {
                                     'name': p.name,
-                                    'type': p.type_annotation.type_name if p.type_annotation else None,
+                                    'type': p.type_annotation.type_name if p.type_annotation and hasattr(p.type_annotation, 'type_name') else None,
                                 }
                             else:
-                                # Fallback for string parameters
-                                param_info = {
-                                    'name': str(p),
-                                    'type': None,
-                                }
+                                # Fallback for string parameters or other types
+                                if hasattr(p, 'name'):
+                                    param_info = {
+                                        'name': p.name,
+                                        'type': None,
+                                    }
+                                else:
+                                    param_info = {
+                                        'name': str(p),
+                                        'type': None,
+                                    }
                             param_list.append(param_info)
                         
                         doc_elements.append({
                             'type': 'function',
                             'name': func_name,
                             'params': param_list,
-                            'return_type': return_type.type_name if return_type else None,
+                            'return_type': return_type.type_name if return_type and hasattr(return_type, 'type_name') else None,
                             'line': stmt.line if hasattr(stmt, 'line') else 0,
                             'description': f'Function {func_name}',
                         })
                     
-                    elif isinstance(stmt, Class):
+                    elif Class is not None and isinstance(stmt, Class):
                         # Class
                         class_name = stmt.name
                         fields = stmt.fields
@@ -283,33 +320,46 @@ if FLASK_AVAILABLE:
                         # Format fields
                         field_list = []
                         for f in fields:
-                            if isinstance(f, Field):
+                            if Field is not None and isinstance(f, Field):
                                 field_info = {
                                     'name': f.name,
-                                    'type': f.type_annotation.type_name if f.type_annotation else None,
+                                    'type': f.type_annotation.type_name if f.type_annotation and hasattr(f.type_annotation, 'type_name') else None,
                                 }
                             else:
-                                field_info = {
-                                    'name': str(f),
-                                    'type': None,
-                                }
+                                if hasattr(f, 'name'):
+                                    field_info = {
+                                        'name': f.name,
+                                        'type': None,
+                                    }
+                                else:
+                                    field_info = {
+                                        'name': str(f),
+                                        'type': None,
+                                    }
                             field_list.append(field_info)
                         
                         # Format methods
                         method_list = []
                         for m in methods:
-                            if isinstance(m, Function):
+                            if Function is not None and isinstance(m, Function):
                                 method_info = {
                                     'name': m.name,
-                                    'params': len(m.params),
-                                    'return_type': m.return_type.type_name if m.return_type else None,
+                                    'params': len(m.params) if hasattr(m, 'params') else 0,
+                                    'return_type': m.return_type.type_name if m.return_type and hasattr(m.return_type, 'type_name') else None,
                                 }
                             else:
-                                method_info = {
-                                    'name': str(m),
-                                    'params': 0,
-                                    'return_type': None,
-                                }
+                                if hasattr(m, 'name'):
+                                    method_info = {
+                                        'name': m.name,
+                                        'params': 0,
+                                        'return_type': None,
+                                    }
+                                else:
+                                    method_info = {
+                                        'name': str(m),
+                                        'params': 0,
+                                        'return_type': None,
+                                    }
                             method_list.append(method_info)
                         
                         doc_elements.append({
