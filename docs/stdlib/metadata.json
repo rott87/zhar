@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "generated_at": "2025-11-12T18:04:55.868673",
+  "generated_at": "2025-11-12T18:13:22.843873",
   "modules": [
     {
       "name": "Машинно_обучение",
@@ -1710,7 +1710,7 @@
           "params": [
             "коефициенти"
           ],
-          "description_bg": "ПОЛИНОМИ Полином се представя като списък от коефициенти [a0, a1, a2, ...] за a0 + a1*x + a2*x^2 + ...",
+          "description_bg": "Създава нов полином от списък коефициенти. Клонираме списъка, за да не се обвие в друг списък",
           "description_en": "",
           "return_type": null,
           "line": 11,
@@ -1721,7 +1721,7 @@
           "params": [
             "полином"
           ],
-          "description_bg": "",
+          "description_bg": "Връща степента на полинома (най-високия индекс с ненулев коефициент)",
           "description_en": "",
           "return_type": null,
           "line": 17,
@@ -1732,7 +1732,7 @@
           "params": [
             "полином"
           ],
-          "description_bg": "",
+          "description_bg": "Премахва водещи нули от полинома",
           "description_en": "",
           "return_type": null,
           "line": 26,
@@ -1744,7 +1744,7 @@
             "полином1",
             "полином2"
           ],
-          "description_bg": "",
+          "description_bg": "Събира два полинома",
           "description_en": "",
           "return_type": null,
           "line": 36,
@@ -1756,7 +1756,7 @@
             "полином1",
             "полином2"
           ],
-          "description_bg": "",
+          "description_bg": "Изважда втория полином от първия",
           "description_en": "",
           "return_type": null,
           "line": 60,
@@ -1768,7 +1768,7 @@
             "полином1",
             "полином2"
           ],
-          "description_bg": "",
+          "description_bg": "Умножава два полинома",
           "description_en": "",
           "return_type": null,
           "line": 81,
@@ -1780,7 +1780,7 @@
             "полином",
             "x"
           ],
-          "description_bg": "",
+          "description_bg": "Изчислява стойността на полинома в дадена точка x",
           "description_en": "",
           "return_type": null,
           "line": 103,
@@ -1791,7 +1791,7 @@
           "params": [
             "полином"
           ],
-          "description_bg": "",
+          "description_bg": "Конвертира полином в четим низ",
           "description_en": "",
           "return_type": null,
           "line": 120,
@@ -1803,7 +1803,7 @@
             "a",
             "b"
           ],
-          "description_bg": "НОД И НОК ОПЕРАЦИИ",
+          "description_bg": "Най-голям общ делител (алгоритъм на Евклид)",
           "description_en": "",
           "return_type": null,
           "line": 162,
@@ -1815,7 +1815,7 @@
             "a",
             "b"
           ],
-          "description_bg": "",
+          "description_bg": "Най-малко общо кратно",
           "description_en": "",
           "return_type": null,
           "line": 176,
@@ -1827,7 +1827,7 @@
             "a",
             "b"
           ],
-          "description_bg": "",
+          "description_bg": "Разширен алгоритъм на Евклид - връща [НОД, x, y] където a*x + b*y = НОД",
           "description_en": "",
           "return_type": null,
           "line": 181,
@@ -1838,7 +1838,7 @@
           "params": [
             "числа"
           ],
-          "description_bg": "",
+          "description_bg": "НОД за списък от числа",
           "description_en": "",
           "return_type": null,
           "line": 198,
@@ -1849,7 +1849,7 @@
           "params": [
             "числа"
           ],
-          "description_bg": "",
+          "description_bg": "НОК за списък от числа",
           "description_en": "",
           "return_type": null,
           "line": 212,
@@ -1862,7 +1862,7 @@
             "b",
             "мод"
           ],
-          "description_bg": "МОДУЛНА АРИТМЕТИКА",
+          "description_bg": "(a + b) mod мод",
           "description_en": "",
           "return_type": null,
           "line": 230,
@@ -1875,7 +1875,7 @@
             "b",
             "мод"
           ],
-          "description_bg": "",
+          "description_bg": "(a * b) mod мод",
           "description_en": "",
           "return_type": null,
           "line": 235,
@@ -1888,7 +1888,7 @@
             "експонент",
             "мод"
           ],
-          "description_bg": "",
+          "description_bg": "Бързо степенуване по модул - база^експонент mod мод",
           "description_en": "",
           "return_type": null,
           "line": 240,
@@ -1900,7 +1900,7 @@
             "a",
             "мод"
           ],
-          "description_bg": "",
+          "description_bg": "Намира обратната стойност на 'a' по модул 'мод' (ако съществува)",
           "description_en": "",
           "return_type": null,
           "line": 256,
