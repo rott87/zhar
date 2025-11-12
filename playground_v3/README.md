@@ -192,7 +192,9 @@ Response:
 - CodeMirror editor with syntax highlighting
 - Line numbers
 - Auto-indentation
+- Autocomplete (Ctrl+Space)
 - Keyboard shortcuts (Ctrl+Enter to run, Ctrl+Shift+F to format)
+- Export/Import code as files
 
 ### Output Panel
 - Real-time output display
@@ -213,6 +215,7 @@ Response:
 
 - `Ctrl+Enter` (or `Cmd+Enter` on Mac) - Run code
 - `Ctrl+Shift+F` (or `Cmd+Shift+F` on Mac) - Format code
+- `Ctrl+Space` - Show autocomplete
 
 ## Examples
 

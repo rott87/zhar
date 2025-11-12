@@ -14,6 +14,19 @@ const editor = CodeMirror.fromTextArea(editorTextarea, {
     autoCloseBrackets: true,
     foldGutter: true,
     gutters: ["CodeMirror-linenumbers", "CodeMirror-foldgutter"],
+    extraKeys: {
+        "Ctrl-Space": "autocomplete",
+        "Ctrl-Enter": function(cm) {
+            runBtn.click();
+        },
+        "Ctrl-Shift-F": function(cm) {
+            fmtBtn.click();
+        }
+    },
+    hintOptions: {
+        hint: CodeMirror.hint.zhar,
+        completeSingle: false
+    }
 });
 
 // Get elements
@@ -24,6 +37,8 @@ const runBtn = document.getElementById('run-btn');
 const fmtBtn = document.getElementById('fmt-btn');
 const docBtn = document.getElementById('doc-btn');
 const shareBtn = document.getElementById('share-btn');
+const exportBtn = document.getElementById('export-btn');
+const importBtn = document.getElementById('import-btn');
 const typeCheckCb = document.getElementById('type-check-cb');
 const exampleSelect = document.getElementById('example-select');
 const clearEditorBtn = document.getElementById('clear-editor-btn');
@@ -65,9 +80,14 @@ const examples = {
 
 // Load example
 exampleSelect.addEventListener('change', (e) => {
-    const example = examples[e.target.value];
+    const exampleKey = e.target.value;
+    const example = examples[exampleKey];
     if (example) {
-        editor.setValue(example);
+        editor.setValue(example.code || example);
+        // Clear previous output/errors
+        output.innerHTML = '';
+        errors.innerHTML = '';
+        clearErrorHighlights();
     }
 });
 
