@@ -148,18 +148,22 @@ class StdlibDocGenerator:
                         # Търсим коментари преди функцията в source
                         func_line = getattr(stmt, 'line', 0)
                         if func_line > 0:
-                            # Търсим коментари преди функцията (до 10 реда назад)
+                            # Търсим коментари преди функцията (до 3 реда назад)
                             # func_line е 1-based, но lines е 0-based
                             line_idx = func_line - 1
                             if 0 <= line_idx < len(lines):
-                                # Събираме коментари от най-близкия до най-далечния (обратен ред)
+                                # Събираме коментари от най-близкия до най-далечния
                                 comment_lines_list = []
-                                # Обхождаме от най-близкия ред до функцията назад
-                                for j in range(line_idx - 1, max(-1, line_idx - 11), -1):
+                                # Обхождаме от най-близкия ред до функцията назад (до 3 реда)
+                                # Спираме при първи не-коментар ред или при празен ред
+                                for j in range(line_idx - 1, max(-1, line_idx - 4), -1):
                                     if 0 <= j < len(lines):
                                         line = lines[j].strip()
                                         # Пропускаме празни редове
                                         if not line:
+                                            # Ако имаме вече коментари, спираме (достигнахме до празен ред)
+                                            if comment_lines_list:
+                                                break
                                             continue
                                         # Ако не е коментар, спираме (достигнахме до код)
                                         if not line.startswith("#"):
@@ -172,27 +176,29 @@ class StdlibDocGenerator:
                                             not comment.startswith("══════") and
                                             len(comment) > 0 and
                                             not comment.isspace()):
-                                            # Добавяме коментара в началото (за да запазим реда)
-                                            comment_lines_list.insert(0, comment)
+                                            # Пропускаме секционни заглавия (само големи букви или много символи)
+                                            # Но запазваме нормални коментари
+                                            is_section_header = (
+                                                (comment.isupper() and len(comment) > 15)  # Дълги заглавия с големи букви
+                                                or "══════" in comment  # Разделители
+                                                or comment.startswith("═")
+                                            )
+                                            if not is_section_header:
+                                                # Добавяме коментара в началото (за да запазим реда)
+                                                comment_lines_list.insert(0, comment)
+                                
                                 # Съединяваме коментарите
                                 if comment_lines_list:
-                                    # Взимаме само последния коментар (най-близкия до функцията)
-                                    # Това е коментарът непосредствено преди функцията
-                                    description_bg = comment_lines_list[-1] if comment_lines_list else ""
-                                    
-                                    # Ако коментарът е кратък (< 50 символа), опитваме се да добавим предишния
-                                    # Но само ако предишният е релевантен (не е разделител или секция)
-                                    if len(description_bg) < 50 and len(comment_lines_list) > 1:
-                                        prev_comment = comment_lines_list[-2]
-                                        # Добавяме предишния само ако:
-                                        # 1. Не е разделител (═)
-                                        # 2. Не е секция заглавие (с големи букви)
-                                        # 3. Не е много дълъг (вероятно не е релевантен)
-                                        if (prev_comment and 
-                                            not prev_comment.startswith("═") and
-                                            not prev_comment.isupper() and
-                                            len(prev_comment) < 100):
-                                            description_bg = f"{prev_comment}. {description_bg}"
+                                    # Взимаме коментарите, които са непосредствено преди функцията
+                                    # Ако имаме само един коментар, използваме него
+                                    if len(comment_lines_list) == 1:
+                                        description_bg = comment_lines_list[0]
+                                    elif len(comment_lines_list) == 2:
+                                        # Ако имаме два коментара, съединяваме ги
+                                        description_bg = ". ".join(comment_lines_list)
+                                    else:
+                                        # Ако имаме повече коментари, взимаме последните два
+                                        description_bg = ". ".join(comment_lines_list[-2:])
                                     
                                     # Ограничаваме дължината на описанието
                                     if len(description_bg) > 200:
