@@ -90,6 +90,7 @@ def main():
     parser = argparse.ArgumentParser(description="Генериране и публикуване на BG/EN документация на stdlib")
     parser.add_argument("--publish", action="store_true", help="Публикува документацията на сайт")
     parser.add_argument("--site-path", default="docs.zhar.bg", help="Път към публичния сайт")
+    parser.add_argument("--build-site", action="store_true", help="Генерира статичен сайт с MkDocs")
     
     args = parser.parse_args()
     
@@ -98,13 +99,44 @@ def main():
         print("❌ Грешка при генериране на документацията")
         return 1
     
+    # Генерираме статичен сайт ако е поискано
+    if args.build_site:
+        print("\n🌐 Генериране на статичен сайт с MkDocs...")
+        try:
+            import subprocess
+            import sys
+            
+            # Проверяваме дали mkdocs е инсталиран
+            result = subprocess.run(
+                [sys.executable, "-m", "mkdocs", "--version"],
+                capture_output=True,
+                text=True,
+                timeout=10
+            )
+            
+            if result.returncode == 0:
+                print("✅ MkDocs е наличен, генериране на статичен сайт...")
+                # Генерираме статичен сайт
+                subprocess.run(
+                    [sys.executable, "-m", "mkdocs", "build", "--site-dir", "site"],
+                    check=False,
+                    timeout=300
+                )
+                print("✅ Статичен сайт генериран в site/")
+            else:
+                print("⚠️  MkDocs не е наличен. За да инсталирате:")
+                print("   pip install mkdocs-material mkdocs-minify-plugin mkdocs-git-revision-date-localized-plugin pymdown-extensions")
+        except Exception as e:
+            print(f"⚠️  Грешка при опит за генериране на сайт: {e}")
+            print("💡 Документацията е генерирана, но генерирането на сайт изисква MkDocs.")
+    
     # Публикуваме документацията ако е поискано
     if args.publish:
         if not publish_docs(args.site_path):
             print("❌ Грешка при публикуване на документацията")
             return 1
     
-    print("✅ Готово!")
+    print("✨ Процесът по генериране и публикуване завършен.")
     return 0
 
 

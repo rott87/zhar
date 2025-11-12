@@ -34,12 +34,13 @@ theme:
 
 nav:
   - Home: index.md
-  - Bulgarian:
+  - Bulgarian Documentation:
     - Стандартна библиотека: stdlib/bg/index.md
-  - English:
+  - English Documentation:
     - Standard Library: stdlib/en/index.md
   - API Reference:
     - Metadata: stdlib/metadata.json
+  - Deployment: DEPLOYMENT.md
 
 markdown_extensions:
   - pymdownx.highlight:
