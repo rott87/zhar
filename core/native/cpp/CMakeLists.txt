@@ -1,3 +1,4 @@
+# cspell:words недеструктивен линкнати
 cmake_minimum_required(VERSION 3.15)
 project(ZharCppCore VERSION 2.2.2 LANGUAGES CXX)
 
@@ -30,8 +31,11 @@ option(ZHAR_V3 "Build v3 compiler (experimental)" OFF)
 option(ZHAR_USE_ICU "Use ICU4C for Unicode normalization (recommended)" ON)
 option(ZHAR_USE_UTFCPP "Use utfcpp header-only library for UTF-8 (fallback)" OFF)
 option(ZHAR_USE_FMT "Use {fmt} library for formatting (UTF-8 safe)" ON)
-option(ZHAR_USE_PCRE2 "Use PCRE2 for Unicode regex (recommended)" ON)
-option(ZHAR_USE_ICU_REGEX "Use ICU regex instead of PCRE2" OFF)
+
+# Regex backend option (PCRE2 or ICU)
+# PCRE2 е препоръчителен, но ако не е наличен, автоматично се използва ICU
+set(ZHAR_REGEX_BACKEND "PCRE2" CACHE STRING "Regex backend for Zhar (PCRE2 or ICU)")
+set_property(CACHE ZHAR_REGEX_BACKEND PROPERTY STRINGS PCRE2 ICU)
 
 # Default build type
 if(NOT CMAKE_BUILD_TYPE)
@@ -42,19 +46,17 @@ endif()
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -Wpedantic")
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fPIC -fvisibility=hidden")
 
-# C++20 features
-target_compile_features(zhar_cpp_core PUBLIC cxx_std_20)
-
 # Release optimizations
 set(CMAKE_CXX_FLAGS_RELEASE "-O3 -march=native -DNDEBUG")
 set(CMAKE_CXX_FLAGS_DEBUG "-g -O0 -DDEBUG")
 
 # OpenMP support
+# OpenMP се линква чрез импортираната цел OpenMP::OpenMP_CXX при target_link_libraries
+# Не добавяме флагове ръчно - целта автоматично добавя необходимите флагове
 if(ZHAR_ENABLE_OPENMP)
     find_package(OpenMP)
     if(OpenMP_CXX_FOUND)
         message(STATUS "OpenMP found: ${OpenMP_CXX_VERSION}")
-        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OpenMP_CXX_FLAGS}")
     else()
         message(WARNING "OpenMP not found - parallelization disabled")
     endif()
@@ -100,38 +102,17 @@ if(ZHAR_USE_FMT)
     message(STATUS "{fmt}: Formatting library (UTF-8 safe)")
 endif()
 
-# Regex: PCRE2 (Unicode regex with UCP/UTF flags)
-if(ZHAR_USE_PCRE2 AND NOT ZHAR_USE_ICU_REGEX)
-    find_package(PCRE2 QUIET)
-    if(PCRE2_FOUND)
-        message(STATUS "PCRE2 found: ${PCRE2_VERSION}")
-        add_definitions(-DZHAR_USE_PCRE2=1)
-    else()
-        message(WARNING "PCRE2 not found - try installing libpcre2-dev (Ubuntu) or pcre2-devel (Fedora)")
-        message(WARNING "Falling back to ICU regex")
-        set(ZHAR_USE_PCRE2 OFF)
-        set(ZHAR_USE_ICU_REGEX ON)
-    endif()
-endif()
-
-# Regex: ICU regex (алтернатива на PCRE2)
-if(ZHAR_USE_ICU_REGEX OR (ZHAR_USE_ICU AND NOT ZHAR_USE_PCRE2))
-    if(ZHAR_USE_ICU AND ICU_FOUND)
-        add_definitions(-DZHAR_USE_ICU_REGEX=1)
-        message(STATUS "ICU regex: Using ICU for Unicode regex")
-    else()
-        message(WARNING "ICU regex requested but ICU not found")
-        set(ZHAR_USE_ICU_REGEX OFF)
-    endif()
-endif()
+# Regex backend: PCRE2 или ICU
+# PCRE2 е препоръчителен поради по-добра производителност и по-активна поддръжка
+# Ако PCRE2 не е наличен, автоматично се използва ICU (недеструктивен fallback)
+# Забележка: Това е само за regex. ICU за нормализация се управлява отделно чрез ZHAR_USE_ICU
 
 # Sanitizers
-if(ZHAR_ENABLE_SANITIZERS AND CMAKE_BUILD_TYPE STREQUAL "Debug")
+# Sanitizers се прилагат само за Debug/RelWithDebInfo конфигурации и само за GCC/Clang
+# Използваме generator expressions за условно добавяне на флагове към целите
+if(ZHAR_ENABLE_SANITIZERS)
     if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fsanitize=address,undefined")
-        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fno-omit-frame-pointer")
-        set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -fsanitize=address,undefined")
-        message(STATUS "Sanitizers enabled: ASan, UBSan")
+        message(STATUS "Sanitizers enabled: ASan, UBSan (will be applied to Debug/RelWithDebInfo builds)")
     else()
         message(WARNING "Sanitizers only supported with GCC/Clang")
     endif()
@@ -183,23 +164,41 @@ if(ZHAR_ENABLE_OPENMP AND OpenMP_CXX_FOUND)
     target_link_libraries(zhar_cpp_core PUBLIC OpenMP::OpenMP_CXX)
 endif()
 
+# Sanitizers (AddressSanitizer, UndefinedBehaviorSanitizer)
+# Прилагат се само за Debug/RelWithDebInfo конфигурации и само за GCC/Clang
+# Използваме generator expressions за условно добавяне на флагове
+if(ZHAR_ENABLE_SANITIZERS)
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(zhar_cpp_core PRIVATE
+            $<$<AND:$<NOT:$<CXX_COMPILER_ID:MSVC>>,$<OR:$<CONFIG:Debug>,$<CONFIG:RelWithDebInfo>>>:-fsanitize=address,undefined>
+            $<$<AND:$<NOT:$<CXX_COMPILER_ID:MSVC>>,$<OR:$<CONFIG:Debug>,$<CONFIG:RelWithDebInfo>>>:-fno-omit-frame-pointer>
+        )
+        target_link_options(zhar_cpp_core PRIVATE
+            $<$<AND:$<NOT:$<CXX_COMPILER_ID:MSVC>>,$<OR:$<CONFIG:Debug>,$<CONFIG:RelWithDebInfo>>>:-fsanitize=address,undefined>
+        )
+    endif()
+endif()
+
 # Link Unicode libraries
 if(ZHAR_USE_ICU AND ICU_FOUND)
-    # ICU може да използва различни имена на цели в зависимост от версията
+    # ICU библиотеки: icuuc (ICU::uc) и icui18n (ICU::i18n)
+    # И двете библиотеки са задължителни за пълна Unicode поддръжка
     if(TARGET ICU::uc AND TARGET ICU::i18n)
+        # Най-добрият случай: използваме CMake целите
         target_link_libraries(zhar_cpp_core PUBLIC ICU::uc ICU::i18n)
-    elseif(TARGET ICU::uc)
-        target_link_libraries(zhar_cpp_core PUBLIC ICU::uc)
     elseif(ICU_LIBRARIES)
+        # Използваме намерените ICU_LIBRARIES (обикновено съдържа и двете библиотеки)
         target_link_libraries(zhar_cpp_core PUBLIC ${ICU_LIBRARIES})
         target_include_directories(zhar_cpp_core PUBLIC ${ICU_INCLUDE_DIRS})
     else()
-        # Fallback: линквай директно библиотеките
+        # Fallback: линквай директно библиотеките icuuc и icui18n
         find_library(ICU_UC_LIB icuuc)
         find_library(ICU_I18N_LIB icui18n)
         if(ICU_UC_LIB AND ICU_I18N_LIB)
             target_link_libraries(zhar_cpp_core PUBLIC ${ICU_UC_LIB} ${ICU_I18N_LIB})
             target_include_directories(zhar_cpp_core PUBLIC ${ICU_INCLUDE_DIRS})
+        else()
+            message(WARNING "ICU libraries not found - icuuc and/or icui18n missing")
         endif()
     endif()
 endif()
@@ -217,9 +216,48 @@ if(ZHAR_USE_FMT AND fmt_FOUND)
     target_link_libraries(zhar_cpp_core PUBLIC fmt::fmt)
 endif()
 
-if(ZHAR_USE_PCRE2 AND PCRE2_FOUND)
-    target_link_libraries(zhar_cpp_core PUBLIC ${PCRE2_LIBRARIES})
-    target_include_directories(zhar_cpp_core PUBLIC ${PCRE2_INCLUDE_DIRS})
+# Regex backend: PCRE2 или ICU
+# Недеструктивен fallback: ако PCRE2 не е наличен, автоматично се използва ICU
+if(ZHAR_REGEX_BACKEND STREQUAL "PCRE2")
+    find_package(PCRE2 QUIET)
+    if(PCRE2_FOUND)
+        # Използваме правилната цел в зависимост от това коя е налична
+        if(TARGET PCRE2::8BIT)
+            target_link_libraries(zhar_cpp_core PUBLIC PCRE2::8BIT)
+        elseif(TARGET PCRE2::pcre2-8)
+            target_link_libraries(zhar_cpp_core PUBLIC PCRE2::pcre2-8)
+        elseif(TARGET PCRE2::PCRE2)
+            target_link_libraries(zhar_cpp_core PUBLIC PCRE2::PCRE2)
+        elseif(PCRE2_LIBRARIES)
+            target_link_libraries(zhar_cpp_core PUBLIC ${PCRE2_LIBRARIES})
+            target_include_directories(zhar_cpp_core PUBLIC ${PCRE2_INCLUDE_DIRS})
+        else()
+            message(WARNING "PCRE2 found but no suitable target or libraries available")
+            message(STATUS "PCRE2 not found → using ICU for regex.")
+            set(ZHAR_REGEX_BACKEND "ICU" CACHE STRING "" FORCE)
+        endif()
+        if(ZHAR_REGEX_BACKEND STREQUAL "PCRE2")
+            target_compile_definitions(zhar_cpp_core PUBLIC ZHAR_HAS_PCRE2=1)
+            message(STATUS "Using PCRE2 for regex.")
+        endif()
+    else()
+        message(STATUS "PCRE2 not found → using ICU for regex.")
+        set(ZHAR_REGEX_BACKEND "ICU" CACHE STRING "" FORCE)
+    endif()
+endif()
+
+if(ZHAR_REGEX_BACKEND STREQUAL "ICU")
+    # ICU за regex изисква ICU библиотеките (които вече са линкнати за нормализация)
+    if(ZHAR_USE_ICU AND ICU_FOUND)
+        target_compile_definitions(zhar_cpp_core PUBLIC ZHAR_USE_ICU_REGEX=1)
+        message(STATUS "Using ICU (UnicodeRegex) for regex.")
+    else()
+        # Ако ICU не е наличен, трябва да го намерим
+        find_package(ICU REQUIRED COMPONENTS uc i18n)
+        target_link_libraries(zhar_cpp_core PUBLIC ICU::uc ICU::i18n)
+        target_compile_definitions(zhar_cpp_core PUBLIC ZHAR_USE_ICU_REGEX=1)
+        message(STATUS "Using ICU (UnicodeRegex) for regex.")
+    endif()
 endif()
 
 # Link math library on Unix
@@ -240,35 +278,35 @@ install(FILES
     DESTINATION include
 )
 
-    # v3 Compiler (experimental)
-    if(ZHAR_V3)
-        set(ZHAR_V3_SOURCES
-            v3/src/lexer.cpp
-            v3/src/parser.cpp
-            v3/src/compiler.cpp
-            v3/src/zir_generator.cpp
-            v3/src/frontend_api.cpp
-            v3/src/zir_bridge.cpp
-            diagnostics/error.cpp
-            ir/zir/zir.cpp
-            backend/vm/vm.cpp
-            ffi/c_abi_v3.cpp
-            ffi/c_abi_frontend.cpp
-            frontend/ast/node.cpp
-            frontend/lexer/lexer.cpp
-            frontend/parser/parser.cpp
-            unicode_utils.cpp
-        )
-    
+# v3 Compiler (experimental)
+if(ZHAR_V3)
+    set(ZHAR_V3_SOURCES
+        v3/src/lexer.cpp
+        v3/src/parser.cpp
+        v3/src/compiler.cpp
+        v3/src/zir_generator.cpp
+        v3/src/frontend_api.cpp
+        v3/src/zir_bridge.cpp
+        diagnostics/error.cpp
+        ir/zir/zir.cpp
+        backend/vm/vm.cpp
+        ffi/c_abi_v3.cpp
+        ffi/c_abi_frontend.cpp
+        frontend/ast/node.cpp
+        frontend/lexer/lexer.cpp
+        frontend/parser/parser.cpp
+        unicode_utils.cpp
+    )
+
     add_library(zhar_core_v3 SHARED ${ZHAR_V3_SOURCES})
-    
+
     target_include_directories(zhar_core_v3 PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/v3/include
         ${CMAKE_CURRENT_SOURCE_DIR}
         ${CMAKE_CURRENT_SOURCE_DIR}/frontend
         ${CMAKE_CURRENT_SOURCE_DIR}/diagnostics
     )
-    
+
     set_target_properties(zhar_core_v3 PROPERTIES
         OUTPUT_NAME "zhar_core_v3"
         VERSION 3.0.0
@@ -277,40 +315,60 @@ install(FILES
         VISIBILITY_INLINES_HIDDEN ON
         POSITION_INDEPENDENT_CODE ON
     )
-    
+
     # C++20 features for v3 target
     target_compile_features(zhar_core_v3 PUBLIC cxx_std_20)
-    
+
     # UTF-8 encoding for v3 target
     if(MSVC)
         target_compile_options(zhar_core_v3 PRIVATE /utf-8)
     else()
         target_compile_options(zhar_core_v3 PRIVATE -finput-charset=UTF-8 -fexec-charset=UTF-8)
     endif()
-    
+
     if(ZHAR_ENABLE_OPENMP AND OpenMP_CXX_FOUND)
         target_link_libraries(zhar_core_v3 PUBLIC OpenMP::OpenMP_CXX)
     endif()
-    
+
+    # Sanitizers (AddressSanitizer, UndefinedBehaviorSanitizer) for v3
+    # Прилагат се само за Debug/RelWithDebInfo конфигурации и само за GCC/Clang
+    # Използваме generator expressions за условно добавяне на флагове
+    if(ZHAR_ENABLE_SANITIZERS)
+        if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+            target_compile_options(zhar_core_v3 PRIVATE
+                $<$<AND:$<NOT:$<CXX_COMPILER_ID:MSVC>>,$<OR:$<CONFIG:Debug>,$<CONFIG:RelWithDebInfo>>>:-fsanitize=address,undefined>
+                $<$<AND:$<NOT:$<CXX_COMPILER_ID:MSVC>>,$<OR:$<CONFIG:Debug>,$<CONFIG:RelWithDebInfo>>>:-fno-omit-frame-pointer>
+            )
+            target_link_options(zhar_core_v3 PRIVATE
+                $<$<AND:$<NOT:$<CXX_COMPILER_ID:MSVC>>,$<OR:$<CONFIG:Debug>,$<CONFIG:RelWithDebInfo>>>:-fsanitize=address,undefined>
+            )
+        endif()
+    endif()
+
     # Link Unicode libraries for v3
     if(ZHAR_USE_ICU AND ICU_FOUND)
+        # ICU библиотеки: icuuc (ICU::uc) и icui18n (ICU::i18n)
+        # И двете библиотеки са задължителни за пълна Unicode поддръжка
         if(TARGET ICU::uc AND TARGET ICU::i18n)
+            # Най-добрият случай: използваме CMake целите
             target_link_libraries(zhar_core_v3 PUBLIC ICU::uc ICU::i18n)
-        elseif(TARGET ICU::uc)
-            target_link_libraries(zhar_core_v3 PUBLIC ICU::uc)
         elseif(ICU_LIBRARIES)
+            # Използваме намерените ICU_LIBRARIES (обикновено съдържа и двете библиотеки)
             target_link_libraries(zhar_core_v3 PUBLIC ${ICU_LIBRARIES})
             target_include_directories(zhar_core_v3 PUBLIC ${ICU_INCLUDE_DIRS})
         else()
+            # Fallback: линквай директно библиотеките icuuc и icui18n
             find_library(ICU_UC_LIB icuuc)
             find_library(ICU_I18N_LIB icui18n)
             if(ICU_UC_LIB AND ICU_I18N_LIB)
                 target_link_libraries(zhar_core_v3 PUBLIC ${ICU_UC_LIB} ${ICU_I18N_LIB})
                 target_include_directories(zhar_core_v3 PUBLIC ${ICU_INCLUDE_DIRS})
+            else()
+                message(WARNING "ICU libraries not found - icuuc and/or icui18n missing")
             endif()
         endif()
     endif()
-    
+
     if(ZHAR_USE_UTFCPP)
         if(utfcpp_POPULATED)
             target_include_directories(zhar_core_v3 PUBLIC ${utfcpp_SOURCE_DIR}/source)
@@ -318,26 +376,65 @@ install(FILES
             target_include_directories(zhar_core_v3 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
         endif()
     endif()
-    
+
     if(ZHAR_USE_FMT AND fmt_FOUND)
         target_link_libraries(zhar_core_v3 PUBLIC fmt::fmt)
     endif()
-    
-    if(ZHAR_USE_PCRE2 AND PCRE2_FOUND)
-        target_link_libraries(zhar_core_v3 PUBLIC ${PCRE2_LIBRARIES})
-        target_include_directories(zhar_core_v3 PUBLIC ${PCRE2_INCLUDE_DIRS})
+
+    # Regex backend: PCRE2 или ICU for v3
+    # Недеструктивен fallback: ако PCRE2 не е наличен, автоматично се използва ICU
+    if(ZHAR_REGEX_BACKEND STREQUAL "PCRE2")
+        find_package(PCRE2 QUIET)
+        if(PCRE2_FOUND)
+            # Използваме правилната цел в зависимост от това коя е налична
+            if(TARGET PCRE2::8BIT)
+                target_link_libraries(zhar_core_v3 PUBLIC PCRE2::8BIT)
+            elseif(TARGET PCRE2::pcre2-8)
+                target_link_libraries(zhar_core_v3 PUBLIC PCRE2::pcre2-8)
+            elseif(TARGET PCRE2::PCRE2)
+                target_link_libraries(zhar_core_v3 PUBLIC PCRE2::PCRE2)
+            elseif(PCRE2_LIBRARIES)
+                target_link_libraries(zhar_core_v3 PUBLIC ${PCRE2_LIBRARIES})
+                target_include_directories(zhar_core_v3 PUBLIC ${PCRE2_INCLUDE_DIRS})
+            else()
+                message(WARNING "PCRE2 found but no suitable target or libraries available")
+                message(STATUS "PCRE2 not found → using ICU for regex.")
+                set(ZHAR_REGEX_BACKEND "ICU" CACHE STRING "" FORCE)
+            endif()
+            if(ZHAR_REGEX_BACKEND STREQUAL "PCRE2")
+                target_compile_definitions(zhar_core_v3 PUBLIC ZHAR_HAS_PCRE2=1)
+                message(STATUS "Using PCRE2 for regex (v3).")
+            endif()
+        else()
+            message(STATUS "PCRE2 not found → using ICU for regex (v3).")
+            set(ZHAR_REGEX_BACKEND "ICU" CACHE STRING "" FORCE)
+        endif()
     endif()
-    
+
+    if(ZHAR_REGEX_BACKEND STREQUAL "ICU")
+        # ICU за regex изисква ICU библиотеките (които вече са линкнати за нормализация)
+        if(ZHAR_USE_ICU AND ICU_FOUND)
+            target_compile_definitions(zhar_core_v3 PUBLIC ZHAR_USE_ICU_REGEX=1)
+            message(STATUS "Using ICU (UnicodeRegex) for regex (v3).")
+        else()
+            # Ако ICU не е наличен, трябва да го намерим
+            find_package(ICU REQUIRED COMPONENTS uc i18n)
+            target_link_libraries(zhar_core_v3 PUBLIC ICU::uc ICU::i18n)
+            target_compile_definitions(zhar_core_v3 PUBLIC ZHAR_USE_ICU_REGEX=1)
+            message(STATUS "Using ICU (UnicodeRegex) for regex (v3).")
+        endif()
+    endif()
+
     if(UNIX AND NOT APPLE)
         target_link_libraries(zhar_core_v3 PRIVATE m)
     endif()
-    
+
     install(TARGETS zhar_core_v3
         LIBRARY DESTINATION lib
         ARCHIVE DESTINATION lib
         RUNTIME DESTINATION bin
     )
-    
+
     install(DIRECTORY v3/include/
         DESTINATION include
     )
@@ -531,10 +628,14 @@ if(ZHAR_USE_ICU AND ICU_FOUND)
 endif()
 message(STATUS "utfcpp: ${ZHAR_USE_UTFCPP}")
 message(STATUS "{fmt}: ${ZHAR_USE_FMT}")
-message(STATUS "PCRE2: ${ZHAR_USE_PCRE2}")
-if(ZHAR_USE_PCRE2 AND PCRE2_FOUND)
-    message(STATUS "  PCRE2 version: ${PCRE2_VERSION}")
+message(STATUS "Regex backend: ${ZHAR_REGEX_BACKEND}")
+if(ZHAR_REGEX_BACKEND STREQUAL "PCRE2")
+    find_package(PCRE2 QUIET)
+    if(PCRE2_FOUND)
+        message(STATUS "  PCRE2 version: ${PCRE2_VERSION}")
+    endif()
+elseif(ZHAR_REGEX_BACKEND STREQUAL "ICU")
+    message(STATUS "  Using ICU (UnicodeRegex) for regex")
 endif()
-message(STATUS "ICU regex: ${ZHAR_USE_ICU_REGEX}")
 message(STATUS "======================================")
 message(STATUS "")

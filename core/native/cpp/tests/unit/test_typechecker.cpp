@@ -6,10 +6,12 @@
 #include "../../semantics/typecheck/typechecker.h"
 #include "../../frontend/parser/parser.h"
 #include "../../frontend/lexer/token.h"
+#include "../../diagnostics/error.h"
 #include <memory>
 
 using namespace zhar::semantics;
 using namespace zhar::frontend;
+using namespace zhar;
 
 class TypeCheckerTest : public ::testing::Test {
 protected:
