@@ -1,0 +1,1 @@
+/home/Ghost/Z/zhar/lsp/target/release/zhar_lsp: /home/Ghost/Z/zhar/lsp/src/diagnostics.rs /home/Ghost/Z/zhar/lsp/src/handlers.rs /home/Ghost/Z/zhar/lsp/src/main.rs /home/Ghost/Z/zhar/lsp/src/parser_bridge.rs /home/Ghost/Z/zhar/lsp/src/semantic_tokens.rs /home/Ghost/Z/zhar/lsp/src/server.rs
