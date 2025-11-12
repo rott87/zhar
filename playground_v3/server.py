@@ -148,12 +148,35 @@ if FLASK_AVAILABLE:
             # Restore stdout
             sys.stdout = original_stdout
             
+            # Format type errors for JSON serialization
+            type_errors_json = []
+            if type_errors:
+                for err in type_errors:
+                    if hasattr(err, 'message'):
+                        # TypecheckError object
+                        type_errors_json.append({
+                            'message': err.message,
+                            'error_type': err.error_type,
+                            'line': err.line,
+                            'column': err.column,
+                            'suggestion': err.suggestion,
+                        })
+                    else:
+                        # Dictionary or other format
+                        type_errors_json.append({
+                            'message': err.get('message', err.get('error', str(err))),
+                            'error_type': err.get('error_type', 'TypeCheckError'),
+                            'line': err.get('line'),
+                            'column': err.get('column'),
+                            'suggestion': err.get('suggestion'),
+                        })
+            
             # Return success result
             return {
                 'success': True,
                 'output': output_capturer.get_output(),
                 'error': None,
-                'type_errors': type_errors if type_errors else None,
+                'type_errors': type_errors_json if type_errors_json else None,
             }
         
         except Exception as e:

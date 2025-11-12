@@ -199,6 +199,7 @@ class VM:
             "Print": print,
             "Печат": print,
             "Печати": print,
+            "печат": print,  # lowercase variant
             "покажи": print,
             "истина": True,
             "лъжа": False,
