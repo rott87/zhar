@@ -925,10 +925,14 @@ class VM:
     def _run_module_impl(self, code: Code) -> dict[str, Any]:
         """Internal implementation of run_module."""
         module_globals: dict[str, Any] = dict(self.builtins)
+        # Добави 'модул' като референция към module_globals dict-а
+        # Това позволява на модула да прави 'модул.attr = value' за експортиране
+        module_globals["модул"] = module_globals
         frame = Frame(code, module_globals, module_globals)
         self.frames.append(frame)
         try:
             _ = self._exec_frame(frame)
+            # Върни locals (които съдържат и module_globals чрез 'модул')
             return frame.locals.copy()
         except ZharException as e:
             if self.debug_mode:
@@ -1106,12 +1110,26 @@ class VM:
                 print(v)
                 continue
 
+            if op == "TERNARY":
+                # Тернарен оператор: условие ? истина : лъжа
+                # Стекът: условие, истина, лъжа (от дъното към върха)
+                false_val = fr.stack.pop()
+                true_val = fr.stack.pop()
+                condition = fr.stack.pop()
+                # Евалюираме условието като булева стойност
+                if condition:
+                    fr.stack.append(true_val)
+                else:
+                    fr.stack.append(false_val)
+                continue
+
             if op == "CALL":
                 if arg is None:
                     raise RuntimeError("CALL: arg не може да бъде None")
                 nargs = int(arg)
                 args = [fr.stack.pop() for _ in range(nargs)][::-1]
                 fn = fr.stack.pop()
+                
                 if isinstance(fn, Function):
                     lcls = {}
                     for i, name in enumerate(fn.code.argnames or []):
@@ -1189,6 +1207,56 @@ class VM:
                     raise runtime_error from e
                 continue
 
+            if op == "STORE_SUBSCR":
+                # Indexed assignment: obj[index] = value
+                value = fr.stack.pop()
+                index = fr.stack.pop()
+                obj = fr.stack.pop()
+                try:
+                    if isinstance(obj, list):
+                        idx = int(index)
+                        if 0 <= idx < len(obj):
+                            obj[idx] = value
+                        elif idx < 0:
+                            # Negative index: count from end
+                            idx = len(obj) + idx
+                            if 0 <= idx < len(obj):
+                                obj[idx] = value
+                            else:
+                                raise IndexError(f"Index {idx} out of range for list of length {len(obj)}")
+                        else:
+                            # Extend list if index is beyond current length
+                            while len(obj) <= idx:
+                                obj.append(None)
+                            obj[idx] = value
+                    elif isinstance(obj, dict):
+                        obj[index] = value
+                    else:
+                        raise RuntimeError(f"Object of type {type(obj).__name__} does not support indexed assignment")
+                except (ValueError, TypeError) as e:
+                    raise RuntimeError(f"Invalid index for assignment: {e}")
+                continue
+
+            if op == "STORE_ATTR":
+                # Attribute assignment: obj.attr = value
+                if arg is None:
+                    raise RuntimeError("STORE_ATTR: arg не може да бъде None")
+                attr_name = names[int(arg)]
+                value = fr.stack.pop()
+                obj = fr.stack.pop()
+                try:
+                    # Първо опитваме да присвоим атрибут в dict (за обекти)
+                    if isinstance(obj, dict):
+                        obj[attr_name] = value
+                    else:
+                        # Опитваме стандартен Python setattr
+                        setattr(obj, attr_name, value)
+                except (AttributeError, TypeError) as e:
+                    runtime_error = self._create_runtime_error(f"Грешка при присвояване на атрибут '{attr_name}': {e}")
+                    runtime_error.location = fr.get_location()
+                    self._add_stack_trace(runtime_error)
+                    raise runtime_error from e
+                continue
             if op == "BINARY_SUBSCR":
                 index = fr.stack.pop()
                 obj = fr.stack.pop()

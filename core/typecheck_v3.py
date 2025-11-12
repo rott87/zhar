@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .syntax.ast import Assign, Call, Expr, ExprStmt, Number, Program, String
+from .syntax.ast import Assign, AttributeAccess, Call, Expr, ExprStmt, Name, Number, Program, String
 from .type_utils import (
     bulgarian_to_internal,
     internal_to_bulgarian,
@@ -107,8 +107,19 @@ def _infer_type(e: Expr, strict_mode: bool = False, use_bulgarian: bool = True, 
             return bulgarian_to_internal(type_name)
     
     if isinstance(e, Call):
-        fn = e.func if isinstance(e.func, str) else None
-        if isinstance(fn, str) and fn.startswith("__binop__"):
+        # Extract function name from func Expr (Name or AttributeAccess)
+        fn = None
+        if isinstance(e.func, Name):
+            fn = e.func.id
+        elif isinstance(e.func, AttributeAccess):
+            # For attribute access, we can't easily get the function name
+            # For now, return None (unknown type)
+            return None
+        elif isinstance(e.func, str):
+            # Backward compatibility: support str func for now
+            fn = e.func
+        
+        if fn and fn.startswith("__binop__"):
             ta = _infer_type(e.args[0], strict_mode, use_bulgarian)
             tb = _infer_type(e.args[1], strict_mode, use_bulgarian)
 
@@ -181,10 +192,23 @@ def typecheck_v3(prog: Program, strict_mode: bool = False, file_path: str | None
     def check_expr(e: Expr, context: str = ""):
         """Проверява израз за типови грешки."""
         _ = context  # Намеренно unused за бъдеща употреба
+        # Extract function name from func Expr (Name or AttributeAccess)
+        func_name = None
+        if isinstance(e, Call):
+            if isinstance(e.func, Name):
+                func_name = e.func.id
+            elif isinstance(e.func, AttributeAccess):
+                # For attribute access, we can't easily get the function name
+                # Skip type checking for now
+                func_name = None
+            elif isinstance(e.func, str):
+                # Backward compatibility: support str func for now
+                func_name = e.func
+        
         if (
             isinstance(e, Call)
-            and isinstance(e.func, str)
-            and e.func.startswith("__binop__")
+            and func_name
+            and func_name.startswith("__binop__")
         ):
             t1 = _infer_type(e.args[0], strict_mode, use_bulgarian, unifier)
             t2 = _infer_type(e.args[1], strict_mode, use_bulgarian, unifier)
@@ -195,7 +219,7 @@ def typecheck_v3(prog: Program, strict_mode: bool = False, file_path: str | None
                 if unified is None:
                     # Несъвместими типове
                     # Извличане на оператор от функционното име
-                    op = e.func.replace("__binop__", "").replace("_", " ")
+                    op = func_name.replace("__binop__", "").replace("_", " ")
                     
                     # Нормализиране на типовете към български
                     t1_bg = format_type(t1, use_bulgarian)
@@ -225,11 +249,22 @@ def typecheck_v3(prog: Program, strict_mode: bool = False, file_path: str | None
                     errors.append(error)
 
         # Проверка за undefined variables (бъдещо разширение)
-        if isinstance(e, Call) and isinstance(e.func, str):
-            if e.func not in ["print", "покажи", "печат"] and not e.func.startswith("__"):
+        if isinstance(e, Call):
+            # Extract function name from func Expr (Name or AttributeAccess)
+            func_name = None
+            if isinstance(e.func, Name):
+                func_name = e.func.id
+            elif isinstance(e.func, AttributeAccess):
+                # For attribute access, skip undefined variable check for now
+                func_name = None
+            elif isinstance(e.func, str):
+                # Backward compatibility: support str func for now
+                func_name = e.func
+            
+            if func_name and func_name not in ["print", "покажи", "печат"] and not func_name.startswith("__"):
                 if strict_mode:
                     error = TypecheckError(
-                        message=f"Неразпозната функция: '{e.func}'",
+                        message=f"Неразпозната функция: '{func_name}'",
                         file_path=file_path,
                         line=getattr(e, 'line', None),
                         column=getattr(e, 'col', None),

@@ -4,6 +4,7 @@ from typing import List
 
 from .ast import *
 from .lexer import LexError, Tok, tokenize
+from .ast import Name, AttributeAccess, String, Call, ExprStmt
 
 
 class ParseError(SyntaxError):
@@ -84,7 +85,17 @@ class Parser:
             if self.cur().kind == "{":
                 self.expect("{", None)
                 while self.cur().kind != "}" and self.cur().kind != "EOF":
-                    then_body.append(self.statement())
+                    # Проверяваме дали не е }, за да не опитваме да парсираме } като statement
+                    if self.cur().kind == "}":
+                        break
+                    try:
+                        stmt = self.statement()
+                        then_body.append(stmt)
+                    except ParseError:
+                        # Ако получим ParseError (напр. за }), спираме парсирането
+                        if self.cur().kind == "}":
+                            break
+                        raise
                     # Опционален ; след statement
                     if self.cur().kind == ";":
                         self.expect(";", None)
@@ -102,7 +113,17 @@ class Parser:
                 if self.cur().kind == "{":
                     self.expect("{", None)
                     while self.cur().kind != "}" and self.cur().kind != "EOF":
-                        else_body.append(self.statement())
+                        # Проверяваме дали не е }, за да не опитваме да парсираме } като statement
+                        if self.cur().kind == "}":
+                            break
+                        try:
+                            stmt = self.statement()
+                            else_body.append(stmt)
+                        except ParseError:
+                            # Ако получим ParseError (напр. за }), спираме парсирането
+                            if self.cur().kind == "}":
+                                break
+                            raise
                         # Опционален ; след statement
                         if self.cur().kind == ";":
                             self.expect(";", None)
@@ -110,7 +131,17 @@ class Parser:
                 else:
                     # Без скоби - парсираме до END
                     while self.cur().kind != "END" and self.cur().kind != "EOF":
-                        else_body.append(self.statement())
+                        # Проверяваме дали не е END, за да не опитваме да парсираме END като statement
+                        if self.cur().kind == "END":
+                            break
+                        try:
+                            stmt = self.statement()
+                            else_body.append(stmt)
+                        except ParseError:
+                            # Ако получим ParseError (напр. за END), спираме парсирането
+                            if self.cur().kind == "END":
+                                break
+                            raise
                         if self.accept(";", None):
                             pass
 
@@ -120,48 +151,175 @@ class Parser:
             
             return If(it.line, it.col, condition, then_body, else_body)
 
-        # while цикъл
-        if self.cur().kind == "IDENT" and self.cur().value == "while":
-            wt = self.expect("IDENT")
+        # while/докато цикъл
+        if self.cur().kind == "WHILE" or (self.cur().kind == "IDENT" and self.cur().value in ("while", "докато")):
+            if self.cur().kind == "WHILE":
+                wt = self.expect("WHILE")
+            else:
+                wt = self.expect("IDENT")
             cond = self.expr_bp(0)
-            body = []
-            while self.cur().kind != "IDENT" or self.cur().value != "end":
-                if self.cur().kind == "EOF":
-                    raise ParseError("Незавършен while цикъл (липсва 'end')")
-                body.append(self.statement())
-                if self.accept(";", None):
-                    pass
-            self.expect("IDENT", "end")
-            return While(wt.line, wt.col, cond, body)
-        # for цикъл: за variable в iterable { body } или за variable в iterable ... end
-        if self.cur().kind == "FOR":
-            ft = self.expect("FOR")
-            variable = self.expect("IDENT").value
-            self.expect("IN")
-            iterable = self.expr_bp(0)
             body = []
             
             # Ако следва {, парсираме блок
             if self.cur().kind == "{":
                 self.expect("{", None)
                 while self.cur().kind != "}" and self.cur().kind != "EOF":
-                    body.append(self.statement())
+                    # Проверяваме дали не е }, за да не опитваме да парсираме } като statement
+                    if self.cur().kind == "}":
+                        break
+                    try:
+                        stmt = self.statement()
+                        body.append(stmt)
+                    except ParseError:
+                        # Ако получим ParseError (напр. за }), спираме парсирането
+                        if self.cur().kind == "}":
+                            break
+                        raise
                     # Опционален ; след statement
                     if self.cur().kind == ";":
                         self.expect(";", None)
                 self.expect("}", None)
             else:
-                # Без скоби - парсираме до END
-                while self.cur().kind != "IDENT" or self.cur().value != "end":
-                    if self.cur().kind == "EOF":
-                        raise ParseError("Незавършен for цикъл (липсва 'end' или '}')")
+                # Без скоби - парсираме до END или "край"
+                while self.cur().kind != "END" and self.cur().kind != "EOF" and not (self.cur().kind == "IDENT" and self.cur().value in ("end", "край")):
                     body.append(self.statement())
                     if self.accept(";", None):
                         pass
-                if self.cur().kind == "IDENT" and self.cur().value == "end":
-                    self.expect("IDENT", "end")
+                # Пропускаме END или "край"
+                if self.cur().kind == "END":
+                    self.expect("END", None)
+                elif self.cur().kind == "IDENT" and self.cur().value in ("end", "край"):
+                    self.expect("IDENT", None)
+            return While(wt.line, wt.col, cond, body)
+        # for цикъл: за variable в iterable { body } или за variable в iterable ... end
+        # ИЛИ C-style: за i = 0; i <= N; i = i + 1 { body }
+        if self.cur().kind == "FOR":
+            ft = self.expect("FOR")
+            variable_tok = self.expect("IDENT")
+            variable = variable_tok.value
             
-            return For(ft.line, ft.col, variable, iterable, body)
+            # Проверяваме дали е C-style for цикъл (за i = 0; i <= N; i = i + 1)
+            # или Python-style for цикъл (за i в iterable)
+            # След expect("IDENT"), cur() вече е токенът след IDENT
+            is_c_style = False
+            if self.cur().kind == "OP" and self.cur().value == "=":
+                is_c_style = True
+            
+            if is_c_style:
+                # C-style for цикъл: за i = init; condition; increment { body }
+                # Парсираме инициализацията: i = 0 (assignment statement)
+                # Вече сме прочели FOR и IDENT, сега cur() е OP('=')
+                name = variable  # Вече сме прочели името
+                self.expect("OP", "=")
+                init_expr = self.expr_bp(0)  # Парсираме expression след =
+                init_stmt = Assign(ft.line, ft.col, name, init_expr)
+                self.expect(";", None)
+                # Парсираме условието: i <= степен (може да е празно)
+                condition = None
+                if self.cur().kind != ";":
+                    condition = self.expr_bp(0)
+                else:
+                    # Празно условие - винаги true
+                    from .ast import Number
+                    condition = Number(ft.line, ft.col, True)
+                self.expect(";", None)
+                # Парсираме инкремента: i = i + 1 (може да е празно)
+                increment = None
+                if self.cur().kind not in ("{", "EOF") and not (self.cur().kind == "IDENT" and self.cur().value == "end"):
+                    # Проверяваме дали е assignment (i = i + 1)
+                    if self.cur().kind == "IDENT" and self.peek().kind == "OP" and self.peek().value == "=":
+                        # Assignment: i = i + 1
+                        name = self.expect("IDENT").value
+                        self.expect("OP", "=")
+                        inc_expr = self.expr_bp(0)  # Парсираме expression след =
+                        increment = Assign(ft.line, ft.col, name, inc_expr)
+                    else:
+                        # Не е assignment, парсираме като expression statement
+                        inc_expr = self.expr_bp(0)
+                        increment = ExprStmt(ft.line, ft.col, inc_expr)
+                
+                # Парсираме тялото
+                body = []
+                if self.cur().kind == "{":
+                    self.expect("{", None)
+                    while self.cur().kind != "}" and self.cur().kind != "EOF":
+                        # Проверяваме дали не е }, за да не опитваме да парсираме } като statement
+                        if self.cur().kind == "}":
+                            break
+                        try:
+                            stmt = self.statement()
+                            body.append(stmt)
+                        except ParseError:
+                            # Ако получим ParseError (напр. за }), спираме парсирането
+                            if self.cur().kind == "}":
+                                break
+                            raise
+                        # Опционален ; след statement
+                        if self.cur().kind == ";":
+                            self.expect(";", None)
+                    self.expect("}", None)
+                else:
+                    # Без скоби - парсираме до END
+                    while self.cur().kind != "IDENT" or self.cur().value != "end":
+                        if self.cur().kind == "EOF":
+                            raise ParseError("Незавършен for цикъл (липсва 'end' или '}')")
+                        body.append(self.statement())
+                        if self.accept(";", None):
+                            pass
+                    if self.cur().kind == "IDENT" and self.cur().value == "end":
+                        self.expect("IDENT", "end")
+                
+                # За C-style for цикъл, конвертираме го в while цикъл с init, condition и increment
+                # Създаваме блок с init, while цикъл с condition и body + increment
+                from .ast import Block
+                # Създаваме while цикъл с condition и body + increment
+                body_with_increment = body[:]
+                if increment:
+                    body_with_increment.append(increment)
+                while_loop = While(ft.line, ft.col, condition, body_with_increment)
+                # Връщаме блок с init (ако има) и while цикъл
+                block_body = []
+                if init_stmt:
+                    block_body.append(init_stmt)
+                block_body.append(while_loop)
+                return Block(ft.line, ft.col, block_body)
+            else:
+                # Python-style for цикъл: за variable в iterable { body }
+                self.expect("IN")
+                iterable = self.expr_bp(0)
+                body = []
+                
+                # Ако следва {, парсираме блок
+                if self.cur().kind == "{":
+                    self.expect("{", None)
+                    while self.cur().kind != "}" and self.cur().kind != "EOF":
+                        # Проверяваме дали не е }, за да не опитваме да парсираме } като statement
+                        if self.cur().kind == "}":
+                            break
+                        try:
+                            stmt = self.statement()
+                            body.append(stmt)
+                        except ParseError:
+                            # Ако получим ParseError (напр. за }), спираме парсирането
+                            if self.cur().kind == "}":
+                                break
+                            raise
+                        # Опционален ; след statement
+                        if self.cur().kind == ";":
+                            self.expect(";", None)
+                    self.expect("}", None)
+                else:
+                    # Без скоби - парсираме до END
+                    while self.cur().kind != "IDENT" or self.cur().value != "end":
+                        if self.cur().kind == "EOF":
+                            raise ParseError("Незавършен for цикъл (липсва 'end' или '}')")
+                        body.append(self.statement())
+                        if self.accept(";", None):
+                            pass
+                    if self.cur().kind == "IDENT" and self.cur().value == "end":
+                        self.expect("IDENT", "end")
+                
+                return For(ft.line, ft.col, variable, iterable, body)
         # LET присвояване: нека име [ : тип ] = expr
         if self.cur().kind == "LET":
             lt = self.expect("LET")
@@ -241,10 +399,9 @@ class Parser:
                 alias_tok = self.expect("IDENT")
                 alias = alias_tok.value
             
-            # Създаваме Import statement като ExprStmt с Call към импортирай функцията
-            # Това е временно решение - в бъдеще трябва да имаме ImportStmt в AST
-            import_call = Call(it.line, it.col, "импортирай", [String(it.line, it.col, module_name)])
-            return ExprStmt(it.line, it.col, import_call)
+            # Създаваме Import statement
+            from .ast import Import
+            return Import(it.line, it.col, module_name, alias)
 
         # CLASS дефиниция: клас Име [наследи БазовКлас] { полета и методи }
         if self.cur().kind == "CLASS":
@@ -262,6 +419,24 @@ class Parser:
                 value = self.expr_bp(0)
             return Return(rt.line, rt.col, value)
         
+        # CONTINUE statement: продължи
+        if self.cur().kind == "CONTINUE" or (self.cur().kind == "IDENT" and self.cur().value in ("продължи", "continue")):
+            if self.cur().kind == "CONTINUE":
+                ct = self.expect("CONTINUE")
+            else:
+                ct = self.expect("IDENT")
+            from .ast import Continue
+            return Continue(ct.line, ct.col)
+        
+        # BREAK statement: прекъсни
+        if self.cur().kind == "BREAK" or (self.cur().kind == "IDENT" and self.cur().value in ("прекъсни", "break")):
+            if self.cur().kind == "BREAK":
+                bt = self.expect("BREAK")
+            else:
+                bt = self.expect("IDENT")
+            from .ast import Break
+            return Break(bt.line, bt.col)
+        
         # присвояване: Име = expr
         if (
             self.cur().kind == "IDENT"
@@ -272,12 +447,118 @@ class Parser:
             eq = self.expect("OP", "=")
             expr = self.expr_bp(0)
             return Assign(eq.line, eq.col, name, expr)
-        # иначе – израз
+        # Проверяваме дали е блок (отваряща скоба {)
+        if self.cur().kind == "{":
+            self.expect("{", None)
+            block_body = []
+            while self.cur().kind != "}" and self.cur().kind != "EOF":
+                block_body.append(self.statement())
+                # Опционален ; след statement
+                if self.cur().kind == ";":
+                    self.expect(";", None)
+            self.expect("}", None)
+            from .ast import Block
+            return Block(self.cur().line, self.cur().col, block_body)
+        
+        # Проверяваме дали е затваряща скоба } - това не е statement
+        if self.cur().kind == "}":
+            # Връщаме None, за да покажем че не можем да парсираме statement
+            # Това ще бъде обработено от извикващия код
+            raise ParseError(f"Неочаквана затваряща скоба '}}' на ред {self.cur().line}, колона {self.cur().col}")
+        
+        # КРИТИЧНО: Проверяваме дали текущият token е statement keyword - ако е, значи има проблем
+        # ТАЗИ ПРОВЕРКА ТРЯБВА ДА Е ПРЕДИ ВСИЧКИ ОПИТИ ЗА ПАРСИРАНЕ НА EXPRESSION!
+        # Ако сме стигнали дотук, значи всички специални statements (IF, WHILE, FOR, LET, и т.н.) са проверени,
+        # но ако текущият token е statement keyword, значи има проблем с предишния statement или с логиката на парсиране.
+        statement_keywords = {"IF", "WHILE", "FOR", "LET", "RETURN", "CONTINUE", "BREAK", "IMPORT", "SHOW", "CLASS", "FUNC"}
+        if self.cur().kind in statement_keywords:
+            t = self.cur()
+            src_line = self.src.split("\n")[t.line - 1] if t.line <= len(self.src.split("\n")) else ""
+            pointer = " " * (t.col - 1) + "^" if t.col > 0 else "^"
+            raise ParseError(
+                f"Синтактична грешка на ред {t.line}, колона {t.col}:\n"
+                f"{src_line}\n{pointer}\n"
+                f"Неочакван token {t.kind}('{t.value}') - statement keyword не може да бъде израз. Възможно е предишният statement да не е завършен правилно или да има синтактична грешка."
+            )
+        
+        # Проверяваме дали е EOF - ако е, не можем да парсираме expression statement
+        if self.cur().kind == "EOF":
+            t = self.cur()
+            src_line = self.src.split("\n")[t.line - 1] if t.line <= len(self.src.split("\n")) else ""
+            pointer = " " * (t.col - 1) + "^" if t.col > 0 else "^"
+            raise ParseError(
+                f"Синтактична грешка на ред {t.line}, колона {t.col}:\n"
+                f"{src_line}\n{pointer}\n"
+                f"Неочакван EOF - очаквах expression statement"
+            )
+        
+        # Проверяваме дали е индексно присвояване: expr[index] = value
+        # Парсираме expression, но спираме преди = (който не се парсира като бинарен оператор)
+        # ЗАБЕЛЕЖКА: Тази проверка трябва да се изпълни САМО ако текущият token може да започне expression
+        # Ако текущият token е statement keyword или EOF, НЕ опитваме да парсираме expression
+        # (това вече е проверено по-горе, но за предпазливост проверяваме отново)
+        expr_parsed = None
+        if self.cur().kind not in statement_keywords and self.cur().kind != "EOF":
+            saved_i = self.i
+            try:
+                # Парсираме expression с минимален приоритет (0), но спираме на =
+                # = няма приоритет в lbp, така че няма да се парсира като бинарен оператор
+                expr = self.expr_bp(0)
+                expr_parsed = expr  # Запазваме парсирания expression
+                # Проверяваме дали след expression има = и дали expression е Index или AttributeAccess
+                if self.cur().kind == "OP" and self.cur().value == "=":
+                    if isinstance(expr, Index):
+                        # Индексно присвояване: expr[index] = value
+                        from .ast import IndexAssign
+                        eq_tok = self.expect("OP", "=")
+                        value = self.expr_bp(0)
+                        return IndexAssign(expr.line, expr.col, expr.obj, expr.index, value)
+                    elif isinstance(expr, AttributeAccess):
+                        # Attribute assignment: obj.attr = value
+                        from .ast import AttributeAssign
+                        eq_tok = self.expect("OP", "=")
+                        value = self.expr_bp(0)
+                        return AttributeAssign(expr.line, expr.col, expr.obj, expr.attr, value)
+            except ParseError:
+                # Ако получим ParseError, може би не е валиден expression
+                # Връщаме се на запазената позиция и опитваме нормално парсиране
+                self.i = saved_i
+                expr_parsed = None
+        
+        # иначе – израз (нормално парсиране)
+        # Ако вече сме парсирали expression в проверката за индексно присвояване, използваме го
+        # В противен случай, парсираме expression отново
+        if expr_parsed is not None:
+            # Вече сме парсирали expression, използваме го
+            return ExprStmt(expr_parsed.line, expr_parsed.col, expr_parsed)
+        
+        # ЗАБЕЛЕЖКА: Тази проверка трябва да се изпълни САМО ако текущият token може да започне expression
+        # Ако текущият token е statement keyword или EOF, НЕ опитваме да парсираме expression
+        # (това вече е проверено по-горе, но за предпазливост проверяваме отново)
+        if self.cur().kind in statement_keywords or self.cur().kind == "EOF":
+            # Това не трябва да се случи, защото вече сме проверили по-горе
+            # Но ако се случи, хвърляме по-ясна грешка
+            t = self.cur()
+            src_line = self.src.split("\n")[t.line - 1] if t.line <= len(self.src.split("\n")) else ""
+            pointer = " " * (t.col - 1) + "^" if t.col > 0 else "^"
+            raise ParseError(
+                f"Синтактична грешка на ред {t.line}, колона {t.col}:\n"
+                f"{src_line}\n{pointer}\n"
+                f"Неочакван token {t.kind}('{t.value}') - не може да бъде expression statement. Възможно е предишният statement да не е завършен правилно или да има синтактична грешка."
+            )
+        
         e = self.expr_bp(0)
         return ExprStmt(e.line, e.col, e)
 
     # Pratt parser
     def lbp(self, tok: Tok) -> int:
+        # Logical operators (AND, OR, NOT) - lowest precedence
+        if tok.kind == "AND":
+            return 5  # и - най-нисък приоритет за логически оператори
+        if tok.kind == "OR":
+            return 4  # или - още по-нисък приоритет
+        if tok.kind == "NOT":
+            return 40  # не - унарен оператор, висок приоритет
         if tok.kind == "OP":
             return {
                 "==": 10,
@@ -305,6 +586,7 @@ class Parser:
                 "деление_на": 30,
                 "разделено_на": 30,
                 "%": 30,
+                "?": 2,  # Тернарен оператор - много нисък приоритет
             }.get(tok.value, 0)
         if tok.kind == "WORD_OP":
             # Word operators have same precedence as their symbolic equivalents
@@ -357,6 +639,10 @@ class Parser:
             self.i += 1
             # позволяваме директни повиквания на функции с Unicode име
             node = Name(t.line, t.col, t.value)
+        elif t.kind == "MODULE":
+            # MODULE токен (модул) - третираме като identifier
+            self.i += 1
+            node = Name(t.line, t.col, t.value)
         elif t.kind == "PRINT":
             # PRINT (печат) може да се използва като функция в изрази
             self.i += 1
@@ -377,7 +663,7 @@ class Parser:
             # Префиксен минус
             self.i += 1
             operand = self.expr_bp(40)  # Висок приоритет за унарни оператори
-            node = Call(t.line, t.col, "__unary__-", [operand])
+            node = Call(t.line, t.col, Name(t.line, t.col, "__unary__-"), [operand])
         else:
             src_line = self.src.split("\n")[t.line - 1]
             pointer = " " * (t.col - 1) + "^"
@@ -388,31 +674,58 @@ class Parser:
             )
         # инфикс/сufix loop
         while True:
+            # Проверяваме за EOF преди опит за парсиране на infix/suffix оператори
+            if self.cur().kind == "EOF":
+                break
             t = self.cur()
             # object literal: ClassName { field: value, ... }
+            # НЕ парсираме { като object literal, ако следва statement (не field: value)
+            # Това предотвратява грешки при парсиране на while условие { ... }
             if t.kind == "{" and isinstance(node, Name):
                 # Проверяваме дали следва { - това може да е object literal
                 # За object literal, очакваме формат: идентификатор { поле: стойност, ... }
-                from .ast import ObjectLiteral
-                lcb = self.expect("{", None)
-                fields: List[tuple[str, Expr]] = []
-                if self.cur().kind != "}":
-                    while True:
-                        # Поле: идентификатор: стойност
-                        if self.cur().kind == "IDENT":
-                            field_name = self.expect("IDENT").value
-                        else:
-                            # Ако не е IDENT, опитваме се да вземем стойността на токена
-                            field_name = self.cur().value
-                            self.i += 1
-                        self.expect(":", None)
-                        field_value = self.expr_bp(0)
-                        fields.append((field_name, field_value))
-                        if not self.accept(",", None):
-                            break
-                self.expect("}", None)
-                node = ObjectLiteral(lcb.line, lcb.col, class_name=node.id, fields=fields)
-                continue
+                # Но ако след { не следва field: value, значи това е блок, не object literal
+                # За да разберем, проверяваме дали следва IDENT следвано от :
+                peek_idx = self.i + 1
+                is_object_literal = False
+                if peek_idx < len(self.toks):
+                    # Проверяваме дали след { следва IDENT или ключова дума, следвана от :
+                    # или дали { е празно (тогава е object literal)
+                    next_tok = self.toks[peek_idx]
+                    if next_tok.kind == "}":
+                        # Празен object literal
+                        is_object_literal = True
+                    elif next_tok.kind in ("IDENT", "STRING") or next_tok.kind.startswith("KW_"):
+                        # Проверяваме дали след IDENT/STRING/KW следва :
+                        if peek_idx + 1 < len(self.toks):
+                            after_next = self.toks[peek_idx + 1]
+                            if after_next.kind == ":" or (after_next.kind == "OP" and after_next.value == ":"):
+                                is_object_literal = True
+                
+                if is_object_literal:
+                    from .ast import ObjectLiteral
+                    lcb = self.expect("{", None)
+                    fields: List[tuple[str, Expr]] = []
+                    if self.cur().kind != "}":
+                        while True:
+                            # Поле: идентификатор: стойност
+                            if self.cur().kind == "IDENT":
+                                field_name = self.expect("IDENT").value
+                            else:
+                                # Ако не е IDENT, опитваме се да вземем стойността на токена
+                                field_name = self.cur().value
+                                self.i += 1
+                            self.expect(":", None)
+                            field_value = self.expr_bp(0)
+                            fields.append((field_name, field_value))
+                            if not self.accept(",", None):
+                                break
+                    self.expect("}", None)
+                    node = ObjectLiteral(lcb.line, lcb.col, class_name=node.id, fields=fields)
+                    continue
+                else:
+                    # Не е object literal, спираме парсирането на expression
+                    break
             # повикване: Име( args ) или obj.метод( args )
             if t.kind == "(" and (isinstance(node, Name) or isinstance(node, AttributeAccess)):
                 lpar = self.expect("(", None)
@@ -423,20 +736,25 @@ class Parser:
                         if not self.accept(",", None):
                             break
                 self.expect(")", None)
-                # За Name: използваме node.id
-                # За AttributeAccess: конструираме низ като "obj.attr"
-                if isinstance(node, Name):
-                    func_name = node.id
-                elif isinstance(node, AttributeAccess):
-                    # Конструираме име на функция като "obj.attr"
-                    if isinstance(node.obj, Name):
-                        func_name = f"{node.obj.id}.{node.attr}"
-                    else:
-                        # За по-сложни случаи, използваме само attr
-                        func_name = node.attr
-                else:
-                    func_name = str(node)
-                node = Call(lpar.line, lpar.col, func_name, args)
+                # Запазваме node (Name или AttributeAccess) като func Expr
+                # Не конвертираме AttributeAccess в низ, защото Call.func е Expr
+                node = Call(lpar.line, lpar.col, node, args)
+                # Проверяваме дали след function call има валиден оператор за expression
+                # Ако следва statement keyword, EOF, или друг невалиден token, спираме цикъла
+                if self.cur().kind == "EOF":
+                    break
+                # Проверяваме дали текущият token е statement keyword - ако е, спираме цикъла
+                statement_keywords = {"IF", "WHILE", "FOR", "LET", "RETURN", "CONTINUE", "BREAK", "IMPORT", "SHOW", "CLASS", "FUNC"}
+                if self.cur().kind in statement_keywords:
+                    break
+                # Проверяваме дали текущият token е валиден оператор за expression
+                # Валидни оператори: (, [, ., бинарни оператори (OP), и други валидни tokens
+                # Ако НЕ е валиден оператор за expression (напр. IDENT, STRING, NUMBER, и т.н.), спираме цикъла
+                # Но ако Е валиден оператор (напр. (, [, ., OP), продължаваме цикъла
+                valid_continuation_tokens = {"(", "[", ".", "OP"}
+                if self.cur().kind not in valid_continuation_tokens:
+                    # Не е валиден оператор за expression, спираме цикъла
+                    break
                 continue
             # индексация: obj[index] или obj[start:end:step]
             if t.kind == "[":
@@ -504,8 +822,46 @@ class Parser:
                     self.i += 1
                 node = AttributeAccess(t.line, t.col, obj=node, attr=attr_name)
                 continue
+            # Тернарен оператор: условие ? истина : лъжа
+            if t.kind == "OP" and t.value == "?":
+                lbp = self.lbp(t)
+                if lbp < min_bp:
+                    break
+                self.i += 1  # Пропускаме ?
+                true_expr = self.expr_bp(0)  # Парсираме истинската стойност
+                # Проверяваме за : (може да е ":" символ или "OP" с value ":")
+                if self.cur().kind == ":":
+                    self.i += 1  # Пропускаме :
+                elif self.cur().kind == "OP" and self.cur().value == ":":
+                    self.i += 1  # Пропускаме :
+                else:
+                    raise ParseError(
+                        f"Очаквах ':' след '?' на ред {t.line}, колона {t.col}, получих {self.cur().kind}('{self.cur().value}')"
+                    )
+                false_expr = self.expr_bp(lbp)  # Парсираме лъжливата стойност
+                # Конвертираме тернарен оператор към if-else expression
+                # Използваме Call към специална функция или If expression (ако е налично)
+                from .ast import If
+                # За сега, използваме Call към "__ternary__" функция
+                node = Call(t.line, t.col, Name(t.line, t.col, "__ternary__"), [node, true_expr, false_expr])
+                continue
+            # Проверяваме за word operators (AND, OR, NOT)
+            if t.kind in ("AND", "OR", "NOT"):
+                lbp = self.lbp(t)
+                if lbp < min_bp:
+                    break
+                op = t.value
+                self.i += 1
+                rhs = self.expr_bp(lbp + 1)
+                # За word operators, използваме стойността на токена (напр. "и", "или", "не")
+                node = Call(t.line, t.col, Name(t.line, t.col, f"__binop__{op}"), [node, rhs])
+                continue
+            
             if t.kind not in ("OP", "WORD_OP"):
                 break
+            # Не парсираме = като бинарен оператор в expressions (той се използва само в statements)
+            if t.kind == "OP" and t.value == "=":
+                break  # Спираме парсирането, за да може statement() да го обработи
             lbp = self.lbp(t)
             if lbp < min_bp:
                 break
@@ -514,7 +870,7 @@ class Parser:
             rhs = self.expr_bp(lbp + 1)
             # за 1.0-1α не строим бинарни възли; ще изпълним „на място"
             # чрез Call към специални имена, за да поддържаме простота в executor-а
-            node = Call(t.line, t.col, f"__binop__{op}", [node, rhs])
+            node = Call(t.line, t.col, Name(t.line, t.col, f"__binop__{op}"), [node, rhs])
         return node
 
     def list_lit(self) -> ListExpr:
@@ -695,7 +1051,17 @@ class Parser:
         if self.cur().kind == "{":
             self.expect("{", None)
             while self.cur().kind != "}" and self.cur().kind != "EOF":
-                body.append(self.statement())
+                # Проверяваме дали не е }, за да не опитваме да парсираме } като statement
+                if self.cur().kind == "}":
+                    break
+                try:
+                    stmt = self.statement()
+                    body.append(stmt)
+                except ParseError:
+                    # Ако получим ParseError (напр. за }), спираме парсирането
+                    if self.cur().kind == "}":
+                        break
+                    raise
                 # Опционален ; след statement
                 if self.cur().kind == ";":
                     self.expect(";", None)

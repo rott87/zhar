@@ -1,16 +1,24 @@
 from .syntax.ast import (
     Assign,
     AttributeAccess,
+    AttributeAssign,
+    Block,
+    Break,
     Call,
+    Continue,
     DictExpr,
     ExprStmt,
     For,
+    Function as SyntaxFunction,
     If,
+    Import as SyntaxImport,
     Index,
+    IndexAssign,
     ListExpr,
     Name,
     Number,
     Program,
+    Return as SyntaxReturn,
     Slice,
     String,
     While,
@@ -105,6 +113,55 @@ def convert_stmt(stmt):
             then_block,
             else_block,
         )
+    # Поддръжка за типове от syntax.ast (проверяваме първо, преди zhar_ast)
+    if isinstance(stmt, SyntaxFunction):
+        # Function definitions: конвертираме към FUNC_DEF tuple формат
+        # FUNC_DEF: ("FUNC_DEF", name, params, body) where body is a BLOCK tuple
+        params = []
+        if hasattr(stmt, "params") and stmt.params:
+            for param in stmt.params:
+                if hasattr(param, "name"):
+                    param_name = param.name
+                else:
+                    param_name = str(param)
+                params.append(param_name)
+        body_statements = [convert_stmt(s) for s in stmt.body] if stmt.body else []
+        body_statements = [s for s in body_statements if s is not None]  # Filter None
+        body = ("BLOCK", body_statements)  # Wrap body in BLOCK tuple
+        return ("FUNC_DEF", stmt.name, params, body)
+    if isinstance(stmt, SyntaxReturn):
+        if stmt.value:
+            return ("RETURN", convert_expr(stmt.value))
+        return ("RETURN", None)
+    if isinstance(stmt, Block):
+        # Block statement: конвертираме към BLOCK tuple формат
+        body = [convert_stmt(s) for s in stmt.body] if stmt.body else []
+        return ("BLOCK", body)
+    if isinstance(stmt, Continue):
+        # Continue statement: конвертираме към CONTINUE tuple формат
+        return ("CONTINUE",)
+    if isinstance(stmt, Break):
+        # Break statement: конвертираме към BREAK tuple формат
+        return ("BREAK",)
+    if isinstance(stmt, IndexAssign):
+        # Indexed assignment: obj[index] = value -> ("INDEX_ASSIGN", obj, index, value)
+        return (
+            "INDEX_ASSIGN",
+            convert_expr(stmt.obj),
+            convert_expr(stmt.index),
+            convert_expr(stmt.value),
+        )
+    if isinstance(stmt, AttributeAssign):
+        # Attribute assignment: obj.attr = value -> ("ATTR_ASSIGN", obj, attr, value)
+        return (
+            "ATTR_ASSIGN",
+            convert_expr(stmt.obj),
+            stmt.attr,
+            convert_expr(stmt.value),
+        )
+    if isinstance(stmt, SyntaxImport):
+        # Import statement: импортирай "module" [като alias] -> ("IMPORT", module, alias)
+        return ("IMPORT", stmt.module, stmt.alias)
     # Поддръжка за новите statement типове от zhar_ast
     # Проверяваме дали типовете са налични (не са _DummyType)
     try:
@@ -136,6 +193,7 @@ def convert_stmt(stmt):
     except ImportError:
         # zhar_ast не е наличен, пропускаме тези типове
         pass
+    
     raise ValueError(f"Неподдържан statement тип: {type(stmt)}")
 
 
@@ -192,13 +250,23 @@ def convert_expr(expr):
     
     # Поддръжка за типове от syntax.ast
     if isinstance(expr, Call):
+        # Конвертираме func като expression
+        func_expr = convert_expr(expr.func)
+        
         # Специална обработка за __binop__
         if (
-            hasattr(expr, "func")
-            and isinstance(expr.func, str)
-            and expr.func.startswith("__binop__")
+            isinstance(func_expr, tuple)
+            and func_expr[0] == "VAR_REF"
+            and isinstance(func_expr[1], str)
+            and func_expr[1].startswith("__binop__")
         ):
-            op = expr.func[len("__binop__") :]
+            op = func_expr[1][len("__binop__") :]
+            # Специална обработка за логически оператори (и, или, не)
+            if op in ("и", "and", "AND"):
+                return ("AND", convert_expr(expr.args[0]), convert_expr(expr.args[1]))
+            if op in ("или", "or", "OR"):
+                return ("OR", convert_expr(expr.args[0]), convert_expr(expr.args[1]))
+            # Останалите оператори се конвертират към BIN_OP
             return (
                 "BIN_OP",
                 op,
@@ -207,13 +275,30 @@ def convert_expr(expr):
             )
         # Специална обработка за __unary__
         if (
-            hasattr(expr, "func")
-            and isinstance(expr.func, str)
-            and expr.func.startswith("__unary__")
+            isinstance(func_expr, tuple)
+            and func_expr[0] == "VAR_REF"
+            and isinstance(func_expr[1], str)
+            and func_expr[1].startswith("__unary__")
         ):
-            op = expr.func[len("__unary__") :]
+            op = func_expr[1][len("__unary__") :]
+            # Специална обработка за логически оператор НЕ
+            if op in ("не", "not", "NOT"):
+                return ("NOT", convert_expr(expr.args[0]))
+            # Останалите унарни оператори се конвертират към UNARY
             return ("UNARY", op, convert_expr(expr.args[0]))
-        return ("CALL", expr.func, [convert_expr(arg) for arg in expr.args])
+        # Специална обработка за __ternary__
+        if (
+            isinstance(func_expr, tuple)
+            and func_expr[0] == "VAR_REF"
+            and isinstance(func_expr[1], str)
+            and func_expr[1] == "__ternary__"
+        ):
+            # Тернарен оператор: условие ? истина : лъжа
+            if len(expr.args) != 3:
+                raise ValueError(f"__ternary__ очаква 3 аргумента, получи {len(expr.args)}")
+            return ("TERNARY", convert_expr(expr.args[0]), convert_expr(expr.args[1]), convert_expr(expr.args[2]))
+        # Обикновен CALL: конвертираме func като expression и args
+        return ("CALL", func_expr, [convert_expr(arg) for arg in expr.args])
     if isinstance(expr, ListExpr):
         return ("LIST", [convert_expr(e) for e in expr.elements])
     if isinstance(expr, DictExpr):

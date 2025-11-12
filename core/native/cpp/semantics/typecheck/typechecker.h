@@ -101,9 +101,18 @@ public:
     std::vector<Error> typecheck(const frontend::ast::Program& program);
     
 private:
-    std::unordered_map<std::string, Type> variables;
-    std::unordered_map<std::string, Type> functions;
+    // Scope management: stack of scopes (each scope is a map of variable names to types)
+    std::vector<std::unordered_map<std::string, Type>> scopes;
+    std::unordered_map<std::string, Type> functions;  // Global function registry
     std::vector<Error> errors;
+    
+    // Scope management
+    void begin_scope();
+    void end_scope();
+    void declare_variable(const std::string& name, const Type& type);
+    void define_variable(const std::string& name, const Type& type);
+    Type get_variable_type(const std::string& name) const;
+    bool is_variable_defined(const std::string& name) const;
     
     Type check_expr(const frontend::ast::Expr& expr);
     void check_stmt(const frontend::ast::Stmt& stmt);
@@ -113,6 +122,7 @@ private:
     Type check_call(const frontend::ast::CallExpr& expr);
     
     void error(const Span& span, const std::string& message);
+    void error(const Span& span, ErrorCode code, const std::string& message);
 };
 
 } // namespace semantics

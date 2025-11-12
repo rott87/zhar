@@ -31,6 +31,29 @@ class Assign(Stmt):
     type_annotation: Optional["TypeAnnotation"] = None  # Опционална type annotation
 
 
+@dataclass
+class IndexAssign(Stmt):
+    """Indexed assignment: obj[index] = value"""
+    obj: "Expr"
+    index: "Expr"
+    value: "Expr"
+
+
+@dataclass
+class AttributeAssign(Stmt):
+    """Attribute assignment: obj.attr = value"""
+    obj: "Expr"
+    attr: str
+    value: "Expr"
+
+
+@dataclass
+class Import(Stmt):
+    """Import statement: импортирай "module" [като alias]"""
+    module: str
+    alias: Optional[str] = None
+
+
 class Expr(Node):
     pass
 
@@ -62,7 +85,7 @@ class DictExpr(Expr):
 
 @dataclass
 class Call(Expr):
-    func: str
+    func: Expr  # Changed from str to Expr to support AttributeAccess, Name, etc.
     args: List[Expr]
 
 
@@ -86,6 +109,24 @@ class ObjectLiteral(Expr):
 class While(Stmt):
     cond: Expr
     body: List[Stmt]
+
+
+@dataclass
+class Block(Stmt):
+    """Block statement: { statements }"""
+    body: List[Stmt]
+
+
+@dataclass
+class Continue(Stmt):
+    """Continue statement: продължи"""
+    pass
+
+
+@dataclass
+class Break(Stmt):
+    """Break statement: прекъсни"""
+    pass
 
 
 @dataclass

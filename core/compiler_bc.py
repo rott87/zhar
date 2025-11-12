@@ -136,6 +136,14 @@ def emit_stmt(em: Emitter, s):
     if tag == "BLOCK":
         emit_block(em, s)
         return
+    if tag == "CONTINUE":
+        # Continue statement: конвертираме към CONTINUE opcode
+        em.emit("CONTINUE")
+        return
+    if tag == "BREAK":
+        # Break statement: конвертираме към BREAK opcode
+        em.emit("BREAK")
+        return
     if tag == "IMPORT":
         # Import statement: импортирай "module" [като alias]
         module_name, alias = s[1], s[2]
@@ -143,17 +151,33 @@ def emit_stmt(em: Emitter, s):
         em.emit("LOAD_NAME", em.add_name("импортирай"))
         # Load module name as string constant
         em.emit("LOAD_CONST", em.add_const(module_name))
-        # Call импортирай(module_name)
+        # Call импортирай(module_name) - връща module dict на стека
         em.emit("CALL", 1)
-        # If alias is provided, store result with alias name
+        # Determine the name to store the module
         if alias:
-            em.emit("STORE_NAME", em.add_name(alias))
+            store_name = alias
         else:
-            # Otherwise, store with module base name
-            module_base = module_name.split("/")[-1]
-            em.emit("STORE_NAME", em.add_name(module_base))
-        # Pop the result (import returns module dict)
-        em.emit("POP_TOP")
+            # Extract module base name from module_name (handle paths)
+            module_base = module_name.split("/")[-1].split(".")[0]
+            store_name = module_base
+        # Store the module dict in locals/globals
+        # STORE_NAME pops the value from stack and stores it
+        em.emit("STORE_NAME", em.add_name(store_name))
+        return
+    if tag == "INDEX_ASSIGN":
+        # Indexed assignment: obj[index] = value
+        obj, index, value = s[1], s[2], s[3]
+        emit_expr(em, obj)   # obj на стека
+        emit_expr(em, index) # obj, index на стека
+        emit_expr(em, value) # obj, index, value на стека
+        em.emit("STORE_SUBSCR")  # Присвоява value към obj[index]
+        return
+    if tag == "ATTR_ASSIGN":
+        # Attribute assignment: obj.attr = value
+        obj, attr, value = s[1], s[2], s[3]
+        emit_expr(em, obj)   # obj на стека
+        emit_expr(em, value) # obj, value на стека
+        em.emit("STORE_ATTR", em.add_name(attr))  # Присвоява value към obj.attr
         return
     emit_expr(em, s)
     em.emit("PRINT")
@@ -191,9 +215,19 @@ def emit_expr(em: Emitter, e):
             em.emit("LOAD_CONST", em.add_const(-1))
             em.emit("BINARY_MUL")
         return
+    if tag == "TERNARY":
+        # Тернарен оператор: условие ? истина : лъжа
+        condition, true_val, false_val = e[1], e[2], e[3]
+        emit_expr(em, condition)
+        emit_expr(em, true_val)
+        emit_expr(em, false_val)
+        em.emit("TERNARY")
+        return
     if tag == "CALL":
-        name, args = e[1], e[2]
-        em.emit("LOAD_NAME", em.add_name(name))
+        func_expr, args = e[1], e[2]
+        # Компилираме func_expr като expression (може да е VAR_REF, ATTR, и т.н.)
+        emit_expr(em, func_expr)
+        # Компилираме args като expressions
         for a in args:
             emit_expr(em, a)
         em.emit("CALL", len(args))
@@ -226,6 +260,10 @@ def emit_expr(em: Emitter, e):
             em.emit("COMPARE_OP", "==")
         elif op == "!=":
             em.emit("COMPARE_OP", "!=")
+        elif op == "=":
+            # Assignment operator не се поддържа в expressions
+            # Трябва да се използва Assign statement, не BIN_OP
+            raise RuntimeError(f"Операторът '=' не може да се използва в израз. Използвайте Assign statement вместо това.")
         else:
             raise RuntimeError(f"Неподдържан оператор {op}")
         return

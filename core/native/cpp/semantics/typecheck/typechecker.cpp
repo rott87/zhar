@@ -141,38 +141,383 @@ std::string Type::to_string() const {
 // TypeChecker implementation
 TypeChecker::TypeChecker() = default;
 
+void TypeChecker::begin_scope() {
+    scopes.emplace_back();
+}
+
+void TypeChecker::end_scope() {
+    if (!scopes.empty()) {
+        scopes.pop_back();
+    }
+}
+
+void TypeChecker::declare_variable(const std::string& name, const Type& type) {
+    if (scopes.empty()) {
+        return;
+    }
+    // Check if variable is already declared in current scope
+    auto& current_scope = scopes.back();
+    if (current_scope.find(name) != current_scope.end()) {
+        // Variable already declared in this scope (shadowing is allowed, but warn?)
+        // For now, we allow shadowing
+    }
+    // Declare variable (not yet defined)
+    current_scope[name] = Type::unknown();
+}
+
+void TypeChecker::define_variable(const std::string& name, const Type& type) {
+    if (scopes.empty()) {
+        return;
+    }
+    // Define variable in current scope
+    auto& current_scope = scopes.back();
+    current_scope[name] = type;
+}
+
+Type TypeChecker::get_variable_type(const std::string& name) const {
+    // Search from innermost scope to outermost
+    for (auto it = scopes.rbegin(); it != scopes.rend(); ++it) {
+        const auto& scope = *it;
+        auto found = scope.find(name);
+        if (found != scope.end()) {
+            return found->second;
+        }
+    }
+    return Type::unknown();
+}
+
+bool TypeChecker::is_variable_defined(const std::string& name) const {
+    // Search from innermost scope to outermost
+    for (auto it = scopes.rbegin(); it != scopes.rend(); ++it) {
+        const auto& scope = *it;
+        if (scope.find(name) != scope.end()) {
+            return true;
+        }
+    }
+    return false;
+}
+
 std::vector<Error> TypeChecker::typecheck(const frontend::ast::Program& program) {
     errors.clear();
-    // TODO: Implement type checking logic
+    scopes.clear();
+    functions.clear();
+    
+    // Start with global scope
+    begin_scope();
+    
+    // Check all statements
+    for (const auto& stmt : program.statements) {
+        check_stmt(*stmt);
+    }
+    
+    // Clean up global scope
+    end_scope();
+    
     return errors;
 }
 
 Type TypeChecker::check_expr(const frontend::ast::Expr& expr) {
-    // TODO: Implement expression type checking
+    // Handle different expression types using dynamic_cast
+    if (auto* num = dynamic_cast<const frontend::ast::NumberExpr*>(&expr)) {
+        return Type::number();
+    }
+    if (auto* str = dynamic_cast<const frontend::ast::StringExpr*>(&expr)) {
+        return Type::string();
+    }
+    if (auto* bool_expr = dynamic_cast<const frontend::ast::BooleanExpr*>(&expr)) {
+        return Type::boolean();
+    }
+    if (auto* ident = dynamic_cast<const frontend::ast::IdentifierExpr*>(&expr)) {
+        // Check if variable is defined in any scope
+        if (is_variable_defined(ident->name)) {
+            return get_variable_type(ident->name);
+        }
+        // Variable not defined
+        error(ident->span, ErrorCode::TYPE_UNDEFINED_VAR, "Недефинирана променлива: " + ident->name);
+        return Type::unknown();
+    }
+    if (auto* bin = dynamic_cast<const frontend::ast::BinaryExpr*>(&expr)) {
+        return check_binary(*bin);
+    }
+    if (auto* un = dynamic_cast<const frontend::ast::UnaryExpr*>(&expr)) {
+        return check_unary(*un);
+    }
+    if (auto* call = dynamic_cast<const frontend::ast::CallExpr*>(&expr)) {
+        return check_call(*call);
+    }
+    if (auto* list_expr = dynamic_cast<const frontend::ast::ListExpr*>(&expr)) {
+        // List type - for now, return UNKNOWN (future: implement generic types)
+        // TODO: Implement generic list type checking
+        return Type::unknown();
+    }
+    if (auto* dict_expr = dynamic_cast<const frontend::ast::DictExpr*>(&expr)) {
+        // Dict type - for now, return UNKNOWN (future: implement generic types)
+        // TODO: Implement generic dict type checking
+        return Type::unknown();
+    }
+    if (auto* null_expr = dynamic_cast<const frontend::ast::NullExpr*>(&expr)) {
+        // Null type - for now, return UNKNOWN (future: implement option types)
+        // TODO: Implement option type checking
+        return Type::unknown();
+    }
+    // Unknown expression type
     return Type::unknown();
 }
 
 void TypeChecker::check_stmt(const frontend::ast::Stmt& stmt) {
-    // TODO: Implement statement type checking
+    // Handle different statement types using dynamic_cast
+    if (auto* let = dynamic_cast<const frontend::ast::LetStmt*>(&stmt)) {
+        // Declare variable first (before checking value, to allow self-reference in some cases)
+        declare_variable(let->name, Type::unknown());
+        // Check value expression
+        Type value_type = check_expr(*let->value);
+        // Define variable with its type
+        define_variable(let->name, value_type);
+    }
+    else if (auto* expr_stmt = dynamic_cast<const frontend::ast::ExprStmt*>(&stmt)) {
+        // Check expression
+        check_expr(*expr_stmt->expr);
+    }
+    else if (auto* print = dynamic_cast<const frontend::ast::PrintStmt*>(&stmt)) {
+        // Check expression (print accepts any type)
+        check_expr(*print->expr);
+    }
+    else if (auto* if_stmt = dynamic_cast<const frontend::ast::IfStmt*>(&stmt)) {
+        // Check condition (should be boolean)
+        Type condition_type = check_expr(*if_stmt->condition);
+        if (condition_type.kind != TypeKind::BOOLEAN && condition_type.kind != TypeKind::UNKNOWN) {
+            error(if_stmt->condition->span, ErrorCode::TYPE_MISMATCH, "Условието в 'ако' трябва да е булев тип, получих: " + condition_type.to_string());
+        }
+        // Check then branch (new scope)
+        begin_scope();
+        for (const auto& then_stmt : if_stmt->then_branch) {
+            check_stmt(*then_stmt);
+        }
+        end_scope();
+        // Check else branch (new scope)
+        begin_scope();
+        for (const auto& else_stmt : if_stmt->else_branch) {
+            check_stmt(*else_stmt);
+        }
+        end_scope();
+    }
+    else if (auto* while_stmt = dynamic_cast<const frontend::ast::WhileStmt*>(&stmt)) {
+        // Check condition (should be boolean)
+        Type condition_type = check_expr(*while_stmt->condition);
+        if (condition_type.kind != TypeKind::BOOLEAN && condition_type.kind != TypeKind::UNKNOWN) {
+            error(while_stmt->condition->span, ErrorCode::TYPE_MISMATCH, "Условието в 'докато' трябва да е булев тип, получих: " + condition_type.to_string());
+        }
+        // Check body (new scope for loop body)
+        begin_scope();
+        for (const auto& body_stmt : while_stmt->body) {
+            check_stmt(*body_stmt);
+        }
+        end_scope();
+    }
+    else if (auto* for_stmt = dynamic_cast<const frontend::ast::ForStmt*>(&stmt)) {
+        // Check iterable (should be list or dict - for now, accept any)
+        Type iterable_type = check_expr(*for_stmt->iterable);
+        // TODO: Implement proper iterable type checking (list, dict, range)
+        // Check body (new scope for loop body)
+        begin_scope();
+        // Declare loop variable in loop scope
+        declare_variable(for_stmt->variable, Type::unknown());
+        // TODO: Infer loop variable type from iterable type
+        define_variable(for_stmt->variable, Type::unknown());
+        // Check body
+        for (const auto& body_stmt : for_stmt->body) {
+            check_stmt(*body_stmt);
+        }
+        // End loop scope (removes loop variable)
+        end_scope();
+    }
+    else if (auto* func = dynamic_cast<const frontend::ast::FunctionStmt*>(&stmt)) {
+        // Store function signature (for now, unknown return type)
+        // TODO: Implement function type checking with parameters and return type
+        std::vector<Type> param_types;
+        for (const auto& param : func->params) {
+            param_types.push_back(Type::unknown());  // TODO: Implement parameter type annotations
+        }
+        Type func_type = Type::function(param_types, Type::unknown());
+        functions[func->name] = func_type;
+        
+        // Check function body (new scope for function parameters and body)
+        begin_scope();
+        // Declare parameters in function scope
+        for (const auto& param : func->params) {
+            declare_variable(param, Type::unknown());
+            define_variable(param, Type::unknown());  // TODO: Use actual parameter type annotations
+        }
+        // Check body
+        for (const auto& body_stmt : func->body) {
+            check_stmt(*body_stmt);
+        }
+        // End function scope (removes parameters)
+        end_scope();
+    }
+    else if (auto* ret = dynamic_cast<const frontend::ast::ReturnStmt*>(&stmt)) {
+        // Check return value (for now, accept any type)
+        // TODO: Implement return type checking
+        if (ret->value) {
+            check_expr(*ret->value);
+        }
+    }
+    else if (auto* const_stmt = dynamic_cast<const frontend::ast::ConstStmt*>(&stmt)) {
+        // Declare constant first
+        declare_variable(const_stmt->name, Type::unknown());
+        // Check value expression
+        Type value_type = check_expr(*const_stmt->value);
+        // Define constant with its type
+        define_variable(const_stmt->name, value_type);
+    }
+    else if (auto* import = dynamic_cast<const frontend::ast::ImportStmt*>(&stmt)) {
+        // Import statements don't need type checking
+        // TODO: Implement module import type checking
+    }
+    else if (auto* block = dynamic_cast<const frontend::ast::BlockStmt*>(&stmt)) {
+        // Check all statements in block (new scope for block)
+        begin_scope();
+        for (const auto& block_stmt : block->statements) {
+            check_stmt(*block_stmt);
+        }
+        end_scope();
+    }
 }
 
 Type TypeChecker::check_binary(const frontend::ast::BinaryExpr& expr) {
-    // TODO: Implement binary expression type checking
+    Type left_type = check_expr(*expr.left);
+    Type right_type = check_expr(*expr.right);
+    
+    // Check for type mismatches
+    if (left_type.kind == TypeKind::UNKNOWN || right_type.kind == TypeKind::UNKNOWN) {
+        return Type::unknown();
+    }
+    
+    // Arithmetic operators (+, -, *, /, %)
+    if (expr.op == "+" || expr.op == "-" || expr.op == "*" || expr.op == "/" || expr.op == "%") {
+        if (left_type.kind == TypeKind::NUMBER && right_type.kind == TypeKind::NUMBER) {
+            return Type::number();
+        }
+        // String concatenation
+        if (expr.op == "+" && left_type.kind == TypeKind::STRING && right_type.kind == TypeKind::STRING) {
+            return Type::string();
+        }
+        // Type mismatch
+        error(expr.span, ErrorCode::TYPE_MISMATCH, "Несъвместими типове за оператор '" + expr.op + "': " + left_type.to_string() + " vs " + right_type.to_string());
+        return Type::unknown();
+    }
+    
+    // Comparison operators (==, !=, <, >, <=, >=)
+    if (expr.op == "==" || expr.op == "!=" || expr.op == "<" || expr.op == ">" || expr.op == "<=" || expr.op == ">=") {
+        if (left_type.kind == right_type.kind) {
+            return Type::boolean();
+        }
+        // Type mismatch
+        error(expr.span, ErrorCode::TYPE_MISMATCH, "Несъвместими типове за оператор '" + expr.op + "': " + left_type.to_string() + " vs " + right_type.to_string());
+        return Type::unknown();
+    }
+    
+    // Logical operators (&&, ||)
+    if (expr.op == "&&" || expr.op == "||") {
+        if (left_type.kind == TypeKind::BOOLEAN && right_type.kind == TypeKind::BOOLEAN) {
+            return Type::boolean();
+        }
+        // Type mismatch
+        error(expr.span, ErrorCode::TYPE_MISMATCH, "Несъвместими типове за оператор '" + expr.op + "': " + left_type.to_string() + " vs " + right_type.to_string());
+        return Type::unknown();
+    }
+    
+    // Unknown operator
     return Type::unknown();
 }
 
 Type TypeChecker::check_unary(const frontend::ast::UnaryExpr& expr) {
-    // TODO: Implement unary expression type checking
+    Type operand_type = check_expr(*expr.operand);
+    
+    if (operand_type.kind == TypeKind::UNKNOWN) {
+        return Type::unknown();
+    }
+    
+    // Logical NOT (!)
+    if (expr.op == "!" || expr.op == "не") {
+        if (operand_type.kind == TypeKind::BOOLEAN) {
+            return Type::boolean();
+        }
+        error(expr.span, ErrorCode::TYPE_MISMATCH, "Несъвместим тип за оператор '" + expr.op + "': " + operand_type.to_string());
+        return Type::unknown();
+    }
+    
+    // Unary minus (-)
+    if (expr.op == "-") {
+        if (operand_type.kind == TypeKind::NUMBER) {
+            return Type::number();
+        }
+        error(expr.span, ErrorCode::TYPE_MISMATCH, "Несъвместим тип за оператор '" + expr.op + "': " + operand_type.to_string());
+        return Type::unknown();
+    }
+    
+    // Unknown operator
     return Type::unknown();
 }
 
 Type TypeChecker::check_call(const frontend::ast::CallExpr& expr) {
-    // TODO: Implement function call type checking
+    // Check if callee is an identifier
+    if (auto* ident = dynamic_cast<const frontend::ast::IdentifierExpr*>(expr.callee.get())) {
+        // Check if function is defined
+        auto it = functions.find(ident->name);
+        if (it != functions.end()) {
+            // Function is defined - check arguments
+            // TODO: Implement proper argument type checking
+            Type func_type = it->second;
+            if (func_type.kind == TypeKind::FUNCTION && func_type.function_type) {
+                // Check argument count
+                size_t expected_args = func_type.function_type->params.size();
+                size_t actual_args = expr.args.size();
+                if (expected_args != actual_args) {
+                    error(expr.span, ErrorCode::TYPE_MISMATCH, "Несъответствие в броя аргументи: очаквах " + std::to_string(expected_args) + ", получих " + std::to_string(actual_args));
+                    return Type::unknown();
+                }
+                // Check argument types
+                for (size_t i = 0; i < actual_args; ++i) {
+                    Type arg_type = check_expr(*expr.args[i]);
+                    if (func_type.function_type->params[i]) {
+                        Type expected_type = *func_type.function_type->params[i];
+                        if (arg_type.kind != expected_type.kind && arg_type.kind != TypeKind::UNKNOWN) {
+                            error(expr.args[i]->span, ErrorCode::TYPE_MISMATCH, "Несъответствие в типа на аргумент " + std::to_string(i + 1) + ": очаквах " + expected_type.to_string() + ", получих " + arg_type.to_string());
+                        }
+                    }
+                }
+                // Return function return type
+                if (func_type.function_type->return_type) {
+                    return *func_type.function_type->return_type;
+                }
+                return Type::unknown();
+            }
+        }
+        // Built-in functions
+        if (ident->name == "печат" || ident->name == "print" || ident->name == "Печат") {
+            // Print accepts any type
+            if (!expr.args.empty()) {
+                check_expr(*expr.args[0]);
+            }
+            return Type::void_type();
+        }
+        // Unknown function
+        error(expr.span, ErrorCode::TYPE_NOT_CALLABLE, "Недефинирана функция: " + ident->name);
+        return Type::unknown();
+    }
+    // Callee is not an identifier (e.g., method call, function expression)
+    // TODO: Implement method call and function expression type checking
+    check_expr(*expr.callee);
     return Type::unknown();
 }
 
 void TypeChecker::error(const Span& span, const std::string& message) {
-    errors.push_back(Error(ErrorCode::TYPE_UNKNOWN, span, message));
+    error(span, ErrorCode::TYPE_UNKNOWN, message);
+}
+
+void TypeChecker::error(const Span& span, ErrorCode code, const std::string& message) {
+    errors.push_back(Error(code, span, message));
 }
 
 } // namespace semantics
