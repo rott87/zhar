@@ -164,6 +164,57 @@ jobs:
           --junit-xml=test-results-std-loader.xml \
           --timeout=30 || echo "⚠️ Std loader tests failed"
           
+    - name: ✅ Run Stdlib v1 Conformance Tests (MANDATORY)
+      run: |
+        echo "🧪 Running Stdlib v1 Conformance Tests..."
+        echo "=========================================="
+        
+        # Check if conformance tests exist
+        if [ ! -d "std/tests/conformance" ]; then
+          echo "❌ ERROR: std/tests/conformance directory not found"
+          exit 1
+        fi
+        
+        # Run each conformance test
+        FAILED=0
+        TOTAL=0
+        
+        for test_file in std/tests/conformance/*.zhar; do
+          if [ -f "$test_file" ]; then
+            TOTAL=$((TOTAL + 1))
+            test_name=$(basename "$test_file")
+            echo ""
+            echo "📋 Running conformance test: $test_name"
+            echo "----------------------------------------"
+            
+            # Run the test using zhar CLI
+            if timeout 30 python -m cli.zhar run "$test_file" 2>&1; then
+              echo "✅ $test_name: PASSED"
+            else
+              EXIT_CODE=$?
+              echo "❌ $test_name: FAILED (exit code: $EXIT_CODE)"
+              FAILED=$((FAILED + 1))
+            fi
+          fi
+        done
+        
+        echo ""
+        echo "=========================================="
+        echo "📊 Conformance Tests Summary:"
+        echo "   Total: $TOTAL"
+        echo "   Passed: $((TOTAL - FAILED))"
+        echo "   Failed: $FAILED"
+        echo "=========================================="
+        
+        if [ $FAILED -gt 0 ]; then
+          echo "❌ ERROR: $FAILED conformance test(s) failed"
+          echo "Stdlib v1 conformance tests are MANDATORY and must pass"
+          exit 1
+        else
+          echo "✅ All conformance tests passed"
+        fi
+      continue-on-error: false
+      
     - name: 📊 Check critical paths coverage
       run: |
         python -c "
