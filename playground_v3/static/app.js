@@ -15,12 +15,14 @@ const editor = CodeMirror.fromTextArea(editorTextarea, {
     foldGutter: true,
     gutters: ["CodeMirror-linenumbers", "CodeMirror-foldgutter"],
     extraKeys: {
-        "Ctrl-Space": "autocomplete",
+        "Ctrl-Space": function(cm) {
+            CodeMirror.showHint(cm, CodeMirror.hint.zhar);
+        },
         "Ctrl-Enter": function(cm) {
-            runBtn.click();
+            if (runBtn) runBtn.click();
         },
         "Ctrl-Shift-F": function(cm) {
-            fmtBtn.click();
+            if (fmtBtn) fmtBtn.click();
         }
     },
     hintOptions: {
@@ -45,38 +47,32 @@ const clearEditorBtn = document.getElementById('clear-editor-btn');
 const clearOutputBtn = document.getElementById('clear-output-btn');
 const clearDocBtn = document.getElementById('clear-doc-btn');
 
-// Examples
-const examples = {
-    hello: `печат("Здравей, свят!")
-печат("Добре дошли в ЖАР Playground v3!")`,
-    math: `нека a = 10
-нека b = 5
+// Examples - loaded from server
+let examples = {};
 
-печат("a + b = " + (a + b))
-печат("a - b = " + (a - b))
-печат("a * b = " + (a * b))
-печат("a / b = " + (a / b))`,
-    functions: `функция събирай(a, b) {
-    връщай a + b
-}
-
-нека резултат = събирай(10, 20)
-печат("Резултат: " + резултат)`,
-    classes: `клас Точка {
-    функция нов(x, y) {
-        нека this.x = x
-        нека this.y = y
-    }
-    
-    функция разстояние(друга) {
-        връщай корен((this.x - друга.x) ^ 2 + (this.y - друга.y) ^ 2)
-    }
-}
-
-нека точка1 = нов Точка(0, 0)
-нека точка2 = нов Точка(3, 4)
-печат("Разстояние: " + точка1.разстояние(точка2))`,
-};
+// Load examples from server
+fetch('/api/examples')
+    .then(response => response.json())
+    .then(data => {
+        examples = data;
+        // Update example select
+        exampleSelect.innerHTML = '<option value="">Примери...</option>';
+        for (const [key, example] of Object.entries(examples)) {
+            const option = document.createElement('option');
+            option.value = key;
+            option.textContent = example.title;
+            exampleSelect.appendChild(option);
+        }
+    })
+    .catch(error => {
+        console.error('Error loading examples:', error);
+        // Fallback examples
+        examples = {
+            hello: { code: 'печат("Здравей, свят!")' },
+            math: { code: 'нека a = 10\nнека b = 5\nпечат("a + b = " + (a + b))' },
+            functions: { code: 'функция събирай(a, b) { връщай a + b }\nпечат("Резултат: " + събирай(10, 20))' }
+        };
+    });
 
 // Load example
 exampleSelect.addEventListener('change', (e) => {
@@ -258,19 +254,8 @@ clearDocBtn.addEventListener('click', () => {
     documentation.innerHTML = '';
 });
 
-// Keyboard shortcuts
-editor.on('keydown', (cm, event) => {
-    // Ctrl+Enter or Cmd+Enter to run
-    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
-        event.preventDefault();
-        runBtn.click();
-    }
-    // Ctrl+Shift+F or Cmd+Shift+F to format
-    if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key === 'F') {
-        event.preventDefault();
-        fmtBtn.click();
-    }
-});
+// Keyboard shortcuts are handled by CodeMirror extraKeys configuration
+// Additional shortcuts can be added here if needed
 
 // Load shared code from URL
 window.addEventListener('load', () => {
