@@ -6,6 +6,7 @@
 use tower_lsp::lsp_types::*;
 use std::collections::HashMap;
 use crate::parser_bridge::ErrorInfo;
+use crate::grammar_validation::validate_no_unknown_constructs;
 
 /// Diagnostic handler с български съобщения
 pub struct DiagnosticsHandler {
