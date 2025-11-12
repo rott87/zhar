@@ -49,25 +49,27 @@ jobs:
         mypy core/ cli/ --strict --ignore-missing-imports
       continue-on-error: false
       
-    - name: 🔒 Run Bandit security scan
+    - name: 🔒 Run comprehensive security audit
       run: |
-        bandit -r . -f json -o bandit-report.json --severity-level high
+        python scripts/security_audit.py
         EXIT_CODE=$?
         if [ $EXIT_CODE -eq 1 ]; then
-          echo "🚨 Bandit found HIGH or CRITICAL security issues - failing build"
+          echo "🚨 Security audit found critical issues - failing build"
           exit 1
-        elif [ $EXIT_CODE -gt 1 ]; then
-          echo "⚠️ Bandit scan completed with warnings (exit code: $EXIT_CODE)"
+        elif [ $EXIT_CODE -eq 0 ]; then
+          echo "✅ Security audit passed"
         else
-          echo "✅ Bandit scan passed - no high/critical issues found"
+          echo "⚠️ Security audit completed with warnings (exit code: $EXIT_CODE)"
         fi
       
-    - name: 📊 Upload security report
+    - name: 📊 Upload security reports
       uses: actions/upload-artifact@v4
       if: always()
       with:
         name: security-report-${{ matrix.python-version }}
-        path: bandit-report.json
+        path: |
+          security-audit-report.json
+          bandit-report.json
         
     - name: ✅ Quality gates check
       run: |

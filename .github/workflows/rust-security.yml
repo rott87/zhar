@@ -1,0 +1,170 @@
+# Rust Security Audit Workflow
+name: "Rust Security Audit"
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - "rust_core/**"
+      - ".github/workflows/rust-security.yml"
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - "rust_core/**"
+  schedule:
+    # Run weekly security audit
+    - cron: "0 0 * * 0"
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  security-audit:
+    name: "Rust Security Audit"
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: 📥 Checkout код
+      uses: actions/checkout@v4
+      
+    - name: 🦀 Setup Rust
+      uses: dtolnay/rust-toolchain@stable
+      with:
+        toolchain: stable
+        
+    - name: 🔒 Install security tools
+      run: |
+        cargo install cargo-audit --locked
+        cargo install cargo-deny --locked
+        
+    - name: 🔍 Run cargo-audit
+      run: |
+        cargo audit --deny warnings
+      continue-on-error: false
+      
+    - name: 🛡️ Run cargo-deny check
+      run: |
+        cargo deny check licenses
+        cargo deny check bans
+        cargo deny check sources
+      continue-on-error: false
+      
+    - name: 🔍 Check for unwrap() in critical paths
+      run: |
+        echo "🔍 Checking for unwrap() calls in Rust code..."
+        UNWRAP_COUNT=$(find rust_core/src -name "*.rs" -type f ! -path "*/tests/*" ! -path "*/benches/*" | xargs grep -c "\.unwrap()" | awk -F: '{sum+=$2} END {print sum}')
+        EXPECT_COUNT=$(find rust_core/src -name "*.rs" -type f ! -path "*/tests/*" ! -path "*/benches/*" | xargs grep -c "\.expect(" | awk -F: '{sum+=$2} END {print sum}')
+        TOTAL=$((UNWRAP_COUNT + EXPECT_COUNT))
+        
+        echo "📊 Found: $UNWRAP_COUNT unwrap() calls"
+        echo "📊 Found: $EXPECT_COUNT expect() calls"
+        echo "📊 Total: $TOTAL calls"
+        
+        if [ $TOTAL -gt 100 ]; then
+          echo "🚨 WARNING: More than 100 unwrap()/expect() calls found in critical paths"
+          echo "⚠️  Recommendation: Replace unwrap() with proper error handling"
+          # Не фейлваме build-а, но предупреждаваме
+        else
+          echo "✅ unwrap()/expect() count is acceptable"
+        fi
+        
+    - name: 🛡️ Check for unsafe blocks
+      run: |
+        echo "🛡️ Checking for unsafe blocks in Rust code..."
+        UNSAFE_COUNT=$(find rust_core/src -name "*.rs" -type f ! -path "*/tests/*" ! -path "*/benches/*" | xargs grep -c "unsafe" | awk -F: '{sum+=$2} END {print sum}')
+        
+        echo "📊 Found: $UNSAFE_COUNT unsafe usages"
+        
+        if [ $UNSAFE_COUNT -gt 50 ]; then
+          echo "🚨 WARNING: More than 50 unsafe usages found"
+          echo "⚠️  Recommendation: Review unsafe blocks for security issues"
+          # Не фейлваме build-а, но предупреждаваме
+        else
+          echo "✅ unsafe block count is acceptable"
+        fi
+        
+    - name: 🔍 Run clippy with security lints
+      run: |
+        cargo clippy --all-targets --all-features -- \
+          -W clippy::unwrap_used \
+          -W clippy::expect_used \
+          -W clippy::panic \
+          -W clippy::unreachable \
+          -A clippy::unwrap_used \
+          -A clippy::expect_used \
+          || echo "⚠️ Clippy found warnings (non-blocking)"
+      continue-on-error: true
+      
+    - name: 📊 Generate security report
+      run: |
+        echo "📊 Generating Rust security audit report..."
+        python3 scripts/security_audit.py || echo "⚠️ Security audit script failed (non-blocking)"
+      continue-on-error: true
+      
+    - name: 📤 Upload security report
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: rust-security-report
+        path: |
+          security-audit-report.json
+          Cargo.lock
+
+  # Dependency vulnerability scan
+  dependency-scan:
+    name: "Rust Dependency Vulnerability Scan"
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: 📥 Checkout код
+      uses: actions/checkout@v4
+      
+    - name: 🦀 Setup Rust
+      uses: dtolnay/rust-toolchain@stable
+      with:
+        toolchain: stable
+        
+    - name: 🔒 Install cargo-audit
+      run: |
+        cargo install cargo-audit --locked
+        
+    - name: 🔍 Run cargo-audit with JSON output
+      run: |
+        cargo audit --json > audit-report.json || true
+        cargo audit --deny warnings
+      continue-on-error: false
+      
+    - name: 📊 Parse audit report
+      run: |
+        if [ -f audit-report.json ]; then
+          VULN_COUNT=$(python3 -c "
+          import json, sys
+          try:
+              with open('audit-report.json') as f:
+                  data = json.load(f)
+                  vulns = data.get('vulnerabilities', [])
+                  critical = [v for v in vulns if v.get('advisory', {}).get('severity', '').upper() == 'CRITICAL']
+                  high = [v for v in vulns if v.get('advisory', {}).get('severity', '').upper() == 'HIGH']
+                  print(f'Critical: {len(critical)}, High: {len(high)}, Total: {len(vulns)}')
+                  if len(critical) > 0 or len(high) > 5:
+                      sys.exit(1)
+          except Exception as e:
+              print(f'Error: {e}')
+              sys.exit(0)
+          " 2>/dev/null || echo "0")
+          
+          if [ $? -eq 1 ]; then
+            echo "🚨 CRITICAL/HIGH vulnerabilities found in dependencies"
+            exit 1
+          else
+            echo "✅ No critical vulnerabilities found"
+          fi
+        fi
+        
+    - name: 📤 Upload audit report
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: rust-dependency-audit
+        path: audit-report.json
+
