@@ -1,0 +1,69 @@
+{
+  "registry_version": "1.0.0",
+  "registry_name": "zpm-registry",
+  "description": "Official ZPM Registry for ЖАР packages",
+  "last_updated": "2024-11-12T00:00:00Z",
+  "packages": {
+    "math": {
+      "name": "math",
+      "official": true,
+      "latest_version": "1.0.0",
+      "versions": {
+        "1.0.0": {
+          "version": "1.0.0",
+          "description": "Official math package for ЖАР - arithmetic, algebra, geometry, trigonometry, statistics",
+          "authors": ["ЖАР Team <dev@zhar.bg>"],
+          "license": "MIT",
+          "repository": "https://github.com/zhar-lang/zhar/tree/main/std/math",
+          "source": "std",
+          "path": "std/math",
+          "dependencies": {},
+          "published": "2024-11-12T00:00:00Z",
+          "hash": "",
+          "size": 0
+        }
+      }
+    },
+    "json": {
+      "name": "json",
+      "official": true,
+      "latest_version": "1.0.0",
+      "versions": {
+        "1.0.0": {
+          "version": "1.0.0",
+          "description": "Official JSON package for ЖАР - JSON parsing, serialization, and manipulation",
+          "authors": ["ЖАР Team <dev@zhar.bg>"],
+          "license": "MIT",
+          "repository": "https://github.com/zhar-lang/zhar/tree/main/std/json",
+          "source": "std",
+          "path": "std/json",
+          "dependencies": {},
+          "published": "2024-11-12T00:00:00Z",
+          "hash": "",
+          "size": 0
+        }
+      }
+    },
+    "io": {
+      "name": "io",
+      "official": true,
+      "latest_version": "1.0.0",
+      "versions": {
+        "1.0.0": {
+          "version": "1.0.0",
+          "description": "Official I/O package for ЖАР - file operations, console I/O, streams",
+          "authors": ["ЖАР Team <dev@zhar.bg>"],
+          "license": "MIT",
+          "repository": "https://github.com/zhar-lang/zhar/tree/main/std/io",
+          "source": "std",
+          "path": "std/io",
+          "dependencies": {},
+          "published": "2024-11-12T00:00:00Z",
+          "hash": "",
+          "size": 0
+        }
+      }
+    }
+  }
+}
+
