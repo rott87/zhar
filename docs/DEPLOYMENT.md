@@ -15,7 +15,7 @@
 
 За да използвате custom domain (docs.zhar.bg):
 
-1. Създайте файл `docs/CNAME` с съдържание:
+1. ✅ CNAME файлът е създаден в `docs/CNAME` с съдържание:
 ```
 docs.zhar.bg
 ```
@@ -24,6 +24,9 @@ docs.zhar.bg
    - Тип: CNAME
    - Име: docs
    - Стойност: username.github.io (или вашето GitHub Pages URL)
+   - TTL: 3600 (или по подразбиране)
+
+3. След като GitHub Pages активира сайта, CNAME файлът ще бъде автоматично деплоен
 
 ### Локално тестване
 
