@@ -255,16 +255,86 @@
 
 #### 🎯 Приоритет 6: Package Manager (ZPM)
 
-**Статус**: ✅ **ЗАВЪРШЕНО**
+**Статус**: 🟡 **В ПРОЦЕС** - Стартиране на централен registry
 
 - ✅ **ZPM спецификация** - manifest, semver, vendor cache
-- ✅ **ZPM команди** - `init`, `add`, `update`, `lock`, `vendor`
-- ✅ **Сигнатури/хешове** - ed25519, SHA256
+- ✅ **ZPM команди** - `init`, `add`, `update`, `lock`, `vendor` в `zpm/cli.py`
+- ✅ **Сигнатури/хешове** - ed25519, SHA256 поддръжка
 - ✅ **Интеграция** - със `std/zharlibs` разграничение
+- ✅ **zpm.lock** - Lock file генерация
+- ✅ **Vendor cache** - Локален vendor cache с сигнатури
+- ❌ **Централен registry** - Не е реализиран - нужна е registry инфраструктура
+- ❌ **Политики/подписване** - Не е реализирано - нужни са security политики
+- ❌ **Semver правила** - Частично реализирани - нужна е валидация
+
+**Следващи стъпки:**
+- Създаване на централен ZPM registry (https://registry.zhar.bg)
+- Имплементация на security политики и подписване на пакети
+- Валидация на semver правила в registry
+- Интеграция на registry с ZPM CLI
 
 **Файлове:**
 - `zpm/` - Package Manager
+- `zpm/cli.py` - ZPM CLI команди
+- `zpm/registry.py` - Registry имплементация (в процес)
 - `docs/ZPM_SPEC.md` - спецификация
+
+#### 🎯 Приоритет 7: Language Server Protocol (LSP)
+
+**Статус**: 🟡 **В ПРОЦЕС** - Довършване на diagnostics, code actions и go-to definition
+
+- ✅ **LSP server структура** - Rust LSP server в `lsp/` с tower-lsp
+- ✅ **Базови handlers** - DocumentHandler, CompletionHandler, HoverHandler
+- ✅ **Diagnostics структура** - Структурирани грешки в `core/native/cpp/diagnostics/error.h`
+- ✅ **Code actions структура** - CodeActionsHandler в `lsp/src/code_actions.rs`
+- ✅ **Go-to definition структура** - Definition provider в `lsp/src/server.rs`
+- ⚠️ **Diagnostics интеграция** - Частично реализирана - нужна е интеграция с v3 ядро
+- ⚠️ **Code actions** - Структура съществува, но не е довършена
+- ⚠️ **Go-to definition** - Структура съществува, но не е довършена
+- ❌ **0 unknown construct** - Не е достигнато - нужна е пълна валидация
+
+**Следващи стъпки:**
+- Довършване на diagnostics интеграция с v3 ядро (стабилна граматика)
+- Имплементация на code actions (quick fix, refactor)
+- Имплементация на go-to definition (symbol resolution)
+- Тест-гейт за 0 unknown construct в LSP diagnostics
+- Интеграция с VS Code и Neovim разширения
+
+**Файлове:**
+- `lsp/` - LSP server (Rust)
+- `lsp/src/server.rs` - LSP server имплементация
+- `lsp/src/handlers.rs` - LSP handlers
+- `lsp/src/diagnostics.rs` - Diagnostics имплементация
+- `lsp/src/code_actions.rs` - Code actions имплементация
+- `core/native/cpp/v3/IDE_INTEGRATION.md` - IDE интеграция документация
+
+#### 🎯 Приоритет 8: Playground (Web IDE)
+
+**Статус**: 🟡 **В ПРОЦЕС** - Web IDE демо с run/fmt/doc API
+
+- ✅ **Playground v3 структура** - `playground_v3/` с Flask server
+- ✅ **Run API** - `/api/run` за изпълнение на код
+- ✅ **Format API** - `/api/format` за форматиране на код (структура)
+- ✅ **Doc API** - `/api/doc` за документация (структура)
+- ✅ **Web интерфейс** - HTML/CSS/JavaScript frontend
+- ⚠️ **v3 ядро интеграция** - Частично реализирана - нужна е интеграция с C++ Core v3
+- ⚠️ **Format имплементация** - Структура съществува, но не е довършена
+- ⚠️ **Doc имплементация** - Структура съществува, но не е довършена
+- ❌ **Стабилно ядро** - Не е интегрирано - нужна е интеграция с v3 ядро
+
+**Следващи стъпки:**
+- Интеграция на playground с C++ Core v3 (стабилно ядро)
+- Довършване на format API имплементация
+- Довършване на doc API имплементация
+- Добавяне на допълнителни функции (share, export, import)
+- Публикуване на playground на публичен сайт
+
+**Файлове:**
+- `playground_v3/` - Playground v3 (Web IDE)
+- `playground_v3/server.py` - Playground server
+- `playground_v3/static/` - Frontend файлове
+- `playground/` - Стар playground (legacy)
+- `docs/DEVELOPER_TOOLS.md` - Developer tools документация
 
 ---
 
@@ -296,14 +366,19 @@
 **Цели за стабилност и качество на проекта:**
 
 #### 1. Grammar freeze (v3) + 0 „unknown construct“ в LSP diagnostics
-**Статус**: 🟡 **В ПРОЦЕС**
+**Статус**: 🟡 **В ПРОЦЕС** - Довършване на LSP diagnostics и code actions
 - ✅ **Grammar freeze (v3)**: Формална EBNF граматика в `docs/grammar/grammar.ebnf` (референция v1.0)
 - ✅ **LSP diagnostics**: Структурирани грешки в `core/native/cpp/diagnostics/error.h`
-- ⚠️ **LSP интеграция**: В процес на имплементация (`core/native/cpp/v3/IDE_INTEGRATION.md`)
+- ✅ **LSP server структура**: Rust LSP server в `lsp/` с diagnostics, code actions, go-to definition
+- ⚠️ **LSP интеграция**: В процес на имплементация - нужна е интеграция с v3 ядро
+- ⚠️ **Code actions**: Структура съществува, но не е довършена
+- ⚠️ **Go-to definition**: Структура съществува, но не е довършена
 - ❌ **0 unknown construct**: Не е достигнато - нужна е пълна LSP интеграция и тест-гейт
 
 **Следващи стъпки:**
-- Завършване на LSP server имплементация
+- Довършване на LSP diagnostics интеграция с v3 ядро (стабилна граматика)
+- Имплементация на code actions (quick fix, refactor)
+- Имплементация на go-to definition (symbol resolution)
 - Добавяне на тест-гейт за 0 unknown construct в CI/CD
 - Валидация на всички синтактични конструкти в LSP diagnostics
 
@@ -323,16 +398,22 @@
 - Валидация на изпълнение под 1s на стандартен лаптоп в CI/CD
 
 #### 3. Първи публичен ZPM registry + ≥10 официални пакета
-**Статус**: 🟡 **В ПРОЦЕС**
+**Статус**: 🟡 **В ПРОЦЕС** - Стартиране на централен registry
 - ✅ **ZPM спецификация**: Пълна спецификация в `docs/ZPM_SPEC.md`
 - ✅ **ZPM команди**: `init`, `add`, `update`, `lock`, `vendor` в `zpm/cli.py`
 - ✅ **Сигнатури и хешове**: ed25519, SHA256 поддръжка
+- ✅ **zpm.lock**: Lock file генерация
+- ✅ **Vendor cache**: Локален vendor cache с сигнатури
 - ✅ **Стандартна библиотека**: 59 std модула в `std/`
-- ❌ **Публичен registry**: Не е реализиран - нужна е registry инфраструктура
+- ❌ **Централен registry**: Не е реализиран - нужна е registry инфраструктура
+- ❌ **Политики/подписване**: Не е реализирано - нужни са security политики
+- ❌ **Semver правила**: Частично реализирани - нужна е валидация
 - ❌ **≥10 официални пакета**: Не е достигнато - нужни са официални пакети извън std
 
 **Следващи стъпки:**
-- Създаване на публичен ZPM registry (https://registry.zhar.bg)
+- Създаване на централен ZPM registry (https://registry.zhar.bg)
+- Имплементация на security политики и подписване на пакети
+- Валидация на semver правила в registry
 - Публикуване на ≥10 официални пакета (std разширения/примерни модули)
 - Интеграция на registry с ZPM CLI
 
@@ -348,6 +429,25 @@
 - Завършване на doc generator за BG/EN документация
 - Автоматизация на генериране и публикуване на документация
 - Публикуване на документацията на публичен сайт (напр. docs.zhar.bg)
+
+#### 5. Playground: Web IDE демо с run/fmt/doc API
+**Статус**: 🟡 **В ПРОЦЕС** - Web IDE демо с run/fmt/doc API върху стабилно ядро
+- ✅ **Playground v3 структура**: `playground_v3/` с Flask server
+- ✅ **Run API**: `/api/run` за изпълнение на код
+- ✅ **Format API**: `/api/format` за форматиране на код (структура)
+- ✅ **Doc API**: `/api/doc` за документация (структура)
+- ✅ **Web интерфейс**: HTML/CSS/JavaScript frontend
+- ⚠️ **v3 ядро интеграция**: Частично реализирана - нужна е интеграция с C++ Core v3
+- ⚠️ **Format имплементация**: Структура съществува, но не е довършена
+- ⚠️ **Doc имплементация**: Структура съществува, но не е довършена
+- ❌ **Стабилно ядро**: Не е интегрирано - нужна е интеграция с v3 ядро
+
+**Следващи стъпки:**
+- Интеграция на playground с C++ Core v3 (стабилно ядро)
+- Довършване на format API имплементация
+- Довършване на doc API имплементация
+- Добавяне на допълнителни функции (share, export, import)
+- Публикуване на playground на публичен сайт
 
 ---
 
