@@ -6,7 +6,7 @@
 use tower_lsp::lsp_types::*;
 use std::collections::HashMap;
 use crate::parser_bridge::ErrorInfo;
-use crate::grammar_validation::validate_no_unknown_constructs;
+use crate::grammar_validation::{validate_no_unknown_constructs, get_grammar_stats};
 
 /// Diagnostic handler с български съобщения
 pub struct DiagnosticsHandler {
@@ -31,16 +31,21 @@ impl DiagnosticsHandler {
             // В production това не трябва да се случва - всички конструкции трябва да са разпознати
             let unknown_construct_errors: Vec<&ErrorInfo> = errors.iter()
                 .filter(|err| {
-                    err.code.contains("UNKNOWN") || 
-                    err.code == "UNKNOWN_ERROR" ||
-                    err.message.to_lowercase().contains("unknown construct") ||
-                    err.message.to_lowercase().contains("неизвестна конструкция")
+                    let code_upper = err.code.to_uppercase();
+                    let message_lower = err.message.to_lowercase();
+                    (code_upper.contains("UNKNOWN") && code_upper != "PARSE_ERROR") ||
+                    message_lower.contains("unknown construct") ||
+                    message_lower.contains("неизвестна конструкция")
                 })
                 .collect();
             
-            eprintln!("⚠️  Unknown construct detected in {}: {} errors", uri, unknown_construct_errors.len());
-            for err in &unknown_construct_errors {
-                eprintln!("   - {}: {} (line {}, col {})", err.code, err.message, err.line, err.column);
+            if !unknown_construct_errors.is_empty() {
+                let (total, key) = get_grammar_stats();
+                eprintln!("⚠️  Unknown construct detected in {}: {} errors (Grammar: {} total, {} key constructs)", 
+                    uri, unknown_construct_errors.len(), total, key);
+                for err in &unknown_construct_errors {
+                    eprintln!("   - {}: {} (line {}, col {})", err.code, err.message, err.line, err.column);
+                }
             }
         }
         
