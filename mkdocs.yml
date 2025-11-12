@@ -1,0 +1,77 @@
+site_name: ЖАР Standard Library Documentation
+site_description: Документация на стандартната библиотека на езика ЖАР
+site_author: ЖАР Team
+site_url: https://docs.zhar.bg
+
+repo_name: zhar/stdlib
+repo_url: https://github.com/zhar/zhar
+edit_uri: edit/main/docs/stdlib/
+
+theme:
+  name: material
+  language: bg
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.annotate
+  palette:
+    - scheme: default
+      primary: blue
+      accent: blue
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: blue
+      accent: blue
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+nav:
+  - Home: index.md
+  - Bulgarian:
+    - Стандартна библиотека: stdlib/bg/index.md
+  - English:
+    - Standard Library: stdlib/en/index.md
+  - API Reference:
+    - Metadata: stdlib/metadata.json
+
+markdown_extensions:
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences:
+      custom_fences:
+        - name: zhar
+          class: zhar
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - attr_list
+  - md_in_html
+
+plugins:
+  - search
+  - git-revision-date-localized:
+      enable_creation_date: true
+  - minify:
+      minify_html: true
+
+extra:
+  version:
+    provider: mike
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/zhar/zhar
+    - icon: fontawesome/brands/gitlab
+      link: https://gitlab.com/zhar/zhar
+
