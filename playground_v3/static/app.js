@@ -241,6 +241,51 @@ shareBtn.addEventListener('click', async () => {
     }
 });
 
+// Export code
+exportBtn.addEventListener('click', () => {
+    const code = editor.getValue();
+    if (!code.trim()) {
+        output.innerHTML = '<div class="error">Няма код за експорт</div>';
+        return;
+    }
+    
+    // Create blob and download
+    const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'code.zhar';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    output.innerHTML = '<div class="success">Кодът е експортиран като code.zhar</div>';
+});
+
+// Import code
+importBtn.addEventListener('click', () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.zhar,.txt';
+    input.onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const code = e.target.result;
+            editor.setValue(code);
+            output.innerHTML = '<div class="success">Кодът е зареден успешно</div>';
+            // Clear previous output/errors
+            errors.innerHTML = '';
+            clearErrorHighlights();
+        };
+        reader.readAsText(file);
+    };
+    input.click();
+});
+
 // Clear buttons
 clearEditorBtn.addEventListener('click', () => {
     editor.setValue('');
