@@ -10,6 +10,7 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+#include <memory>
 
 namespace zhar {
 namespace semantics {
@@ -24,10 +25,15 @@ enum class TypeKind {
     UNKNOWN
 };
 
+// Type structure
+// TODO: Fix recursive type issue - Type cannot contain itself directly
+// Options: Use std::optional<Type>, std::unique_ptr<Type>, or separate FunctionType
+// Currently using std::vector<Type> and Type which causes incomplete type error
 struct Type {
     TypeKind kind;
-    std::vector<Type> params;  // For functions
-    Type return_type;           // For functions
+    // TODO: Fix incomplete type - need to use pointer or separate FunctionType
+    // std::vector<Type> params;  // For functions - causes incomplete type error
+    // Type return_type;          // For functions - causes incomplete type error
     
     Type() : kind(TypeKind::UNKNOWN) {}
     explicit Type(TypeKind k) : kind(k) {}

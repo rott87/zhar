@@ -116,13 +116,8 @@ std::string case_fold(std::string_view text) {
     }
     
     // Case-fold използвайки ICU
-    UErrorCode error = U_ZERO_ERROR;
-    icu::UnicodeString folded;
-    ustr.foldCase(folded, U_FOLD_CASE_DEFAULT);
-    
-    if (U_FAILURE(error)) {
-        return std::string(text);
-    }
+    // ICU76 foldCase приема само options като аргумент и връща референция
+    icu::UnicodeString folded = ustr.foldCase(U_FOLD_CASE_DEFAULT);
     
     // Конвертирай обратно до UTF-8
     std::string result;
@@ -215,8 +210,9 @@ std::vector<std::string> sort_bulgarian(std::vector<std::string> texts) {
     std::sort(texts.begin(), texts.end(), [&collator](const std::string& a, const std::string& b) {
         icu::UnicodeString ustr_a(a.data(), static_cast<int32_t>(a.length()), "UTF-8");
         icu::UnicodeString ustr_b(b.data(), static_cast<int32_t>(b.length()), "UTF-8");
-        UCollationResult result = collator->compare(ustr_a, ustr_b);
-        return result == UCOL_LESS;
+        // ICU Collator::compare връща EComparisonResult (LESS, EQUAL, GREATER)
+        icu::Collator::EComparisonResult result = collator->compare(ustr_a, ustr_b);
+        return result == icu::Collator::LESS;
     });
     
     return texts;

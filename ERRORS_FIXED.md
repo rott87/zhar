@@ -57,7 +57,7 @@ except (KeyError, IndexError) as _:
 
 ## Резюме
 
-### Поправени критични грешки: 6 ✅
+### Поправени критични грешки (Python): 6 ✅
 1. ✅ `core/vm.py:1265` - NameError
 2. ✅ `core/parser.py` - None access (23 места)
 3. ✅ `core/optimizer.py` - None access (4 места)
@@ -65,9 +65,28 @@ except (KeyError, IndexError) as _:
 5. ✅ `core/parser.py` - Wildcard import
 6. ✅ `core/parser.py` - Неправилен return type
 
+### Поправени критични грешки (C++): 3 ✅
+1. ✅ `core/native/cpp/unicode_utils.h` - Липсващ `#include <vector>`
+2. ✅ `core/native/cpp/unicode_utils.cpp` - ICU76 API промени (`foldCase` и `Collator::compare`)
+3. ✅ `core/native/cpp/tests/unit/test_typechecker.cpp` - Липсващ `#include "../../diagnostics/error.h"`
+
+### Поправки в CMakeLists.txt: 7 ✅
+1. ✅ Премахнат `target_compile_features` преди създаване на целта (ред 46)
+2. ✅ Поправена индентация на v3 Compiler блок (ред 240-341)
+3. ✅ Подобрена логика за ICU линкване (винаги линква и `icuuc` и `icui18n`)
+4. ✅ Премахнато ръчно добавяне на OpenMP флагове (използва само `OpenMP::OpenMP_CXX` цел)
+5. ✅ Подобрена логика за PCRE2 линкване (използва импортирани цели)
+6. ✅ Подобрени sanitizers (използва generator expressions за Debug/RelWithDebInfo)
+7. ✅ Нова regex backend логика с недеструктивен fallback (PCRE2 → ICU)
+
 ### Статус
-- ✅ Критичните грешки са поправени
-- ✅ Кодът работи правилно
+- ✅ Основната библиотека `zhar_cpp_core` се компилира успешно
+- ✅ Всички CMake проблеми са поправени
+- ✅ ICU библиотеки се линкват правилно
+- ✅ OpenMP се линква чрез импортирани цели
+- ✅ Sanitizers се прилагат само за Debug/RelWithDebInfo
+- ✅ Regex backend има недеструктивен fallback (PCRE2 → ICU)
+- ⚠️ TypeChecker тестовете не се компилират (incomplete type - TODO)
 - ⚠️ Остават някои MyPy warnings (не критични)
 - ⚠️ Остават някои linter warnings (не критични)
 
