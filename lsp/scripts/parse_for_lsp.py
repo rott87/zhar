@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Python скрипт за парсиране на ЖАР код за LSP.
 
-Генерира JSON с tokens и errors за използване от Rust LSP сървъра.
+Генерира JSON с tokens, errors, symbols и AST за използване от Rust LSP сървъра.
 """
 
 import sys
@@ -13,14 +13,18 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from core.syntax.parser import Parser, ParseError
 from core.syntax.lexer import tokenize, LexError
+from core.typecheck_v3 import typecheck_v3, TypecheckError
+from core.syntax.ast import Program, Function, Assign, Class, Parameter
 
 
 def parse_code(code: str) -> dict:
-    """Парсира код и връща tokens и errors."""
+    """Парсира код и връща tokens, errors, symbols и AST."""
     result = {
         "success": False,
         "tokens": [],
-        "errors": []
+        "errors": [],
+        "symbols": [],
+        "ast": None
     }
     
     try:
@@ -40,9 +44,11 @@ def parse_code(code: str) -> dict:
         
         # Парсиране
         parser = Parser(code)
+        prog: Program | None = None
         try:
             prog = parser.parse()
             result["success"] = True
+            result["ast"] = ast_to_dict(prog)
         except ParseError as e:
             # Парсер грешка
             error_info = {
@@ -78,6 +84,29 @@ def parse_code(code: str) -> dict:
                     "message_bg": str(err)
                 }
                 result["errors"].append(error_info)
+        
+        # Type checking (ако парсирането е успешно)
+        if prog is not None:
+            try:
+                type_errors = typecheck_v3(prog, strict_mode=False, file_path=None, use_bulgarian=True)
+                for err in type_errors:
+                    error_info = {
+                        "line": err.line if err.line is not None else 1,
+                        "column": err.column if err.column is not None else 1,
+                        "length": None,
+                        "code": err.error_type,
+                        "message": err.message,
+                        "message_bg": err.message,
+                        "suggestion": err.suggestion
+                    }
+                    result["errors"].append(error_info)
+            except Exception as e:
+                # Type checking грешка не трябва да спира процеса
+                pass
+        
+        # Извличане на символи от AST
+        if prog is not None:
+            result["symbols"] = extract_symbols(prog)
     
     except LexError as e:
         # Лексер грешка
@@ -136,6 +165,107 @@ def map_token_kind(kind: str) -> str:
         return "punctuation"
     else:
         return "unknown"
+
+
+def ast_to_dict(prog: Program) -> dict:
+    """Конвертира AST към dictionary за JSON сериализация."""
+    # За сега връщаме празен dict
+    # В бъдеще трябва да сериализираме AST структурата
+    return {
+        "type": "Program",
+        "statements": []
+    }
+
+
+def extract_symbols(prog: Program) -> list:
+    """Извлича символи от AST."""
+    symbols = []
+    
+    # Обхождане на statements в Program
+    for stmt in prog.statements:
+        # Функции
+        if isinstance(stmt, Function):
+            # Това е функция
+            symbols.append({
+                "name": stmt.name,
+                "kind": "function",
+                "line": stmt.line,
+                "column": stmt.col,
+                "length": len(stmt.name),
+                "symbol_type": stmt.return_type.type_name if stmt.return_type else None,
+                "documentation": None
+            })
+            
+            # Параметри на функцията
+            for param in stmt.params:
+                if isinstance(param, Parameter):
+                    symbols.append({
+                        "name": param.name,
+                        "kind": "parameter",
+                        "line": param.line,
+                        "column": param.col,
+                        "length": len(param.name),
+                        "symbol_type": param.type_annotation.type_name if param.type_annotation else None,
+                        "documentation": None
+                    })
+                else:
+                    # Параметър е низ (име)
+                    symbols.append({
+                        "name": param,
+                        "kind": "parameter",
+                        "line": stmt.line,
+                        "column": stmt.col,
+                        "length": len(param),
+                        "symbol_type": None,
+                        "documentation": None
+                    })
+        
+        # Променливи (нека име = ...)
+        elif isinstance(stmt, Assign):
+            # Това е декларация (нека или константа)
+            # В AST Assign е както декларация, така и присвояване
+            # За сега третираме всички като променливи
+            kind = "variable"
+            # TODO: Разграничи декларация от присвояване
+            # Може да се използва контекст или допълнителна информация
+            
+            symbols.append({
+                "name": stmt.name,
+                "kind": kind,
+                "line": stmt.line,
+                "column": stmt.col,
+                "length": len(stmt.name),
+                "symbol_type": stmt.type_annotation.type_name if stmt.type_annotation else None,
+                "documentation": None
+            })
+        
+        # Класове
+        elif isinstance(stmt, Class):
+            # Това е клас
+            symbols.append({
+                "name": stmt.name,
+                "kind": "class",
+                "line": stmt.line,
+                "column": stmt.col,
+                "length": len(stmt.name),
+                "symbol_type": None,
+                "documentation": None
+            })
+            
+            # Методи на класа
+            for method in stmt.methods:
+                if isinstance(method, Function):
+                    symbols.append({
+                        "name": method.name,
+                        "kind": "function",
+                        "line": method.line,
+                        "column": method.col,
+                        "length": len(method.name),
+                        "symbol_type": method.return_type.type_name if method.return_type else None,
+                        "documentation": None
+                    })
+    
+    return symbols
 
 
 if __name__ == "__main__":

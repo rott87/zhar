@@ -14,6 +14,8 @@ mod server;
 mod diagnostics;
 mod semantic_tokens;
 mod parser_bridge;
+mod symbols;
+mod code_actions;
 
 pub use handlers::*;
 pub use server::*;

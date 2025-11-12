@@ -28,6 +28,33 @@ impl DiagnosticsHandler {
     
     /// Конвертира парсер грешка към LSP Diagnostic
     fn error_to_diagnostic(&self, error: ErrorInfo) -> Diagnostic {
+        // Определяне на severity според код на грешката
+        let severity = match error.code.as_str() {
+            "LEX_ERROR" | "PARSE_ERROR" => DiagnosticSeverity::ERROR,
+            "TYPE_ERROR" | "TYPE_MISMATCH" | "UNDEFINED_VARIABLE" => DiagnosticSeverity::ERROR,
+            "RESOLVE_UNDEFINED_NAME" | "RESOLVE_DUPLICATE_DECL" => DiagnosticSeverity::ERROR,
+            "WARNING" => DiagnosticSeverity::WARNING,
+            _ => DiagnosticSeverity::ERROR,
+        };
+        
+        // Определяне на source според тип на грешката
+        let source = if error.code.starts_with("LEX_") {
+            "ЖАР лексер"
+        } else if error.code.starts_with("PARSE_") {
+            "ЖАР парсер"
+        } else if error.code.starts_with("TYPE_") {
+            "ЖАР типова проверка"
+        } else if error.code.starts_with("RESOLVE_") {
+            "ЖАР резолвер"
+        } else {
+            "ЖАР"
+        };
+        
+        // Добавяне на suggestion като related information
+        // TODO: Добави suggestion като related information (за сега не използваме suggestion)
+        let _suggestion = error.suggestion.as_ref();
+        let related_information = None;
+        
         Diagnostic {
             range: Range {
                 start: Position {
@@ -39,12 +66,12 @@ impl DiagnosticsHandler {
                     character: (error.column + error.length.unwrap_or(1)).saturating_sub(1) as u32,
                 },
             },
-            severity: Some(DiagnosticSeverity::ERROR),
+            severity: Some(severity),
             code: Some(NumberOrString::String(error.code)),
             code_description: None,
-            source: Some("ЖАР парсер".to_string()),
+            source: Some(source.to_string()),
             message: error.message_bg.clone().unwrap_or(error.message),
-            related_information: None,
+            related_information,
             tags: None,
             data: None,
         }

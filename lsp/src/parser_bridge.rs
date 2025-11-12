@@ -12,6 +12,24 @@ pub struct ParseResult {
     pub success: bool,
     pub tokens: Vec<TokenInfo>,
     pub errors: Vec<ErrorInfo>,
+    #[serde(default)]
+    pub symbols: Vec<SymbolInfo>,
+    #[serde(default)]
+    pub ast: Option<serde_json::Value>,
+}
+
+/// Информация за символ
+#[derive(Debug, Serialize, Deserialize, Clone)]
+pub struct SymbolInfo {
+    pub name: String,
+    pub kind: String, // "function", "variable", "parameter", "constant"
+    pub line: usize,
+    pub column: usize,
+    pub length: usize,
+    #[serde(default)]
+    pub symbol_type: Option<String>,
+    #[serde(default)]
+    pub documentation: Option<String>,
 }
 
 /// Информация за токен
@@ -33,6 +51,8 @@ pub struct ErrorInfo {
     pub code: String,
     pub message: String,
     pub message_bg: Option<String>,
+    #[serde(default)]
+    pub suggestion: Option<String>,
 }
 
 /// Bridge към Python парсера

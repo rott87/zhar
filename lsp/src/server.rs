@@ -4,6 +4,8 @@ use tower_lsp::lsp_types::*;
 use tower_lsp::{Client, LanguageServer};
 use tower_lsp::jsonrpc::Result;
 use crate::handlers::{DocumentHandler, CompletionHandler, HoverHandler, DiagnosticsHandler, SemanticTokensHandler};
+use crate::symbols::SymbolTable;
+use crate::code_actions::CodeActionsHandler;
 use std::sync::Arc;
 use tokio::sync::Mutex;
 
@@ -14,6 +16,8 @@ pub struct ZharLanguageServer {
     hover: Arc<HoverHandler>,
     diagnostics: Arc<Mutex<DiagnosticsHandler>>,
     semantic_tokens: Arc<Mutex<SemanticTokensHandler>>,
+    symbols: Arc<Mutex<SymbolTable>>,
+    code_actions: Arc<Mutex<CodeActionsHandler>>,
 }
 
 impl ZharLanguageServer {
@@ -25,6 +29,8 @@ impl ZharLanguageServer {
             hover: Arc::new(HoverHandler::new()),
             diagnostics: Arc::new(Mutex::new(DiagnosticsHandler::new())),
             semantic_tokens: Arc::new(Mutex::new(SemanticTokensHandler::new())),
+            symbols: Arc::new(Mutex::new(SymbolTable::new())),
+            code_actions: Arc::new(Mutex::new(CodeActionsHandler::new())),
         }
     }
 }
@@ -49,6 +55,7 @@ impl LanguageServer for ZharLanguageServer {
                 hover_provider: Some(HoverProviderCapability::Simple(true)),
                 definition_provider: Some(OneOf::Left(true)),
                 document_symbol_provider: Some(OneOf::Left(true)),
+                code_action_provider: Some(CodeActionProviderCapability::Simple(true)),
                 semantic_tokens_provider: Some(
                     SemanticTokensServerCapabilities::SemanticTokensOptions(
                         SemanticTokensOptions {
@@ -100,6 +107,7 @@ impl LanguageServer for ZharLanguageServer {
         // Parse and validate
         self.update_diagnostics(&uri, &text).await;
         self.update_semantic_tokens(&uri, &text).await;
+        self.update_symbols(&uri, &text).await;
     }
     
     async fn did_change(&self, params: DidChangeTextDocumentParams) {
@@ -116,6 +124,7 @@ impl LanguageServer for ZharLanguageServer {
             // Re-parse and validate
             self.update_diagnostics(&uri, &text).await;
             self.update_semantic_tokens(&uri, &text).await;
+            self.update_symbols(&uri, &text).await;
         }
     }
     
@@ -138,20 +147,98 @@ impl LanguageServer for ZharLanguageServer {
     
     async fn goto_definition(
         &self,
-        _params: GotoDefinitionParams,
+        params: GotoDefinitionParams,
     ) -> Result<Option<GotoDefinitionResponse>> {
         // Go to definition
-        // TODO: Implement goto definition logic
-        Ok(None)
+        let uri = params.text_document_position_params.text_document.uri.to_string();
+        let position = params.text_document_position_params.position;
+        
+        // Взимане на текст на документа за намиране на идентификатор на позицията
+        let documents = self.documents.lock().await;
+        let text = documents.get(&uri).cloned().unwrap_or_default();
+        drop(documents);
+        
+        // Намиране на идентификатор на позицията
+        let identifier = Self::find_identifier_at_position(&text, position.line, position.character);
+        
+        if let Some(ident) = identifier {
+            // Търси дефиницията на идентификатора
+            let result = {
+                let symbols = self.symbols.lock().await;
+                if let Some(symbol) = symbols.get_symbol(&ident) {
+                    Some(GotoDefinitionResponse::Scalar(symbol.definition.clone()))
+                } else {
+                    None
+                }
+            };
+            Ok(result)
+        } else {
+            Ok(None)
+        }
     }
     
     async fn document_symbol(
         &self,
-        _params: DocumentSymbolParams,
+        params: DocumentSymbolParams,
     ) -> Result<Option<DocumentSymbolResponse>> {
         // Document symbols
-        // TODO: Implement symbol extraction
-        Ok(None)
+        let _uri = params.text_document.uri.to_string();
+        
+        // Клонираме данните преди да освободим lock-а
+        let symbol_informations: Vec<SymbolInformation> = {
+            let symbols = self.symbols.lock().await;
+            symbols.get_all_symbols()
+                .iter()
+                .map(|symbol| SymbolInformation {
+                    name: symbol.name.clone(),
+                    kind: symbol.kind.clone().into(),
+                    location: symbol.definition.clone(),
+                    tags: None,
+                    container_name: None,
+                    deprecated: None, // Deprecated field - използваме tags вместо това
+                })
+                .collect()
+        };
+        
+        if symbol_informations.is_empty() {
+            Ok(None)
+        } else {
+            Ok(Some(DocumentSymbolResponse::Flat(symbol_informations)))
+        }
+    }
+    
+    async fn code_action(
+        &self,
+        params: CodeActionParams,
+    ) -> Result<Option<Vec<CodeActionOrCommand>>> {
+        // Code actions
+        let uri = params.text_document.uri.to_string();
+        
+        // Взимане на diagnostics за документа
+        let diagnostics = self.diagnostics.lock().await;
+        let diags = diagnostics.get_diagnostics(&uri);
+        drop(diagnostics);
+        
+        // Взимане на текст на документа
+        let documents = self.documents.lock().await;
+        let text = documents.get(&uri).cloned().unwrap_or_default();
+        drop(documents);
+        
+        // Генериране на code actions
+        let mut code_actions = self.code_actions.lock().await;
+        let actions = code_actions.generate_code_actions(uri, &diags, &text);
+        drop(code_actions);
+        
+        if actions.is_empty() {
+            Ok(None)
+        } else {
+            // Конвертиране на CodeAction към CodeActionOrCommand
+            let code_actions_or_commands: Vec<CodeActionOrCommand> = actions
+                .into_iter()
+                .map(CodeActionOrCommand::CodeAction)
+                .collect();
+            Ok(Some(code_actions_or_commands))
+        }
     }
     
     async fn semantic_tokens_full(
@@ -227,6 +314,63 @@ impl ZharLanguageServer {
                 drop(tokens);
             }
         }
+    }
+    
+    /// Актуализира symbols за документ
+    async fn update_symbols(&self, uri: &str, text: &str) {
+        use crate::parser_bridge::ParserBridge;
+        use crate::symbols::SymbolExtractor;
+        
+        let bridge = ParserBridge;
+        if let Ok(result) = bridge.parse(text) {
+            let extractor = SymbolExtractor;
+            let mut symbols = self.symbols.lock().await;
+            *symbols = extractor.extract_symbols(uri, &result);
+            drop(symbols);
+        }
+    }
+    
+    /// Намира идентификатор на позицията
+    fn find_identifier_at_position(text: &str, line: u32, column: u32) -> Option<String> {
+        let lines: Vec<&str> = text.lines().collect();
+        if let Some(line_text) = lines.get(line as usize) {
+            // Намиране на идентификатор около позицията
+            let chars: Vec<char> = line_text.chars().collect();
+            if column as usize >= chars.len() {
+                return None;
+            }
+            
+            if let Some(&ch) = chars.get(column as usize) {
+                if ch.is_alphanumeric() || ch == '_' || ch.is_alphabetic() {
+                    // Търси началото на идентификатора
+                    let mut start = column as usize;
+                    while start > 0 {
+                        let prev_ch = chars[start - 1];
+                        if !prev_ch.is_alphanumeric() && prev_ch != '_' && !prev_ch.is_alphabetic() {
+                            break;
+                        }
+                        start -= 1;
+                    }
+                    
+                    // Търси края на идентификатора
+                    let mut end = column as usize;
+                    while end < chars.len() {
+                        let next_ch = chars[end];
+                        if !next_ch.is_alphanumeric() && next_ch != '_' && !next_ch.is_alphabetic() {
+                            break;
+                        }
+                        end += 1;
+                    }
+                    
+                    // Извлича идентификатора
+                    if start < end {
+                        let identifier: String = chars[start..end].iter().collect();
+                        return Some(identifier);
+                    }
+                }
+            }
+        }
+        None
     }
     
     /// Публикува diagnostics към клиента
