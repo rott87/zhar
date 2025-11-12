@@ -1,21 +1,29 @@
-# Profile-Guided Optimization (PGO) profile
-# This file is used for PGO builds
+# Profile-Guided Optimization (PGO) Configuration
+#
+# This file provides PGO build profiles for maximum performance.
+# PGO uses runtime profiling data to optimize hot paths.
 
-[profile.release]
+[profile.release-pgo]
+inherits = "release"
 opt-level = 3
-lto = "thin"
+lto = "fat"              # Fat LTO for maximum optimization with PGO
 codegen-units = 1
 panic = "abort"
-strip = true
-debug = 1
+strip = "symbols"
 
-# PGO settings
-# Step 1: Build with profile-generate
-# RUSTFLAGS="-C profile-generate=/tmp/pgo-data" cargo build --release
-# 
-# Step 2: Run benchmarks to collect profile data
-# cargo bench --bench hot_paths_bench
-#
-# Step 3: Build with profile-use
-# RUSTFLAGS="-C profile-use=/tmp/pgo-data" cargo build --release
+# PGO build process:
+# 1. Build with instrumentation: cargo build --release --profile release-pgo
+# 2. Run benchmarks to generate profile data: cargo bench --bench truth_set_bench
+# 3. Merge profile data: llvm-profdata merge -o merged.profdata default_*.profraw
+# 4. Rebuild with PGO: RUSTFLAGS="-C profile-use=merged.profdata" cargo build --release --profile release-pgo
 
+[profile.bench-pgo]
+inherits = "bench"
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+
+# PGO for benchmarks:
+# 1. Build with instrumentation: cargo bench --bench truth_set_bench
+# 2. Merge profile data: llvm-profdata merge -o bench.profdata default_*.profraw
+# 3. Rebuild with PGO: RUSTFLAGS="-C profile-use=bench.profdata" cargo bench --bench truth_set_bench

@@ -232,6 +232,10 @@ harness = false
 name = "lexer_parser_bench"
 harness = false
 
+[[bench]]
+name = "truth_set_bench"
+harness = false
+
 [[bin]]
 name = "profile_weekly"
 path = "src/bin/profile_weekly.rs"

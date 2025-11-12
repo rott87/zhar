@@ -691,6 +691,10 @@ fn zhar_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
         use crate::lexer_parser_ffi::register_lexer_parser_ffi;
         register_lexer_parser_ffi(py, m)?;
         
+        // Register complete hot paths FFI (Tokenizer/Parser/Optimizer/Compute)
+        use crate::hot_paths_ffi::register_hot_paths_ffi;
+        register_hot_paths_ffi(py, m)?;
+        
         // Register math builtins
         m.add_class::<crate::std_math::MathBuiltins>()?;
     }

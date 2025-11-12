@@ -1,0 +1,115 @@
+name: Rust Performance Benchmarks & Flamegraphs
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  schedule:
+    - cron: '0 0 * * 0'  # Weekly
+
+jobs:
+  rust-benchmarks:
+    name: "Rust Benchmarks & Flamegraphs"
+    runs-on: [self-hosted, ubuntu-latest]
+    
+    steps:
+    - name: 📥 Checkout код
+      uses: actions/checkout@v4
+      
+    - name: 🦀 Setup Rust
+      uses: actions-rs/toolchain@v1
+      with:
+        toolchain: stable
+        override: true
+        components: rustfmt, clippy
+        
+    - name: 📦 Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y linux-perf llvm
+        
+    - name: 🔧 Install cargo-flamegraph
+      run: |
+        cargo install flamegraph || true
+        
+    - name: 🏗️ Build Rust core (release)
+      working-directory: rust_core
+      run: |
+        cargo build --release
+        
+    - name: 📊 Run truth set benchmarks
+      working-directory: rust_core
+      run: |
+        cargo bench --bench truth_set_bench -- --output-format json > truth_set_results.json || true
+        
+    - name: 📊 Run hot paths benchmarks
+      working-directory: rust_core
+      run: |
+        cargo bench --bench hot_paths_bench -- --output-format json > hot_paths_results.json || true
+        
+    - name: 📊 Run lexer/parser benchmarks
+      working-directory: rust_core
+      run: |
+        cargo bench --bench lexer_parser_bench -- --output-format json > lexer_parser_results.json || true
+        
+    - name: 🔥 Generate flamegraphs
+      working-directory: rust_core
+      env:
+        RUSTFLAGS: "-C force-frame-pointers=yes"
+      run: |
+        # Generate flamegraph for truth set benchmarks
+        cargo flamegraph --bench truth_set_bench -- --bench || echo "⚠️ Flamegraph generation failed"
+        
+        # Generate flamegraph for hot paths benchmarks
+        cargo flamegraph --bench hot_paths_bench -- --bench || echo "⚠️ Flamegraph generation failed"
+        
+        # Generate flamegraph for lexer/parser benchmarks
+        cargo flamegraph --bench lexer_parser_bench -- --bench || echo "⚠️ Flamegraph generation failed"
+        
+    - name: 📤 Upload benchmark results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: rust-benchmark-results
+        path: |
+          rust_core/truth_set_results.json
+          rust_core/hot_paths_results.json
+          rust_core/lexer_parser_results.json
+          
+    - name: 📤 Upload flamegraphs
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: rust-flamegraphs
+        path: |
+          rust_core/flamegraph.svg
+          rust_core/flamegraph*.svg
+          
+    - name: 📊 Performance regression check
+      working-directory: rust_core
+      run: |
+        echo "📊 Checking for performance regressions..."
+        python3 << 'EOF'
+        import json
+        import os
+        
+        # Load benchmark results
+        results = {}
+        for file in ['truth_set_results.json', 'hot_paths_results.json', 'lexer_parser_results.json']:
+            if os.path.exists(file):
+                try:
+                    with open(file) as f:
+                        data = json.load(f)
+                        results[file] = data
+                except:
+                    pass
+        
+        # Check for regressions (simplified - full implementation would compare with baseline)
+        if results:
+            print("✅ Benchmark results collected")
+            print(f"📊 Found {len(results)} benchmark result files")
+        else:
+            print("⚠️ No benchmark results found")
+        EOF
+

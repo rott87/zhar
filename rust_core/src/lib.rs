@@ -62,6 +62,12 @@ pub mod lexer_parser_ffi;
 #[cfg(feature = "python-bindings")]
 pub use lexer_parser_ffi::{FastLexer, FastParser};
 
+// Complete hot paths FFI (Tokenizer/Parser/Optimizer/Compute)
+#[cfg(feature = "python-bindings")]
+pub mod hot_paths_ffi;
+#[cfg(feature = "python-bindings")]
+pub use hot_paths_ffi::{FfiTokenizer, FfiParser, FfiOptimizer, FfiComputation, register_hot_paths_ffi};
+
 // Math builtins with SIMD
 #[cfg(feature = "python-bindings")]
 pub mod std_math;
