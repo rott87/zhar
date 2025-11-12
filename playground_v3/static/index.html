@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ЖАР Playground v3 - Web IDE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/monokai.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🇧🇬 ЖАР Playground v3</h1>
+            <p>Web IDE демо с run/fmt/doc API върху стабилно ядро v3</p>
+        </header>
+        
+        <div class="toolbar">
+            <div class="toolbar-left">
+                <button id="run-btn" class="btn btn-primary">
+                    <span class="icon">▶</span>
+                    <span>Изпълни</span>
+                </button>
+                <button id="fmt-btn" class="btn">
+                    <span class="icon">📝</span>
+                    <span>Форматирай</span>
+                </button>
+                <button id="doc-btn" class="btn">
+                    <span class="icon">📚</span>
+                    <span>Документация</span>
+                </button>
+                <button id="share-btn" class="btn">
+                    <span class="icon">🔗</span>
+                    <span>Сподели</span>
+                </button>
+            </div>
+            <div class="toolbar-right">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="type-check-cb">
+                    <span>Type Check</span>
+                </label>
+                <select id="example-select" class="select">
+                    <option value="">Примери...</option>
+                    <option value="hello">Hello World</option>
+                    <option value="math">Математика</option>
+                    <option value="functions">Функции</option>
+                    <option value="classes">Класове</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="editor-panel">
+                <div class="panel-header">
+                    <span>Код</span>
+                    <button id="clear-editor-btn" class="btn-small">Изчисти</button>
+                </div>
+                <textarea id="editor">печат("Здравей, свят!")
+печат("Добре дошли в ЖАР Playground v3!")</textarea>
+            </div>
+            
+            <div class="output-panel">
+                <div class="panel-header">
+                    <span>Изход</span>
+                    <button id="clear-output-btn" class="btn-small">Изчисти</button>
+                </div>
+                <div id="output" class="output"></div>
+            </div>
+        </div>
+        
+        <div class="secondary-panels">
+            <div class="doc-panel">
+                <div class="panel-header">
+                    <span>Документация</span>
+                    <button id="clear-doc-btn" class="btn-small">Изчисти</button>
+                </div>
+                <div id="documentation" class="documentation"></div>
+            </div>
+            
+            <div class="errors-panel">
+                <div class="panel-header">
+                    <span>Грешки</span>
+                </div>
+                <div id="errors" class="errors"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/javascript/javascript.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
+

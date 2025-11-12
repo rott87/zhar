@@ -1,0 +1,251 @@
+/* ЖАР Playground v3 - Styles */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: #1e1e1e;
+    color: #d4d4d4;
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 20px;
+    padding: 20px;
+    background: #252526;
+    border-radius: 8px;
+}
+
+header h1 {
+    font-size: 2em;
+    margin-bottom: 10px;
+    color: #4ec9b0;
+}
+
+header p {
+    color: #858585;
+    font-size: 0.9em;
+}
+
+.toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    background: #252526;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.toolbar-left,
+.toolbar-right {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.btn {
+    padding: 8px 16px;
+    background: #0e639c;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9em;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.2s;
+}
+
+.btn:hover {
+    background: #1177bb;
+}
+
+.btn-primary {
+    background: #0e639c;
+}
+
+.btn-primary:hover {
+    background: #1177bb;
+}
+
+.btn-small {
+    padding: 4px 8px;
+    font-size: 0.8em;
+}
+
+.select {
+    padding: 6px 12px;
+    background: #3c3c3c;
+    color: #d4d4d4;
+    border: 1px solid #555;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #d4d4d4;
+    cursor: pointer;
+}
+
+.checkbox-label input[type="checkbox"] {
+    cursor: pointer;
+}
+
+.main-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.editor-panel,
+.output-panel {
+    background: #252526;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    background: #2d2d30;
+    border-bottom: 1px solid #3c3c3c;
+    font-weight: bold;
+}
+
+#editor {
+    width: 100%;
+    height: 400px;
+    background: #1e1e1e;
+    color: #d4d4d4;
+    border: none;
+    padding: 10px;
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    resize: vertical;
+}
+
+.output {
+    padding: 15px;
+    min-height: 400px;
+    max-height: 400px;
+    overflow-y: auto;
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+.output .success {
+    color: #4ec9b0;
+}
+
+.output .error {
+    color: #f48771;
+}
+
+.output .loading {
+    color: #858585;
+    font-style: italic;
+}
+
+.secondary-panels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.doc-panel,
+.errors-panel {
+    background: #252526;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.documentation,
+.errors {
+    padding: 15px;
+    min-height: 200px;
+    max-height: 200px;
+    overflow-y: auto;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+.documentation {
+    color: #4ec9b0;
+}
+
+.errors {
+    color: #f48771;
+}
+
+.errors .error-item {
+    margin-bottom: 10px;
+    padding: 5px;
+    background: #3c3c3c;
+    border-radius: 4px;
+}
+
+.errors .error-type {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.errors .error-message {
+    color: #f48771;
+}
+
+/* CodeMirror customization */
+.CodeMirror {
+    height: 400px;
+    font-size: 14px;
+    font-family: 'Courier New', monospace;
+}
+
+.CodeMirror-scroll {
+    min-height: 400px;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .main-content {
+        grid-template-columns: 1fr;
+    }
+    
+    .secondary-panels {
+        grid-template-columns: 1fr;
+    }
+    
+    .toolbar {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .toolbar-left,
+    .toolbar-right {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
