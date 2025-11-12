@@ -27,6 +27,7 @@ archive/
 # Rust target directory
 rust_core/target/
 rust_core/zhar_core.so
+lsp/target/
 
 # zharlibs/ е само за vendored зависимости (zhar pkg vendor)
 # Не комитваме vendor кеша
