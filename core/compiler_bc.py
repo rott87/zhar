@@ -62,10 +62,13 @@ def emit_stmt(em: Emitter, s, loop_start=None, loop_end=None, break_positions=No
         em.emit("PRINT")
         return
     # Не дублираме печат за изрази от вида Печат(...)/Print(...)/покажи(...)
-    if tag == "CALL" and str(s[1]) in ("Печат", "Print", "Печати", "покажи"):
-        emit_expr(em, s)
-        em.emit("POP_TOP")  # Премахваме None резултата от стека
-        return
+    if tag == "CALL":
+        # Проверяваме дали func_expr е VAR_REF с име Печат/Print/покажи
+        func_expr = s[1]
+        if isinstance(func_expr, tuple) and func_expr[0] == "VAR_REF" and func_expr[1] in ("Печат", "Print", "Печати", "покажи"):
+            emit_expr(em, s)
+            em.emit("POP_TOP")  # Премахваме None резултата от стека
+            return
     if tag == "VAR":
         name, expr = s[1], s[2]
         emit_expr(em, expr)
