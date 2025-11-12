@@ -1,5 +1,6 @@
 from .syntax.ast import (
     Assign,
+    AttributeAccess,
     Call,
     DictExpr,
     ExprStmt,
@@ -224,4 +225,7 @@ def convert_expr(expr):
         end = convert_expr(expr.end) if expr.end is not None else None
         step = convert_expr(expr.step) if expr.step is not None else None
         return ("SLICE", convert_expr(expr.obj), start, end, step)
+    if isinstance(expr, AttributeAccess):
+        # AttributeAccess: obj.attr -> ("ATTR", obj, attr)
+        return ("ATTR", convert_expr(expr.obj), expr.attr)
     raise ValueError(f"Неподдържан expression тип: {type(expr)}")

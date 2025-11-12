@@ -294,4 +294,10 @@ def emit_expr(em: Emitter, e):
             emit_expr(em, value)
         em.emit("BUILD_DICT", len(pairs))
         return
+    if tag == "ATTR":
+        # AttributeAccess: obj.attr -> ("ATTR", obj, attr)
+        obj, attr = e[1], e[2]
+        emit_expr(em, obj)
+        em.emit("LOAD_ATTR", em.add_name(attr))
+        return
     raise RuntimeError(f"Неподдържан израз {tag}")

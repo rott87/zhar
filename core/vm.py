@@ -1147,6 +1147,48 @@ class VM:
                     raise call_func_error
                 continue
 
+            if op == "LOAD_ATTR":
+                # Attribute access: obj.attr
+                attr_name = fr.names[int(arg)] if arg is not None else None
+                if attr_name is None:
+                    raise RuntimeError("LOAD_ATTR: arg не може да бъде None")
+                obj = fr.stack.pop()
+                try:
+                    # Първо опитваме да получим атрибут от dict (за обекти)
+                    if isinstance(obj, dict):
+                        if attr_name in obj:
+                            fr.stack.append(obj[attr_name])
+                            continue
+                    # Опитваме стандартен Python getattr
+                    if hasattr(obj, attr_name):
+                        fr.stack.append(getattr(obj, attr_name))
+                    elif isinstance(obj, dict):
+                        # Ако е dict и няма ключ, хвърляме KeyError
+                        key_error: ZharKeyError = ZharKeyError(
+                            f"Атрибутът '{attr_name}' не е намерен в обекта", key=attr_name
+                        )
+                        key_error.location = fr.get_location()
+                        if obj:
+                            key_error.context["available_keys"] = list(obj.keys())[:10]
+                            key_error.add_hint(f"Налични атрибути: {list(obj.keys())[:5]}")
+                        self._add_stack_trace(key_error)
+                        raise key_error
+                    else:
+                        attr_error: ZharTypeError = create_type_error(
+                            "object with attributes", type(obj).__name__, obj
+                        )
+                        attr_error.message = f"Обектът от тип {type(obj).__name__} няма атрибут '{attr_name}'"
+                        attr_error.location = fr.get_location()
+                        self._add_stack_trace(attr_error)
+                        attr_error.add_hint(f"Проверете дали обектът има атрибут '{attr_name}'")
+                        raise attr_error
+                except (AttributeError, KeyError) as e:
+                    runtime_error = self._create_runtime_error(f"Грешка при достъп до атрибут '{attr_name}': {e}")
+                    runtime_error.location = fr.get_location()
+                    self._add_stack_trace(runtime_error)
+                    raise runtime_error from e
+                continue
+
             if op == "BINARY_SUBSCR":
                 index = fr.stack.pop()
                 obj = fr.stack.pop()

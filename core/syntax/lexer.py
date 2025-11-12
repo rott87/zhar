@@ -62,7 +62,7 @@ def tokenize(src: str):
         if ch in WHITESPACE:
             adv()
             continue
-        # коментари: #... (само ако не е в контекст на bridge call) или //...
+        # коментари: #... (само ако не е в контекст на bridge call), //..., или (* ... *)
         if ch == "#":
             # Проверяваме дали е коментар (# в началото на ред или след space)
             # или bridge operator (след идентификатор)
@@ -80,6 +80,27 @@ def tokenize(src: str):
         if ch == "/" and (i + 1 < n) and src[i + 1] == "/":
             while i < n and peek() != "\n":
                 adv()
+            continue
+        # Pascal-style коментари: (* ... *)
+        if ch == "(" and (i + 1 < n) and src[i + 1] == "*":
+            # Коментар (* ... *) - четем до *)
+            adv()  # (
+            adv()  # *
+            depth = 1
+            while i < n and depth > 0:
+                if peek() == "*" and (i + 1 < n) and src[i + 1] == ")":
+                    adv()  # *
+                    adv()  # )
+                    depth -= 1
+                elif peek() == "(" and (i + 1 < n) and src[i + 1] == "*":
+                    adv()  # (
+                    adv()  # *
+                    depth += 1
+                elif peek() == "\n":
+                    adv()
+                    newline()
+                else:
+                    adv()
             continue
         # разделители и специални оператори
         if ch in "()[]{}:,;":
