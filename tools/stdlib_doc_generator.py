@@ -152,20 +152,47 @@ class StdlibDocGenerator:
                             # func_line е 1-based, но lines е 0-based
                             line_idx = func_line - 1
                             if 0 <= line_idx < len(lines):
-                                for j in range(max(0, line_idx - 10), line_idx):
+                                # Събираме коментари от най-близкия до най-далечния (обратен ред)
+                                comment_lines_list = []
+                                # Обхождаме от най-близкия ред до функцията назад
+                                for j in range(line_idx - 1, max(-1, line_idx - 11), -1):
                                     if 0 <= j < len(lines):
-                                        comment_line = lines[j].strip()
-                                        if comment_line.startswith("#"):
-                                            comment = comment_line[1:].strip()
-                                            # Пропускаме метаданни и разделители
-                                            if (comment and 
-                                                not comment.startswith("@") and 
-                                                not comment.startswith("═") and
-                                                not comment.startswith("══════")):
-                                                if description_bg:
-                                                    description_bg += " " + comment
-                                                else:
-                                                    description_bg = comment
+                                        line = lines[j].strip()
+                                        # Пропускаме празни редове
+                                        if not line:
+                                            continue
+                                        # Ако не е коментар, спираме (достигнахме до код)
+                                        if not line.startswith("#"):
+                                            break
+                                        comment = line[1:].strip()
+                                        # Пропускаме метаданни и разделители
+                                        if (comment and 
+                                            not comment.startswith("@") and 
+                                            not comment.startswith("═") and
+                                            not comment.startswith("══════") and
+                                            len(comment) > 0 and
+                                            not comment.isspace()):
+                                            # Добавяме коментара в началото (за да запазим реда)
+                                            comment_lines_list.insert(0, comment)
+                                # Съединяваме коментарите
+                                if comment_lines_list:
+                                    # Взимаме само последния коментар (най-близкия до функцията)
+                                    # или съединяваме всички ако са кратки
+                                    if len(comment_lines_list) == 1:
+                                        description_bg = comment_lines_list[0]
+                                    else:
+                                        # Взимаме последния коментар като основен
+                                        description_bg = comment_lines_list[-1]
+                                        # Ако е кратък, добавяме и предишния
+                                        if len(description_bg) < 100 and len(comment_lines_list) > 1:
+                                            prev_comment = comment_lines_list[-2]
+                                            # Добавяме предишния само ако не е разделител
+                                            if prev_comment and not prev_comment.startswith("═"):
+                                                description_bg = f"{prev_comment} {description_bg}"
+                                    
+                                    # Ограничаваме дължината на описанието
+                                    if len(description_bg) > 300:
+                                        description_bg = description_bg[:300] + "..."
                         
                         func_doc = FunctionDoc(
                             name=stmt.name,
@@ -177,14 +204,30 @@ class StdlibDocGenerator:
                             col=getattr(stmt, 'col', 0)
                         )
                         module.functions.append(func_doc)
+                
+                # Ако имаме функции, не използваме regex fallback
+                if module.functions:
+                    pass  # Успешно извлечени функции
+                else:
+                    # AST е празен или няма функции, използваме regex fallback
+                    print(f"⚠️  Няма функции в AST за {abs_file_path.name}, използвам regex fallback")
+                    self._parse_functions_regex(module, lines)
             else:
                 # AST е празен или не е парсиран правилно, използваме regex fallback
-                print(f"⚠️  AST е празен за {abs_file_path}, използвам regex fallback")
+                print(f"⚠️  AST е празен за {abs_file_path.name}, използвам regex fallback")
                 self._parse_functions_regex(module, lines)
         except Exception as e:
             # Fallback на regex парсиране ако AST парсирането не работи
-            print(f"⚠️  Грешка при AST парсиране на {abs_file_path}: {e}, използвам regex fallback")
-            self._parse_functions_regex(module, lines)
+            print(f"⚠️  Грешка при AST парсиране на {abs_file_path.name}: {e}, използвам regex fallback")
+            # Не показваме пълния traceback, за да не претрупваме изхода
+            import traceback
+            if "ParseError" in str(type(e).__name__):
+                # При ParseError просто използваме regex fallback
+                self._parse_functions_regex(module, lines)
+            else:
+                # При други грешки показваме traceback за дебъг
+                traceback.print_exc()
+                self._parse_functions_regex(module, lines)
 
         # Извличаме exports (модул.Име = Име)
         for line in lines:
@@ -250,8 +293,10 @@ class StdlibDocGenerator:
             print(f"❌ std/ директорията не съществува: {self.std_path}")
             return modules
 
-        # Сканираме всички .zhar файлове
-        for zhar_file in self.std_path.rglob("*.zhar"):
+        # Сканираме всички .zhar файлове и групираме по име
+        modules_by_name: Dict[str, Tuple[ModuleDoc, Path]] = {}  # name -> (module, file_path)
+        
+        for zhar_file in sorted(self.std_path.rglob("*.zhar")):
             # Пропускаме backup файлове
             if ".backup" in zhar_file.name or ".autofix" in zhar_file.name:
                 continue
@@ -259,8 +304,24 @@ class StdlibDocGenerator:
             print(f"📄 Парсиране на {zhar_file.relative_to(self.root)}...")
             module = self.parse_zhar_file(zhar_file)
             if module:
-                modules.append(module)
-
+                module_name = module.name
+                # Ако вече имаме модул с това име, сравняваме по брой функции
+                # Запазваме модула с повече функции (по-пълен)
+                if module_name in modules_by_name:
+                    existing_module, existing_path = modules_by_name[module_name]
+                    if len(module.functions) > len(existing_module.functions):
+                        # Заменяме стария модул с новия (има повече функции)
+                        modules_by_name[module_name] = (module, zhar_file)
+                        print(f"  ✅ Заменен модул {module_name} с по-пълен вариант ({len(module.functions)} функции от {zhar_file.relative_to(self.root)})")
+                    else:
+                        # Старият модул е по-пълен, пропускаме новия
+                        print(f"  ⏭️  Пропускаме модул {module_name} (има по-пълен вариант с {len(existing_module.functions)} функции от {existing_path.relative_to(self.root)})")
+                else:
+                    # Нов модул, добавяме го
+                    modules_by_name[module_name] = (module, zhar_file)
+        
+        # Конвертираме dict в list
+        modules = [module for module, _ in modules_by_name.values()]
         return modules
 
     def generate_module_doc_bg(self, module: ModuleDoc) -> str:

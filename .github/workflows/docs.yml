@@ -1,0 +1,147 @@
+name: Generate and Publish Documentation
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'std/**/*.zhar'
+      - 'tools/stdlib_doc_generator.py'
+      - 'scripts/generate_and_publish_docs.py'
+      - '.github/workflows/docs.yml'
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - 'std/**/*.zhar'
+      - 'tools/stdlib_doc_generator.py'
+  workflow_dispatch:
+  schedule:
+    - cron: '0 2 * * *'  # Daily at 2 AM
+
+jobs:
+  generate-docs:
+    name: Generate Stdlib Documentation
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: 📥 Checkout код
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0  # Full history for better git info
+      
+    - name: 🐍 Setup Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+        cache: 'pip'
+        
+    - name: 📦 Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -e .[dev]
+        
+    - name: 🔍 Generate BG/EN documentation
+      run: |
+        python tools/stdlib_doc_generator.py --root . --json
+      continue-on-error: false
+      
+    - name: 📊 Check documentation generated
+      run: |
+        if [ ! -d "docs/stdlib/bg" ] || [ ! -d "docs/stdlib/en" ]; then
+          echo "❌ Documentation directories not found"
+          exit 1
+        fi
+        BG_COUNT=$(find docs/stdlib/bg -name "*.md" | wc -l)
+        EN_COUNT=$(find docs/stdlib/en -name "*.md" | wc -l)
+        echo "✅ Generated $BG_COUNT BG docs and $EN_COUNT EN docs"
+        if [ $BG_COUNT -lt 10 ] || [ $EN_COUNT -lt 10 ]; then
+          echo "⚠️ Warning: Low documentation count"
+        fi
+      continue-on-error: true
+      
+    - name: 📤 Upload documentation artifacts
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: stdlib-documentation
+        path: |
+          docs/stdlib/bg/
+          docs/stdlib/en/
+          docs/stdlib/metadata.json
+        retention-days: 30
+        
+    - name: 📝 Commit documentation (if changed)
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      run: |
+        git config --local user.email "action@github.com"
+        git config --local user.name "GitHub Action"
+        git add docs/stdlib/
+        if git diff --staged --quiet; then
+          echo "✅ No documentation changes to commit"
+        else
+          git commit -m "docs: auto-update stdlib documentation [skip ci]"
+          git push
+          echo "✅ Documentation committed and pushed"
+        fi
+      continue-on-error: true
+
+  publish-docs:
+    name: Publish Documentation (Preview)
+    runs-on: ubuntu-latest
+    needs: generate-docs
+    if: github.event_name == 'pull_request'
+    
+    steps:
+    - name: 📥 Checkout код
+      uses: actions/checkout@v4
+      
+    - name: 📥 Download documentation artifacts
+      uses: actions/download-artifact@v4
+      with:
+        name: stdlib-documentation
+        path: docs/stdlib/
+        
+    - name: 📊 Preview documentation
+      run: |
+        echo "## 📚 Documentation Preview" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "### BG Documentation" >> $GITHUB_STEP_SUMMARY
+        echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+        ls -la docs/stdlib/bg/ | head -20 >> $GITHUB_STEP_SUMMARY
+        echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "### EN Documentation" >> $GITHUB_STEP_SUMMARY
+        echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+        ls -la docs/stdlib/en/ | head -20 >> $GITHUB_STEP_SUMMARY
+        echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+        
+    - name: 📝 Comment PR with documentation preview
+      if: github.event_name == 'pull_request'
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const fs = require('fs');
+          const path = require('path');
+          
+          // Count documentation files
+          const bgFiles = fs.readdirSync('docs/stdlib/bg/').filter(f => f.endsWith('.md'));
+          const enFiles = fs.readdirSync('docs/stdlib/en/').filter(f => f.endsWith('.md'));
+          
+          const comment = `## 📚 Documentation Generated
+          
+          ### Summary
+          - **BG Documentation**: ${bgFiles.length} files
+          - **EN Documentation**: ${enFiles.length} files
+          
+          ### Sample Files
+          ${bgFiles.slice(0, 10).map(f => `- \`${f}\``).join('\n')}
+          
+          Documentation will be published to \`docs.zhar.bg\` after merge.
+          `;
+          
+          github.rest.issues.createComment({
+            issue_number: context.issue.number,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body: comment
+          });
+
