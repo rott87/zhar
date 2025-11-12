@@ -1149,9 +1149,9 @@ class VM:
 
             if op == "LOAD_ATTR":
                 # Attribute access: obj.attr
-                attr_name = fr.names[int(arg)] if arg is not None else None
-                if attr_name is None:
+                if arg is None:
                     raise RuntimeError("LOAD_ATTR: arg не може да бъде None")
+                attr_name = names[int(arg)]
                 obj = fr.stack.pop()
                 try:
                     # Първо опитваме да получим атрибут от dict (за обекти)
