@@ -1,5 +1,7 @@
 # Деплой на документацията
 
+> 💡 **Бърз старт**: Вижте [QUICKSTART.md](QUICKSTART.md) за бърза инструкция за активиране.
+
 ## GitHub Pages
 
 Документацията се публикува автоматично на GitHub Pages чрез GitHub Actions workflow.

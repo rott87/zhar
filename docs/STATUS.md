@@ -36,13 +36,13 @@
 
 ## 📝 Next Steps
 
-1. **Activate GitHub Pages**:
+1. **Activate GitHub Pages** (See [QUICKSTART.md](QUICKSTART.md) for detailed instructions):
    - Go to repository settings
    - Find "Pages" section
    - Select "GitHub Actions" as source
    - Save settings
 
-2. **Set up DNS**:
+2. **Set up DNS** (See [QUICKSTART.md](QUICKSTART.md) for detailed instructions):
    - Create CNAME record for docs.zhar.bg
    - Point to GitHub Pages URL
    - Wait for DNS propagation
@@ -64,6 +64,7 @@
 ## 🔗 Links
 
 - [Documentation Index](index.md)
+- [Quick Start Guide](QUICKSTART.md)
 - [Deployment Guide](DEPLOYMENT.md)
 - [README](README.md)
 - [Metadata JSON](stdlib/metadata.json)

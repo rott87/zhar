@@ -34,6 +34,7 @@ theme:
 
 nav:
   - Home: index.md
+  - Quick Start: QUICKSTART.md
   - Status: STATUS.md
   - Bulgarian Documentation:
     - Стандартна библиотека: stdlib/bg/index.md
