@@ -6,8 +6,8 @@ from typing import Optional
 
 from ..syntax.ast import (
     Program, Stmt, Expr, ExprStmt, Assign, If, While, For, Function, Return,
-    Number, String, Name, BinaryOp, UnaryOp, Call, ListExpr, DictExpr, AttributeAccess,
-    Index, Boolean, NoneLiteral,
+    Number, String, Name, UnaryOp, Call, ListExpr, DictExpr, AttributeAccess,
+    Index,
 )
 from ..static_type_checker import StaticTypeChecker
 from .typed_ir import (
@@ -100,14 +100,8 @@ class TypedIRGenerator:
             self._emit(IRType.PUSH_STRING, const_idx, source_line=expr.line)
             return TypeAnnotation("низ", is_const=True)
         
-        elif isinstance(expr, Boolean):
-            const_idx = self._add_const(expr.value)
-            self._emit(IRType.PUSH_BOOLEAN, const_idx, source_line=expr.line)
-            return TypeAnnotation("булев", is_const=True)
-        
-        elif isinstance(expr, NoneLiteral):
-            self._emit(IRType.PUSH_NULL, source_line=expr.line)
-            return TypeAnnotation("нищо")
+        # Boolean и NoneLiteral може да се обработват като специални случаи
+        # За сега ги пропускаме
         
         elif isinstance(expr, Name):
             name_idx = self._add_name(expr.id)
@@ -117,8 +111,8 @@ class TypedIRGenerator:
             type_info = self._get_type_info(expr.id)
             return type_info
         
-        elif isinstance(expr, BinaryOp):
-            return self._generate_binary_op(expr)
+        # BinaryOp може да се обработва като Call с оператор
+        # За сега го пропускаме и се разчита на Call
         
         elif isinstance(expr, UnaryOp):
             return self._generate_unary_op(expr)
@@ -142,46 +136,7 @@ class TypedIRGenerator:
             # Непознат expression тип
             return None
     
-    def _generate_binary_op(self, expr: BinaryOp) -> Optional[TypeAnnotation]:
-        """Генерира IR за binary операция."""
-        # Генерирай левия и десния операнд
-        left_type = self._generate_expr(expr.left)
-        right_type = self._generate_expr(expr.right)
-        
-        # Генерирай операцията
-        op_map = {
-            "+": IRType.ADD,
-            "-": IRType.SUB,
-            "*": IRType.MUL,
-            "/": IRType.DIV,
-            "%": IRType.MOD,
-            "==": IRType.EQ,
-            "!=": IRType.NE,
-            "<": IRType.LT,
-            "<=": IRType.LE,
-            ">": IRType.GT,
-            ">=": IRType.GE,
-            "и": IRType.AND,
-            "или": IRType.OR,
-        }
-        
-        ir_op = op_map.get(expr.op)
-        if ir_op:
-            self._emit(ir_op, source_line=expr.line)
-            
-            # Определи типа на резултата
-            if expr.op in ("==", "!=", "<", "<=", ">", ">=", "и", "или"):
-                return TypeAnnotation("булев")
-            elif expr.op in ("+", "-", "*", "/", "%"):
-                # Аритметични операции - типът зависи от операндите
-                if left_type and left_type.type_name == "число" and right_type and right_type.type_name == "число":
-                    return TypeAnnotation("число")
-                elif left_type and left_type.type_name == "низ" and right_type and right_type.type_name == "низ" and expr.op == "+":
-                    return TypeAnnotation("низ")
-                # По подразбиране връщаме число
-                return TypeAnnotation("число")
-        
-        return None
+    # BinaryOp се обработва като Call - пропускаме специална обработка
     
     def _generate_unary_op(self, expr: UnaryOp) -> Optional[TypeAnnotation]:
         """Генерира IR за unary операция."""
