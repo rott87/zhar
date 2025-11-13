@@ -12,7 +12,7 @@
 
 import logging
 import os
-from typing import Any
+from typing import Any, Optional, List
 
 from .bytecode import Code
 from .exceptions import (
@@ -111,7 +111,46 @@ class VM:
     - RustBackend: Rust backend интеграция
     """
     
-    def __init__(self):
+    def __init__(self, sandbox_mode: Optional[str] = None, explicit_capabilities: Optional[List[str]] = None):
+        """
+        Инициализира VM с sandbox gate.
+        
+        Args:
+            sandbox_mode: Режим на sandbox ("sandbox", "safe", "trusted")
+            explicit_capabilities: Експлицитни capabilities като списък от низове
+        """
+        # Sandbox gate - строга проверка преди инициализация
+        from .sandbox import (
+            ExecutionMode,
+            Permission,
+            инициализирай_sandbox,
+            парсирай_режим,
+        )
+        
+        # Парсирай режим
+        if sandbox_mode:
+            try:
+                mode = ExecutionMode(sandbox_mode.lower())
+            except ValueError:
+                mode = ExecutionMode.SANDBOX
+        else:
+            # По подразбиране sandbox режим
+            mode = ExecutionMode.SANDBOX
+        
+        # Парсирай capabilities
+        caps = None
+        if explicit_capabilities:
+            caps = []
+            for cap_str in explicit_capabilities:
+                try:
+                    caps.append(Permission(cap_str.lower()))
+                except ValueError:
+                    pass
+        
+        # Инициализирай sandbox (строг gate)
+        инициализирай_sandbox(mode, caps)
+        self.sandbox_mode = mode
+        
         # Execution state
         self.frames: list[Frame] = []
         self.iterators: list = []

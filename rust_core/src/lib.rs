@@ -54,6 +54,10 @@ pub mod unicode_utils;
 mod memory;
 pub use memory::*;
 
+// Sandbox система (conditional - only with sandbox feature)
+#[cfg(feature = "sandbox")]
+pub mod sandbox;
+
 // Advanced features
 pub mod advanced_optimizations;
 pub mod advanced_memory;

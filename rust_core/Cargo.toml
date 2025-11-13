@@ -1,6 +1,6 @@
 [package]
 name = "zhar_core"
-version = "2.2.16"
+version = "2.2.18"
 edition = "2021"
 description = "Rust-powered core for the ЖАР programming language"
 authors = ["ЖАР Team <dev@zhar.bg>"]
@@ -18,7 +18,7 @@ path = "src/lib.rs"
 crate-type = ["cdylib", "rlib"]
 
 [features]
-default = ["python-bindings", "simd", "jit", "async"]
+default = ["python-bindings", "simd", "jit", "async", "sandbox"]
 python-bindings = ["pyo3", "numpy"]
 simd = ["wide"]
 jit = ["cranelift-codegen", "cranelift-frontend", "cranelift-jit", "target-lexicon"]
@@ -26,6 +26,7 @@ async = ["tokio", "async-trait"]
 profiling = ["pprof", "dep:tracing", "dep:tracing-subscriber"]
 multi-core = ["reqwest", "crossbeam-channel"]
 bulgarian-full = ["unicode-normalization", "unicode-width", "unicode-segmentation", "unicode-xid"]
+sandbox = []  # Sandbox режим по подразбиране (без файлов достъп/мрежа)
 # Internal features for tests and benchmarks
 grammar = ["bytes"]  # tokenizer използва bytes
 debugging = ["dep:tracing", "dep:tracing-subscriber", "dep:color-eyre"]

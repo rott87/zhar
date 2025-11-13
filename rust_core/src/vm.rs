@@ -21,6 +21,10 @@ pub struct VMConfig {
     pub enable_jit: bool,
     pub debug_mode: bool,
     pub max_recursion_depth: usize,
+    #[cfg(feature = "sandbox")]
+    pub sandbox_mode: Option<crate::sandbox::ExecutionMode>,
+    #[cfg(feature = "sandbox")]
+    pub explicit_capabilities: Option<Vec<crate::sandbox::Permission>>,
 }
 
 impl Default for VMConfig {
@@ -33,6 +37,10 @@ impl Default for VMConfig {
             enable_jit: false,
             debug_mode: false,
             max_recursion_depth: 1000,
+            #[cfg(feature = "sandbox")]
+            sandbox_mode: Some(crate::sandbox::ExecutionMode::Sandbox),
+            #[cfg(feature = "sandbox")]
+            explicit_capabilities: None,
         }
     }
 }
@@ -148,11 +156,21 @@ pub struct ZharVM {
     // Debug information
     call_stack: Vec<CallInfo>,
     breakpoints: std::collections::HashSet<usize>,
+    
+    // Sandbox (conditional - only with sandbox feature)
+    #[cfg(feature = "sandbox")]
+    sandbox: Option<crate::sandbox::SandboxManager>,
 }
 
 impl ZharVM {
     pub fn new(config: VMConfig) -> Self {
         let gc = Arc::new(Mutex::new(GarbageCollector::new(config.gc_strategy.clone())));
+        
+        // Инициализирай sandbox ако е конфигуриран (строг gate)
+        #[cfg(feature = "sandbox")]
+        let sandbox = config.sandbox_mode.map(|mode| {
+            crate::sandbox::SandboxManager::new(mode, config.explicit_capabilities.clone())
+        });
         
         Self {
             config,
@@ -170,7 +188,39 @@ impl ZharVM {
             jit_hints: JITHints::new(),
             call_stack: Vec::new(),
             breakpoints: std::collections::HashSet::new(),
+            #[cfg(feature = "sandbox")]
+            sandbox,
         }
+    }
+    
+    /// Проверява дали функцията е разрешена (sandbox gate)
+    #[cfg(feature = "sandbox")]
+    pub fn check_function(&self, function_name: &str) -> bool {
+        if let Some(ref sandbox) = self.sandbox {
+            sandbox.check_function(function_name)
+        } else {
+            true // Ако няма sandbox, всичко е разрешено
+        }
+    }
+    
+    /// Проверява дали модулът може да бъде импортиран (capability-based)
+    #[cfg(feature = "sandbox")]
+    pub fn check_import(&self, module_name: &str) -> bool {
+        if let Some(ref sandbox) = self.sandbox {
+            sandbox.check_import(module_name)
+        } else {
+            true // Ако няма sandbox, всичко е разрешено
+        }
+    }
+    
+    #[cfg(not(feature = "sandbox"))]
+    pub fn check_function(&self, _function_name: &str) -> bool {
+        true
+    }
+    
+    #[cfg(not(feature = "sandbox"))]
+    pub fn check_import(&self, _module_name: &str) -> bool {
+        true
     }
     
     /// Execute bytecode
