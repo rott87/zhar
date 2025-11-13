@@ -134,7 +134,7 @@
     - Поправена обработка на `BINARY_SUB` за списъци - добавена типова проверка
     - Подобрена поддръжка за `BREAK` и `CONTINUE` statements в цикли
 
-- ✅ **v2.2.18** (декември 2025) - VM рефакторинг, Sandbox & Capability-based imports
+- ✅ **v2.2.18** (декември 2025) - VM рефакторинг, Sandbox & Capability-based imports, Силна статична типизация
   - **VM рефакторинг по подсистеми:**
     - Извадени Frame, Builtins, Profiler/Trace, Imports, RustBackend в отделни модули
     - Намалена публична повърхност на VM класа
@@ -155,6 +155,18 @@
     - Rust имплементация в `rust_core/src/sandbox.rs` с feature flags
     - Интегриран sandbox в Rust VM (`rust_core/src/vm.rs`)
     - `sandbox` feature добавена в default features на Rust core
+  - **Силна статична типизация по подразбиране:**
+    - Типизацията е задължителна по подразбиране (`strict_types=True`)
+    - Нов модул `core/static_type_checker.py` за статична типова проверка
+    - **Compile-time оптимизации:**
+      - **Inline-ване на функции** - малки функции (≤10 инструкции) се inline-ват автоматично
+      - **Разгръщане на generics** - без runtime overhead
+      - **Премахване на runtime проверки** - проверки, които могат да се направят при компилация
+    - Типовете се знаят при компилация → компилаторът може да:
+      - inline-ва функции (по-малко call overhead)
+      - разгръща шаблони (generics) без runtime overhead
+      - премахва проверки, които Python прави постоянно
+    - Интегрирано в `BytecodeOptimizer` с нови оптимизации
   - **LSP подобрения:**
     - Поправени Rust warnings в `v3_bridge.rs`
     - Добавени `#[allow(dead_code)]` атрибути за предвидени за бъдеща употреба структури
@@ -641,8 +653,14 @@ python cli/zhar.py hello.zhar
 - **Лексер** — Unicode-first tokenization, фразови ключови думи, NFC нормализация
 - **Парсер** — recursive descent, генерира AST с Span tracking
 - **Семантика/Типове** — обхвати, типове и връзки между идентификатори
-- **Компилатор** — превръща AST в ZIR (platform-independent)
+- **Статична типизация** — задължителна по подразбиране, compile-time оптимизации
+- **Компилатор** — превръща AST в ZIR (platform-independent) с оптимизации
 - **VM** — threaded interpreter за ZIR изпълнение
+
+**Compile-time оптимизации (благодарение на статичната типизация):**
+- **Inline-ване на функции** — малки функции се inline-ват автоматично
+- **Разгръщане на generics** — без runtime overhead
+- **Премахване на runtime проверки** — проверки, които могат да се направят при компилация
 
 ---
 
