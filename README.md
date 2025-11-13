@@ -707,6 +707,7 @@ python cli/zhar.py hello.zhar
 - **Истински паралелизъм** — без GIL, паралелни нишки + async/await
 - Виж [docs/PERFORMANCE.md](docs/PERFORMANCE.md) за подробности
 - Виж [docs/NO_GIL_ARCHITECTURE.md](docs/NO_GIL_ARCHITECTURE.md) за архитектура без GIL
+- Виж [docs/PARALLELISM_GUIDE.md](docs/PARALLELISM_GUIDE.md) за ръководство за паралелизъм
 
 **Compile-time оптимизации (благодарение на статичната типизация):**
 - **Inline-ване на функции** — малки функции се inline-ват автоматично

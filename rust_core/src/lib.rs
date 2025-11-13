@@ -83,6 +83,7 @@ pub mod performance_python;
 pub mod no_gil;
 #[cfg(feature = "python-bindings")]
 pub mod no_gil_python;
+pub mod parallel_vm;
 
 // Basic functionality (maintained for compatibility)
 mod minimal;
