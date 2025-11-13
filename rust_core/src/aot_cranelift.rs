@@ -4,7 +4,7 @@
 
 #[cfg(feature = "jit")]
 use cranelift_codegen::{
-    ir::{self, Function, InstBuilder, Signature, AbiParam, UserFuncName, types},
+    ir::{self, Function, InstBuilder, Signature, AbiParam, UserFuncName, types, Variable},
     isa::CallConv,
     settings::{self, Configurable},
 };
@@ -109,7 +109,7 @@ fn create_cranelift_function(
     
     // Симулирай променливи (locals)
     // Използваме HashMap за mapping на имена към Cranelift locals
-    let mut var_to_local: std::collections::HashMap<String, ir::Variable> = std::collections::HashMap::new();
+    let mut var_to_local: std::collections::HashMap<String, Variable> = std::collections::HashMap::new();
     let mut next_local_slot = 0;
     
     // Генерирай инструкции
@@ -273,7 +273,7 @@ fn create_cranelift_function(
                                 existing
                             } else {
                                 // Създай нов local slot за променливата
-                                let new_local = ir::Variable::new(next_local_slot);
+                                let new_local = Variable::new(next_local_slot);
                                 next_local_slot += 1;
                                 builder.declare_var(new_local, types::I64);
                                 var_to_local.insert(var_name.to_string(), new_local);
