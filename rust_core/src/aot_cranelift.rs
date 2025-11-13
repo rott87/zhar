@@ -60,7 +60,6 @@ fn create_cranelift_function(
 ) -> ZharResult<Function> {
     // Създай сигнатура: main() -> i64
     // Използвай SystemV calling convention (стандарт за Linux/macOS)
-    use cranelift_codegen::ir::CallConv;
     let mut sig = Signature::new(CallConv::SystemV);
     sig.returns.push(AbiParam::new(types::I64));
     
