@@ -49,6 +49,18 @@ pub fn multiple_iterations(arr: Vec<i64>, iterations: usize) -> i64 {
 }
 
 #[cfg(feature = "python-bindings")]
+#[pyfunction]
+pub fn simd_sum(numbers: Vec<f64>) -> f64 {
+    performance::numerical::simd_sum(&numbers)
+}
+
+#[cfg(feature = "python-bindings")]
+#[pyfunction]
+pub fn simd_multiply(a: Vec<f64>, b: Vec<f64>) -> Vec<f64> {
+    performance::numerical::simd_multiply(&a, &b)
+}
+
+#[cfg(feature = "python-bindings")]
 pub fn register_performance_module(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(sum_of_squares, m)?)?;
     m.add_function(wrap_pyfunction!(factorial, m)?)?;
@@ -57,6 +69,8 @@ pub fn register_performance_module(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(binary_search, m)?)?;
     m.add_function(wrap_pyfunction!(sum_list, m)?)?;
     m.add_function(wrap_pyfunction!(multiple_iterations, m)?)?;
+    m.add_function(wrap_pyfunction!(simd_sum, m)?)?;
+    m.add_function(wrap_pyfunction!(simd_multiply, m)?)?;
     Ok(())
 }
 

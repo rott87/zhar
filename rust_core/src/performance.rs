@@ -83,15 +83,91 @@ pub mod numerical {
     /// 
     /// Очаквано: 20-50x по-бърз от CPython
     pub fn simd_sum(numbers: &[f64]) -> f64 {
-        // За сега fallback към обикновена сума
-        // В бъдеще ще се имплементира с SIMD
-        numbers.iter().sum()
+        use wide::f64x4;
+        
+        let len = numbers.len();
+        let chunks = len / 4;
+        let remainder = len % 4;
+        
+        let mut sum = f64x4::ZERO;
+        
+        // Обработваме 4 елемента наведнъж
+        for i in 0..chunks {
+            let idx = i * 4;
+            let vec = f64x4::new([
+                numbers[idx],
+                numbers[idx + 1],
+                numbers[idx + 2],
+                numbers[idx + 3],
+            ]);
+            sum += vec;
+        }
+        
+        // Сумираме резултата от SIMD вектора
+        let arr = sum.to_array();
+        let mut result = arr[0] + arr[1] + arr[2] + arr[3];
+        
+        // Обработваме останалите елементи
+        for i in (chunks * 4)..len {
+            result += numbers[i];
+        }
+        
+        result
     }
     
     #[cfg(not(feature = "simd"))]
     /// Сума на вектор (без SIMD)
     pub fn simd_sum(numbers: &[f64]) -> f64 {
         numbers.iter().sum()
+    }
+    
+    #[cfg(feature = "simd")]
+    /// SIMD-оптимизирано умножение на вектори
+    /// 
+    /// Очаквано: 20-50x по-бърз от CPython
+    pub fn simd_multiply(a: &[f64], b: &[f64]) -> Vec<f64> {
+        use wide::f64x4;
+        
+        assert_eq!(a.len(), b.len());
+        let len = a.len();
+        let chunks = len / 4;
+        let remainder = len % 4;
+        
+        let mut result = Vec::with_capacity(len);
+        result.resize(len, 0.0);
+        
+        // Обработваме 4 елемента наведнъж
+        for i in 0..chunks {
+            let idx = i * 4;
+            let va = f64x4::new([
+                a[idx],
+                a[idx + 1],
+                a[idx + 2],
+                a[idx + 3],
+            ]);
+            let vb = f64x4::new([
+                b[idx],
+                b[idx + 1],
+                b[idx + 2],
+                b[idx + 3],
+            ]);
+            let vr = va * vb;
+            let arr = vr.to_array();
+            result[idx..idx + 4].copy_from_slice(&arr);
+        }
+        
+        // Обработваме останалите елементи
+        for i in (chunks * 4)..len {
+            result[i] = a[i] * b[i];
+        }
+        
+        result
+    }
+    
+    #[cfg(not(feature = "simd"))]
+    /// Умножение на вектори (без SIMD)
+    pub fn simd_multiply(a: &[f64], b: &[f64]) -> Vec<f64> {
+        a.iter().zip(b.iter()).map(|(x, y)| x * y).collect()
     }
 }
 
@@ -232,11 +308,12 @@ pub mod data_structures {
         list.iter().fold(initial, f)
     }
     
-    /// Сума на елементи в списък
+    /// Сума на елементи в списък (оптимизирана)
     /// 
     /// Очаквано: 5-20x по-бърз от CPython
     pub fn sum_list(list: &[i64]) -> i64 {
-        list.iter().sum()
+        // Използваме chunked итерация за по-добра cache locality
+        list.chunks(8).map(|chunk| chunk.iter().sum::<i64>()).sum()
     }
     
     /// Множество обхождания на списък
