@@ -265,6 +265,61 @@ pub struct ParallelExecutor {
 | Memory leaks | Възможни (цикли) | **Невъзможни** (ownership) |
 | Use-after-free | Възможни | **Невъзможни** (ownership) |
 
+## 🎯 Best Practices
+
+### 1. Използване на owned стойности когато е възможно
+
+```rust
+// ДОБРЕ: Ownership се предава
+fn process_string(s: String) {
+    // ...
+}
+
+// ЛОШО: Ненужно клониране
+fn process_string_bad(s: String) {
+    let cloned = s.clone();  // Ненужно клониране
+    // ...
+}
+```
+
+### 2. Използване на borrowing когато не е нужен ownership
+
+```rust
+// ДОБРЕ: Borrowing
+fn process_string_ref(s: &str) {
+    // ...
+}
+
+// ЛОШО: Ненужен ownership
+fn process_string_bad(s: String) {
+    // ...
+}
+```
+
+### 3. Използване на Arc/Rc само когато е необходимо
+
+```rust
+// ДОБРЕ: Arc само когато е необходимо за shared ownership
+let shared = Arc::new(Mutex::new(data));
+
+// ЛОШО: Arc за данни, които не се споделят
+let unnecessary = Arc::new(data);  // Ненужно
+```
+
+### 4. Използване на RAII за автоматично управление
+
+```rust
+// ДОБРЕ: RAII wrapper
+let guard = ResourceGuard::new(resource)
+    .with_cleanup(|r| cleanup(r));
+// Resource се освобождава автоматично
+
+// ЛОШО: Manual управление
+let resource = create_resource();
+// ... код ...
+cleanup(&mut resource);  // Лесно да се забрави
+```
+
 ## 🎯 Заключение
 
 ЖАР използва **Rust ownership системата** за да гарантира:
@@ -274,4 +329,9 @@ pub struct ParallelExecutor {
 3. **Минимален overhead** - zero-cost abstractions, без runtime проверки
 
 **ЖАР е проектиран за безопасност и производителност!**
+
+## 🔗 Свързани документи
+
+- [ownership_best_practices.rs](../rust_core/src/ownership_best_practices.rs) - Best practices модул
+- [ownership_guarantees.rs](../rust_core/src/ownership_guarantees.rs) - Ownership гаранции модул
 
