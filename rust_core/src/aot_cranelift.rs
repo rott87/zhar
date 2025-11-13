@@ -460,10 +460,66 @@ fn create_cranelift_function(
                 let zero = builder.ins().iconst(types::I64, 0);
                 stack.push(zero);
             }
+            "BUILD_LIST" => {
+                // Създаване на списък от стойности на стека
+                // За сега placeholder - в бъдеще ще се имплементира с heap allocation
+                // TODO: Имплементирай правилно BUILD_LIST с runtime calls или heap allocation
+                if let Some(arg) = &instr.arg {
+                    if let Some(count) = arg.as_u64() {
+                        // За сега просто премахваме елементите от стека и пушваме указател (0)
+                        // В бъдеще ще създадем списък в heap и ще върнем указател
+                        for _ in 0..count {
+                            if !stack.is_empty() {
+                                stack.pop();
+                            }
+                        }
+                        // Placeholder: върни 0 като указател към списък
+                        let list_ptr = builder.ins().iconst(types::I64, 0);
+                        stack.push(list_ptr);
+                    }
+                }
+            }
+            "BUILD_DICT" => {
+                // Създаване на речник от ключ-стойност двойки на стека
+                // За сега placeholder - в бъдеще ще се имплементира с heap allocation
+                // TODO: Имплементирай правилно BUILD_DICT с runtime calls или heap allocation
+                if let Some(arg) = &instr.arg {
+                    if let Some(count) = arg.as_u64() {
+                        // За сега просто премахваме двойките от стека и пушваме указател (0)
+                        // В бъдеще ще създадем речник в heap и ще върнем указател
+                        for _ in 0..(count * 2) {
+                            if !stack.is_empty() {
+                                stack.pop();
+                            }
+                        }
+                        // Placeholder: върни 0 като указател към речник
+                        let dict_ptr = builder.ins().iconst(types::I64, 0);
+                        stack.push(dict_ptr);
+                    }
+                }
+            }
+            "GET_ITER" => {
+                // Получаване на итератор от обект на стека
+                // За сега placeholder
+                // TODO: Имплементирай правилно GET_ITER с runtime calls
+                if !stack.is_empty() {
+                    // За сега просто оставяме обекта на стека (той е итератор)
+                    // В бъдеще ще създадем итератор обект
+                }
+            }
+            "FOR_ITER" => {
+                // Итерация в цикъл - получаване на следващия елемент
+                // За сега placeholder - нуждае от control flow
+                // TODO: Имплементирай правилно FOR_ITER с conditional branches
+                if !stack.is_empty() {
+                    // Placeholder: върни 0 (няма повече елементи)
+                    let done = builder.ins().iconst(types::I64, 0);
+                    stack.push(done);
+                }
+            }
             _ => {
                 // Неподдържана инструкция - пропусни за сега
                 // TODO: Добави поддръжка за останалите инструкции
-                // (BUILD_LIST, BUILD_DICT, GET_ITER, FOR_ITER, etc.)
             }
         }
     }
