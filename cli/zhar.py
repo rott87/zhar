@@ -14,7 +14,7 @@ ensure_utf8_io()
 from core.bridges.php_bridge import get_php_bridge
 from core.bridges.python_bridge import get_python_bridge
 from core.bridges.ruby_bridge import get_ruby_bridge
-from core.compiler import compile_to_vm
+from core.compiler import compile_to_vm, compile_source_to_vm
 from core.convert import convert_to_vm_tuple
 from core.i18n_utils import _, setup_i18n
 from core.semantic import semantic_check
@@ -163,13 +163,41 @@ def run_source(src, engine="vm", verbose=False, strict_types=True, filename=None
         else:  # 'vm'
             if verbose:
                 print_info("Компилиране до байткод...")
-            tuple_ast = convert_to_vm_tuple(prog)
-            # Бърза проверка (tuple-AST), само предупреждения
-            quick_errs = typecheck_quick(tuple_ast)
-            if quick_errs:
-                for e in quick_errs:
-                    print_warning(e)
-            bytecode = compile_to_vm(tuple_ast)
+            
+            # Опитваме се да използваме новия фронтенд/бекенд pipeline
+            use_new_pipeline = os.environ.get("ZHAR_USE_FRONTEND_BACKEND", "true").lower() in ("true", "1", "yes")
+            
+            if use_new_pipeline:
+                try:
+                    # Използвай новия pipeline (source → типизиран IR → байткод)
+                    bytecode = compile_source_to_vm(
+                        source_code,
+                        filename=filename,
+                        strict_types=is_strict,
+                        use_frontend_backend=True,
+                        optimize=True,
+                    )
+                    if verbose:
+                        print_info("✅ Използван новия фронтенд/бекенд pipeline")
+                except Exception as e:
+                    if verbose:
+                        print_warning(f"Новият pipeline не успее, използвам fallback: {e}")
+                    # Fallback към стария pipeline
+                    tuple_ast = convert_to_vm_tuple(prog)
+                    quick_errs = typecheck_quick(tuple_ast)
+                    if quick_errs:
+                        for e in quick_errs:
+                            print_warning(e)
+                    bytecode = compile_to_vm(tuple_ast, use_frontend_backend=False)
+            else:
+                # Използвай стария pipeline
+                tuple_ast = convert_to_vm_tuple(prog)
+                quick_errs = typecheck_quick(tuple_ast)
+                if quick_errs:
+                    for e in quick_errs:
+                        print_warning(e)
+                bytecode = compile_to_vm(tuple_ast, use_frontend_backend=False)
+            
             if verbose:
                 print_info("Стартиране на виртуалната машина...")
             vm = VM()

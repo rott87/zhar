@@ -4,6 +4,8 @@ from .bytecode import Code
 from .compiler_bc import compile_program
 from .static_type_checker import compile_with_static_types
 from .syntax.ast import Program
+from .frontend import compile_to_typed_ir
+from .backend import compile_ir_to_bytecode
 
 
 def compile_to_vm(
@@ -49,6 +51,64 @@ def compile_to_vm(
         pass
     
     return compile_program(prog)
+
+
+def compile_source_to_vm(
+    source: str,
+    filename: Optional[str] = None,
+    strict_types: bool = True,
+    use_frontend_backend: bool = True,
+    optimize: bool = True,
+) -> Code:
+    """
+    Компилира source код до VM байткод чрез новия фронтенд/бекенд pipeline.
+    
+    Args:
+        source: Изходен код
+        filename: Име на файла (за грешки)
+        strict_types: Строг режим (типизацията е задължителна по подразбиране)
+        use_frontend_backend: Използвай новия фронтенд/бекенд pipeline
+        optimize: Оптимизации включени
+        
+    Returns:
+        Компилиран байткод
+        
+    Raises:
+        RuntimeError: Ако компилацията не успее
+    """
+    if use_frontend_backend:
+        try:
+            # 1. Фронтенд: source → типизиран IR
+            typed_ir, errors = compile_to_typed_ir(source, filename, strict_types)
+            
+            # Проверка за грешки
+            if errors and strict_types:
+                error_messages = [str(e) for e in errors]
+                raise RuntimeError(f"Грешки при компилация:\n" + "\n".join(error_messages))
+            
+            # 2. Бекенд: типизиран IR → байткод
+            bytecode = compile_ir_to_bytecode(typed_ir, optimize=optimize)
+            
+            return bytecode
+        except Exception as e:
+            # Fallback към стария компилатор
+            if use_frontend_backend:
+                # Опитваме се да използваме стария pipeline като fallback
+                from .syntax.parser import parse
+                from .convert import convert_to_vm_tuple
+                
+                prog = parse(source)
+                tuple_ast = convert_to_vm_tuple(prog)
+                return compile_to_vm(tuple_ast, strict_types=strict_types, use_frontend_backend=False)
+            raise
+    
+    # Fallback към стария компилатор (ако use_frontend_backend=False)
+    from .syntax.parser import parse
+    from .convert import convert_to_vm_tuple
+    
+    prog = parse(source)
+    tuple_ast = convert_to_vm_tuple(prog)
+    return compile_to_vm(tuple_ast, strict_types=strict_types, use_frontend_backend=False)
 
 
 # ---- Legacy shims (за старите импорти) ----
