@@ -3,14 +3,12 @@
 //! Този модул предоставя функционалност за компилиране на типизиран IR
 //! до native машинен код чрез Cranelift.
 
-use std::collections::HashMap;
 use anyhow::{Context, Result};
+#[cfg(feature = "jit")]
+use serde_json;
 
 #[cfg(feature = "jit")]
-use cranelift_codegen::{
-    settings::{self, Configurable},
-    Context,
-};
+use cranelift_codegen::settings::{self, Configurable};
 #[cfg(feature = "jit")]
 use cranelift_jit::JITBuilder;
 #[cfg(feature = "jit")]
@@ -107,12 +105,15 @@ impl AOTCompiler {
             flag_builder.set("opt_level", if config.optimize { "speed" } else { "none" })?;
             flag_builder.set("enable_verifier", "true")?;
             
-            let isa_builder = cranelift_native::builder()
-                .context("Не може да се създаде ISA builder")?;
-            let isa = isa_builder.finish(settings::Flags::new(flag_builder))?;
-            
+            // Използвай host ISA
             let triple = Triple::host();
-            let mut jit_builder = JITBuilder::new(isa, "zhar_aot");
+            let isa_builder = cranelift_codegen::isa::lookup(triple)
+                .map_err(|e| anyhow::anyhow!("Не може да се създаде ISA builder: {}", e))?;
+            let isa = isa_builder.finish(settings::Flags::new(flag_builder))
+                .map_err(|e| anyhow::anyhow!("Не може да се завърши ISA: {}", e))?;
+            
+            let jit_builder = JITBuilder::new(isa)
+                .map_err(|e| anyhow::anyhow!("Не може да се създаде JIT builder: {}", e))?;
             
             Ok(Self {
                 config,
@@ -129,11 +130,11 @@ impl AOTCompiler {
     }
 
     /// Компилира типизиран IR до native код
-    pub fn compile(&mut self, ir_data: &[u8]) -> ZharResult<Vec<u8>> {
+    pub fn compile(&mut self, _ir_data: &[u8]) -> ZharResult<Vec<u8>> {
         #[cfg(feature = "jit")]
         {
             // Десериализирай IR от JSON
-            let ir_json: serde_json::Value = serde_json::from_slice(ir_data)
+            let _ir_json: serde_json::Value = serde_json::from_slice(_ir_data)
                 .map_err(|e| ZharError::new(
                     format!("Не може да се десериализира IR: {}", e)
                 ))?;
@@ -164,7 +165,9 @@ impl AOTCompiler {
         
         if let Some(output_path) = &self.config.output_path {
             std::fs::write(output_path, native_code)
-                .context("Не може да се запише native код")?;
+                .map_err(|e| ZharError::new(
+                    format!("Не може да се запише native код: {}", e)
+                ))?;
         }
         
         Ok(())
@@ -176,7 +179,8 @@ pub fn compile_to_native(
     ir_data: &[u8],
     config: AOTConfig,
 ) -> ZharResult<Vec<u8>> {
-    let mut compiler = AOTCompiler::new(config)?;
+    let mut compiler = AOTCompiler::new(config)
+        .map_err(|e| ZharError::new(format!("Не може да се създаде AOT компилатор: {}", e)))?;
     compiler.compile(ir_data)
 }
 
@@ -185,7 +189,8 @@ pub fn compile_to_file(
     ir_data: &[u8],
     config: AOTConfig,
 ) -> ZharResult<()> {
-    let mut compiler = AOTCompiler::new(config)?;
+    let mut compiler = AOTCompiler::new(config)
+        .map_err(|e| ZharError::new(format!("Не може да се създаде AOT компилатор: {}", e)))?;
     compiler.compile_to_file(ir_data)
 }
 

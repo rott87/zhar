@@ -61,6 +61,8 @@ pub mod sandbox;
 // AOT компилация (conditional - only with jit feature)
 #[cfg(feature = "jit")]
 pub mod aot;
+#[cfg(all(feature = "jit", feature = "python-bindings"))]
+pub mod aot_python;
 
 // Advanced features
 pub mod advanced_optimizations;
