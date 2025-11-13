@@ -2,7 +2,7 @@
   "name": "zhar-language-server",
   "displayName": "ЖАР Language Server",
   "description": "Language Server Protocol support for ЖАР programming language with Bulgarian autocomplete",
-  "version": "2.2.18",
+    "version": "2.2.20",
   "publisher": "zhar-lang",
   "engines": {
     "vscode": "^1.60.0"
