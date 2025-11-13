@@ -56,21 +56,29 @@ impl ParallelExecutor {
     ///
     /// Пример: Изчисляване на сума на квадратите в паралел
     pub fn parallel_sum_of_squares(&self, n: u64, chunks: usize) -> u64 {
-        let chunk_size = n / chunks as u64;
+        if chunks == 0 {
+            return 0;
+        }
+        
+        let chunks_u64 = chunks as u64;
+        let chunk_size = n / chunks_u64;
+        let remainder = n % chunks_u64;
         let mut tasks = Vec::new();
 
         for i in 0..chunks {
-            let start = i as u64 * chunk_size + 1;
+            let i_u64 = i as u64;
+            let start = i_u64 * chunk_size + 1;
             let end = if i == chunks - 1 {
-                n
+                // Последният chunk включва остатъка
+                start + chunk_size - 1 + remainder
             } else {
-                (i + 1) as u64 * chunk_size
+                start + chunk_size - 1
             };
 
             tasks.push(move || {
                 let mut sum = 0u64;
                 for j in start..=end {
-                    sum += j * j;
+                    sum = sum.saturating_add(j.saturating_mul(j));
                 }
                 sum
             });
