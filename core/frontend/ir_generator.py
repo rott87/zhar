@@ -272,7 +272,7 @@ class TypedIRGenerator:
         loop_end = len(self.program.main_chunk)
         self.program.main_chunk[for_iter_pos].arg = loop_end
     
-    def _generate_function(self, stmt: FunctionDef) -> None:
+    def _generate_function(self, stmt: Function) -> None:
         """Генерира IR за function definition."""
         # Генерирай параметрите
         params = []
