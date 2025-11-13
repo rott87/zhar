@@ -108,9 +108,9 @@ fn create_cranelift_function(
     let mut stack: Vec<ir::Value> = Vec::new();
     
     // Симулирай променливи (locals)
-    // За сега използваме прост подход - променливите се съхраняват в стек
-    // В бъдеще ще използваме locals за по-ефективно управление
-    let mut locals: std::collections::HashMap<String, ir::Value> = std::collections::HashMap::new();
+    // Използваме HashMap за mapping на имена към Cranelift locals
+    let mut var_to_local: std::collections::HashMap<String, ir::Variable> = std::collections::HashMap::new();
+    let mut next_local_slot = 0;
     
     // Генерирай инструкции
     for instr in instructions {
@@ -247,12 +247,14 @@ fn create_cranelift_function(
                 stack.push(null);
             }
             "LOAD_VAR" => {
-                // За сега използваме placeholder - в бъдеще ще заредим от locals
-                // TODO: Имплементирай правилно зареждане на променливи
+                // Зареди променлива от locals
                 if let Some(arg) = &instr.arg {
                     if let Some(var_name) = arg.as_str() {
-                        if let Some(val) = locals.get(var_name) {
-                            stack.push(*val);
+                        // Провери дали променливата вече има local slot
+                        if let Some(&local_var) = var_to_local.get(var_name) {
+                            // Зареди стойността от local slot
+                            let val = builder.use_var(local_var);
+                            stack.push(val);
                         } else {
                             // Променливата не е дефинирана - върни 0
                             let zero = builder.ins().iconst(types::I64, 0);
@@ -262,12 +264,24 @@ fn create_cranelift_function(
                 }
             }
             "STORE_VAR" => {
-                // За сега използваме placeholder - в бъдеще ще съхраним в locals
-                // TODO: Имплементирай правилно съхраняване на променливи
+                // Съхрани променлива в locals
                 if let Some(val) = stack.pop() {
                     if let Some(arg) = &instr.arg {
                         if let Some(var_name) = arg.as_str() {
-                            locals.insert(var_name.to_string(), val);
+                            // Провери дали променливата вече има local slot
+                            let local_var = if let Some(&existing) = var_to_local.get(var_name) {
+                                existing
+                            } else {
+                                // Създай нов local slot за променливата
+                                let new_local = ir::Variable::new(next_local_slot);
+                                next_local_slot += 1;
+                                builder.declare_var(new_local, types::I64);
+                                var_to_local.insert(var_name.to_string(), new_local);
+                                new_local
+                            };
+                            
+                            // Съхрани стойността в local slot
+                            builder.def_var(local_var, val);
                         }
                     }
                 }
