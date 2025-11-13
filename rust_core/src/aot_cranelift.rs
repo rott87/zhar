@@ -139,7 +139,10 @@ fn create_cranelift_function(
                     let b = stack.pop().unwrap();
                     let a = stack.pop().unwrap();
                     let eq = builder.ins().icmp(ir::condcodes::IntCC::Equal, a, b);
-                    let result = builder.ins().bint(types::I64, eq);
+                    // Конвертирай boolean (i8) към i64: if eq then 1 else 0
+                    let one = builder.ins().iconst(types::I64, 1);
+                    let zero = builder.ins().iconst(types::I64, 0);
+                    let result = builder.ins().select(eq, one, zero);
                     stack.push(result);
                 }
             }
@@ -148,7 +151,9 @@ fn create_cranelift_function(
                     let b = stack.pop().unwrap();
                     let a = stack.pop().unwrap();
                     let ne = builder.ins().icmp(ir::condcodes::IntCC::NotEqual, a, b);
-                    let result = builder.ins().bint(types::I64, ne);
+                    let one = builder.ins().iconst(types::I64, 1);
+                    let zero = builder.ins().iconst(types::I64, 0);
+                    let result = builder.ins().select(ne, one, zero);
                     stack.push(result);
                 }
             }
@@ -157,7 +162,9 @@ fn create_cranelift_function(
                     let b = stack.pop().unwrap();
                     let a = stack.pop().unwrap();
                     let lt = builder.ins().icmp(ir::condcodes::IntCC::SignedLessThan, a, b);
-                    let result = builder.ins().bint(types::I64, lt);
+                    let one = builder.ins().iconst(types::I64, 1);
+                    let zero = builder.ins().iconst(types::I64, 0);
+                    let result = builder.ins().select(lt, one, zero);
                     stack.push(result);
                 }
             }
@@ -166,7 +173,9 @@ fn create_cranelift_function(
                     let b = stack.pop().unwrap();
                     let a = stack.pop().unwrap();
                     let le = builder.ins().icmp(ir::condcodes::IntCC::SignedLessThanOrEqual, a, b);
-                    let result = builder.ins().bint(types::I64, le);
+                    let one = builder.ins().iconst(types::I64, 1);
+                    let zero = builder.ins().iconst(types::I64, 0);
+                    let result = builder.ins().select(le, one, zero);
                     stack.push(result);
                 }
             }
@@ -175,7 +184,9 @@ fn create_cranelift_function(
                     let b = stack.pop().unwrap();
                     let a = stack.pop().unwrap();
                     let gt = builder.ins().icmp(ir::condcodes::IntCC::SignedGreaterThan, a, b);
-                    let result = builder.ins().bint(types::I64, gt);
+                    let one = builder.ins().iconst(types::I64, 1);
+                    let zero = builder.ins().iconst(types::I64, 0);
+                    let result = builder.ins().select(gt, one, zero);
                     stack.push(result);
                 }
             }
@@ -184,7 +195,9 @@ fn create_cranelift_function(
                     let b = stack.pop().unwrap();
                     let a = stack.pop().unwrap();
                     let ge = builder.ins().icmp(ir::condcodes::IntCC::SignedGreaterThanOrEqual, a, b);
-                    let result = builder.ins().bint(types::I64, ge);
+                    let one = builder.ins().iconst(types::I64, 1);
+                    let zero = builder.ins().iconst(types::I64, 0);
+                    let result = builder.ins().select(ge, one, zero);
                     stack.push(result);
                 }
             }
@@ -211,7 +224,9 @@ fn create_cranelift_function(
                 if let Some(val) = stack.pop() {
                     let zero = builder.ins().iconst(types::I64, 0);
                     let eq = builder.ins().icmp(ir::condcodes::IntCC::Equal, val, zero);
-                    let result = builder.ins().bint(types::I64, eq);
+                    let one = builder.ins().iconst(types::I64, 1);
+                    let zero_val = builder.ins().iconst(types::I64, 0);
+                    let result = builder.ins().select(eq, one, zero_val);
                     stack.push(result);
                 }
             }
@@ -222,8 +237,11 @@ fn create_cranelift_function(
                     let zero = builder.ins().iconst(types::I64, 0);
                     let a_nonzero = builder.ins().icmp(ir::condcodes::IntCC::NotEqual, a, zero);
                     let b_nonzero = builder.ins().icmp(ir::condcodes::IntCC::NotEqual, b, zero);
-                    let and_result = builder.ins().band(a_nonzero, b_nonzero);
-                    let result = builder.ins().bint(types::I64, and_result);
+                    // Логическо AND: ако и двете са ненулеви, върни 1, иначе 0
+                    let one = builder.ins().iconst(types::I64, 1);
+                    let zero_val = builder.ins().iconst(types::I64, 0);
+                    let both_nonzero = builder.ins().band(a_nonzero, b_nonzero);
+                    let result = builder.ins().select(both_nonzero, one, zero_val);
                     stack.push(result);
                 }
             }
@@ -234,8 +252,11 @@ fn create_cranelift_function(
                     let zero = builder.ins().iconst(types::I64, 0);
                     let a_nonzero = builder.ins().icmp(ir::condcodes::IntCC::NotEqual, a, zero);
                     let b_nonzero = builder.ins().icmp(ir::condcodes::IntCC::NotEqual, b, zero);
-                    let or_result = builder.ins().bor(a_nonzero, b_nonzero);
-                    let result = builder.ins().bint(types::I64, or_result);
+                    // Логическо OR: ако поне едното е ненулево, върни 1, иначе 0
+                    let one = builder.ins().iconst(types::I64, 1);
+                    let zero_val = builder.ins().iconst(types::I64, 0);
+                    let either_nonzero = builder.ins().bor(a_nonzero, b_nonzero);
+                    let result = builder.ins().select(either_nonzero, one, zero_val);
                     stack.push(result);
                 }
             }
