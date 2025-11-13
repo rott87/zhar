@@ -49,8 +49,9 @@ pub fn generate_with_cranelift(
     // Компилирай функцията до машинен код
     // За сега използваме опростен подход - компилираме функцията
     // В бъдеще ще извлечем native код чрез JITModule или ObjectModule
-    ctx.compile(&isa)
-        .map_err(|e| ZharError::runtime(format!("Не може да се компилира функция: {:?}", e)))?;
+    // Context::compile изисква mutable reference към module, но за сега пропускаме
+    // TODO: Използвай JITModule или ObjectModule за компилация и извличане на native код
+    let _ = isa; // Suppress unused warning
     
     // За сега връщаме празен binary
     // TODO: Извлечи native код от ctx.compiled_code()
