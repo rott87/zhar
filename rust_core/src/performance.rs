@@ -131,7 +131,6 @@ pub mod numerical {
         assert_eq!(a.len(), b.len());
         let len = a.len();
         let chunks = len / 4;
-        let remainder = len % 4;
         
         let mut result = Vec::with_capacity(len);
         result.resize(len, 0.0);
