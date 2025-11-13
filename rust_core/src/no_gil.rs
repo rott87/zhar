@@ -123,13 +123,13 @@ impl<T> SharedData<T> {
 /// Демонстрира предимствата на ЖАР спрямо Python GIL.
 pub fn benchmark_parallelism() {
     let executor = ParallelExecutor::new(4);
-    let n = 10_000_000;
+    let n = 1_000_000; // Намалено за да избегнем overflow
 
     // Последователно изпълнение
     let start = std::time::Instant::now();
     let mut sum = 0u64;
     for i in 1..=n {
-        sum += i * i;
+        sum = sum.saturating_add(i.saturating_mul(i));
     }
     let sequential_time = start.elapsed();
 
@@ -140,7 +140,9 @@ pub fn benchmark_parallelism() {
 
     println!("Последователно: {:?}, резултат: {}", sequential_time, sum);
     println!("Паралелно (4 нишки): {:?}, резултат: {}", parallel_time, parallel_sum);
-    println!("Ускорение: {:.2}x", sequential_time.as_secs_f64() / parallel_time.as_secs_f64());
+    if parallel_time.as_secs_f64() > 0.0 {
+        println!("Ускорение: {:.2}x", sequential_time.as_secs_f64() / parallel_time.as_secs_f64());
+    }
     assert_eq!(sum, parallel_sum);
 }
 
