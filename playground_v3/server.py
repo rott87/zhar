@@ -699,7 +699,7 @@ if FLASK_AVAILABLE:
     def api_status():
         """Get server status."""
         # Count examples
-        examples_dir = Path(__file__).parent.parent / 'examples' / 'working'
+        examples_dir = Path('/app/examples/working')
         example_count = len(list(examples_dir.rglob('*.zhar'))) if examples_dir.exists() else 0
         
         return jsonify({
@@ -720,7 +720,7 @@ if FLASK_AVAILABLE:
     def api_list_examples():
         """API endpoint за списък на примерите."""
         try:
-            examples_dir = Path(__file__).parent.parent / 'examples' / 'working'
+            examples_dir = Path('/app/examples/working')
             
             if not examples_dir.exists():
                 return jsonify({
@@ -757,7 +757,7 @@ if FLASK_AVAILABLE:
         try:
             from playground_v3.test_examples import test_all_examples
             
-            examples_dir = Path(__file__).parent.parent / 'examples' / 'working'
+            examples_dir = Path('/app/examples/working')
             summary = test_all_examples(examples_dir)
             
             return jsonify({
@@ -777,7 +777,7 @@ if FLASK_AVAILABLE:
         try:
             from playground_v3.test_examples import test_example
             
-            examples_dir = Path(__file__).parent.parent / 'examples' / 'working'
+            examples_dir = Path('/app/examples/working')
             file_path = examples_dir / example_path
             
             if not file_path.exists():
