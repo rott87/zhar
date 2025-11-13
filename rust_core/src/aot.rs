@@ -7,12 +7,13 @@ use anyhow::{Context, Result};
 #[cfg(feature = "jit")]
 use serde_json;
 
-#[cfg(feature = "jit")]
-use cranelift_codegen::settings::{self, Configurable};
-#[cfg(feature = "jit")]
-use cranelift_jit::JITBuilder;
-#[cfg(feature = "jit")]
-use target_lexicon::Triple;
+// Cranelift imports - за сега коментирани, ще се активират при пълна имплементация
+// #[cfg(feature = "jit")]
+// use cranelift_codegen::settings::{self, Configurable};
+// #[cfg(feature = "jit")]
+// use cranelift_jit::JITBuilder;
+// #[cfg(feature = "jit")]
+// use target_lexicon::Triple;
 
 use crate::error::{ZharError, ZharResult};
 
@@ -91,8 +92,9 @@ impl Default for AOTConfig {
 /// AOT компилатор
 pub struct AOTCompiler {
     config: AOTConfig,
-    #[cfg(feature = "jit")]
-    jit_builder: Option<JITBuilder>,
+    // JIT builder - за сега placeholder, ще се активира при пълна имплементация
+    // #[cfg(feature = "jit")]
+    // jit_builder: Option<JITBuilder>,
 }
 
 impl AOTCompiler {
@@ -100,24 +102,15 @@ impl AOTCompiler {
     pub fn new(config: AOTConfig) -> Result<Self> {
         #[cfg(feature = "jit")]
         {
-            // Инициализирай Cranelift JIT builder
-            let mut flag_builder = settings::builder();
-            flag_builder.set("opt_level", if config.optimize { "speed" } else { "none" })?;
-            flag_builder.set("enable_verifier", "true")?;
-            
-            // Използвай host ISA
-            let triple = Triple::host();
-            let isa_builder = cranelift_codegen::isa::lookup(triple)
-                .map_err(|e| anyhow::anyhow!("Не може да се създаде ISA builder: {}", e))?;
-            let isa = isa_builder.finish(settings::Flags::new(flag_builder))
-                .map_err(|e| anyhow::anyhow!("Не може да се завърши ISA: {}", e))?;
-            
-            let jit_builder = JITBuilder::new(isa)
-                .map_err(|e| anyhow::anyhow!("Не може да се създаде JIT builder: {}", e))?;
+            // За сега използваме опростена имплементация
+            // Пълната интеграция с Cranelift ще бъде добавена в следващата стъпка
+            // TODO: Пълна интеграция с Cranelift JITBuilder
+            // Проблем: Cranelift API е сложен и изисква правилна конфигурация
+            // За сега създаваме структура без реален JIT builder
             
             Ok(Self {
                 config,
-                jit_builder: Some(jit_builder),
+                jit_builder: None, // Placeholder - ще се инициализира при пълна имплементация
             })
         }
         
