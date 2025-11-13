@@ -22,7 +22,7 @@ impl ParallelExecutor {
     }
 
     /// Изпълнява задачи паралелно (истински паралелизъм)
-    pub fn execute_parallel(&self, tasks: Vec<PyObject>) -> PyResult<Vec<PyObject>> {
+    pub fn execute_parallel(&self, _tasks: Vec<PyObject>) -> PyResult<Vec<PyObject>> {
         // За сега връщаме празен вектор
         // В бъдеще ще се имплементира пълна интеграция
         Ok(Vec::new())

@@ -128,7 +128,7 @@ pub fn benchmark_parallelism() {
     // Последователно изпълнение
     let start = std::time::Instant::now();
     let mut sum = 0u64;
-    for i in 1..=n {
+    for i in 1u64..=n {
         sum = sum.saturating_add(i.saturating_mul(i));
     }
     let sequential_time = start.elapsed();
