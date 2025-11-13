@@ -50,14 +50,14 @@
 - ⚠️ **LOAD_VAR/STORE_VAR** - Работи с HashMap, но не е оптимално
   - TODO: Имплементирай правилно locals management с Cranelift locals
 
-## 📋 Неподдържани (планирани)
+## ⚠️ Частично поддържани (placeholder)
 
 ### Control flow
-- 📋 **JUMP** - Безусловен скок
-- 📋 **JUMP_IF_FALSE** - Скок ако false
-- 📋 **JUMP_IF_TRUE** - Скок ако true
-- 📋 **CALL** - Извикване на функция
-- 📋 **RETURN** - Връщане от функция
+- ⚠️ **JUMP** - Безусловен скок (placeholder, нуждае от multiple blocks)
+- ⚠️ **JUMP_IF_FALSE** - Скок ако false (placeholder, нуждае от conditional branches)
+- ⚠️ **JUMP_IF_TRUE** - Скок ако true (placeholder, нуждае от conditional branches)
+- ⚠️ **CALL** - Извикване на функция (placeholder, нуждае от function calls)
+- ✅ **RETURN** - Връщане от функция (работи напълно)
 
 ### Колекции
 - 📋 **BUILD_LIST** - Създаване на списък
