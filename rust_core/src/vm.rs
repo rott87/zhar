@@ -21,6 +21,11 @@ pub struct VMConfig {
     pub enable_jit: bool,
     pub debug_mode: bool,
     pub max_recursion_depth: usize,
+    
+    // Режим на изпълнение
+    pub execution_mode: ExecutionMode,
+    pub execution_mode_config: ExecutionModeConfig,
+    
     #[cfg(feature = "sandbox")]
     pub sandbox_mode: Option<crate::sandbox::ExecutionMode>,
     #[cfg(feature = "sandbox")]
@@ -29,19 +34,92 @@ pub struct VMConfig {
 
 impl Default for VMConfig {
     fn default() -> Self {
+        let mode_config = ExecutionModeConfig::safe();  // По подразбиране безопасен режим
         Self {
             stack_size: 8192,
             call_stack_size: 1024,
             gc_strategy: GCStrategy::MarkAndSweep,
-            enable_optimizations: true,
+            enable_optimizations: mode_config.enable_optimizations,
             enable_jit: false,
-            debug_mode: false,
+            debug_mode: mode_config.enable_debugging,
             max_recursion_depth: 1000,
+            execution_mode: ExecutionMode::Safe,
+            execution_mode_config: mode_config,
             #[cfg(feature = "sandbox")]
             sandbox_mode: Some(crate::sandbox::ExecutionMode::Sandbox),
             #[cfg(feature = "sandbox")]
             explicit_capabilities: None,
         }
+    }
+}
+
+impl VMConfig {
+    /// Създава конфигурация за безопасен режим
+    pub fn safe() -> Self {
+        let mode_config = ExecutionModeConfig::safe();
+        Self {
+            stack_size: 8192,
+            call_stack_size: 1024,
+            gc_strategy: GCStrategy::MarkAndSweep,
+            enable_optimizations: mode_config.enable_optimizations,
+            enable_jit: false,
+            debug_mode: mode_config.enable_debugging,
+            max_recursion_depth: 1000,
+            execution_mode: ExecutionMode::Safe,
+            execution_mode_config: mode_config,
+            #[cfg(feature = "sandbox")]
+            sandbox_mode: Some(crate::sandbox::ExecutionMode::Sandbox),
+            #[cfg(feature = "sandbox")]
+            explicit_capabilities: None,
+        }
+    }
+
+    /// Създава конфигурация за производителен режим
+    pub fn performance() -> Self {
+        let mode_config = ExecutionModeConfig::performance();
+        Self {
+            stack_size: 8192,
+            call_stack_size: 1024,
+            gc_strategy: GCStrategy::MarkAndSweep,
+            enable_optimizations: mode_config.enable_optimizations,
+            enable_jit: true,  // JIT за производителност
+            debug_mode: mode_config.enable_debugging,
+            max_recursion_depth: 1000,
+            execution_mode: ExecutionMode::Performance,
+            execution_mode_config: mode_config,
+            #[cfg(feature = "sandbox")]
+            sandbox_mode: Some(crate::sandbox::ExecutionMode::Sandbox),
+            #[cfg(feature = "sandbox")]
+            explicit_capabilities: None,
+        }
+    }
+
+    /// Създава конфигурация за системен режим
+    pub fn system() -> Self {
+        let mode_config = ExecutionModeConfig::system();
+        Self {
+            stack_size: 8192,
+            call_stack_size: 1024,
+            gc_strategy: GCStrategy::MarkAndSweep,  // Не се използва в системен режим
+            enable_optimizations: mode_config.enable_optimizations,
+            enable_jit: true,  // JIT за максимална производителност
+            debug_mode: mode_config.enable_debugging,
+            max_recursion_depth: 1000,
+            execution_mode: ExecutionMode::System,
+            execution_mode_config: mode_config,
+            #[cfg(feature = "sandbox")]
+            sandbox_mode: Some(crate::sandbox::ExecutionMode::Sandbox),
+            #[cfg(feature = "sandbox")]
+            explicit_capabilities: None,
+        }
+    }
+
+    /// Променя режима на изпълнение
+    pub fn set_execution_mode(&mut self, mode: ExecutionMode) {
+        self.execution_mode = mode;
+        self.execution_mode_config = ExecutionModeConfig::from_mode(mode);
+        self.enable_optimizations = self.execution_mode_config.enable_optimizations;
+        self.debug_mode = self.execution_mode_config.enable_debugging;
     }
 }
 

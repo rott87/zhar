@@ -678,6 +678,13 @@ fn zhar_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
             register_ownership_module(m)?;
         }
 
+        // Execution modes
+        #[cfg(feature = "python-bindings")]
+        {
+            use crate::execution_modes_python::register_execution_modes_module;
+            register_execution_modes_module(m)?;
+        }
+
     // Add version constants
     m.add("__version__", "2.2.0")?;
     m.add("__author__", "ЖАР Team")?;

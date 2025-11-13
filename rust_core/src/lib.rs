@@ -92,6 +92,11 @@ pub mod ownership_analyzer;
 #[cfg(feature = "python-bindings")]
 pub mod ownership_python;
 
+// Режими на изпълнение
+pub mod execution_modes;
+#[cfg(feature = "python-bindings")]
+pub mod execution_modes_python;
+
 // Basic functionality (maintained for compatibility)
 mod minimal;
 
