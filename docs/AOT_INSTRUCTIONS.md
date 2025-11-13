@@ -47,8 +47,9 @@
   - TODO: Имплементирай правилно string constants в обектния файл
 
 ### Променливи
-- ⚠️ **LOAD_VAR/STORE_VAR** - Работи с HashMap, но не е оптимално
-  - TODO: Имплементирай правилно locals management с Cranelift locals
+- ✅ **LOAD_VAR/STORE_VAR** - Работи с Cranelift locals (подобрено!)
+  - Използва правилно declare_var, def_var, use_var
+  - По-ефективно управление на променливи
 
 ## ⚠️ Частично поддържани (placeholder)
 
