@@ -89,6 +89,9 @@ def run_source(src, engine="vm", verbose=False, strict_types=True, filename=None
         except ImportError:
             observability = None
         
+        # Запазваме source кода за новия pipeline
+        source_code = src
+        
         # Compile with observability
         import time
         if observability:
