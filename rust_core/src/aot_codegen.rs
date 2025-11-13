@@ -19,19 +19,11 @@ pub fn generate_native_code(
         .ok_or_else(|| ZharError::runtime("Липсва main_chunk в IR".to_string()))?;
     
     // Парсирай IR инструкции
-    let _instructions = parse_ir_instructions(ir_json)?;
+    let instructions = parse_ir_instructions(ir_json)?;
     
-    // За сега използваме опростена имплементация
-    // Пълната интеграция с Cranelift ще бъде добавена в следващата стъпка
-    
-    // TODO: Създай Cranelift функции от IR инструкции
-    // TODO: Генерирай native код чрез Cranelift
-    // TODO: Оптимизирай според optimize флага
-    
-    // Placeholder: връщаме празен binary
-    // В бъдеще тук ще генерираме реален native код
-    let _ = optimize; // Suppress unused warning
-    Ok(vec![])
+    // Използвай Cranelift за генериране на native код
+    use crate::aot_cranelift::generate_with_cranelift;
+    generate_with_cranelift(&instructions, optimize)
 }
 
 /// Парсира IR инструкции от JSON

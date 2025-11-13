@@ -126,8 +126,122 @@ fn create_cranelift_function(
                     stack.push(quot);
                 }
             }
+            "MOD" => {
+                if stack.len() >= 2 {
+                    let b = stack.pop().unwrap();
+                    let a = stack.pop().unwrap();
+                    let rem = builder.ins().srem(a, b);
+                    stack.push(rem);
+                }
+            }
+            "EQ" => {
+                if stack.len() >= 2 {
+                    let b = stack.pop().unwrap();
+                    let a = stack.pop().unwrap();
+                    let eq = builder.ins().icmp(ir::condcodes::IntCC::Equal, a, b);
+                    let result = builder.ins().bint(types::I64, eq);
+                    stack.push(result);
+                }
+            }
+            "NE" => {
+                if stack.len() >= 2 {
+                    let b = stack.pop().unwrap();
+                    let a = stack.pop().unwrap();
+                    let ne = builder.ins().icmp(ir::condcodes::IntCC::NotEqual, a, b);
+                    let result = builder.ins().bint(types::I64, ne);
+                    stack.push(result);
+                }
+            }
+            "LT" => {
+                if stack.len() >= 2 {
+                    let b = stack.pop().unwrap();
+                    let a = stack.pop().unwrap();
+                    let lt = builder.ins().icmp(ir::condcodes::IntCC::SignedLessThan, a, b);
+                    let result = builder.ins().bint(types::I64, lt);
+                    stack.push(result);
+                }
+            }
+            "LE" => {
+                if stack.len() >= 2 {
+                    let b = stack.pop().unwrap();
+                    let a = stack.pop().unwrap();
+                    let le = builder.ins().icmp(ir::condcodes::IntCC::SignedLessThanOrEqual, a, b);
+                    let result = builder.ins().bint(types::I64, le);
+                    stack.push(result);
+                }
+            }
+            "GT" => {
+                if stack.len() >= 2 {
+                    let b = stack.pop().unwrap();
+                    let a = stack.pop().unwrap();
+                    let gt = builder.ins().icmp(ir::condcodes::IntCC::SignedGreaterThan, a, b);
+                    let result = builder.ins().bint(types::I64, gt);
+                    stack.push(result);
+                }
+            }
+            "GE" => {
+                if stack.len() >= 2 {
+                    let b = stack.pop().unwrap();
+                    let a = stack.pop().unwrap();
+                    let ge = builder.ins().icmp(ir::condcodes::IntCC::SignedGreaterThanOrEqual, a, b);
+                    let result = builder.ins().bint(types::I64, ge);
+                    stack.push(result);
+                }
+            }
+            "PUSH_BOOLEAN" => {
+                if let Some(arg) = &instr.arg {
+                    if let Some(b) = arg.as_bool() {
+                        let val = builder.ins().iconst(types::I64, if b { 1 } else { 0 });
+                        stack.push(val);
+                    }
+                }
+            }
+            "PUSH_NULL" => {
+                let null = builder.ins().iconst(types::I64, 0);
+                stack.push(null);
+            }
+            "UNARY_MINUS" => {
+                if let Some(val) = stack.pop() {
+                    let zero = builder.ins().iconst(types::I64, 0);
+                    let neg = builder.ins().isub(zero, val);
+                    stack.push(neg);
+                }
+            }
+            "NOT" => {
+                if let Some(val) = stack.pop() {
+                    let zero = builder.ins().iconst(types::I64, 0);
+                    let eq = builder.ins().icmp(ir::condcodes::IntCC::Equal, val, zero);
+                    let result = builder.ins().bint(types::I64, eq);
+                    stack.push(result);
+                }
+            }
+            "AND" => {
+                if stack.len() >= 2 {
+                    let b = stack.pop().unwrap();
+                    let a = stack.pop().unwrap();
+                    let zero = builder.ins().iconst(types::I64, 0);
+                    let a_nonzero = builder.ins().icmp(ir::condcodes::IntCC::NotEqual, a, zero);
+                    let b_nonzero = builder.ins().icmp(ir::condcodes::IntCC::NotEqual, b, zero);
+                    let and_result = builder.ins().band(a_nonzero, b_nonzero);
+                    let result = builder.ins().bint(types::I64, and_result);
+                    stack.push(result);
+                }
+            }
+            "OR" => {
+                if stack.len() >= 2 {
+                    let b = stack.pop().unwrap();
+                    let a = stack.pop().unwrap();
+                    let zero = builder.ins().iconst(types::I64, 0);
+                    let a_nonzero = builder.ins().icmp(ir::condcodes::IntCC::NotEqual, a, zero);
+                    let b_nonzero = builder.ins().icmp(ir::condcodes::IntCC::NotEqual, b, zero);
+                    let or_result = builder.ins().bor(a_nonzero, b_nonzero);
+                    let result = builder.ins().bint(types::I64, or_result);
+                    stack.push(result);
+                }
+            }
             _ => {
                 // Неподдържана инструкция - пропусни за сега
+                // TODO: Добави поддръжка за останалите инструкции
             }
         }
     }
