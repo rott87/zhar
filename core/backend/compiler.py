@@ -196,5 +196,12 @@ def compile_ir_to_native(
     if native_code is None:
         raise RuntimeError("Неочаквана грешка при AOT компилация")
     
+    # Уверявай се, че връщаме bytes, не list
+    if isinstance(native_code, list):
+        native_code = bytes(native_code)
+    
+    if len(native_code) == 0:
+        raise RuntimeError("AOT компилацията върна празен резултат (Rust модулът вероятно не е наличен или има грешка)")
+    
     return native_code
 
