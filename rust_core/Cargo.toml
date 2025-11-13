@@ -74,6 +74,7 @@ wide = { version = "0.7", optional = true }
 cranelift-codegen = { version = "0.109", optional = true }
 cranelift-frontend = { version = "0.109", optional = true }
 cranelift-jit = { version = "0.109", optional = true }
+cranelift-native = { version = "0.109", optional = true }
 target-lexicon = { version = "0.12", optional = true }
 
 # Async support (опционално)

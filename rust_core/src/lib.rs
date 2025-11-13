@@ -58,6 +58,10 @@ pub use memory::*;
 #[cfg(feature = "sandbox")]
 pub mod sandbox;
 
+// AOT компилация (conditional - only with jit feature)
+#[cfg(feature = "jit")]
+pub mod aot;
+
 // Advanced features
 pub mod advanced_optimizations;
 pub mod advanced_memory;

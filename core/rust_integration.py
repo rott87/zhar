@@ -122,6 +122,44 @@ def get_optimization_status() -> dict[str, Any]:
     return rust_integration.get_optimization_info()
 
 
+def compile_aot(
+    ir_data: bytes,
+    target: str = "native",
+    optimize: bool = True,
+    output_path: str | None = None,
+) -> bytes | None:
+    """
+    Компилира типизиран IR до native код (AOT).
+    
+    Args:
+        ir_data: Сериализиран IR (JSON bytes)
+        target: Целева платформа ("exe", "so", "dll", "dylib", "native")
+        optimize: Оптимизации включени
+        output_path: Път за изходния файл
+        
+    Returns:
+        Native код като bytes или None при грешка
+    """
+    try:
+        # Опитвай се да използваш Rust AOT компилатор
+        import zhar_core
+        
+        if hasattr(zhar_core, 'compile_aot'):
+            return zhar_core.compile_aot(
+                ir_data,
+                target=target,
+                optimize=optimize,
+                output_path=output_path,
+            )
+    except ImportError:
+        pass
+    except Exception as e:
+        logger.warning(f"Rust AOT компилация не успее: {e}")
+    
+    # Fallback: връщаме None (не е наличен)
+    return None
+
+
 # Utility функции за логиране на производителност
 def log_performance_info():
     """Логва информация за производителността."""

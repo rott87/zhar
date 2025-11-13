@@ -650,6 +650,13 @@ fn zhar_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(system_info, m)?)?;
     m.add_function(wrap_pyfunction!(benchmark_system, m)?)?;
 
+    // Add AOT compilation function (if available)
+    #[cfg(all(feature = "jit", feature = "python-bindings"))]
+    {
+        use crate::aot_python::register_aot_module;
+        register_aot_module(m)?;
+    }
+
     // Add version constants
     m.add("__version__", "2.2.0")?;
     m.add("__author__", "ЖАР Team")?;

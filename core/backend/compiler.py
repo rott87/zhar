@@ -82,16 +82,54 @@ class BackendCompiler:
         Returns:
             Native код като bytes или None при грешка
         """
-        # TODO: Имплементирай AOT компилация чрез Rust ядро
-        # За сега използваме placeholder
         try:
             # Сериализирай типизирания IR
-            ir_data = typed_ir.program.serialize()
+            ir_dict = typed_ir.program.serialize()
             
-            # Извикай Rust бекенд за AOT компилация
-            # За сега връщаме placeholder
+            # Конвертирай в JSON за предаване на Rust
+            import json
+            ir_json = json.dumps(ir_dict).encode('utf-8')
+            
+            # Опитвай се да използваш Rust AOT компилатор
+            try:
+                from ..rust_integration import compile_aot
+                
+                # Определи целевата платформа
+                target_map = {
+                    "native_exe": "exe",
+                    "native_so": "so",
+                    "native_dll": "dll",
+                    "native_dylib": "dylib",
+                    "native": "native",
+                }
+                target_name = target_map.get(target.platform.value, "native")
+                
+                # Извикай Rust AOT компилатор
+                native_code = compile_aot(
+                    ir_json,
+                    target=target_name,
+                    optimize=target.optimize,
+                    output_path=target.output_path,
+                )
+                
+                if native_code:
+                    return native_code
+            except ImportError:
+                # Rust AOT не е наличен - използвай fallback
+                pass
+            except Exception as e:
+                import logging
+                logging.getLogger("zhar.backend").warning(
+                    f"Rust AOT компилация не успее: {e}. Използвам fallback."
+                )
+            
+            # Fallback: използвай вградената имплементация
+            # За сега връщаме празен binary (ще се подобри в бъдеще)
             return b""
-        except Exception:
+            
+        except Exception as e:
+            import logging
+            logging.getLogger("zhar.backend").error(f"Грешка при AOT компилация: {e}")
             return None
 
 
