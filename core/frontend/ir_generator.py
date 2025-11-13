@@ -111,8 +111,8 @@ class TypedIRGenerator:
             type_info = self._get_type_info(expr.id)
             return type_info
         
-        # BinaryOp може да се обработва като Call с оператор
-        # За сега го пропускаме и се разчита на Call
+        # Binary операции се обработват като Call с оператор като име
+        # Виж _generate_call() за обработка
         
         elif isinstance(expr, UnaryOp):
             return self._generate_unary_op(expr)
@@ -153,6 +153,61 @@ class TypedIRGenerator:
     
     def _generate_call(self, expr: Call) -> Optional[TypeAnnotation]:
         """Генерира IR за function call."""
+        # Проверка дали е binary операция (оператор като име на функция)
+        # Парсерът генерира Call(Name("__binop__+"), [left, right]) за binary операции
+        if isinstance(expr.func, Name) and len(expr.args) == 2:
+            op_name = expr.func.id
+            
+            # Проверка за __binop__ префикс
+            if op_name.startswith("__binop__"):
+                op_name = op_name[9:]  # Премахни "__binop__" префикса
+            
+            op_map = {
+                "+": IRType.ADD,
+                "-": IRType.SUB,
+                "*": IRType.MUL,
+                "/": IRType.DIV,
+                "%": IRType.MOD,
+                "==": IRType.EQ,
+                "!=": IRType.NE,
+                "<": IRType.LT,
+                "<=": IRType.LE,
+                ">": IRType.GT,
+                ">=": IRType.GE,
+                "и": IRType.AND,
+                "или": IRType.OR,
+            }
+            
+            if op_name in op_map:
+                # Binary операция - генерирай левия и десния операнд
+                left_type = self._generate_expr(expr.args[0])
+                right_type = self._generate_expr(expr.args[1])
+                
+                # Генерирай операцията
+                ir_op = op_map[op_name]
+                self._emit(ir_op, source_line=expr.line)
+                
+                # Определи типа на резултата
+                if op_name in ("==", "!=", "<", "<=", ">", ">=", "и", "или"):
+                    return TypeAnnotation("булев")
+                elif op_name in ("+", "-", "*", "/", "%"):
+                    # Аритметични операции - типът зависи от операндите
+                    if left_type and left_type.type_name == "число" and right_type and right_type.type_name == "число":
+                        return TypeAnnotation("число")
+                    elif left_type and left_type.type_name == "низ" and right_type and right_type.type_name == "низ" and op_name == "+":
+                        return TypeAnnotation("низ")
+                    # По подразбиране връщаме число
+                    return TypeAnnotation("число")
+        
+        # Проверка дали е unary операция
+        if isinstance(expr.func, Name) and len(expr.args) == 1:
+            op_name = expr.func.id
+            if op_name == "__unary__-":
+                operand_type = self._generate_expr(expr.args[0])
+                self._emit(IRType.UNARY_MINUS, source_line=expr.line)
+                return operand_type  # Типът остава същият
+        
+        # Обикновен function call
         # Генерирай аргументите
         for arg in expr.args:
             self._generate_expr(arg)
