@@ -127,7 +127,7 @@ impl AOTCompiler {
         {
             // Десериализирай IR от JSON
             let _ir_json: serde_json::Value = serde_json::from_slice(_ir_data)
-                .map_err(|e| ZharError::new(
+                .map_err(|e| ZharError::runtime(
                     format!("Не може да се десериализира IR: {}", e)
                 ))?;
             
@@ -145,7 +145,7 @@ impl AOTCompiler {
         
         #[cfg(not(feature = "jit"))]
         {
-            Err(ZharError::new(
+            Err(ZharError::runtime(
                 "AOT компилацията изисква JIT feature".to_string(),
             ))
         }
@@ -157,7 +157,7 @@ impl AOTCompiler {
         
         if let Some(output_path) = &self.config.output_path {
             std::fs::write(output_path, native_code)
-                .map_err(|e| ZharError::new(
+                .map_err(|e| ZharError::runtime(
                     format!("Не може да се запише native код: {}", e)
                 ))?;
         }
@@ -172,7 +172,7 @@ pub fn compile_to_native(
     config: AOTConfig,
 ) -> ZharResult<Vec<u8>> {
     let mut compiler = AOTCompiler::new(config)
-        .map_err(|e| ZharError::new(format!("Не може да се създаде AOT компилатор: {}", e)))?;
+        .map_err(|e| ZharError::runtime(format!("Не може да се създаде AOT компилатор: {}", e)))?;
     compiler.compile(ir_data)
 }
 
@@ -182,7 +182,7 @@ pub fn compile_to_file(
     config: AOTConfig,
 ) -> ZharResult<()> {
     let mut compiler = AOTCompiler::new(config)
-        .map_err(|e| ZharError::new(format!("Не може да се създаде AOT компилатор: {}", e)))?;
+        .map_err(|e| ZharError::runtime(format!("Не може да се създаде AOT компилатор: {}", e)))?;
     compiler.compile_to_file(ir_data)
 }
 
