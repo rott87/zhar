@@ -7,10 +7,13 @@ use cranelift_codegen::{
     ir::{self, Function, InstBuilder, Signature, AbiParam, UserFuncName, types},
     isa::CallConv,
     settings::{self, Configurable},
-    Context,
 };
 #[cfg(feature = "jit")]
 use cranelift_frontend::{FunctionBuilder, FunctionBuilderContext};
+#[cfg(feature = "jit")]
+use cranelift_module::{Linkage, Module};
+#[cfg(feature = "jit")]
+use cranelift_object::{ObjectBuilder, ObjectModule};
 #[cfg(feature = "jit")]
 use target_lexicon::Triple;
 
@@ -39,25 +42,42 @@ pub fn generate_with_cranelift(
     let isa = isa_builder.finish(flags)
         .map_err(|e| ZharError::runtime(format!("Не може да се завърши ISA: {}", e)))?;
     
+    // Създай ObjectModule за AOT компилация
+    let libcall_names = cranelift_module::default_libcall_names();
+    let mut object_builder = ObjectBuilder::new(
+        libcall_names.clone(),
+        "zhar_program",
+        libcall_names,
+    )
+    .map_err(|e| ZharError::runtime(format!("Не може да се създаде ObjectBuilder: {:?}", e)))?;
+    
+    let mut module = ObjectModule::new(object_builder);
+    let mut ctx = module.make_context();
+    
     // Създай Cranelift функция
     let func = create_cranelift_function(instructions)?;
     
+    // Декларирай функцията в модула
+    let func_id = module.declare_function("main", Linkage::Export, &func.signature)
+        .map_err(|e| ZharError::runtime(format!("Не може да се декларира функция: {:?}", e)))?;
+    
     // Компилирай функцията
-    let mut ctx = Context::new();
     ctx.func = func;
+    module.define_function(func_id, &mut ctx)
+        .map_err(|e| ZharError::runtime(format!("Не може да се дефинира функция: {:?}", e)))?;
     
-    // Компилирай функцията до машинен код
-    // За сега използваме опростен подход - компилираме функцията
-    // В бъдеще ще извлечем native код чрез JITModule или ObjectModule
-    // Context::compile изисква mutable reference към module, но за сега пропускаме
-    // TODO: Използвай JITModule или ObjectModule за компилация и извличане на native код
-    let _ = isa; // Suppress unused warning
+    // Финализирай модула
+    module.finalize_definitions()
+        .map_err(|e| ZharError::runtime(format!("Не може да се финализира модул: {:?}", e)))?;
     
-    // За сега връщаме празен binary
-    // TODO: Извлечи native код от ctx.compiled_code()
-    // Това изисква по-задълбочена интеграция с Cranelift
-    // За сега функцията е компилирана, но не извличаме native кода
-    Ok(vec![])
+    // Генерирай обектен файл
+    let product = module.finish();
+    let object_bytes = product.emit()
+        .map_err(|e| ZharError::runtime(format!("Не може да се генерира обектен файл: {:?}", e)))?;
+    
+    // Връщаме обектния файл като native код
+    // В бъдеще може да се свърже с linker за създаване на изпълним файл
+    Ok(object_bytes)
 }
 
 /// Създава Cranelift функция от IR инструкции
