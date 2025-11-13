@@ -10,18 +10,39 @@
 
 ### 2. Генериране на Cranelift функции
 - ✅ `create_cranelift_function()` - създава Cranelift функции от IR инструкции
-- ✅ Поддръжка за прости инструкции:
+- ✅ Поддръжка за аритметични операции:
   - `PUSH_NUMBER` - генерира `iconst` инструкции
   - `ADD` - генерира `iadd` инструкции
   - `SUB` - генерира `isub` инструкции
   - `MUL` - генерира `imul` инструкции
   - `DIV` - генерира `sdiv` инструкции
+  - `MOD` - генерира `srem` инструкции
+- ✅ Поддръжка за сравнения:
+  - `EQ` - генерира `icmp(Equal)` + `select`
+  - `NE` - генерира `icmp(NotEqual)` + `select`
+  - `LT` - генерира `icmp(SignedLessThan)` + `select`
+  - `LE` - генерира `icmp(SignedLessThanOrEqual)` + `select`
+  - `GT` - генерира `icmp(SignedGreaterThan)` + `select`
+  - `GE` - генерира `icmp(SignedGreaterThanOrEqual)` + `select`
+- ✅ Поддръжка за логически операции:
+  - `NOT` - логическо отрицание
+  - `AND` - логическо И
+  - `OR` - логическо ИЛИ
+- ✅ Поддръжка за константи:
+  - `PUSH_BOOLEAN` - генерира boolean константи
+  - `PUSH_NULL` - генерира null константи
+  - `UNARY_MINUS` - унарен минус
 
 ### 3. Stack симулация
 - ✅ Симулира стек за стойности
 - ✅ Правилно управление на стека при операции
+- ✅ Правилна конвертация на boolean към i64 чрез `select`
 
-### 4. Код качество
+### 4. Интеграция
+- ✅ `generate_with_cranelift` интегриран в основния codegen модул
+- ✅ Автоматично използване на Cranelift за код генерация
+
+### 5. Код качество
 - ✅ Rust код компилира без грешки
 - ✅ Правилни error handling patterns
 
