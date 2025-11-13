@@ -587,10 +587,32 @@ def _cmd_compile(args):
             with open(args.file, encoding="utf-8") as f:
                 src = f.read()
 
-            # Парсване и компилиране
-            prog = parse(src)
-            tuple_ast = convert_to_vm_tuple(prog)
-            bytecode = compile_to_vm(tuple_ast)
+            # Опитваме се да използваме новия pipeline
+            use_new_pipeline = os.environ.get("ZHAR_USE_FRONTEND_BACKEND", "true").lower() in ("true", "1", "yes")
+            
+            if use_new_pipeline:
+                try:
+                    bytecode = compile_source_to_vm(
+                        src,
+                        filename=args.file,
+                        strict_types=True,
+                        use_frontend_backend=True,
+                        optimize=True,
+                    )
+                    if getattr(args, "verbose", False):
+                        print_info("✅ Използван новия фронтенд/бекенд pipeline")
+                except Exception as e:
+                    if getattr(args, "verbose", False):
+                        print_warning(f"Новият pipeline не успее, използвам fallback: {e}")
+                    # Fallback към стария pipeline
+                    prog = parse(src)
+                    tuple_ast = convert_to_vm_tuple(prog)
+                    bytecode = compile_to_vm(tuple_ast, use_frontend_backend=False)
+            else:
+                # Използвай стария pipeline
+                prog = parse(src)
+                tuple_ast = convert_to_vm_tuple(prog)
+                bytecode = compile_to_vm(tuple_ast, use_frontend_backend=False)
 
             if args.check_only:
                 print(_("Compilation of '%s' completed successfully") % args.file)
