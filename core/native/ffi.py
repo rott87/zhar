@@ -299,14 +299,6 @@ def batch_matmul_f32(A: np.ndarray, B: np.ndarray) -> np.ndarray:
     if not HAS_NUMPY or np is None:
         raise ZharFFIException(ZharStatus.ERROR_BACKEND_NOT_AVAILABLE,
                                "NumPy не е наличен. Инсталирайте с: pip install numpy")
-
-    Args:
-        A: Batch of matrices (batch_size, M, K)
-        B: Batch of matrices (batch_size, K, N)
-
-    Returns:
-        Result batch (batch_size, M, N)
-    """
     if not LIB or not hasattr(LIB, 'ZharBatchMatmulF32'):
         # Python fallback
         return np.matmul(A, B)
