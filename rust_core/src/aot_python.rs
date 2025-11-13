@@ -13,7 +13,6 @@ pub fn compile_aot(
     optimize: Option<bool>,
     output_path: Option<&str>,
 ) -> PyResult<Vec<u8>> {
-    use crate::error::ZharResult;
     
     // Парсирай IR данните (очакваме JSON)
     let ir_json = std::str::from_utf8(ir_data)

@@ -61,6 +61,8 @@ pub mod sandbox;
 // AOT компилация (conditional - only with jit feature)
 #[cfg(feature = "jit")]
 pub mod aot;
+#[cfg(feature = "jit")]
+mod aot_codegen;
 #[cfg(all(feature = "jit", feature = "python-bindings"))]
 pub mod aot_python;
 
