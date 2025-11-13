@@ -74,6 +74,11 @@ pub mod advanced_memory;
 pub mod benchmarking;
 pub mod multithreading;
 
+// Производителностни оптимизации
+pub mod performance;
+#[cfg(feature = "python-bindings")]
+pub mod performance_python;
+
 // Basic functionality (maintained for compatibility)
 mod minimal;
 

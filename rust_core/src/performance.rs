@@ -87,6 +87,12 @@ pub mod numerical {
         // В бъдеще ще се имплементира с SIMD
         numbers.iter().sum()
     }
+    
+    #[cfg(not(feature = "simd"))]
+    /// Сума на вектор (без SIMD)
+    pub fn simd_sum(numbers: &[f64]) -> f64 {
+        numbers.iter().sum()
+    }
 }
 
 /// Алгоритми - оптимизирани имплементации
