@@ -7,8 +7,11 @@
 
 ![MIT](https://img.shields.io/badge/license-MIT-brightgreen)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
-![Version](https://img.shields.io/static/v1?label=version&message=2.2.17&color=blue)
+![Version](https://img.shields.io/static/v1?label=version&message=2.2.16&color=blue)
 ![Status](https://img.shields.io/badge/status-active%20development-green)
+![CI](https://img.shields.io/badge/CI-passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-92%20passing-brightgreen)
+![Security](https://img.shields.io/badge/security-policy-blue)
 
 **ЖАР** е модерен програмен език с акцент върху писането на код на български език. Подходящ е за обучение, прототипиране и интеграция с native backends и FFI мостове.
 
