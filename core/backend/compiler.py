@@ -122,17 +122,22 @@ class BackendCompiler:
                 pass
             except Exception as e:
                 import logging
-                logging.getLogger("zhar.backend").warning(
+                logger = logging.getLogger("zhar.backend")
+                logger.warning(
                     f"Rust AOT компилация не успее: {e}. Използвам fallback."
                 )
+                logger.debug(f"Детайли за грешката: {e}", exc_info=True)
             
             # Fallback: използвай вградената имплементация
             # За сега връщаме празен binary (ще се подобри в бъдеще)
             # Това е нормално, ако Rust бекендът не е наличен
             import logging
-            logging.getLogger("zhar.backend").debug(
+            logger = logging.getLogger("zhar.backend")
+            logger.debug(
                 "Rust AOT не е наличен - използвам fallback (празен binary)"
             )
+            # Връщаме празен binary, но не хвърляме грешка
+            # Caller-ът трябва да провери дали native_code е празен
             return b""
             
         except Exception as e:
