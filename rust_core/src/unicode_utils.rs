@@ -6,8 +6,11 @@
 //! - Графемни клъстери
 //! - Unicode regex
 
+#[cfg(feature = "bulgarian-full")]
 use unicode_normalization::UnicodeNormalization;
+#[cfg(feature = "bulgarian-full")]
 use unicode_segmentation::UnicodeSegmentation;
+#[cfg(feature = "bulgarian-full")]
 use unicode_xid::UnicodeXID;
 
 /// Нормализира текст до NFC форма (Canonical Composition).
@@ -33,7 +36,15 @@ use unicode_xid::UnicodeXID;
 /// assert_eq!(normalized, "ако");
 /// ```
 pub fn normalize_to_nfc(text: &str) -> String {
-    text.nfc().collect()
+    #[cfg(feature = "bulgarian-full")]
+    {
+        text.nfc().collect()
+    }
+    #[cfg(not(feature = "bulgarian-full"))]
+    {
+        // Fallback: return as-is (Rust strings are already UTF-8)
+        text.to_string()
+    }
 }
 
 /// Проверява дали символът е Unicode буква.
@@ -49,9 +60,17 @@ pub fn normalize_to_nfc(text: &str) -> String {
 ///
 /// True ако е буква, False иначе
 pub fn is_unicode_letter(ch: char) -> bool {
-    // Unicode XID_Start включва всички букви плюс някои други символи
-    // За точност, проверяваме дали е XID_Start но не е цифра
-    ch.is_xid_start() && !ch.is_ascii_digit()
+    #[cfg(feature = "bulgarian-full")]
+    {
+        // Unicode XID_Start включва всички букви плюс някои други символи
+        // За точност, проверяваме дали е XID_Start но не е цифра
+        ch.is_xid_start() && !ch.is_ascii_digit()
+    }
+    #[cfg(not(feature = "bulgarian-full"))]
+    {
+        // Fallback: use built-in method
+        ch.is_alphabetic()
+    }
 }
 
 /// Проверява дали символът е Unicode цифра.
@@ -103,7 +122,14 @@ pub fn is_unicode_alnum(ch: char) -> bool {
 ///
 /// True ако може да започва идентификатор
 pub fn is_unicode_identifier_start(ch: char) -> bool {
-    ch == '_' || ch.is_xid_start()
+    #[cfg(feature = "bulgarian-full")]
+    {
+        ch == '_' || ch.is_xid_start()
+    }
+    #[cfg(not(feature = "bulgarian-full"))]
+    {
+        ch == '_' || ch.is_alphabetic()
+    }
 }
 
 /// Проверява дали символът може да продължава идентификатор.
@@ -119,7 +145,14 @@ pub fn is_unicode_identifier_start(ch: char) -> bool {
 ///
 /// True ако може да продължава идентификатор
 pub fn is_unicode_identifier_continue(ch: char) -> bool {
-    ch == '_' || ch.is_xid_continue()
+    #[cfg(feature = "bulgarian-full")]
+    {
+        ch == '_' || ch.is_xid_continue()
+    }
+    #[cfg(not(feature = "bulgarian-full"))]
+    {
+        ch == '_' || ch.is_alphanumeric()
+    }
 }
 
 /// Нормализира ключова дума до NFC форма.
@@ -189,8 +222,16 @@ pub fn is_valid_identifier(name: &str) -> bool {
 /// # Returns
 ///
 /// Вектор от графемни клъстери
-pub fn grapheme_clusters(text: &str) -> Vec<&str> {
-    text.graphemes(true).collect()
+pub fn grapheme_clusters(text: &str) -> Vec<String> {
+    #[cfg(feature = "bulgarian-full")]
+    {
+        text.graphemes(true).map(|s| s.to_string()).collect()
+    }
+    #[cfg(not(feature = "bulgarian-full"))]
+    {
+        // Fallback: split by chars
+        text.chars().map(|c| c.to_string()).collect()
+    }
 }
 
 /// Case-fold текст за безопасно сравнение без регистър.
@@ -220,17 +261,23 @@ pub fn case_fold(text: &str) -> String {
     // Case-fold: използвай to_lowercase() за всеки символ
     // и после нормализирай до NFC
     // За по-добра поддръжка може да се използва unicode-case crate
-    text.chars()
+    let result: String = text.chars()
         .flat_map(|c| {
             // За Unicode case-fold, използвай to_lowercase()
             // което прави правилно case-fold за повечето случаи
             c.to_lowercase()
         })
-        .collect::<String>()
+        .collect();
+    #[cfg(feature = "bulgarian-full")]
+    {
         // Допълнително нормализирай до NFC за консистентност
         // (to_lowercase() може да промени нормализацията)
-        .nfc()
-        .collect()
+        result.nfc().collect()
+    }
+    #[cfg(not(feature = "bulgarian-full"))]
+    {
+        result
+    }
 }
 
 /// Case-fold сравнение на два низа.
@@ -277,7 +324,14 @@ pub fn case_fold_compare(a: &str, b: &str) -> bool {
 /// assert_eq!(grapheme_length("ако"), 3);
 /// ```
 pub fn grapheme_length(text: &str) -> usize {
-    text.graphemes(true).count()
+    #[cfg(feature = "bulgarian-full")]
+    {
+        text.graphemes(true).count()
+    }
+    #[cfg(not(feature = "bulgarian-full"))]
+    {
+        text.chars().count()
+    }
 }
 
 /// Взима срез от текст по графемни клъстери.
@@ -300,10 +354,21 @@ pub fn grapheme_length(text: &str) -> usize {
 /// assert_eq!(grapheme_slice("ако", 0, 2), "ак");
 /// ```
 pub fn grapheme_slice(text: &str, start: usize, end: Option<usize>) -> String {
-    let clusters: Vec<&str> = text.graphemes(true).collect();
-    match end {
-        Some(e) => clusters[start..e].join(""),
-        None => clusters[start..].join(""),
+    #[cfg(feature = "bulgarian-full")]
+    {
+        let clusters: Vec<&str> = text.graphemes(true).collect();
+        match end {
+            Some(e) => clusters[start..e].join(""),
+            None => clusters[start..].join(""),
+        }
+    }
+    #[cfg(not(feature = "bulgarian-full"))]
+    {
+        let chars: Vec<char> = text.chars().collect();
+        match end {
+            Some(e) => chars[start..e].iter().collect(),
+            None => chars[start..].iter().collect(),
+        }
     }
 }
 

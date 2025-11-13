@@ -51,7 +51,7 @@ pub const ПИ: f64 = std::f64::consts::PI;
 ///
 /// # Стабилност
 /// Стабилен API v1.0.0
-pub const Е: f64 = std::f64::consts::E;
+pub const E: f64 = std::f64::consts::E;
 
 /// Вектор тип
 ///

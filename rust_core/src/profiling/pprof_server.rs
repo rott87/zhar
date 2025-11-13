@@ -2,15 +2,12 @@
 //!
 //! This module provides an HTTP server for pprof endpoints in production.
 
-use crate::profiling::production_profiler::ProductionProfiler;
-use std::sync::Arc;
-use tokio::sync::RwLock;
-use std::time::Duration;
+// Placeholder for future pprof server implementation
 
 /// pprof HTTP server for production profiling
 #[cfg(feature = "profiling")]
 pub struct PprofServer {
-    profiler: Arc<RwLock<ProductionProfiler>>,
+    profiler: std::sync::Arc<tokio::sync::RwLock<crate::profiling::production_profiler::ProductionProfiler>>,
     port: u16,
     server_handle: Option<tokio::task::JoinHandle<()>>,
 }
@@ -20,7 +17,7 @@ impl PprofServer {
     /// Create new pprof server
     pub fn new(port: u16) -> Self {
         Self {
-            profiler: Arc::new(RwLock::new(ProductionProfiler::new())),
+            profiler: std::sync::Arc::new(tokio::sync::RwLock::new(crate::profiling::production_profiler::ProductionProfiler::new())),
             port,
             server_handle: None,
         }
@@ -32,14 +29,14 @@ impl PprofServer {
         use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
         let listener = TcpListener::bind(format!("0.0.0.0:{}", self.port)).await?;
-        let profiler = Arc::clone(&self.profiler);
-        let port = self.port;
+        let profiler = std::sync::Arc::clone(&self.profiler);
+        let _port = self.port;
 
         let handle = tokio::spawn(async move {
             loop {
                 match listener.accept().await {
                     Ok((mut stream, _)) => {
-                        let profiler = Arc::clone(&profiler);
+                        let profiler = std::sync::Arc::clone(&profiler);
                         tokio::spawn(async move {
                             let mut buffer = [0; 4096];
                             if let Ok(n) = stream.read(&mut buffer).await {
@@ -55,8 +52,8 @@ impl PprofServer {
                                     Some("/debug/pprof/profile") => {
                                         // CPU profile
                                         let mut profiler = profiler.write().await;
-                                        profiler.start_cpu_profiling(100)?;
-                                        tokio::time::sleep(Duration::from_secs(30)).await;
+                                        let _ = profiler.start_cpu_profiling(100);
+                                        tokio::time::sleep(std::time::Duration::from_secs(30)).await;
                                         match profiler.stop_cpu_profiling() {
                                             Ok(data) => {
                                                 format!(

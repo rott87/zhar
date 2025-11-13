@@ -126,7 +126,7 @@ impl PublishBackend {
         }
         
         // Find generated wheel
-        let wheel_pattern = format!("{}/*.whl", self.config.output_dir.display());
+        let _wheel_pattern = format!("{}/*.whl", self.config.output_dir.display());
         let wheels: Vec<PathBuf> = std::fs::read_dir(&self.config.output_dir)
             .map_err(|e| format!("Failed to read output directory: {}", e))?
             .filter_map(|entry| {

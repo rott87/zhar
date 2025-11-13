@@ -4,6 +4,8 @@
 //! against real workloads.
 
 use std::time::{Duration, Instant};
+
+#[allow(unused_imports)]
 use std::collections::HashMap;
 
 /// Allocator benchmark results
@@ -162,9 +164,9 @@ impl RealWorkloadBenchmark {
         }
 
         // Memory allocations
-        let mut memory_manager = AdvancedMemoryManager::new();
+        let memory_manager = AdvancedMemoryManager::new();
         for _ in 0..self.memory_allocations {
-            if let Ok(_) = memory_manager.allocate(64) {
+            if let Ok(_) = memory_manager.allocate(64, 8, crate::advanced_memory::AllocationStrategy::Pool) {
                 allocations += 1;
             }
         }

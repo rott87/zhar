@@ -17,6 +17,7 @@ mod semantic_tokens;
 mod parser_bridge;
 mod symbols;
 mod code_actions;
+mod v3_bridge;
 
 pub use handlers::*;
 pub use server::*;

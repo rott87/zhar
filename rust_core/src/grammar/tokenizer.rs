@@ -6,8 +6,17 @@
 use crate::bulgarian_support::BulgarianKeywords;
 use crate::grammar::errors::{Span, GrammarError};
 use crate::unicode_utils::{normalize_to_nfc, is_unicode_identifier_start, is_unicode_identifier_continue};
+#[cfg(feature = "grammar")]
 use bytes::Bytes;
 use std::str;
+
+// Conditional type alias for Bytes to avoid lifetime issues
+#[allow(dead_code)]
+#[cfg(feature = "grammar")]
+type BytesType = Bytes;
+#[allow(dead_code)]
+#[cfg(not(feature = "grammar"))]
+type BytesType = ();
 
 /// Token kind enumeration
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -95,7 +104,8 @@ impl Token {
 /// Zero-copy tokenizer with &str/Bytes scanning
 pub struct Tokenizer<'a> {
     source: &'a str,
-    bytes: Bytes,
+    #[cfg(feature = "grammar")]
+    bytes: BytesType,
     position: usize,
     line: usize,
     column: usize,
@@ -108,7 +118,8 @@ impl<'a> Tokenizer<'a> {
     pub fn new(source: &'a str) -> Self {
         Self {
             source,
-            bytes: Bytes::from(source.as_bytes()),
+            #[cfg(feature = "grammar")]
+            bytes: Bytes::copy_from_slice(source.as_bytes()),
             position: 0,
             line: 1,
             column: 1,
@@ -121,7 +132,7 @@ impl<'a> Tokenizer<'a> {
         let mut tokens = Vec::new();
         
         while !self.is_at_end() {
-            let start_pos = self.position;
+            let _start_pos = self.position;
             let start_line = self.line;
             let start_col = self.column;
             
@@ -360,7 +371,14 @@ impl<'a> Tokenizer<'a> {
     /// Check if at end
     #[inline]
     fn is_at_end(&self) -> bool {
-        self.position >= self.bytes.len()
+        #[cfg(feature = "grammar")]
+        {
+            self.position >= self.bytes.len()
+        }
+        #[cfg(not(feature = "grammar"))]
+        {
+            self.position >= self.source.len()
+        }
     }
     
     /// Advance position
@@ -385,12 +403,23 @@ impl<'a> Tokenizer<'a> {
     /// Peek character at offset
     #[inline]
     fn peek_at(&self, offset: usize) -> char {
-        if self.position + offset >= self.bytes.len() {
+        #[cfg(feature = "grammar")]
+        let is_at_end = self.position + offset >= self.bytes.len();
+        #[cfg(not(feature = "grammar"))]
+        let is_at_end = self.position + offset >= self.source.len();
+        if is_at_end {
             return '\0';
         }
         
-        let byte = self.bytes[self.position + offset];
-        char::from(byte)
+        #[cfg(feature = "grammar")]
+        {
+            let byte = self.bytes[self.position + offset];
+            char::from(byte)
+        }
+        #[cfg(not(feature = "grammar"))]
+        {
+            self.source.chars().nth(self.position + offset).unwrap_or('\0')
+        }
     }
     
     /// Peek character (UTF-8 aware)

@@ -6,55 +6,26 @@
 
 pub mod abi;
 
-/// Фундамент - типове, грешки, време, низове
-pub mod core;
-
-/// Вход/Изход - файлове, потоци, буфери, мрежа
-pub mod io;
-
-/// Математика - аритметика, вектори, статистика
-pub mod math;
-
-/// Мрежа - TCP/UDP/HTTP, DNS, сокети
-pub mod net;
-
-/// Текст - Unicode, шаблони, regex, формат
-pub mod text;
-
-/// Криптография - хешове, криптография
-pub mod crypto;
-
-/// Данни - колекции, масиви, множества, речници
-pub mod data;
-
-/// Системни - OS достъп, процеси, нишки
-pub mod system;
-
-/// Асинхронност - актьори, канали, таймери
-pub mod r#async;
-
-/// Сериализация - JSON/TOML/YAML
-pub mod json;
-
-/// Файлова система - пътища, директории
-pub mod fs;
-
-/// Машинно обучение - ML, inference
-pub mod ai;
+// Забележка: Останалите слоеве са отделни crates, не модули
+// Те се реекспортират чрез `pub use` по-долу
 
 // Реекспортиране на основните типове и функции
 pub use abi::*;
 
-pub use zhar_std_core;
-pub use zhar_std_io;
-pub use zhar_std_math;
-pub use zhar_std_net;
-pub use zhar_std_text;
-pub use zhar_std_crypto;
-pub use zhar_std_data;
-pub use zhar_std_system;
-pub use zhar_std_async as r#async;
-pub use zhar_std_json;
-pub use zhar_std_fs;
-pub use zhar_std_ai;
+// Забележка: Всички слоеве са отделни crates и могат да се използват директно:
+// - zhar_std_core - Фундамент (типове, грешки, време, низове)
+// - zhar_std_io - Вход/Изход (файлове, потоци, буфери, мрежа)
+// - zhar_std_math - Математика (аритметика, вектори, статистика)
+// - zhar_std_text - Текст (Unicode, шаблони, regex, формат)
+// - zhar_std_data - Данни (колекции, масиви, множества, речници)
+// - zhar_std_system - Системни (OS достъп, процеси, нишки)
+// - zhar_std_async - Асинхронност (async/await, канали, таймери)
+// - zhar_std_json - JSON (сериализация, десериализация)
+// - zhar_std_fs - Файлова система (пътища, директории)
+// - zhar_std_net - Мрежа (TCP/UDP/HTTP, DNS, сокети) [optional]
+// - zhar_std_crypto - Криптография (хешове, криптография) [optional]
+// - zhar_std_ai - Машинно обучение (ML, inference) [optional]
+//
+// За да използвате тези crates, добавете ги като зависимости в вашия Cargo.toml
+// или използвайте `use zhar_std_core::*;` и т.н. директно.
 

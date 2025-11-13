@@ -19,10 +19,13 @@ pub struct Symbol {
     /// Локация на дефиницията
     pub definition: Location,
     /// Локации на употребите
+    #[allow(dead_code)]
     pub usages: Vec<Location>,
     /// Тип на символа (ако е известен)
+    #[allow(dead_code)]
     pub symbol_type: Option<String>,
     /// Документация (ако има)
+    #[allow(dead_code)]
     pub documentation: Option<String>,
 }
 
@@ -93,6 +96,7 @@ impl SymbolTable {
     }
     
     /// Връща символ по позиция
+    #[allow(dead_code)]
     pub fn get_symbol_at_position(&self, line: u32, column: u32) -> Option<&Symbol> {
         self.symbols_by_position
             .get(&(line, column))
@@ -130,6 +134,7 @@ impl SymbolTable {
     }
     
     /// Добавя употреба на символ
+    #[allow(dead_code)]
     pub fn add_usage(&mut self, name: &str, location: Location) {
         if let Some(symbol) = self.symbols.get_mut(name) {
             symbol.usages.push(location);
@@ -142,6 +147,7 @@ impl SymbolTable {
     }
     
     /// Изчиства symbol table
+    #[allow(dead_code)]
     pub fn clear(&mut self) {
         self.symbols.clear();
         self.symbols_by_position.clear();

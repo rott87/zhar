@@ -3,9 +3,14 @@
 //! This module provides structured error reporting with span information
 //! and Python integration via PyO3.
 
-use pyo3::prelude::*;
-use pyo3::types::PyDict;
 use std::fmt;
+
+use pyo3::prelude::*;
+use pyo3::exceptions::PyValueError;
+use pyo3::types::{PyDict, PyList};
+use pyo3::Bound;
+
+use thiserror::Error;
 
 /// Source code span (line/column range)
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -56,8 +61,15 @@ impl Span {
     }
 }
 
+impl fmt::Display for Span {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}", self.format())
+    }
+}
+
 /// Grammar error with span information
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Error)]
+#[error("{message_bg} @ {span}")]
 pub struct GrammarError {
     pub message: String,
     pub message_bg: String,
@@ -176,7 +188,44 @@ impl fmt::Display for ErrorType {
     }
 }
 
-impl std::error::Error for GrammarError {}
+// Error trait is automatically implemented by #[derive(Error)]
+
+/// Convert GrammarError to PyErr for automatic error handling in PyO3 methods
+impl From<GrammarError> for PyErr {
+    fn from(e: GrammarError) -> Self {
+        PyValueError::new_err(e.to_string())
+    }
+}
+
+impl GrammarError {
+    /// Convert error to Python dictionary
+    pub fn to_pydict<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
+        let dict = PyDict::new_bound(py);
+        dict.set_item("message", self.message.clone())?;
+        dict.set_item("message_bg", self.message_bg.clone())?;
+        dict.set_item("error_type", format!("{:?}", self.error_type))?;
+        
+        let span_dict = PyDict::new_bound(py);
+        span_dict.set_item("start_line", self.span.start_line)?;
+        span_dict.set_item("start_column", self.span.start_column)?;
+        span_dict.set_item("end_line", self.span.end_line)?;
+        span_dict.set_item("end_column", self.span.end_column)?;
+        dict.set_item("span", span_dict)?;
+        
+        if let Some(ref suggestion) = self.suggestion {
+            dict.set_item("suggestion", suggestion.clone())?;
+        }
+        
+        Ok(dict)
+    }
+
+    /// Convert error to Python list (containing error message)
+    pub fn to_pylist<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyList>> {
+        let list = PyList::empty_bound(py);
+        list.append(self.to_string())?;
+        Ok(list)
+    }
+}
 
 /// Error reporter for Python integration
 #[pyclass]
@@ -193,21 +242,58 @@ impl ErrorReporter {
         }
     }
     
-    /// Add error
-    pub fn add_error(&mut self, error: GrammarError) {
+    /// Add error from individual components
+    #[pyo3(signature = (message, message_bg, start_line, start_column, end_line, end_column, error_type, suggestion=None))]
+    pub fn add_error(
+        &mut self,
+        message: String,
+        message_bg: String,
+        start_line: usize,
+        start_column: usize,
+        end_line: usize,
+        end_column: usize,
+        error_type: String,
+        suggestion: Option<String>,
+    ) {
+        let span = Span::new(start_line, start_column, end_line, end_column);
+        let error_type_enum = match error_type.as_str() {
+            "UnexpectedChar" => ErrorType::UnexpectedChar,
+            "UnterminatedString" => ErrorType::UnterminatedString,
+            "UnexpectedToken" => ErrorType::UnexpectedToken,
+            "ExpectedToken" => ErrorType::ExpectedToken,
+            "SyntaxError" => ErrorType::SyntaxError,
+            "ParseError" => ErrorType::ParseError,
+            _ => ErrorType::SyntaxError,
+        };
+        
+        let error = GrammarError {
+            message,
+            message_bg,
+            span,
+            error_type: error_type_enum,
+            suggestion,
+        };
+        
         self.errors.push(error);
     }
     
     /// Get errors as Python list
-    pub fn get_errors(&self, py: Python) -> PyResult<Py<PyList>> {
-        let list = PyList::empty(py);
+    pub fn get_errors<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyList>> {
+        let list = PyList::empty_bound(py);
         
         for error in &self.errors {
-            let dict = PyDict::new(py);
+            let dict = PyDict::new_bound(py);
             dict.set_item("message", error.message.clone())?;
             dict.set_item("message_bg", error.message_bg.clone())?;
             dict.set_item("error_type", error.error_type.to_string())?;
-            dict.set_item("span", PyDict::new(py))?;
+            
+            let span_dict = PyDict::new_bound(py);
+            span_dict.set_item("start_line", error.span.start_line)?;
+            span_dict.set_item("start_column", error.span.start_column)?;
+            span_dict.set_item("end_line", error.span.end_line)?;
+            span_dict.set_item("end_column", error.span.end_column)?;
+            dict.set_item("span", span_dict)?;
+            
             if let Some(ref suggestion) = error.suggestion {
                 dict.set_item("suggestion", suggestion.clone())?;
             }
@@ -215,7 +301,7 @@ impl ErrorReporter {
             list.append(dict)?;
         }
         
-        Ok(list.into())
+        Ok(list)
     }
     
     /// Format all errors

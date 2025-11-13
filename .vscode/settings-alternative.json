@@ -1,0 +1,18 @@
+{
+  "rust-analyzer.linkedProjects": [
+    "rust_core/Cargo.toml"
+  ],
+  "rust-analyzer.checkOnSave": {
+    "command": "check",
+    "allTargets": false,
+    "extraArgs": ["--lib"]
+  },
+  "rust-analyzer.check.allTargets": false,
+  "rust-analyzer.check.command": "check",
+  "rust-analyzer.check.extraArgs": ["--lib"],
+  "rust-analyzer.files.excludeDirs": [
+    "**/target",
+    "**/tests",
+    "**/benches"
+  ]
+}

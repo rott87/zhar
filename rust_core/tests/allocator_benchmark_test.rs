@@ -2,9 +2,11 @@
 //!
 //! These tests compare different allocators against real workloads.
 
+#[cfg(feature = "profiling")]
 use zhar_core::profiling::allocator_benchmark::{AllocatorBenchmark, RealWorkloadBenchmark};
 
 #[test]
+#[cfg(feature = "profiling")]
 fn test_allocator_benchmark() {
     let benchmark = AllocatorBenchmark::new(100, 64, 1000);
     let results = benchmark.run_all();
@@ -16,6 +18,7 @@ fn test_allocator_benchmark() {
 }
 
 #[test]
+#[cfg(feature = "profiling")]
 fn test_allocator_comparison() {
     let benchmark = AllocatorBenchmark::new(100, 64, 1000);
     let (best, results) = benchmark.compare_allocators();
@@ -31,6 +34,7 @@ fn test_allocator_comparison() {
 }
 
 #[test]
+#[cfg(feature = "profiling")]
 fn test_real_workload_benchmark() {
     let benchmark = RealWorkloadBenchmark::new(1000, 10000, 1000);
     let result = benchmark.run();
@@ -41,6 +45,7 @@ fn test_real_workload_benchmark() {
 }
 
 #[tokio::test]
+#[cfg(feature = "profiling")]
 async fn test_allocator_benchmark_async() {
     let benchmark = AllocatorBenchmark::new(100, 64, 1000);
     let results = benchmark.run_all();

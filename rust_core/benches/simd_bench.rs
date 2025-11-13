@@ -9,14 +9,14 @@ fn simd_vector_add_benchmark(c: &mut Criterion) {
     
     for size in sizes {
         let a: Vec<f64> = (0..size).map(|i| i as f64).collect();
-        let b: Vec<f64> = (0..size).map(|i| (i * 2) as f64).collect();
+        let rhs: Vec<f64> = (0..size).map(|i| (i * 2) as f64).collect();
         
         group.bench_with_input(
             BenchmarkId::from_parameter(size),
-            &(a.clone(), b.clone()),
-            |bench, (a, b)| {
+            &(a.clone(), rhs.clone()),
+            |bench, (a, rhs)| {
                 bench.iter(|| {
-                    black_box(simd.vector_add_f64(black_box(a), black_box(b)))
+                    black_box(simd.vector_add_f64(black_box(a), black_box(rhs)))
                 })
             },
         );
@@ -33,14 +33,14 @@ fn simd_dot_product_benchmark(c: &mut Criterion) {
     
     for size in sizes {
         let a: Vec<f64> = (0..size).map(|i| i as f64).collect();
-        let b: Vec<f64> = (0..size).map(|i| (i * 2) as f64).collect();
+        let rhs: Vec<f64> = (0..size).map(|i| (i * 2) as f64).collect();
         
         group.bench_with_input(
             BenchmarkId::from_parameter(size),
-            &(a, b),
-            |b, (a, b)| {
+            &(a, rhs),
+            |b, (a, rhs)| {
                 b.iter(|| {
-                    black_box(simd.dot_product_f64(black_box(a), black_box(b)))
+                    black_box(simd.dot_product_f64(black_box(a), black_box(rhs)))
                 })
             },
         );

@@ -14,7 +14,7 @@ path = "lib.rs"
 [dependencies]
 zhar_std_core = { path = "../core" }
 zhar_std_math = { path = "../math" }
-onnxruntime = { workspace = true, optional = true }
+onnxruntime = { version = "0.0.14", optional = true }
 
 [features]
 default = []

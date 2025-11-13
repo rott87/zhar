@@ -1,10 +1,13 @@
-//! Bridge между Python парсера и Rust LSP сървъра.
+//! Bridge между Python парсера/v3 ядро и Rust LSP сървъра.
 //!
-//! Този модул предоставя интерфейс за извикване на Python парсера от Rust
+//! Този модул предоставя интерфейс за извикване на Python парсера или v3 C++ ядро от Rust
 //! за генериране на syntax tokens и diagnostics.
+//!
+//! Приоритет: v3 ядро (ако е налично) > Python парсер (fallback)
 
 use std::process::Command;
 use serde::{Deserialize, Serialize};
+use crate::v3_bridge::V3Bridge;
 
 /// Резултат от парсиране
 #[derive(Debug, Serialize, Deserialize)]
@@ -55,12 +58,79 @@ pub struct ErrorInfo {
     pub suggestion: Option<String>,
 }
 
-/// Bridge към Python парсера
-pub struct ParserBridge;
+/// Bridge към Python парсера или v3 ядро
+pub struct ParserBridge {
+    v3_bridge: V3Bridge,
+    use_v3: bool,
+}
 
 impl ParserBridge {
+    /// Създава нов ParserBridge
+    pub fn new() -> Self {
+        let v3_bridge = V3Bridge::new();
+        let use_v3 = v3_bridge.is_available();
+        
+        Self {
+            v3_bridge,
+            use_v3,
+        }
+    }
+    
     /// Парсира код и връща tokens и errors
+    /// Използва v3 ядро ако е налично, иначе fallback към Python парсер
     pub fn parse(&self, code: &str) -> Result<ParseResult, String> {
+        // Първо опитай v3 ядро
+        if self.use_v3 {
+            match self.parse_v3(code) {
+                Ok(result) => return Ok(result),
+                Err(e) => {
+                    // Fallback към Python ако v3 не работи
+                    eprintln!("⚠️  v3 parse failed: {}, falling back to Python parser", e);
+                }
+            }
+        }
+        
+        // Fallback към Python скрипт за парсиране
+        self.parse_python(code)
+    }
+    
+    /// Парсира чрез v3 ядро
+    fn parse_v3(&self, code: &str) -> Result<ParseResult, String> {
+        // Лексиране
+        let tokens_result = self.v3_bridge.lex(code);
+        let tokens = match tokens_result {
+            Ok(v3_tokens) => v3_tokens.into_iter()
+                .map(|t| t.into())
+                .collect(),
+            Err(e) => {
+                return Ok(ParseResult {
+                    success: false,
+                    tokens: vec![],
+                    errors: vec![e.into()],
+                    symbols: vec![],
+                    ast: None,
+                });
+            }
+        };
+        
+        // Парсиране
+        let ast_result = self.v3_bridge.parse(code);
+        let errors = match ast_result {
+            Ok(_) => vec![],
+            Err(e) => vec![e.into()],
+        };
+        
+        Ok(ParseResult {
+            success: errors.is_empty(),
+            tokens,
+            errors,
+            symbols: vec![], // TODO: Извличане на symbols от v3 AST
+            ast: None, // TODO: Сериализация на v3 AST
+        })
+    }
+    
+    /// Парсира чрез Python парсер (fallback)
+    fn parse_python(&self, code: &str) -> Result<ParseResult, String> {
         // Извикване на Python скрипт за парсиране
         let script_path = std::env::current_dir()
             .ok()
@@ -96,12 +166,11 @@ impl ParserBridge {
             .map_err(|e| format!("Failed to parse JSON: {}", e))
     }
     
-    /// Парсира код чрез Python скрипт
-    #[allow(dead_code)]
-    fn parse_via_python(&self, _code: &str) -> Result<ParseResult, String> {
-        // TODO: Реализирай извикване на Python парсера
-        // Може да се използва subprocess или FFI
-        Err("Not implemented".to_string())
+}
+
+impl Default for ParserBridge {
+    fn default() -> Self {
+        Self::new()
     }
 }
 

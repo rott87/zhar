@@ -8,7 +8,6 @@ repository.workspace = true
 description = "ЖАР Standard Library - Core layer (types, errors, time, strings)"
 
 [lib]
-name = "core"
 path = "lib.rs"
 
 [[test]]

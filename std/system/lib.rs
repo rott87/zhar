@@ -14,6 +14,7 @@ pub mod system;
 pub mod permissions;
 
 /// Безопасност и sandbox функции
+#[path = "безопасност.rs"]
 pub mod безопасност;
 
 // Реекспортиране

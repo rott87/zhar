@@ -5,6 +5,7 @@
 use crate::grammar::tokenizer::{Token, TokenKind};
 use crate::grammar::errors::{GrammarError, Span};
 use crate::grammar::ast::{AstNode, AstKind};
+use std::cmp::{min, max};
 
 /// Parse result type
 pub type ParseResult<T> = Result<T, GrammarError>;
@@ -59,7 +60,7 @@ impl<'a> Parser<'a> {
         let mut expr = self.comparison()?;
         
         while self.match_token(TokenKind::Equals) || self.match_token(TokenKind::NotEquals) {
-            let operator = self.previous().kind;
+            let _operator = self.previous().kind;
             let right = self.comparison()?;
             let span = Span::new(
                 min(expr.span.start_line, right.span.start_line),
@@ -87,7 +88,7 @@ impl<'a> Parser<'a> {
             || self.match_token(TokenKind::LessThan)
             || self.match_token(TokenKind::LessThanOrEqual)
         {
-            let operator = self.previous().kind;
+            let _operator = self.previous().kind;
             let right = self.term()?;
             let span = Span::new(
                 min(expr.span.start_line, right.span.start_line),
@@ -111,7 +112,7 @@ impl<'a> Parser<'a> {
         let mut expr = self.factor()?;
         
         while self.match_token(TokenKind::Plus) || self.match_token(TokenKind::Minus) {
-            let operator = self.previous().kind;
+            let _operator = self.previous().kind;
             let right = self.factor()?;
             let span = Span::new(
                 min(expr.span.start_line, right.span.start_line),
@@ -135,7 +136,7 @@ impl<'a> Parser<'a> {
         let mut expr = self.unary()?;
         
         while self.match_token(TokenKind::Multiply) || self.match_token(TokenKind::Divide) {
-            let operator = self.previous().kind;
+            let _operator = self.previous().kind;
             let right = self.unary()?;
             let span = Span::new(
                 min(expr.span.start_line, right.span.start_line),
@@ -157,7 +158,7 @@ impl<'a> Parser<'a> {
     #[inline]
     fn unary(&mut self) -> ParseResult<AstNode> {
         if self.match_token(TokenKind::Not) || self.match_token(TokenKind::Minus) {
-            let operator = self.previous().kind;
+            let _operator = self.previous().kind;
             let right = self.unary()?;
             return Ok(AstNode::new(
                 AstKind::Unary,

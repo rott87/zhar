@@ -4,7 +4,6 @@
 
 use crate::grammar::arena::ArenaAllocator;
 use crate::grammar::errors::Span;
-use std::sync::Arc;
 
 /// AST node kind enumeration
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

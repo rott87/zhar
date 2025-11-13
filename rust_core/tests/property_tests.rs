@@ -31,6 +31,7 @@ proptest! {
     }
 
     #[test]
+    #[cfg(feature = "serialization")]
     fn test_json_serialization_roundtrip(value in prop::collection::vec(any::<i32>(), 0..100)) {
         use zhar_core::serialization::fast_json_serialize;
         use zhar_core::serialization::fast_json_deserialize;

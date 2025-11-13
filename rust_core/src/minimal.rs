@@ -87,12 +87,14 @@ impl ZharFFIAdapter {
 
 /// Връща версията на модула
 #[pyfunction]
+#[allow(dead_code)]
 fn version() -> String {
     "2.1.0 - Central FFI Adapter".to_string()
 }
 
 /// Създава нов FFI адаптер
 #[pyfunction]
+#[allow(dead_code)]
 fn create_adapter() -> PyResult<ZharFFIAdapter> {
     Ok(ZharFFIAdapter::new())
 }

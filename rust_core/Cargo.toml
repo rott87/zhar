@@ -4,182 +4,130 @@ version = "2.2.16"
 edition = "2021"
 description = "Rust-powered core for the ЖАР programming language"
 authors = ["ЖАР Team <dev@zhar.bg>"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/zhar-dev/zhar"
+homepage = "https://zhar.bg"
+documentation = "https://docs.zhar.bg"
+keywords = ["compiler", "interpreter", "vm", "language", "bulgarian"]
+categories = ["compilers", "internationalization"]
+rust-version = "1.80"
 
 [lib]
 name = "zhar_core"
-crate-type = ["cdylib", "rlib", "staticlib"]
-
-[build-dependencies]
-cbindgen = "0.26"  # Generate C ABI headers
-
-[dependencies]
-# PyO3 за Python интеграция
-pyo3 = { version = "0.22", features = ["extension-module", "auto-initialize"] }
-# Maturin за Python разширения
-# Note: maturin се използва отделно за build на Python wheels
-# Serde за сериализация
-serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
-# Unicode поддръжка
-# Rust String е UTF-8 по дефиниция, но трябва Unicode операции
-unicode-normalization = "0.1"  # NFC/NFKC нормализация (задължително)
-unicode-segmentation = "1.11"  # Графемни клъстери (задължително)
-unicode-xid = "0.2"  # Unicode идентификатори (XID_Start, XID_Continue) - не разчита на isalpha/isalnum
-# Regex (Unicode by default в Rust)
-regex = { version = "1.10", default-features = false, features = ["unicode", "unicode-perl"] }  # Unicode regex по подразбиране
-pcre2 = { version = "0.2", optional = true }  # PCRE2 поддръжка (опционално)
-# CLI аргументи (поддръжка на кирилица)
-clap = { version = "4.5", features = ["derive", "unicode"], optional = true }  # CLI аргументи с Unicode поддръжка
-argh = { version = "0.1", optional = true }  # Алтернатива на clap (по-малък, Unicode поддръжка)
-# ICU поддръжка (Intl за Rust) - опционално, но препоръчително за пълна Unicode поддръжка
-icu = { version = "1.5", optional = true, features = ["compiled_data"] }  # ICU библиотека
-icu_properties = { version = "1.5", optional = true }  # Unicode свойства (UCD)
-icu_normalizer = { version = "1.5", optional = true }  # Unicode нормализация
-# Error handling
-thiserror = "1"          # Library errors
-anyhow = "1"             # Binary errors
-color-eyre = { version = "0.6", optional = true }  # Colorful error reports
-tracing-error = "0.2"    # Error context in traces
-# Structured logging and observability
-tracing = "0.1"          # Structured logging
-tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
-opentelemetry = "0.25"   # OpenTelemetry SDK
-tracing-opentelemetry = "0.26"  # OpenTelemetry integration
-opentelemetry-otlp = { version = "0.31", optional = true }  # OTLP exporter
-# Metrics
-metrics = "0.23"         # Metrics collection
-metrics-exporter-prometheus = { version = "0.15", optional = true }  # Prometheus exporter
-
-# FFI Адаптери за ядрата
-libc = "0.2"           # C/C++ FFI support
-cc = "1.0"             # C/C++ compilation integration
-tokio = { version = "1.0", features = ["full"] }  # За Go-подобна async архитектура
-tokio-util = { version = "0.7", features = ["time"] }  # Tokio utilities including CancellationToken
-
-# Core производителност
-rayon = "1.7"          # Паралелизъм
-crossbeam = "0.8"      # Lock-free структури за Go-подобна производителност
-crossbeam-utils = "0.8"  # Crossbeam utilities
-# Memory pools
-bumpalo = "3.14"       # Бърз allocator
-bytes = "1.5"          # Zero-copy byte buffers for tokenizer
-# Fast hashing
-ahash = "0.8"
-# SIMD операции
-wide = "0.7"
-# Zero-allocation collections
-smallvec = "1.11"      # Stack-allocated vectors for small sizes
-arrayvec = "0.7"       # Fixed-capacity vectors
-# Efficient string types
-smartstring = "1.0"    # Small string optimization
-# Efficient serialization
-prost = "0.12"         # Protobuf with code generation
-prost-types = "0.12"   # Protobuf types
-avro-rs = "0.13"       # Apache Avro support
-schema_registry_converter = { version = "4.0", optional = true }  # Confluent Schema Registry
-# NumPy интеграция (съвместима с PyO3 0.22)
-numpy = { version = "0.22", default-features = false }
-
-# Networking за Go ядро комуникация
-reqwest = { version = "0.11", features = ["json"] }
-# Event-driven architecture brokers
-rdkafka = { version = "0.36", optional = true, features = ["cmake-build", "ssl-vendored"] }  # Kafka
-async-nats = { version = "0.33", optional = true }  # NATS
-pulsar = { version = "0.3", optional = true }  # Pulsar
-# State stores for deduplication
-rocksdb = { version = "0.21", optional = true }  # RocksDB
-redis = { version = "0.24", optional = true, features = ["tokio-comp"] }  # Redis
-# JSON за комуникация между ядрата
-serde_yaml = "0.9"     # YAML конфигурация за multi-core setup
-lazy_static = "1.4"    # За глобални статични променливи
-once_cell = "1.19"    # За глобални статични променливи (по-модерен вариант)
-parking_lot = "0.12"  # За по-бързи locks при съдържателен контеншън
-dashmap = "5.5"        # Concurrent HashMap
-chrono = "0.4"         # Time and dates
-num_cpus = "1.16"      # System information
-# Alternative allocators (optional, use when proven beneficial)
-mimalloc = { version = "0.1", optional = true }  # Microsoft mimalloc
-jemallocator = { version = "0.5", optional = true }  # jemalloc
+path = "src/lib.rs"
+crate-type = ["cdylib", "rlib"]
 
 [features]
-# Стандартни features включват Unicode поддръжка
-default = ["unicode-full"]
-# SIMD optimizations
-simd = []
-# JIT compilation support
-jit = []
-# Async/await support
-async = []
-# Profiling and benchmarking
-profiling = []
-# Multi-core execution
-multi-core = []
-# Full Bulgarian language support
-bulgarian-full = []
-# Unicode поддръжка (unicode-normalization, unicode-segmentation, unicode-xid са винаги активни)
-# Note: These are always enabled, so unicode-full is just an alias
-unicode-full = ["regex/unicode", "regex/unicode-perl"]
-# PCRE2 поддръжка (алтернатива на regex)
-pcre2 = ["dep:pcre2"]
-# CLI поддръжка (с Unicode поддръжка за кирилица)
-cli = ["dep:clap"]
-cli-minimal = ["dep:argh"]
-# ICU поддръжка (препоръчително за пълна Unicode поддръжка)
-icu = ["dep:icu", "dep:icu_properties", "dep:icu_normalizer"]
-# Python bindings via PyO3
-python-bindings = []
-# Alternative allocators
-mimalloc = ["dep:mimalloc"]
-jemalloc = ["dep:jemallocator"]
-# Testing features
-# loom-test = ["dep:loom"]  # loom must be added to dev-dependencies if needed
-# fuzz = ["dep:arbitrary", "dep:proptest", "dep:libfuzzer-sys"]  # fuzz dependencies must be added if needed
-# Publishing
-publish = []
-color-eyre = ["dep:color-eyre"]
-# Event-driven architecture
-kafka = ["dep:rdkafka"]
-nats = ["dep:async-nats"]
-pulsar = ["dep:pulsar"]
-schema-registry = ["dep:schema-registry-converter"]
-rocksdb-store = ["dep:rocksdb"]
-redis-store = ["dep:redis"]
-prometheus = ["dep:metrics-exporter-prometheus"]
-otlp = ["dep:opentelemetry-otlp"]
+default = ["python-bindings", "simd", "jit", "async"]
+python-bindings = ["pyo3", "numpy"]
+simd = ["wide"]
+jit = ["cranelift-codegen", "cranelift-frontend", "cranelift-jit", "target-lexicon"]
+async = ["tokio", "async-trait"]
+profiling = ["pprof", "dep:tracing", "dep:tracing-subscriber"]
+multi-core = ["reqwest", "crossbeam-channel"]
+bulgarian-full = ["unicode-normalization", "unicode-width", "unicode-segmentation", "unicode-xid"]
+# Internal features for tests and benchmarks
+grammar = ["bytes"]  # tokenizer използва bytes
+debugging = ["dep:tracing", "dep:tracing-subscriber", "dep:color-eyre"]
+serialization = []
+hot-paths = []
+benchmarks = []  # бенчовете няма да се билдват по подразбиране
+loom-test = []  # за loom тестове
+# Features за cfg проверки (не са dependencies, само за conditional compilation)
+tracing = []
+tracing-subscriber = []
+gil-refs = []  # PyO3 feature (за create_exception macro)
+protobuf = []  # за serialization модул
+avro = []  # за serialization модул
+mimalloc = []  # за allocator_benchmark
+jemalloc = []  # за allocator_benchmark
+services = []  # за services модул (conditional на debugging + profiling)
+
+[dependencies]
+# Core language features
+thiserror = "1"
+anyhow = "1.0"
+once_cell = "1.19"
+parking_lot = "0.12"
+
+# PyO3 за Python интеграция (опционално)
+pyo3 = { version = "0.22", features = ["extension-module"], optional = true }
+numpy = { version = "0.22", default-features = false, optional = true }
+
+# Сериализация
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+bincode = "1.3"
+
+# Memory management и производителност
+bumpalo = "3.14"
+mimalloc = "0.1"
+ahash = "0.8"
+dashmap = "5.5"
+smallvec = "1.13"
+
+# SIMD операции (опционални)
+wide = { version = "0.7", optional = true }
+
+# JIT компилация (опционално)
+cranelift-codegen = { version = "0.109", optional = true }
+cranelift-frontend = { version = "0.109", optional = true }
+cranelift-jit = { version = "0.109", optional = true }
+target-lexicon = { version = "0.12", optional = true }
+
+# Async support (опционално)
+tokio = { version = "1.35", features = ["full"], optional = true }
+async-trait = { version = "0.1", optional = true }
+
+# Паралелизъм
+rayon = "1.8"
+crossbeam-utils = "0.8"
+crossbeam-channel = { version = "0.5", optional = true }
+
+# Profiling и debugging (опционално)
+pprof = { version = "0.13", features = ["flamegraph", "protobuf-codec"], optional = true }
+
+# Tracing и error handling (опционално)
+tracing = { version = "0.1", optional = true }
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt", "ansi"], optional = true }
+tracing-error = { version = "0.2", optional = true }
+color-eyre = { version = "0.6", optional = true }
+
+# Zero-copy byte buffers (за tokenizer)
+bytes = { version = "1.5", optional = true }
+
+# Multi-core комуникация (опционално)
+reqwest = { version = "0.12", features = ["json"], optional = true }
+serde_yaml = "0.9"
+
+# Bulgarian language support
+unicode-normalization = { version = "0.1", optional = true }
+unicode-width = { version = "0.1", optional = true }
+unicode-segmentation = { version = "1.11", optional = true }
+unicode-xid = { version = "0.2", optional = true }
+
+# Time and dates
+chrono = { version = "0.4", features = ["serde"] }
+
+# System information
+num_cpus = "1.16"
+
+# FFI и системен достъп
+libc = "0.2"
+
+[build-dependencies]
+cbindgen = "0.26"
+
+[dev-dependencies]
+criterion = { version = "0.5", features = ["html_reports"] }  # стабилен бенч хърнес
+rand = "0.8"  # за генерация на данни в бенчовете
+proptest = "1.4"
+tempfile = "3.8"
 
 [profile.release]
 # Максимални оптимизации за production
 opt-level = 3
-lto = "thin"              # Thin LTO за по-бързо компилиране с подобрена производителност
-target-cpu = "native"     # Native CPU optimizations
-codegen-units = 1         # Един codegen unit за максимална оптимизация
-panic = "abort"           # По-малък binary размер
-strip = "symbols"         # Strip symbols за по-малък binary
-# Target CPU optimization (native for best performance on build machine)
-# Note: For distribution, use "generic" or specific target via RUSTFLAGS
-
-[profile.release-lto]
-inherits = "release"
 lto = "fat"
-strip = true
-
-[profile.release-size]
-inherits = "release"
-opt-level = "z"
-target-cpu = "generic"
-strip = true
-
-[profile.release-debug]
-inherits = "release"
-panic = "unwind"
-strip = false
-debug = true
-
-[profile.release-io]
-# Оптимизации за I/O тежки бинарници (по-малък размер)
-inherits = "release"
-opt-level = "z"          # Оптимизация за размер
-lto = "thin"
 codegen-units = 1
 panic = "abort"
 strip = true
@@ -187,56 +135,64 @@ strip = true
 [profile.dev]
 # По-бърз debug build
 opt-level = 1
+debug = true
+incremental = true
 
 [profile.bench]
-# Оптимизации за benchmarks
+# Оптимизации за бенчмарки
 opt-level = 3
-lto = "thin"
-codegen-units = 1
+debug = true
+lto = true
 
-[lints.rust]
-# Allow PyO3 internal cfg conditions
-unexpected-cfgs = "warn"
+[profile.test]
+# Оптимизации за тестове
+opt-level = 1
+debug = true
 
-[dev-dependencies]
-# Benchmarking framework
-criterion = { version = "0.5", features = ["html_reports"] }
-# Production profiling
-pprof = { version = "0.13", features = ["flamegraph", "protobuf"] }
-# Performance profiling utilities
-perf-event = "0.5"
-# Deterministic testing for race conditions
-# Note: loom is used via feature flag, not as optional dev-dependency
-
-[[bench]]
-name = "simd_bench"
-harness = false
-
-[[bench]]
-name = "memory_bench"
-harness = false
-
-[[bench]]
-name = "multithreading_bench"
-harness = false
-
-[[bench]]
-name = "bulgarian_keywords_bench"
-harness = false
-
-[[bench]]
-name = "hot_paths_bench"
-harness = false
-
-[[bench]]
-name = "lexer_parser_bench"
-harness = false
-
-[[bench]]
-name = "truth_set_bench"
-harness = false
+[[bin]]
+name = "zhar_bench"
+path = "src/bin/benchmark.rs"
+required-features = ["profiling"]
 
 [[bin]]
 name = "profile_weekly"
 path = "src/bin/profile_weekly.rs"
 required-features = ["profiling"]
+
+[[bench]]
+name = "hot_paths_bench"
+harness = false
+required-features = ["benchmarks"]
+
+[[bench]]
+name = "simd_bench"
+harness = false
+required-features = ["benchmarks"]
+
+[[bench]]
+name = "truth_set_bench"
+harness = false
+required-features = ["benchmarks"]
+
+[[bench]]
+name = "lexer_parser_bench"
+harness = false
+required-features = ["benchmarks"]
+
+[[bench]]
+name = "multithreading_bench"
+harness = false
+required-features = ["benchmarks"]
+
+[[bench]]
+name = "bulgarian_keywords_bench"
+harness = false
+required-features = ["benchmarks"]
+
+[[bench]]
+name = "memory_bench"
+harness = false
+required-features = ["benchmarks"]
+
+[package.metadata.maturin]
+python-source = "python"

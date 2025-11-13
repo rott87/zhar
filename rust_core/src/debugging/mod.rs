@@ -7,7 +7,7 @@ pub mod repro_tests;
 pub mod fuzz_targets;
 
 // Re-export commonly used types
-pub use error_context::init_error_handler;
+pub use error_context::{init_error_handler, init_error_reporting};
 pub use repro_tests::{ReproTest, FixedSeedTest};
 pub use fuzz_targets::FuzzTarget;
 

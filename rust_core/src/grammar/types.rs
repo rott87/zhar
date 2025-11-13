@@ -396,11 +396,14 @@ impl Default for TypeUnifier {
 }
 
 /// Type checker v3
+#[allow(dead_code)]
 #[derive(Debug, Clone)]
 pub struct TypeChecker {
     env: TypeEnv,
-    unifier: TypeUnifier,
-    strict_mode: bool,
+    #[allow(dead_code)]
+    pub unifier: TypeUnifier,
+    #[allow(dead_code)]
+    pub strict_mode: bool,
 }
 
 impl TypeChecker {
@@ -414,14 +417,14 @@ impl TypeChecker {
     }
     
     /// Check type of expression
-    pub fn check_expr(&mut self, expr: &crate::grammar::ast::AstNode) -> Result<Type, String> {
+    pub fn check_expr(&mut self, _expr: &crate::grammar::ast::AstNode) -> Result<Type, String> {
         // Placeholder: In real implementation, this would check AST nodes
         // For now, return Unknown
         Ok(Type::Unknown)
     }
     
     /// Infer type of expression
-    pub fn infer_type(&mut self, expr: &crate::grammar::ast::AstNode) -> Result<Type, String> {
+    pub fn infer_type(&mut self, _expr: &crate::grammar::ast::AstNode) -> Result<Type, String> {
         // Placeholder: In real implementation, this would infer types
         // For now, return Unknown
         Ok(Type::Unknown)

@@ -1,4 +1,4 @@
-name: Build Wheels
+name: Build Wheels (Legacy)
 
 on:
   push:
@@ -9,7 +9,7 @@ on:
       version:
         description: 'Version to build'
         required: false
-        default: '2.2.3'
+        default: '2.2.16'
 
 jobs:
   build-wheels:

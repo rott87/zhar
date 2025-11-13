@@ -2,11 +2,30 @@
 //!
 //! This binary generates weekly profiles for regression detection.
 
+#[cfg(feature = "profiling")]
 use zhar_core::profiling::weekly_profiles::WeeklyProfileManager;
+
+#[cfg(all(feature = "profiling", any(debug_assertions, feature = "debugging")))]
+use zhar_core::debugging::init_error_reporting;
+
+#[cfg(all(feature = "profiling", feature = "pprof"))]
+use pprof::ProfilerGuard;
+
 use std::path::PathBuf;
 
+#[cfg(feature = "profiling")]
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    // Initialize error reporting if debugging is available
+    #[cfg(any(debug_assertions, feature = "debugging"))]
+    {
+        init_error_reporting();
+    }
+
+    // Start pprof profiling if pprof feature is enabled
+    #[cfg(feature = "pprof")]
+    let _guard = ProfilerGuard::new(100).map_err(|e| format!("Failed to start profiler: {}", e))?;
+
     let profile_dir = std::env::var("PROFILE_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(|_| PathBuf::from("profiles"));
@@ -47,6 +66,29 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
 
+    // Generate flamegraph if pprof is enabled
+    #[cfg(feature = "pprof")]
+    {
+        if let Ok(report) = _guard.report().build() {
+            use std::fs::File;
+            let flamegraph_path = profile_dir.join("flamegraph.svg");
+            let file = File::create(&flamegraph_path)
+                .map_err(|e| format!("Failed to create flamegraph file: {}", e))?;
+            report.flamegraph(file)
+                .map_err(|e| format!("Failed to generate flamegraph: {}", e))?;
+            println!("Flamegraph saved to: {:?}", flamegraph_path);
+        }
+    }
+
     Ok(())
+}
+
+#[cfg(not(feature = "profiling"))]
+fn main() {
+    eprintln!(
+        "profile_weekly е изключен. Пусни с: \
+         cargo run -p zhar_core --bin profile_weekly --features profiling"
+    );
+    std::process::exit(1);
 }
 

@@ -3,7 +3,7 @@
 //! Стабилен API v1.0.0
 
 use std::fs;
-use std::io::{self, Read, Write};
+use std::io;
 
 /// Прочита файл и връща съдържанието
 ///

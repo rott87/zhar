@@ -4,8 +4,8 @@
 
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList};
+use pyo3::Bound;
 use crate::grammar::tokenizer::Tokenizer;
-use crate::grammar::errors::GrammarError;
 
 /// FFI tokenizer wrapper
 #[pyclass]
@@ -23,19 +23,19 @@ impl FfiTokenizer {
     }
     
     /// Tokenize source code
-    pub fn tokenize(&self, py: Python) -> PyResult<PyObject> {
+    pub fn tokenize<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyList>> {
         let mut tokenizer = Tokenizer::new(&self.source);
         let tokens = tokenizer.tokenize()
             .map_err(|e| PyErr::new::<pyo3::exceptions::PyValueError, _>(
                 format!("Tokenization error: {}", e.message)
             ))?;
         
-        let result = PyList::empty(py);
+        let result = PyList::empty_bound(py);
         for token in tokens {
-            let dict = PyDict::new(py);
+            let dict = PyDict::new_bound(py);
             dict.set_item("kind", format!("{:?}", token.kind))?;
             dict.set_item("value", token.value)?;
-            let span_dict = PyDict::new(py);
+            let span_dict = PyDict::new_bound(py);
             span_dict.set_item("start_line", token.span.start_line)?;
             span_dict.set_item("start_column", token.span.start_column)?;
             span_dict.set_item("end_line", token.span.end_line)?;
@@ -44,7 +44,7 @@ impl FfiTokenizer {
             result.append(dict)?;
         }
         
-        Ok(result.to_object(py))
+        Ok(result)
     }
 }
 
@@ -63,12 +63,12 @@ impl FfiParser {
     }
     
     /// Parse tokens into AST
-    pub fn parse(&mut self, py: Python) -> PyResult<PyObject> {
+    pub fn parse<'py>(&mut self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
         // Placeholder implementation
-        let dict = PyDict::new(py);
+        let dict = PyDict::new_bound(py);
         dict.set_item("kind", "Program")?;
-        dict.set_item("children", PyList::empty(py))?;
-        Ok(dict.to_object(py))
+        dict.set_item("children", PyList::empty_bound(py))?;
+        Ok(dict)
     }
 }
 
@@ -86,7 +86,7 @@ impl FfiOptimizer {
     }
     
     /// Optimize AST
-    pub fn optimize(&mut self, py: Python, ast: PyObject) -> PyResult<PyObject> {
+    pub fn optimize(&mut self, _py: Python<'_>, ast: PyObject) -> PyResult<PyObject> {
         // Placeholder implementation - returns AST as-is
         Ok(ast)
     }
@@ -106,7 +106,7 @@ impl FfiComputation {
     }
     
     /// Execute computation (tokenize + parse + execute)
-    pub fn execute(&mut self, py: Python, code: &str) -> PyResult<PyObject> {
+    pub fn execute<'py>(&mut self, py: Python<'py>, code: &str) -> PyResult<Bound<'py, PyDict>> {
         // Placeholder implementation
         // In full implementation, this would:
         // 1. Tokenize code
@@ -115,10 +115,10 @@ impl FfiComputation {
         // 4. Execute bytecode
         // 5. Return result
         
-        let dict = PyDict::new(py);
+        let dict = PyDict::new_bound(py);
         dict.set_item("result", "computation_result")?;
         dict.set_item("code", code)?;
-        Ok(dict.to_object(py))
+        Ok(dict)
     }
 }
 

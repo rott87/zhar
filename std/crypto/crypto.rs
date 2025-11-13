@@ -5,6 +5,8 @@
 #[cfg(feature = "crypto")]
 use ring::digest;
 
+use base64::{engine::general_purpose, Engine as _};
+
 /// MD5 хеш
 ///
 /// # Стабилност
@@ -71,7 +73,7 @@ pub fn bcrypt(_password: &str, _cost: u32) -> Result<String, String> {
 /// # Стабилност
 /// Стабилен API v1.0.0
 pub fn encode(data: &str) -> String {
-    base64::encode(data.as_bytes())
+    general_purpose::STANDARD.encode(data.as_bytes())
 }
 
 /// Base64 decode
@@ -79,7 +81,7 @@ pub fn encode(data: &str) -> String {
 /// # Стабилност
 /// Стабилен API v1.0.0
 pub fn decode(encoded: &str) -> Result<String, String> {
-    base64::decode(encoded)
+    general_purpose::STANDARD.decode(encoded)
         .map(|bytes| String::from_utf8_lossy(&bytes).to_string())
         .map_err(|e| format!("Грешка при декодиране: {}", e))
 }

@@ -356,12 +356,20 @@ class Parser:
                     # Не следва ":", значи е нормално име
                     if name_tok.kind == "IDENT":
                         name = self.expect("IDENT").value
+                    elif name_tok.kind in ("LIST", "DICT", "KW_LIST", "KW_DICT", "STRING", "KW_STRING"):
+                        # Името съвпада с тип, но не следва ":" - значи е име на променлива
+                        name = name_tok.value
+                        self.i += 1
                     else:
                         raise ParseError(f"Очаквах identifier, получих {name_tok.kind}('{name_tok.value}')")
             else:
                 # Няма следващ токен - третираме като идентификатор
                 if name_tok.kind == "IDENT":
                     name = self.expect("IDENT").value
+                elif name_tok.kind in ("LIST", "DICT", "KW_LIST", "KW_DICT", "STRING", "KW_STRING"):
+                    # Името съвпада с тип, но няма следващ токен - значи е име на променлива
+                    name = name_tok.value
+                    self.i += 1
                 else:
                     raise ParseError(f"Очаквах identifier, получих {name_tok.kind}('{name_tok.value}')")
             
@@ -642,6 +650,12 @@ class Parser:
         elif t.kind == "FALSE":
             self.i += 1
             node = Name(t.line, t.col, "лъжа")  # Третираме като име за булева стойност
+        elif t.kind == "NOT" or (t.kind == "IDENT" and t.value == "не"):
+            # NOT оператор (prefix)
+            self.i += 1
+            from .ast import UnaryOp
+            operand = self.expr_bp(50)  # Висок приоритет за prefix оператори
+            node = UnaryOp(t.line, t.col, "не", operand)
         elif t.kind == "IDENT":
             self.i += 1
             # позволяваме директни повиквания на функции с Unicode име

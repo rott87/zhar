@@ -119,7 +119,7 @@ impl OptimizedSerializer {
 
 /// Fast JSON serialization with pre-allocated buffer
 pub fn fast_json_serialize<T: Serialize>(value: &T) -> ZharResult<String> {
-    let mut buffer = String::with_capacity(1024);
+    let _buffer = String::with_capacity(1024);
     serde_json::to_string_pretty(value)
         .map_err(|e| ZharError::io(format!("JSON serialization failed: {}", e), "serialize".to_string()))
 }

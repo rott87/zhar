@@ -86,6 +86,12 @@ def convert_stmt(stmt):
         expr = convert_expr(stmt.expr)
         return expr
     if isinstance(stmt, Assign):
+        # Проверяваме за type annotation
+        if hasattr(stmt, 'type_annotation') and stmt.type_annotation:
+            # Има type annotation - използваме VAR_ANN tag
+            type_name = stmt.type_annotation.type_name
+            return ("VAR_ANN", stmt.name, type_name, convert_expr(stmt.value))
+        # Няма type annotation - използваме ASSIGN tag
         return ("ASSIGN", stmt.name, convert_expr(stmt.value))
     if isinstance(stmt, While):
         return (

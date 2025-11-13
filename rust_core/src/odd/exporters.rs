@@ -14,7 +14,9 @@ pub fn init_otel_exporter(
     use opentelemetry::sdk::Resource;
     use opentelemetry::KeyValue;
     use opentelemetry_otlp::WithExportConfig;
+    #[cfg(feature = "tracing-subscriber")]
     use tracing_subscriber::layer::SubscriberExt;
+    #[cfg(feature = "tracing-subscriber")]
     use tracing_subscriber::Registry;
     use tracing_opentelemetry::OpenTelemetryLayer;
 
@@ -39,6 +41,7 @@ pub fn init_otel_exporter(
 
     let layer = OpenTelemetryLayer::new(tracer);
     
+    #[cfg(feature = "tracing-subscriber")]
     tracing_subscriber::registry()
         .with(layer)
         .init();
@@ -48,11 +51,21 @@ pub fn init_otel_exporter(
 
 #[cfg(not(feature = "otlp"))]
 /// Placeholder when OTLP is not enabled
+#[cfg(feature = "tracing-subscriber")]
 pub fn init_otel_exporter(
     _endpoint: Option<&str>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     use crate::tracing_logging::init_tracing;
     init_tracing()
+}
+
+#[cfg(not(feature = "otlp"))]
+#[cfg(not(feature = "tracing-subscriber"))]
+/// Placeholder when OTLP and tracing-subscriber are not enabled
+pub fn init_otel_exporter(
+    _endpoint: Option<&str>,
+) -> Result<(), Box<dyn std::error::Error>> {
+    Ok(())
 }
 
 /// Initialize Prometheus metrics exporter

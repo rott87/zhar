@@ -289,7 +289,7 @@ impl ZharLanguageServer {
     async fn update_diagnostics(&self, uri: &str, text: &str) {
         use crate::parser_bridge::ParserBridge;
         
-        let bridge = ParserBridge;
+        let bridge = ParserBridge::new();
         match bridge.parse(text) {
             Ok(result) => {
                 let mut diagnostics = self.diagnostics.lock().await;
@@ -321,7 +321,7 @@ impl ZharLanguageServer {
     async fn update_semantic_tokens(&self, uri: &str, text: &str) {
         use crate::parser_bridge::ParserBridge;
         
-        let bridge = ParserBridge;
+        let bridge = ParserBridge::new();
         match bridge.parse(text) {
             Ok(result) => {
                 let mut tokens = self.semantic_tokens.lock().await;
@@ -342,7 +342,7 @@ impl ZharLanguageServer {
         use crate::parser_bridge::ParserBridge;
         use crate::symbols::SymbolExtractor;
         
-        let bridge = ParserBridge;
+        let bridge = ParserBridge::new();
         if let Ok(result) = bridge.parse(text) {
             let extractor = SymbolExtractor;
             let mut symbols = self.symbols.lock().await;

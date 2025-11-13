@@ -124,9 +124,16 @@ pub fn record_event_metrics(event_type: &str, processing_time_ms: f64, success: 
 }
 
 /// Export OpenTelemetry traces
+#[cfg(feature = "tracing-subscriber")]
 pub fn export_otel_traces() -> Result<(), Box<dyn std::error::Error>> {
     use crate::tracing_logging::init_tracing_with_otel;
     init_tracing_with_otel()
+}
+
+#[cfg(not(feature = "tracing-subscriber"))]
+/// Placeholder when tracing-subscriber is not enabled
+pub fn export_otel_traces() -> Result<(), Box<dyn std::error::Error>> {
+    Ok(())
 }
 
 #[cfg(test)]

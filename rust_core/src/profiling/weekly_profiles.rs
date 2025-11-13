@@ -31,49 +31,76 @@ impl WeeklyProfileManager {
     }
 
     /// Generate weekly profile
-    #[cfg(feature = "profiling")]
     pub async fn generate_profile(&mut self) -> Result<WeeklyProfile, Box<dyn std::error::Error>> {
-        use crate::profiling::production_profiler::ProductionProfiler;
-        use crate::services::HotPathService;
+        #[cfg(feature = "profiling")]
+        {
+            use crate::profiling::production_profiler::ProductionProfiler;
+            #[cfg(all(feature = "debugging", feature = "profiling"))]
+            use crate::services::HotPathService;
 
-        let mut profiler = ProductionProfiler::new();
-        profiler.start_cpu_profiling(100)?;
+            let mut profiler = ProductionProfiler::new();
+            profiler.start_cpu_profiling(100)?;
 
-        // Run hot path operations
-        let service = HotPathService::new();
-        let a: Vec<f64> = (0..10000).map(|i| i as f64).collect();
-        let b: Vec<f64> = (0..10000).map(|i| (i * 2) as f64).collect();
-        
-        for _ in 0..1000 {
-            let _ = service.simd_vector_add(&a, &b);
-            let _ = service.is_keyword("ако");
+            // Run hot path operations
+            #[cfg(all(feature = "debugging", feature = "profiling"))]
+            {
+                let service = HotPathService::new();
+                let a: Vec<f64> = (0..10000).map(|i| i as f64).collect();
+                let b: Vec<f64> = (0..10000).map(|i| (i * 2) as f64).collect();
+                
+                for _ in 0..1000 {
+                    let _ = service.simd_vector_add(&a, &b);
+                    let _ = service.is_keyword("ако");
+                }
+            }
+            #[cfg(not(all(feature = "debugging", feature = "profiling")))]
+            {
+                // Fallback when services are not available
+                let a: Vec<f64> = (0..10000).map(|i| i as f64).collect();
+                let b: Vec<f64> = (0..10000).map(|i| (i * 2) as f64).collect();
+                
+                for _ in 0..1000 {
+                    // Simple operations without services
+                    let _: Vec<f64> = a.iter().zip(b.iter()).map(|(x, y)| x + y).collect();
+                }
+            }
+
+            // Stop profiling and get data
+            let profile_data = profiler.stop_cpu_profiling()?;
+
+            // Collect metrics
+            let mut metrics = HashMap::new();
+            metrics.insert("simd_operations".to_string(), 1000.0);
+            metrics.insert("keyword_checks".to_string(), 1000.0);
+            metrics.insert("total_time_ms".to_string(), 100.0);
+
+            // Identify hot paths
+            let hot_paths = vec![
+                "simd_vector_add".to_string(),
+                "is_keyword".to_string(),
+                "memory_allocation".to_string(),
+            ];
+
+            let profile = WeeklyProfile {
+                timestamp: SystemTime::now(),
+                profile_data,
+                metrics,
+                hot_paths,
+            };
+
+            self.profiles.push(profile.clone());
+            Ok(profile)
         }
-
-        // Stop profiling and get data
-        let profile_data = profiler.stop_cpu_profiling()?;
-
-        // Collect metrics
-        let mut metrics = HashMap::new();
-        metrics.insert("simd_operations".to_string(), 1000.0);
-        metrics.insert("keyword_checks".to_string(), 1000.0);
-        metrics.insert("total_time_ms".to_string(), 100.0);
-
-        // Identify hot paths
-        let hot_paths = vec![
-            "simd_vector_add".to_string(),
-            "is_keyword".to_string(),
-            "memory_allocation".to_string(),
-        ];
-
-        let profile = WeeklyProfile {
-            timestamp: SystemTime::now(),
-            profile_data,
-            metrics,
-            hot_paths,
-        };
-
-        self.profiles.push(profile.clone());
-        Ok(profile)
+        #[cfg(not(feature = "profiling"))]
+        {
+            // Fallback when profiling is not enabled
+            Ok(WeeklyProfile {
+                timestamp: SystemTime::now(),
+                profile_data: Vec::new(),
+                metrics: HashMap::new(),
+                hot_paths: Vec::new(),
+            })
+        }
     }
 
     /// Save profile to disk
@@ -183,10 +210,10 @@ impl WeeklyProfileScheduler {
     pub async fn start(&mut self) -> Result<(), Box<dyn std::error::Error>> {
         use tokio::time::interval;
 
-        let mut interval = interval(self.interval);
+        let mut interval_timer = interval(self.interval);
 
         loop {
-            interval.tick().await;
+            interval_timer.tick().await;
             
             // Generate profile
             let profile = self.manager.generate_profile().await?;

@@ -3,6 +3,7 @@
 //! This module provides a tracing service with OTLP exporter integration.
 
 use crate::odd::exporters::init_otel_exporter;
+#[cfg(feature = "tracing-subscriber")]
 use crate::tracing_logging::init_tracing;
 use tracing::{info, instrument};
 
@@ -22,6 +23,7 @@ impl TracingService {
     }
 
     /// Initialize tracing with OTLP
+    #[cfg(feature = "tracing-subscriber")]
     #[instrument(skip(self))]
     pub fn init(&mut self) -> Result<(), Box<dyn std::error::Error>> {
         if self.initialized {

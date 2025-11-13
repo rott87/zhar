@@ -3,7 +3,6 @@
 //! Стабилен API v1.0.0
 
 use std::collections::HashMap;
-use std::hash::Hash;
 
 /// Връща дължината на колекция
 ///

@@ -391,11 +391,13 @@ impl CodeActionsHandler {
     }
     
     /// Връща code actions за URI
+    #[allow(dead_code)]
     pub fn get_code_actions(&self, uri: &str) -> Vec<CodeAction> {
         self.actions.get(uri).cloned().unwrap_or_default()
     }
     
     /// Изчиства code actions за URI
+    #[allow(dead_code)]
     pub fn clear_code_actions(&mut self, uri: &str) {
         self.actions.remove(uri);
     }

@@ -1,0 +1,93 @@
+name: Pre-Release Check
+
+on:
+  pull_request:
+    branches: [main, develop, master]
+    paths:
+      - 'pyproject.toml'
+      - 'rust_core/Cargo.toml'
+      - 'rust_core/pyproject.toml'
+  workflow_dispatch:
+
+jobs:
+  validate-versions:
+    name: ✅ Validate Version Sync
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 🐍 Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 🔄 Sync and validate versions
+        run: |
+          python3 scripts/sync_versions.py
+          
+          # Check if versions match
+          MAIN_VERSION=$(grep '^version = ' pyproject.toml | sed 's/version = "\(.*\)"/\1/')
+          RUST_VERSION=$(grep '^version = ' rust_core/Cargo.toml | sed 's/version = "\(.*\)"/\1/')
+          PYTHON_VERSION=$(grep '^version = ' rust_core/pyproject.toml | sed 's/version = "\(.*\)"/\1/')
+          
+          if [ "$MAIN_VERSION" != "$RUST_VERSION" ] || [ "$MAIN_VERSION" != "$PYTHON_VERSION" ]; then
+            echo "❌ Version mismatch detected!"
+            echo "  pyproject.toml: $MAIN_VERSION"
+            echo "  rust_core/Cargo.toml: $RUST_VERSION"
+            echo "  rust_core/pyproject.toml: $PYTHON_VERSION"
+            exit 1
+          fi
+          
+          echo "✅ All versions synchronized: $MAIN_VERSION"
+
+  validate-semver:
+    name: ✅ Validate SemVer Format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 🐍 Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: ✅ Validate SemVer
+        run: |
+          VERSION=$(grep '^version = ' pyproject.toml | sed 's/version = "\(.*\)"/\1/')
+          
+          if ! echo "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9\.-]+)?(\+[a-zA-Z0-9\.-]+)?$'; then
+            echo "❌ Invalid SemVer format: $VERSION"
+            echo "Expected format: MAJOR.MINOR.PATCH[-prerelease][+build]"
+            exit 1
+          fi
+          
+          echo "✅ Valid SemVer format: $VERSION"
+
+  check-build:
+    name: ✅ Check Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 🦀 Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: ✅ Check rust_core compilation
+        working-directory: rust_core
+        run: |
+          cargo check --all-features
+
+      - name: 🐍 Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 📦 Install maturin
+        run: |
+          pip install maturin
+
+      - name: ✅ Check maturin build
+        working-directory: rust_core
+        run: |
+          maturin build --release --features python-bindings || echo "⚠️ Build check failed (non-blocking)"
+

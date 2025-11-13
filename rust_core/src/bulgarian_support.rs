@@ -22,13 +22,20 @@
 
 use pyo3::prelude::*;
 use std::collections::HashMap;
-use crate::unicode_utils::{normalize_to_nfc, normalize_keyword};
+use crate::unicode_utils::normalize_to_nfc;
 
 /// Bulgarian keywords mapping
 pub struct BulgarianKeywords {
     keywords: HashMap<String, String>,
     word_operators: HashMap<String, String>,
     unicode_symbols: HashMap<char, String>,
+}
+
+/// Keyword information structure
+pub struct KeywordInfo {
+    pub keyword_type: String,
+    pub description: String,
+    pub english_equivalent: String,
 }
 
 impl BulgarianKeywords {
@@ -183,6 +190,77 @@ impl BulgarianKeywords {
     /// Get all Unicode symbols
     pub fn get_all_unicode_symbols(&self) -> &HashMap<char, String> {
         &self.unicode_symbols
+    }
+
+    /// Check if a word is an operator (word operator or keyword operator)
+    pub fn is_operator(&self, word: &str) -> bool {
+        self.is_word_operator(word) || self.is_keyword(word)
+    }
+
+    /// Get all keywords as a vector of strings
+    pub fn get_keywords(&self) -> Vec<String> {
+        self.keywords.keys().cloned().collect()
+    }
+
+    /// Get all operators as a vector of strings
+    pub fn get_operators(&self) -> Vec<String> {
+        self.word_operators.keys().cloned().collect()
+    }
+
+    /// Translate English keyword to Bulgarian
+    pub fn translate_from_english(&self, english: &str) -> Option<String> {
+        // Reverse lookup: find Bulgarian keyword for English token
+        self.keywords.iter()
+            .find(|(_, token)| token == &english)
+            .map(|(bg, _)| bg.clone())
+    }
+
+    /// Translate Bulgarian keyword to English
+    pub fn translate_to_english(&self, bulgarian: &str) -> Option<String> {
+        let normalized = normalize_to_nfc(bulgarian);
+        self.keywords.get(&normalized).cloned()
+    }
+
+    /// Validate Bulgarian identifier
+    pub fn is_valid_identifier(&self, name: &str) -> bool {
+        use crate::unicode_utils::{is_unicode_identifier_start, is_unicode_identifier_continue};
+        
+        if name.is_empty() {
+            return false;
+        }
+        
+        let mut chars = name.chars();
+        if let Some(first) = chars.next() {
+            if !is_unicode_identifier_start(first) {
+                return false;
+            }
+            chars.all(|c| is_unicode_identifier_continue(c))
+        } else {
+            false
+        }
+    }
+
+    /// Get keyword information
+    pub fn keyword_info(&self, keyword: &str) -> Option<KeywordInfo> {
+        let normalized = normalize_to_nfc(keyword);
+        
+        if let Some(english) = self.keywords.get(&normalized) {
+            let keyword_type = if self.is_keyword(&normalized) {
+                "keyword".to_string()
+            } else if self.is_word_operator(&normalized) {
+                "operator".to_string()
+            } else {
+                "unknown".to_string()
+            };
+            
+            Some(KeywordInfo {
+                keyword_type,
+                description: format!("Bulgarian keyword: {}", normalized),
+                english_equivalent: english.clone(),
+            })
+        } else {
+            None
+        }
     }
 }
 

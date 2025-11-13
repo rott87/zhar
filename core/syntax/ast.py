@@ -59,6 +59,13 @@ class Expr(Node):
 
 
 @dataclass
+class UnaryOp(Expr):
+    """Unary operator: не expr, -expr, и т.н."""
+    op: str  # "не", "-", "!", и т.н.
+    operand: Expr
+
+
+@dataclass
 class Name(Expr):
     id: str
 

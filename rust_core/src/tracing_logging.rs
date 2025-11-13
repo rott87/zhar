@@ -4,6 +4,7 @@
 //! OpenTelemetry integration for correlation.
 
 use tracing::{debug, error, info, trace, warn, Level};
+#[cfg(feature = "tracing-subscriber")]
 use tracing_subscriber::{
     fmt,
     layer::SubscriberExt,
@@ -12,6 +13,7 @@ use tracing_subscriber::{
 };
 
 /// Initialize tracing with structured logging
+#[cfg(feature = "tracing-subscriber")]
 pub fn init_tracing() -> Result<(), Box<dyn std::error::Error>> {
     // Set default level from environment or use INFO
     let filter = EnvFilter::try_from_default_env()
