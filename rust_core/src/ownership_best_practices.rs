@@ -204,6 +204,7 @@ mod tests {
         let mut guard = ResourceGuard::new(String::from("Test"));
         guard.get_mut().push_str(" Resource");
         assert_eq!(guard.get(), "Test Resource");
+        // String имплементира Clone, така че можем да използваме into_inner
         let value = guard.into_inner();
         assert_eq!(value, "Test Resource");
     }
