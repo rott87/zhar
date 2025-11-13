@@ -57,6 +57,12 @@ class TestGoldenFiles:
         
         if ast:
             assert len(ast.body) > 0, f"{golden_file.name} should have at least one statement"
+    
+    def test_golden_files_count(self):
+        """Ensure we have at least 50 golden files."""
+        assert len(GOLDEN_FILES) >= 50, (
+            f"Expected at least 50 golden files, found {len(GOLDEN_FILES)}"
+        )
 
 
 @pytest.mark.golden
