@@ -5,7 +5,7 @@
 //! - Производителен режим - агресивни оптимизации, по-малко проверки, по-бърз
 //! - Системен режим - почти чист Rust/C++ performance, без GC, RAII/ownership
 
-use crate::error::{ZharError, ZharResult};
+use crate::error::ZharResult;
 
 /// Режими на изпълнение
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -231,9 +231,9 @@ impl ExecutionModeManager {
 
 /// Демонстрация на режимите на изпълнение
 pub fn demonstrate_execution_modes() -> ZharResult<()> {
-    println!("=" .repeat(60));
+    println!("{}", "=".repeat(60));
     println!("🎯 РЕЖИМИ НА ИЗПЪЛНЕНИЕ - ДЕМОНСТРАЦИЯ");
-    println!("=" .repeat(60));
+    println!("{}", "=".repeat(60));
     println!();
 
     // Безопасен режим
@@ -283,9 +283,9 @@ pub fn demonstrate_execution_modes() -> ZharResult<()> {
     println!("   Ownership: ✅");
     println!();
 
-    println!("=" .repeat(60));
+    println!("{}", "=".repeat(60));
     println!("✅✅✅ РЕЖИМИТЕ СА ДЕМОНСТРИРАНИ!");
-    println!("=" .repeat(60));
+    println!("{}", "=".repeat(60));
 
     Ok(())
 }
@@ -351,7 +351,7 @@ mod tests {
         assert!(manager.gc_enabled());
         assert!(!manager.use_raii());
 
-        let mut manager = ExecutionModeManager::new(ExecutionMode::Performance);
+        let manager = ExecutionModeManager::new(ExecutionMode::Performance);
         assert!(manager.optimizations_enabled());
         assert!(manager.aggressive_optimizations());
         assert!(!manager.bounds_checking());

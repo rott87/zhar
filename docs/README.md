@@ -33,6 +33,10 @@
 - **[OWNERSHIP_INTEGRATION.md](OWNERSHIP_INTEGRATION.md)** - Интеграция
 - **[OWNERSHIP_COMPLETE.md](OWNERSHIP_COMPLETE.md)** - Пълен преглед
 
+### Режими на изпълнение
+
+- **[EXECUTION_MODES.md](EXECUTION_MODES.md)** - Режими на изпълнение (Safe, Performance, System)
+
 ### Общи
 
 - **[COMPLETE_FEATURES.md](COMPLETE_FEATURES.md)** - Пълен списък на функционалностите

@@ -244,6 +244,11 @@ impl ZharVM {
     pub fn new(config: VMConfig) -> Self {
         let gc = Arc::new(Mutex::new(GarbageCollector::new(config.gc_strategy.clone())));
         
+        // Създаване на execution mode manager
+        let execution_mode_manager = ExecutionModeManager::with_config(
+            config.execution_mode_config.clone()
+        );
+        
         // Инициализирай sandbox ако е конфигуриран (строг gate)
         #[cfg(feature = "sandbox")]
         let sandbox = config.sandbox_mode.map(|mode| {
@@ -258,6 +263,7 @@ impl ZharVM {
             current_frame: None,
             memory: MemoryManager::new(),
             gc,
+            execution_mode_manager,
             globals: HashMap::new(),
             constants: Vec::new(),
             builtins: BuiltinFunctions::new(),
@@ -934,6 +940,40 @@ fn builtin_input(_args: &[ZharValue]) -> Result<ZharValue, String> {
 impl Default for VMStats {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+// Допълнителни методи за ZharVM
+impl ZharVM {
+    /// Създава VM с безопасен режим
+    pub fn safe() -> Self {
+        Self::new(VMConfig::safe())
+    }
+
+    /// Създава VM с производителен режим
+    pub fn performance() -> Self {
+        Self::new(VMConfig::performance())
+    }
+
+    /// Създава VM със системен режим
+    pub fn system() -> Self {
+        Self::new(VMConfig::system())
+    }
+
+    /// Връща текущия режим на изпълнение
+    pub fn execution_mode(&self) -> ExecutionMode {
+        self.config.execution_mode
+    }
+
+    /// Променя режима на изпълнение
+    pub fn set_execution_mode(&mut self, mode: ExecutionMode) {
+        self.config.set_execution_mode(mode);
+        self.execution_mode_manager.set_mode(mode);
+    }
+
+    /// Връща execution mode manager
+    pub fn execution_mode_manager(&self) -> &ExecutionModeManager {
+        &self.execution_mode_manager
     }
 }
 
