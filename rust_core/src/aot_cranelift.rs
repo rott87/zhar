@@ -99,6 +99,11 @@ fn create_cranelift_function(
     builder.switch_to_block(entry_block);
     builder.seal_block(entry_block);
     
+    // Създай блокове за различни части на програмата
+    // За сега използваме един основен блок, но в бъдеще ще добавим поддръжка за multiple blocks
+    let mut blocks: std::collections::HashMap<usize, ir::Block> = std::collections::HashMap::new();
+    blocks.insert(0, entry_block);
+    
     // Симулирай стек за стойности
     let mut stack: Vec<ir::Value> = Vec::new();
     
@@ -364,10 +369,87 @@ fn create_cranelift_function(
                     }
                 }
             }
+            "JUMP" => {
+                // Безусловен скок към друга инструкция
+                // За сега placeholder - в бъдеще ще се имплементира с blocks
+                // TODO: Имплементирай правилно JUMP с Cranelift blocks
+                if let Some(arg) = &instr.arg {
+                    if let Some(target_idx) = arg.as_u64() {
+                        // За сега просто пропускаме останалите инструкции
+                        // В бъдеще ще създадем нов блок и ще направим jump
+                        break;
+                    }
+                }
+            }
+            "JUMP_IF_FALSE" => {
+                // Скок ако стойността на стека е false (0)
+                // За сега placeholder
+                // TODO: Имплементирай правилно JUMP_IF_FALSE с conditional branches
+                if let Some(condition) = stack.pop() {
+                    let zero = builder.ins().iconst(types::I64, 0);
+                    let is_false = builder.ins().icmp(ir::condcodes::IntCC::Equal, condition, zero);
+                    
+                    if let Some(arg) = &instr.arg {
+                        if let Some(target_idx) = arg.as_u64() {
+                            // За сега просто пропускаме останалите инструкции ако условието е false
+                            // В бъдеще ще създадем блокове и ще направим conditional jump
+                            let one = builder.ins().iconst(types::I64, 1);
+                            let zero_val = builder.ins().iconst(types::I64, 0);
+                            let result = builder.ins().select(is_false, zero_val, one);
+                            stack.push(result);
+                            break;
+                        }
+                    }
+                }
+            }
+            "JUMP_IF_TRUE" => {
+                // Скок ако стойността на стека е true (ненулева)
+                // За сега placeholder
+                // TODO: Имплементирай правилно JUMP_IF_TRUE с conditional branches
+                if let Some(condition) = stack.pop() {
+                    let zero = builder.ins().iconst(types::I64, 0);
+                    let is_true = builder.ins().icmp(ir::condcodes::IntCC::NotEqual, condition, zero);
+                    
+                    if let Some(arg) = &instr.arg {
+                        if let Some(target_idx) = arg.as_u64() {
+                            // За сега просто пропускаме останалите инструкции ако условието е true
+                            // В бъдеще ще създадем блокове и ще направим conditional jump
+                            let one = builder.ins().iconst(types::I64, 1);
+                            let zero_val = builder.ins().iconst(types::I64, 0);
+                            let result = builder.ins().select(is_true, one, zero_val);
+                            stack.push(result);
+                            break;
+                        }
+                    }
+                }
+            }
+            "RETURN" => {
+                // Върни стойност от стека
+                if let Some(result) = stack.pop() {
+                    builder.ins().return_(&[result]);
+                    return Ok(func);
+                } else {
+                    // Върни 0 ако няма резултат
+                    let zero = builder.ins().iconst(types::I64, 0);
+                    builder.ins().return_(&[zero]);
+                    return Ok(func);
+                }
+            }
+            "CALL" => {
+                // Извикване на функция
+                // За сега placeholder - в бъдеще ще се имплементира с function calls
+                // TODO: Имплементирай правилно CALL с external functions или internal functions
+                // За сега просто премахваме аргументите от стека и пушваме 0
+                if let Some(arg) = &instr.arg {
+                    // Placeholder: върни 0
+                    let zero = builder.ins().iconst(types::I64, 0);
+                    stack.push(zero);
+                }
+            }
             _ => {
                 // Неподдържана инструкция - пропусни за сега
                 // TODO: Добави поддръжка за останалите инструкции
-                // (JUMP, JUMP_IF_FALSE, JUMP_IF_TRUE, CALL, RETURN, BUILD_LIST, BUILD_DICT, etc.)
+                // (BUILD_LIST, BUILD_DICT, GET_ITER, FOR_ITER, etc.)
             }
         }
     }
