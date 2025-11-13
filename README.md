@@ -703,6 +703,8 @@ zhar/
 - **VM инструкции:** [docs/vm/INSTR.md](docs/vm/INSTR.md)
 - **Стандартна библиотека:** [std/README.md](std/README.md)
 - **Rust Core Guide:** [rust_core/README.md](rust_core/README.md)
+- **Release Notes:** [RELEASE_NOTES.md](RELEASE_NOTES.md) - Кратко обобщение на промените
+- **Changelog:** [CHANGELOG.md](CHANGELOG.md) - Пълен changelog
 
 ---
 
@@ -717,9 +719,16 @@ zhar/
 
 ---
 
-## 📄 Лиценз
+## 📄 Лиценз и Legal
 
-Проектът е под **MIT** — виж [LICENSE](LICENSE).
+Проектът е под **MIT License** — виж [LICENSE](LICENSE).
+
+### Legal документи
+- **License:** [LICENSE](LICENSE) - MIT License
+- **Security Policy:** [.github/SECURITY.md](.github/SECURITY.md) - Докладване на vulnerabilities
+- **Release Notes:** [RELEASE_NOTES.md](RELEASE_NOTES.md) - Кратко обобщение на releases
+- **Changelog:** [CHANGELOG.md](CHANGELOG.md) - Пълен changelog
+- **Legal Info:** [docs/LEGAL.md](docs/LEGAL.md) - Пълна legal информация
 
 ---
 
