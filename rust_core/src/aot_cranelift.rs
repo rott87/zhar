@@ -46,11 +46,16 @@ pub fn generate_with_cranelift(
     let mut ctx = Context::new();
     ctx.func = func;
     
+    // Компилирай функцията до машинен код
+    // За сега използваме опростен подход - компилираме функцията
+    // В бъдеще ще извлечем native код чрез JITModule или ObjectModule
+    ctx.compile(&isa)
+        .map_err(|e| ZharError::runtime(format!("Не може да се компилира функция: {:?}", e)))?;
+    
     // За сега връщаме празен binary
-    // В бъдеще ще извлечем native код чрез JIT module или object module
-    // TODO: Извлечи native код от компилираната функция
-    // Това изисква или JITModule (за runtime execution) или ObjectModule (за AOT)
-    let _ = isa; // Suppress unused warning
+    // TODO: Извлечи native код от ctx.compiled_code()
+    // Това изисква по-задълбочена интеграция с Cranelift
+    // За сега функцията е компилирана, но не извличаме native кода
     Ok(vec![])
 }
 
@@ -78,6 +83,11 @@ fn create_cranelift_function(
     
     // Симулирай стек за стойности
     let mut stack: Vec<ir::Value> = Vec::new();
+    
+    // Симулирай променливи (locals)
+    // За сега използваме прост подход - променливите се съхраняват в стек
+    // В бъдеще ще използваме locals за по-ефективно управление
+    let mut locals: std::collections::HashMap<String, ir::Value> = std::collections::HashMap::new();
     
     // Генерирай инструкции
     for instr in instructions {
@@ -212,6 +222,32 @@ fn create_cranelift_function(
             "PUSH_NULL" => {
                 let null = builder.ins().iconst(types::I64, 0);
                 stack.push(null);
+            }
+            "LOAD_VAR" => {
+                // За сега използваме placeholder - в бъдеще ще заредим от locals
+                // TODO: Имплементирай правилно зареждане на променливи
+                if let Some(arg) = &instr.arg {
+                    if let Some(var_name) = arg.as_str() {
+                        if let Some(val) = locals.get(var_name) {
+                            stack.push(*val);
+                        } else {
+                            // Променливата не е дефинирана - върни 0
+                            let zero = builder.ins().iconst(types::I64, 0);
+                            stack.push(zero);
+                        }
+                    }
+                }
+            }
+            "STORE_VAR" => {
+                // За сега използваме placeholder - в бъдеще ще съхраним в locals
+                // TODO: Имплементирай правилно съхраняване на променливи
+                if let Some(val) = stack.pop() {
+                    if let Some(arg) = &instr.arg {
+                        if let Some(var_name) = arg.as_str() {
+                            locals.insert(var_name.to_string(), val);
+                        }
+                    }
+                }
             }
             "UNARY_MINUS" => {
                 if let Some(val) = stack.pop() {
