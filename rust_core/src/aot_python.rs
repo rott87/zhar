@@ -3,7 +3,7 @@
 #[cfg(all(feature = "python-bindings", feature = "jit"))]
 use pyo3::prelude::*;
 #[cfg(all(feature = "python-bindings", feature = "jit"))]
-use crate::aot::{AOTConfig, AOTTarget, compile_to_native, compile_to_file};
+use crate::aot::{AOTConfig, AOTTarget, compile_to_native};
 
 #[cfg(all(feature = "python-bindings", feature = "jit"))]
 #[pyfunction]
