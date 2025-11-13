@@ -17,6 +17,9 @@ ENV PYTHONPATH=/app:${PYTHONPATH}
 # Copy ЖАР core (needed for imports)
 COPY core/ ./core/
 
+# Copy working examples for testing
+COPY examples/working/ ./examples/working/
+
 # Copy application files
 COPY hero_projects/web_calculator/server.py ./server.py
 COPY hero_projects/web_calculator/static/ ./static/

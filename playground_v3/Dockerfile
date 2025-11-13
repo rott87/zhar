@@ -17,9 +17,13 @@ ENV PYTHONPATH=/app:${PYTHONPATH}
 # Copy ЖАР core (needed for imports)
 COPY core/ ./core/
 
+# Copy working examples for testing
+COPY examples/working/ ./examples/working/
+
 # Copy application files
 COPY playground_v3/server.py ./server.py
 COPY playground_v3/formatter.py ./formatter.py
+COPY playground_v3/test_examples.py ./playground_v3/test_examples.py
 COPY playground_v3/static/ ./static/
 COPY playground_v3/templates/ ./templates/
 
