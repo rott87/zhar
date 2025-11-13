@@ -40,6 +40,9 @@ class Kernels:
 
     def matmul(self, A: np.ndarray, B: np.ndarray) -> np.ndarray:
         """Матрично умножение с native ускорение."""
+        if not HAS_NUMPY or np is None:
+            raise RuntimeError("NumPy не е наличен. Инсталирайте с: pip install numpy")
+        
         if _HAVE_NATIVE:
             return _native_matmul(A, B)
         # Python fallback
@@ -49,6 +52,9 @@ class Kernels:
 
     def relu(self, X: np.ndarray) -> np.ndarray:
         """ReLU активация с native ускорение."""
+        if not HAS_NUMPY or np is None:
+            raise RuntimeError("NumPy не е наличен. Инсталирайте с: pip install numpy")
+        
         if _HAVE_NATIVE:
             return _native_relu(np.asarray(X, dtype=np.float32))
         # Python fallback

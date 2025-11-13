@@ -1138,7 +1138,34 @@ class VM:
                         self.frames.pop()
                     fr.stack.append(retval)
                 elif callable(fn):
-                    fr.stack.append(fn(*args))
+                    try:
+                        result = fn(*args)
+                        # Защита срещу None резултати от функции
+                        if result is None:
+                            # Проверка дали очакваме numpy array
+                            # Ако да, хвърляме по-ясна грешка
+                            fn_name = getattr(fn, '__name__', 'unknown')
+                            # Проверка дали е NumPy функция
+                            if 'numpy' in str(type(fn)) or 'np.' in str(fn):
+                                raise RuntimeError(
+                                    f"NumPy функцията '{fn_name}' върна None. "
+                                    f"Възможно е NumPy да не е правилно инсталиран или "
+                                    f"функцията да не е налична. Инсталирайте с: pip install numpy"
+                                )
+                            raise RuntimeError(
+                                f"Функцията '{fn_name}' върна None вместо очаквана стойност. "
+                                f"Възможно е функцията да не е налична или да има проблем с зависимостите."
+                            )
+                        fr.stack.append(result)
+                    except AttributeError as e:
+                        if 'ndarray' in str(e):
+                            fn_name = getattr(fn, '__name__', 'unknown')
+                            raise RuntimeError(
+                                f"Грешка при извикване на '{fn_name}': 'NoneType' object has no attribute 'ndarray'. "
+                                f"Възможно е NumPy да не е наличен или функцията да върне None. "
+                                f"Инсталирайте NumPy с: pip install numpy"
+                            )
+                        raise
                 else:
                     call_error: ZharTypeError = create_type_error("function", type(fn).__name__, fn)
                     call_error.message = f"Обектът не е функция: {fn}"

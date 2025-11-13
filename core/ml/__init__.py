@@ -61,6 +61,9 @@ class Dense(Layer):
         self.last_input = None
 
     def forward(self, x: np.ndarray) -> np.ndarray:
+        if np is None:
+            raise RuntimeError("NumPy не е наличен. Инсталирайте с: pip install numpy")
+        
         self.last_input = x
         # Опит за използване на native kernels за ускорение
         try:
@@ -68,9 +71,13 @@ class Dense(Layer):
 
             # Използваме native matmul ако е наличен
             result = K.matmul(x, self.weights)
+            if result is None:
+                raise RuntimeError("matmul върна None - възможен проблем с native backend")
             return result + self.bias
-        except Exception:
+        except Exception as e:
             # Fallback към стандартното NumPy
+            if np is None:
+                raise RuntimeError(f"NumPy не е наличен и native backend също не работи: {e}")
             return x @ self.weights + self.bias
 
     def backward(self, grad):

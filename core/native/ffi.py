@@ -177,6 +177,10 @@ def matmul_f32(A: np.ndarray, B: np.ndarray) -> np.ndarray:
         ZharFFIException: При native backend грешки
         ValueError: При невалидни размери
     """
+    if not HAS_NUMPY or np is None:
+        raise ZharFFIException(ZharStatus.ERROR_BACKEND_NOT_AVAILABLE,
+                               "NumPy не е наличен. Инсталирайте с: pip install numpy")
+    
     if not LIB:
         raise ZharFFIException(ZharStatus.ERROR_BACKEND_NOT_AVAILABLE,
                                "Native backend не е наличен")
@@ -220,6 +224,9 @@ def relu_inplace_f32(X: np.ndarray) -> np.ndarray:
     Raises:
         ZharFFIException: При native backend грешки
     """
+    if not HAS_NUMPY or np is None:
+        raise ZharFFIException(ZharStatus.ERROR_BACKEND_NOT_AVAILABLE,
+                               "NumPy не е наличен. Инсталирайте с: pip install numpy")
     if not LIB:
         # Python fallback
         X = np.asarray(X, dtype=np.float32)
@@ -277,6 +284,21 @@ def softmax_f32(X: np.ndarray) -> np.ndarray:
 
 def batch_matmul_f32(A: np.ndarray, B: np.ndarray) -> np.ndarray:
     """Batch матрично умножение (batch_size, M, K) @ (batch_size, K, N).
+
+    Args:
+        A: Batch of matrices (batch_size, M, K)
+        B: Batch of matrices (batch_size, K, N)
+
+    Returns:
+        Result batch (batch_size, M, N)
+
+    Raises:
+        ZharFFIException: При native backend грешки
+        ValueError: При невалидни размери
+    """
+    if not HAS_NUMPY or np is None:
+        raise ZharFFIException(ZharStatus.ERROR_BACKEND_NOT_AVAILABLE,
+                               "NumPy не е наличен. Инсталирайте с: pip install numpy")
 
     Args:
         A: Batch of matrices (batch_size, M, K)
