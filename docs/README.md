@@ -1,54 +1,60 @@
-# ЖАР Documentation
+# ЖАР - Документация
 
-Документация на езика ЖАР и стандартната библиотека.
+## 📚 Преглед
 
-## Структура
+Този директорий съдържа цялата документация за ЖАР програмен език.
 
-- `stdlib/bg/` - Българска документация на стандартната библиотека
-- `stdlib/en/` - English documentation of the standard library
-- `stdlib/metadata.json` - Метаданни за програмно използване
+## 🎯 Ключови Документи
 
-## Генериране на документация
+### Производителност
 
-Документацията се генерира автоматично с `tools/stdlib_doc_generator.py`:
+- **[PERFORMANCE.md](PERFORMANCE.md)** - Обща информация за производителността на ЖАР
+- **[PERFORMANCE_USAGE.md](PERFORMANCE_USAGE.md)** - Ръководство за използване на производителностни функции
+- **[PERFORMANCE_SUMMARY.md](PERFORMANCE_SUMMARY.md)** - Пълна сводка на производителността
 
-```bash
-python tools/stdlib_doc_generator.py --root . --json
-```
+### Архитектура
 
-## Публикуване на документация
+- **[NO_GIL_ARCHITECTURE.md](NO_GIL_ARCHITECTURE.md)** - Архитектура без GIL (Global Interpreter Lock)
+- **[NO_GIL_EXAMPLES.md](NO_GIL_EXAMPLES.md)** - Примери за използване на архитектурата без GIL
+- **[PARALLELISM_GUIDE.md](PARALLELISM_GUIDE.md)** - Ръководство за паралелизъм
+- **[ARCHITECTURE_OVERVIEW.md](ARCHITECTURE_OVERVIEW.md)** - Архитектурен преглед на ЖАР
 
-### С MkDocs (препоръчително)
+### AOT компилация
 
-1. Инсталирайте зависимостите:
-```bash
-pip install mkdocs-material mkdocs-minify-plugin mkdocs-git-revision-date-localized-plugin
-```
+- **[AOT_README.md](AOT_README.md)** - Главен README за AOT компилацията
+- **[AOT_QUICKSTART.md](AOT_QUICKSTART.md)** - Бърз старт за AOT
+- **[AOT_USAGE.md](AOT_USAGE.md)** - Ръководство за използване
+- **[AOT_INSTRUCTIONS.md](AOT_INSTRUCTIONS.md)** - Списък на поддържаните инструкции
 
-2. Генерирайте статичен сайт:
-```bash
-mkdocs build
-```
+### Общи
 
-3. Публикувайте на GitHub Pages:
-```bash
-mkdocs gh-deploy
-```
+- **[COMPLETE_FEATURES.md](COMPLETE_FEATURES.md)** - Пълен списък на функционалностите
 
-### С GitHub Actions
+## 🚀 Бърз Старт
 
-Документацията се публикува автоматично при промени в `std/**/*.zhar` чрез GitHub Actions workflow (`.github/workflows/docs.yml`).
+### За производителност
+1. Прочетете [PERFORMANCE.md](PERFORMANCE.md) за обща информация
+2. Следвайте [PERFORMANCE_USAGE.md](PERFORMANCE_USAGE.md) за използване
 
-## Конфигурация
+### За паралелизъм
+1. Прочетете [NO_GIL_ARCHITECTURE.md](NO_GIL_ARCHITECTURE.md) за архитектурата
+2. Следвайте [PARALLELISM_GUIDE.md](PARALLELISM_GUIDE.md) за ръководство
+3. Вижте [NO_GIL_EXAMPLES.md](NO_GIL_EXAMPLES.md) за примери
 
-Конфигурацията за MkDocs е в `mkdocs.yml`.
+### За AOT компилация
+1. Прочетете [AOT_README.md](AOT_README.md) за обща информация
+2. Следвайте [AOT_QUICKSTART.md](AOT_QUICKSTART.md) за бърз старт
+3. Вижте [AOT_USAGE.md](AOT_USAGE.md) за детайли
 
-## Локално развитие
+## 📊 Ключови Постижения
 
-За да прегледате документацията локално:
+- **5-50x по-бърз от CPython** в ключови области
+- **Истински паралелизъм** без GIL ограничения
+- **AOT компилация** за native код
+- **Static typing** за compile-time оптимизации
 
-```bash
-mkdocs serve
-```
+## 🔗 Връзки
 
-След това отворете http://localhost:8000 в браузъра.
+- [Главен README](../README.md) - Обща информация за проекта
+- [Примери](../examples/) - Примери за използване
+- [Тестове](../tests/) - Автоматични тестове
