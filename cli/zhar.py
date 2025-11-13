@@ -15,6 +15,8 @@ from core.bridges.php_bridge import get_php_bridge
 from core.bridges.python_bridge import get_python_bridge
 from core.bridges.ruby_bridge import get_ruby_bridge
 from core.compiler import compile_to_vm, compile_source_to_vm
+from core.frontend import compile_to_typed_ir
+from core.backend import compile_ir_to_native, CompilationTarget
 from core.convert import convert_to_vm_tuple
 from core.i18n_utils import _, setup_i18n
 from core.semantic import semantic_check
@@ -646,6 +648,100 @@ def _cmd_compile(args):
         return 1
 
 
+def _cmd_build(args):
+    """AOT компилация на файл до native код."""
+    if args.file:
+        try:
+            with open(args.file, encoding="utf-8") as f:
+                src = f.read()
+
+            if getattr(args, "verbose", False):
+                print_info("Компилиране до типизиран IR...")
+            
+            # 1. Фронтенд: source → типизиран IR
+            typed_ir, errors = compile_to_typed_ir(
+                src,
+                filename=args.file,
+                strict_types=getattr(args, "strict_types", True),
+            )
+            
+            if errors:
+                formatted_errors = format_typecheck_errors(errors)
+                print_error(f"Грешки при компилация:\n{formatted_errors}")
+                return 1
+            
+            if getattr(args, "verbose", False):
+                print_info("Компилиране до native код...")
+            
+            # 2. Бекенд: типизиран IR → native код
+            # Определи целевата платформа
+            if args.platform == "exe":
+                target = CompilationTarget.native_exe(
+                    output_path=args.output,
+                    optimize=not args.no_optimize,
+                )
+            elif args.platform == "so":
+                target = CompilationTarget.native_so(
+                    output_path=args.output,
+                    optimize=not args.no_optimize,
+                )
+            elif args.platform == "dll":
+                target = CompilationTarget.native_dll(
+                    output_path=args.output,
+                    optimize=not args.no_optimize,
+                )
+            else:
+                # По подразбиране използваме native за текущата платформа
+                import platform
+                if platform.system() == "Windows":
+                    target = CompilationTarget.native_exe(
+                        output_path=args.output,
+                        optimize=not args.no_optimize,
+                    )
+                elif platform.system() == "Linux":
+                    target = CompilationTarget.native_so(
+                        output_path=args.output,
+                        optimize=not args.no_optimize,
+                    )
+                else:
+                    target = CompilationTarget.native_so(
+                        output_path=args.output,
+                        optimize=not args.no_optimize,
+                    )
+            
+            try:
+                native_code = compile_ir_to_native(typed_ir, target)
+                
+                # Запиши native код
+                output_path = args.output or (args.file.rsplit(".", 1)[0] + {
+                    "exe": ".exe",
+                    "so": ".so",
+                    "dll": ".dll",
+                }.get(args.platform or "", ".so"))
+                
+                with open(output_path, "wb") as f:
+                    f.write(native_code)
+                
+                print_success(f"✅ Успешно компилиран до: {output_path}")
+                return 0
+            except Exception as e:
+                print_error(f"Грешка при AOT компилация: {e}")
+                if getattr(args, "verbose", False):
+                    import traceback
+                    traceback.print_exc()
+                return 1
+                
+        except FileNotFoundError:
+            print_error(f"Файлът '{args.file}' не е намерен")
+            return 1
+        except (SyntaxError, ValueError, TypeError, UnicodeDecodeError, OSError) as e:
+            print_error(f"Грешка при четене на файл: {e}")
+            return 1
+    else:
+        print_error("Необходим е път до файл за компилация.")
+        return 1
+
+
 def _cmd_fmt(args):
     """Форматира ЖАР код според стандартните правила."""
     if not args.files:
@@ -962,6 +1058,50 @@ def main() -> int:
         help="Само проверява за компилационни грешки без да запазва байткод"
     )
     sp.set_defaults(func=_cmd_compile)
+
+    # Команда build (AOT компилация)
+    sp = sub.add_parser(
+        "build",
+        help="AOT компилация до native код",
+        description="""
+Компилира ЖАР програма до native код (AOT - Ahead Of Time).
+
+Примери:
+  zhar build program.zhar              # Компилира до native за текущата платформа
+  zhar build -p exe program.zhar       # Компилира до .exe (Windows)
+  zhar build -p so program.zhar         # Компилира до .so (Linux)
+  zhar build -p dll program.zhar       # Компилира до .dll (Windows)
+  zhar build -o output.exe program.zhar # Запазва в избран файл
+  zhar build --no-optimize program.zhar # Без оптимизации
+""",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    sp.add_argument("file", help="Път до .zhar файл за компилация")
+    sp.add_argument(
+        "-p", "--platform",
+        choices=["exe", "so", "dll"],
+        help="Целева платформа (по подразбиране: автоматично за текущата платформа)"
+    )
+    sp.add_argument(
+        "-o", "--output",
+        help="Изходен файл (по подразбиране: input.exe/.so/.dll)"
+    )
+    sp.add_argument(
+        "--no-optimize",
+        action="store_true",
+        help="Изключи оптимизации"
+    )
+    sp.add_argument(
+        "--strict-types",
+        action="store_true",
+        help="Строга типова проверка"
+    )
+    sp.add_argument(
+        "-v", "--verbose",
+        action="store_true",
+        help="Verbose извеждане"
+    )
+    sp.set_defaults(func=_cmd_build)
 
     # Команда debug
     sp = sub.add_parser(
