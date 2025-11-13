@@ -273,7 +273,8 @@ fn create_cranelift_function(
                                 existing
                             } else {
                                 // Създай нов local slot за променливата
-                                let new_local = Variable::new(next_local_slot);
+                                // Variable се създава с with_u32
+                                let new_local = Variable::with_u32(next_local_slot as u32);
                                 next_local_slot += 1;
                                 builder.declare_var(new_local, types::I64);
                                 var_to_local.insert(var_name.to_string(), new_local);
