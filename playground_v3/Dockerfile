@@ -8,17 +8,20 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy requirements first for better caching
-COPY requirements.txt .
+COPY playground_v3/requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Add parent directory to path for ЖАР core imports
-ENV PYTHONPATH=/app/..:${PYTHONPATH}
+ENV PYTHONPATH=/app:${PYTHONPATH}
+
+# Copy ЖАР core (needed for imports)
+COPY core/ ./core/
 
 # Copy application files
-COPY server.py .
-COPY formatter.py .
-COPY static/ ./static/
-COPY templates/ ./templates/
+COPY playground_v3/server.py ./server.py
+COPY playground_v3/formatter.py ./formatter.py
+COPY playground_v3/static/ ./static/
+COPY playground_v3/templates/ ./templates/
 
 # Create non-root user for security
 RUN useradd -m -u 1000 zhar && chown -R zhar:zhar /app

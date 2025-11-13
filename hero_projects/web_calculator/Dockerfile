@@ -8,16 +8,20 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy requirements first for better caching
-COPY requirements.txt .
+COPY hero_projects/web_calculator/requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Add parent directories to path for ЖАР core imports
-ENV PYTHONPATH=/app/../../..:${PYTHONPATH}
+ENV PYTHONPATH=/app:${PYTHONPATH}
+
+# Copy ЖАР core (needed for imports)
+COPY core/ ./core/
 
 # Copy application files
-COPY server.py .
-COPY static/ ./static/
-COPY templates/ ./templates/
+COPY hero_projects/web_calculator/server.py ./server.py
+COPY hero_projects/web_calculator/static/ ./static/
+# Templates directory may not exist, create it if needed
+RUN mkdir -p ./templates
 
 # Create non-root user for security
 RUN useradd -m -u 1000 zhar && chown -R zhar:zhar /app
