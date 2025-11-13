@@ -745,6 +745,16 @@ zhar/
 
 Вижте [`docs/VSCODE_LSP_INSTALL.md`](docs/VSCODE_LSP_INSTALL.md) за инсталационен гайд.
 
+## 🐳 Docker
+
+Всички услуги са достъпни като Docker контейнери:
+
+- **Playground** - `docker-compose up playground`
+- **Web Calculator** - `docker-compose up web-calculator`
+- **Всички услуги** - `docker-compose up -d`
+
+Вижте [`docs/DOCKER_GUIDE.md`](docs/DOCKER_GUIDE.md) за пълна документация.
+
 ## Други ресурси
 - **Спецификация:** [docs/SPEC.md](docs/SPEC.md)
 - **VM инструкции:** [docs/vm/INSTR.md](docs/vm/INSTR.md)

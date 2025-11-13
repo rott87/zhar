@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  calculator:
+    build:
+      context: ../..
+      dockerfile: hero_projects/web_calculator/Dockerfile
+    container_name: zhar-web-calculator
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - PYTHONPATH=/app/../../..
+    volumes:
+      # Mount ЖАР core for development (optional)
+      - ../../core:/app/../../core:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/api/status')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
