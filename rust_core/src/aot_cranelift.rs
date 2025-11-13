@@ -4,12 +4,12 @@
 
 #[cfg(feature = "jit")]
 use cranelift_codegen::{
-    ir::{self, Function, InstBuilder, Signature, AbiParam, UserFuncName, types, Variable},
+    ir::{self, Function, InstBuilder, Signature, AbiParam, UserFuncName, types},
     isa::CallConv,
     settings::{self, Configurable},
 };
 #[cfg(feature = "jit")]
-use cranelift_frontend::{FunctionBuilder, FunctionBuilderContext};
+use cranelift_frontend::{FunctionBuilder, FunctionBuilderContext, Variable};
 #[cfg(feature = "jit")]
 use cranelift_module::{Linkage, Module};
 #[cfg(feature = "jit")]
