@@ -16,7 +16,8 @@ pub fn compile_aot(
 ) -> PyResult<Vec<u8>> {
     
     // Парсирай IR данните (очакваме JSON)
-    let ir_json = std::str::from_utf8(ir_data)
+    // Забележка: ir_data се използва директно в compile_to_native, не е нужно да се парсира тук
+    let _ir_json = std::str::from_utf8(ir_data)
         .map_err(|e| PyErr::new::<pyo3::exceptions::PyValueError, _>(
             format!("Невалиден UTF-8 в IR данните: {}", e)
         ))?;

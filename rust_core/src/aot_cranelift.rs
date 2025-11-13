@@ -45,7 +45,7 @@ pub fn generate_with_cranelift(
     // Създай ObjectModule за AOT компилация
     let libcall_names = cranelift_module::default_libcall_names();
     let object_builder = ObjectBuilder::new(
-        isa.clone(),
+        isa,
         "zhar_program",
         libcall_names,
     )
