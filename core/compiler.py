@@ -12,6 +12,7 @@ def compile_to_vm(
     inline_functions: bool = True,
     expand_generics: bool = True,
     remove_runtime_checks: bool = True,
+    use_frontend_backend: bool = True,  # Използвай новия фронтенд/бекенд pipeline
 ) -> Code:
     """
     Компилира програма до VM байткод със статична типизация.
@@ -22,10 +23,21 @@ def compile_to_vm(
         inline_functions: Inline-вай функции
         expand_generics: Разгръщай generics
         remove_runtime_checks: Премахвай runtime проверки
+        use_frontend_backend: Използвай новия фронтенд/бекенд pipeline
         
     Returns:
         Компилиран код
     """
+    # Ако е активиран новият pipeline, опитай да го използваме
+    if use_frontend_backend:
+        try:
+            # TODO: Конвертирай tuple-AST към source код или директно към Program AST
+            # За сега използваме fallback към стария компилатор
+            pass
+        except Exception:
+            # Fallback към стария компилатор
+            pass
+    
     # Конвертирай tuple-AST към Program AST (ако е необходимо)
     # За сега използваме директно compile_program, но в бъдеще ще използваме
     # compile_with_static_types за пълни оптимизации

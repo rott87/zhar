@@ -1,0 +1,149 @@
+"""
+Бекенд компилатор - компилира типизиран IR → байткод или native код
+
+Бекендът (Rust ядро) е отговорен за:
+- Компилиране на типизиран IR → байткод за ЖАР-VM (бързо стартиране, REPL, скриптове)
+- Компилиране на типизиран IR → native код (AOT) за .exe/.so/.dll (максимална скорост)
+"""
+
+from typing import Optional
+
+from ..bytecode import Code
+from ..frontend.typed_ir import TypedIR
+from .targets import CompilationTarget, TargetPlatform
+
+
+class BackendCompiler:
+    """Бекенд компилатор - компилира типизиран IR към байткод или native код."""
+    
+    def __init__(self):
+        """Инициализира бекенд компилатор."""
+        self.rust_backend_available = self._check_rust_backend()
+    
+    def _check_rust_backend(self) -> bool:
+        """Проверява дали Rust бекендът е наличен."""
+        try:
+            from ..rust_integration import is_rust_available
+            return is_rust_available()
+        except ImportError:
+            return False
+    
+    def compile(
+        self,
+        typed_ir: TypedIR,
+        target: CompilationTarget,
+    ) -> tuple[Optional[Code], Optional[bytes], Optional[str]]:
+        """
+        Компилира типизиран IR към целева платформа.
+        
+        Args:
+            typed_ir: Типизиран IR
+            target: Целева конфигурация
+            
+        Returns:
+            Tuple от (bytecode, native_code, error_message)
+            - bytecode: Ако target е VM_BYTECODE
+            - native_code: Ако target е native
+            - error_message: Ако има грешка
+        """
+        if target.platform == TargetPlatform.VM_BYTECODE:
+            # Компилирай към байткод за VM
+            bytecode = typed_ir.to_bytecode()
+            return bytecode, None, None
+        
+        elif target.platform in (
+            TargetPlatform.NATIVE_EXE,
+            TargetPlatform.NATIVE_SO,
+            TargetPlatform.NATIVE_DLL,
+            TargetPlatform.NATIVE_DYLIB,
+            TargetPlatform.NATIVE,
+        ):
+            # Компилирай към native код (AOT)
+            if not self.rust_backend_available:
+                return None, None, "Rust бекендът не е наличен за AOT компилация"
+            
+            native_code = self._compile_to_native(typed_ir, target)
+            if native_code:
+                return None, native_code, None
+            else:
+                return None, None, "Грешка при AOT компилация"
+        
+        else:
+            return None, None, f"Неподдържана целева платформа: {target.platform}"
+    
+    def _compile_to_native(self, typed_ir: TypedIR, target: CompilationTarget) -> Optional[bytes]:
+        """
+        Компилира типизиран IR към native код чрез Rust ядро.
+        
+        Args:
+            typed_ir: Типизиран IR
+            target: Целева конфигурация
+            
+        Returns:
+            Native код като bytes или None при грешка
+        """
+        # TODO: Имплементирай AOT компилация чрез Rust ядро
+        # За сега използваме placeholder
+        try:
+            # Сериализирай типизирания IR
+            ir_data = typed_ir.program.serialize()
+            
+            # Извикай Rust бекенд за AOT компилация
+            # За сега връщаме placeholder
+            return b""
+        except Exception:
+            return None
+
+
+def compile_ir_to_bytecode(typed_ir: TypedIR, optimize: bool = True) -> Code:
+    """
+    Компилира типизиран IR към байткод за VM.
+    
+    Args:
+        typed_ir: Типизиран IR
+        optimize: Оптимизации включени
+        
+    Returns:
+        Байткод за VM
+    """
+    target = CompilationTarget.vm_bytecode(optimize=optimize)
+    compiler = BackendCompiler()
+    bytecode, _, error = compiler.compile(typed_ir, target)
+    
+    if error:
+        raise RuntimeError(f"Грешка при компилиране към байткод: {error}")
+    
+    if bytecode is None:
+        raise RuntimeError("Неочаквана грешка при компилиране към байткод")
+    
+    return bytecode
+
+
+def compile_ir_to_native(
+    typed_ir: TypedIR,
+    target: CompilationTarget,
+) -> bytes:
+    """
+    Компилира типизиран IR към native код (AOT).
+    
+    Args:
+        typed_ir: Типизиран IR
+        target: Целева конфигурация
+        
+    Returns:
+        Native код като bytes
+        
+    Raises:
+        RuntimeError: Ако компилацията не успее
+    """
+    compiler = BackendCompiler()
+    _, native_code, error = compiler.compile(typed_ir, target)
+    
+    if error:
+        raise RuntimeError(f"Грешка при AOT компилация: {error}")
+    
+    if native_code is None:
+        raise RuntimeError("Неочаквана грешка при AOT компилация")
+    
+    return native_code
+
