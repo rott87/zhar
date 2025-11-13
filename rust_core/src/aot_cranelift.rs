@@ -44,8 +44,8 @@ pub fn generate_with_cranelift(
     
     // Създай ObjectModule за AOT компилация
     let libcall_names = cranelift_module::default_libcall_names();
-    let mut object_builder = ObjectBuilder::new(
-        libcall_names.clone(),
+    let object_builder = ObjectBuilder::new(
+        isa.clone(),
         "zhar_program",
         libcall_names,
     )
@@ -66,10 +66,7 @@ pub fn generate_with_cranelift(
     module.define_function(func_id, &mut ctx)
         .map_err(|e| ZharError::runtime(format!("Не може да се дефинира функция: {:?}", e)))?;
     
-    // Финализирай модула
-    module.finalize_definitions()
-        .map_err(|e| ZharError::runtime(format!("Не може да се финализира модул: {:?}", e)))?;
-    
+    // Финализирай модула (ObjectModule няма finalize_definitions, директно finish)
     // Генерирай обектен файл
     let product = module.finish();
     let object_bytes = product.emit()
