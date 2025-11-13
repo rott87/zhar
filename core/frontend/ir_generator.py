@@ -2,7 +2,7 @@
 IR Generator - генерира типизиран IR от AST
 """
 
-from typing import Optional
+from typing import Optional, Any
 
 from ..syntax.ast import (
     Program, Stmt, Expr, ExprStmt, Assign, If, While, For, Function, Return,
