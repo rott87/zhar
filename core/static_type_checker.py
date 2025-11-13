@@ -151,6 +151,15 @@ class InlineOptimizer:
         optimized_instrs = []
         i = 0
         
+        # Първо, извлечи функциите от consts (MAKE_FUNCTION съхранява Code обекти)
+        available_functions: Dict[str, Code] = {}
+        for const in code.consts:
+            if isinstance(const, Code) and const.name and const.name != "<module>":
+                available_functions[const.name] = const
+        
+        # Добави функциите от function_map
+        available_functions.update(function_map)
+        
         while i < len(code.instrs):
             instr = code.instrs[i]
             
@@ -164,20 +173,31 @@ class InlineOptimizer:
                     func_load_idx = i - nargs - 1
                     if func_load_idx >= 0 and code.instrs[func_load_idx].op == "LOAD_NAME":
                         func_name_idx = code.instrs[func_load_idx].arg
-                        if func_name_idx is not None:
+                        if func_name_idx is not None and func_name_idx < len(code.names):
                             func_name = code.names[func_name_idx]
                             
                             # Проверка дали може да се inline-ва
-                            if func_name in function_map:
-                                func_code = function_map[func_name]
+                            if func_name in available_functions:
+                                func_code = available_functions[func_name]
                                 
                                 # Малки функции (до 10 инструкции) inline-ваме
-                                if len(func_code.instrs) <= 10:
+                                # И функции с известни типове
+                                can_inline = (
+                                    len(func_code.instrs) <= 10 or
+                                    self.type_checker.can_inline_function(func_name, [])
+                                )
+                                
+                                if can_inline:
+                                    # Премахни LOAD_NAME инструкцията
+                                    optimized_instrs = optimized_instrs[:-(nargs + 1)]
+                                    
                                     # Inline-вай функцията
-                                    optimized_instrs.extend(self._inline_function(
+                                    inline_instrs = self._inline_function(
                                         func_code, nargs, code
-                                    ))
-                                    i += nargs + 2  # Пропусни CALL и аргументите
+                                    )
+                                    optimized_instrs.extend(inline_instrs)
+                                    
+                                    i += 1  # Пропусни CALL
                                     self.inlined_functions.add(func_name)
                                     continue
             
@@ -204,9 +224,62 @@ class InlineOptimizer:
         Returns:
             Списък от инструкции за заместване на CALL
         """
-        # За сега просто връщаме инструкциите на функцията
-        # TODO: Правилно обработване на аргументи и локални променливи
-        return func_code.instrs.copy()
+        inline_instrs = []
+        
+        # Аргументите са на стека в обратен ред (последният е най-отгоре)
+        # VM ги обръща при CALL: args = [stack.pop() for _ in range(nargs)][::-1]
+        # За inline-ване, просто присвояваме всеки аргумент на съответния параметър
+        
+        if func_code.argnames and nargs > 0:
+            # За всеки параметър, вземи стойността от стека и я присвои
+            # Започваме от последния аргумент (който е най-отгоре на стека)
+            for i in range(min(nargs, len(func_code.argnames))):
+                param_name = func_code.argnames[i]
+                
+                # Намираме индекса на името в caller_code.names
+                if param_name in caller_code.names:
+                    name_idx = caller_code.names.index(param_name)
+                else:
+                    name_idx = len(caller_code.names)
+                    caller_code.names.append(param_name)
+                
+                # Запази стойността от стека и я присвои на параметъра
+                # Използваме DUP_TOP + STORE_NAME + POP_TOP за всеки аргумент
+                if i < nargs - 1:
+                    # За всички освен последния, трябва да запазим стойността
+                    inline_instrs.append(Instruction("DUP_TOP"))
+                    inline_instrs.append(Instruction("STORE_NAME", name_idx))
+                    inline_instrs.append(Instruction("POP_TOP"))
+                else:
+                    # За последния аргумент, просто го присвояваме
+                    inline_instrs.append(Instruction("STORE_NAME", name_idx))
+        
+        # Добави инструкциите на функцията (без RETURN, който ще се премахне)
+        for instr in func_code.instrs:
+            if instr.op == "RETURN":
+                # RETURN се премахва - стойността остава на стека
+                continue
+            # Копирай инструкцията, но актуализирай индексите за consts и names
+            new_instr = Instruction(instr.op, instr.arg)
+            if instr.op in ("LOAD_CONST", "LOAD_NAME", "STORE_NAME") and instr.arg is not None:
+                # Актуализирай индексите спрямо caller_code
+                if instr.op == "LOAD_CONST":
+                    const_val = func_code.consts[instr.arg]
+                    if const_val in caller_code.consts:
+                        new_instr.arg = caller_code.consts.index(const_val)
+                    else:
+                        new_instr.arg = len(caller_code.consts)
+                        caller_code.consts.append(const_val)
+                elif instr.op in ("LOAD_NAME", "STORE_NAME"):
+                    name = func_code.names[instr.arg]
+                    if name in caller_code.names:
+                        new_instr.arg = caller_code.names.index(name)
+                    else:
+                        new_instr.arg = len(caller_code.names)
+                        caller_code.names.append(name)
+            inline_instrs.append(new_instr)
+        
+        return inline_instrs
 
 
 class GenericExpander:
