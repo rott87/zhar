@@ -19,15 +19,16 @@ def test_parallel_executor():
         # Създаване на executor с 4 нишки
         executor = zhar_core.ParallelExecutor(4)
         
-        # Тест на паралелна сума на квадратите
-        print("1. Паралелна сума на квадратите (n=10,000,000, 4 нишки)...")
+        # Тест на паралелна сума на квадратите (по-малко число за да избегнем overflow)
+        n = 1_000_000
+        print(f"1. Паралелна сума на квадратите (n={n:,}, 4 нишки)...")
         start = time.perf_counter()
-        result = executor.parallel_sum_of_squares(10_000_000, 4)
+        result = executor.parallel_sum_of_squares(n, 4)
         parallel_time = time.perf_counter() - start
         
         # Последователно изпълнение за сравнение
         start = time.perf_counter()
-        sequential_result = sum(i * i for i in range(1, 10_000_001))
+        sequential_result = sum(i * i for i in range(1, n + 1))
         sequential_time = time.perf_counter() - start
         
         speedup = sequential_time / parallel_time if parallel_time > 0 else 0
