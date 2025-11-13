@@ -88,6 +88,7 @@ pub mod parallel_vm;
 // Ownership и Borrowing гаранции
 pub mod ownership_guarantees;
 pub mod ownership_best_practices;
+pub mod ownership_analyzer;
 
 // Basic functionality (maintained for compatibility)
 mod minimal;

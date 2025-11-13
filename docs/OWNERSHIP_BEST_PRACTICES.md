@@ -147,6 +147,39 @@ file.close();  // Лесно да се забрави
 | Rc | Минимален | Когато е необходим shared ownership (single-threaded) |
 | Clone | Висок | Само когато е абсолютно необходимо |
 
+## 🔧 Инструменти за Анализ
+
+### Ownership Analyzer
+
+ЖАР предоставя `OwnershipAnalyzer` за анализ на ownership използването:
+
+```rust
+use zhar_core::ownership_analyzer::OwnershipAnalyzer;
+
+let mut analyzer = OwnershipAnalyzer::new();
+let stats = analyzer.analyze()?;
+
+println!("Owned values: {}", stats.owned_values);
+println!("Borrowed values: {}", stats.borrowed_values);
+println!("Arc usage: {}", stats.arc_usage);
+
+// Получаване на препоръки
+for recommendation in analyzer.get_recommendations() {
+    println!("{}", recommendation);
+}
+```
+
+### Проверка на Оптималност
+
+```rust
+use zhar_core::ownership_analyzer::check_ownership_optimality;
+
+let is_optimal = check_ownership_optimality()?;
+if !is_optimal {
+    println!("Ownership използването може да се подобри");
+}
+```
+
 ## 🎯 Заключение
 
 Следването на тези best practices гарантира:
@@ -156,4 +189,9 @@ file.close();  // Лесно да се забрави
 3. **Читаемост** - ясен код с ясни ownership семантики
 
 **ЖАР е проектиран за производителност и безопасност!**
+
+## 🔗 Свързани документи
+
+- [RUST_OWNERSHIP_GUARANTEES.md](RUST_OWNERSHIP_GUARANTEES.md) - Ownership гаранции
+- [ownership_analyzer.rs](../rust_core/src/ownership_analyzer.rs) - Ownership анализатор
 

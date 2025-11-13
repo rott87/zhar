@@ -709,6 +709,8 @@ python cli/zhar.py hello.zhar
 - Виж [docs/NO_GIL_ARCHITECTURE.md](docs/NO_GIL_ARCHITECTURE.md) за архитектура без GIL
 - Виж [docs/PARALLELISM_GUIDE.md](docs/PARALLELISM_GUIDE.md) за ръководство за паралелизъм
 - Виж [docs/RUST_OWNERSHIP_GUARANTEES.md](docs/RUST_OWNERSHIP_GUARANTEES.md) за Rust ownership гаранции
+- Виж [docs/OWNERSHIP_BEST_PRACTICES.md](docs/OWNERSHIP_BEST_PRACTICES.md) за best practices
+- Виж [docs/OWNERSHIP_INTEGRATION.md](docs/OWNERSHIP_INTEGRATION.md) за интеграция
 
 **Compile-time оптимизации (благодарение на статичната типизация):**
 - **Inline-ване на функции** — малки функции се inline-ват автоматично
