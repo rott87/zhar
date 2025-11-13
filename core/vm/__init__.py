@@ -14,6 +14,13 @@ from .profiler import VMProfiler
 from .imports import VMImports
 from .rust_backend import RustBackend
 
+# Импортирай VM от рефакторирания файл
+try:
+    from ..vm_refactored import VM
+except ImportError:
+    # Fallback към оригиналния VM
+    from ..vm import VM
+
 __all__ = [
     "Frame",
     "BuiltinsRegistry",

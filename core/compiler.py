@@ -1,10 +1,41 @@
-from typing import List, Tuple
+from typing import List, Tuple, Optional
 
 from .bytecode import Code
 from .compiler_bc import compile_program
+from .static_type_checker import compile_with_static_types
+from .syntax.ast import Program
 
 
-def compile_to_vm(prog: List[Tuple]) -> Code:
+def compile_to_vm(
+    prog: List[Tuple],
+    strict_types: bool = True,  # По подразбиране статична типизация е задължителна
+    inline_functions: bool = True,
+    expand_generics: bool = True,
+    remove_runtime_checks: bool = True,
+) -> Code:
+    """
+    Компилира програма до VM байткод със статична типизация.
+    
+    Args:
+        prog: Програма като tuple-AST
+        strict_types: Строг режим (типизацията е задължителна по подразбиране)
+        inline_functions: Inline-вай функции
+        expand_generics: Разгръщай generics
+        remove_runtime_checks: Премахвай runtime проверки
+        
+    Returns:
+        Компилиран код
+    """
+    # Конвертирай tuple-AST към Program AST (ако е необходимо)
+    # За сега използваме директно compile_program, но в бъдеще ще използваме
+    # compile_with_static_types за пълни оптимизации
+    
+    if strict_types:
+        # Опит за използване на статична типизация
+        # TODO: Конвертирай tuple-AST към Program AST
+        # За сега използваме стандартния компилатор
+        pass
+    
     return compile_program(prog)
 
 

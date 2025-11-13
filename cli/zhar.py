@@ -70,7 +70,7 @@ def _is_strict_from_env() -> bool:
     return val in ("strict", "on", "1", "true")
 
 
-def run_source(src, engine="vm", verbose=False, strict_types=False, filename=None):
+def run_source(src, engine="vm", verbose=False, strict_types=True, filename=None):
     try:
         if verbose:
             print_info("Стартиране на анализ...")
@@ -101,7 +101,10 @@ def run_source(src, engine="vm", verbose=False, strict_types=False, filename=Non
             prog = parse(src)
 
         # Проверка за strict режим
-        is_strict = bool(strict_types) or _is_strict_from_env()
+        # По подразбиране статичната типизация е задължителна
+        is_strict = bool(strict_types) if strict_types is not None else True
+        if not is_strict:
+            is_strict = _is_strict_from_env()
 
         # Семантика + типове (v3)
         sem_errs = semantic_check(prog)

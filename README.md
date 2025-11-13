@@ -134,7 +134,7 @@
     - Поправена обработка на `BINARY_SUB` за списъци - добавена типова проверка
     - Подобрена поддръжка за `BREAK` и `CONTINUE` statements в цикли
 
-- ✅ **v2.2.18** (декември 2025) - VM рефакторинг и подобрения
+- ✅ **v2.2.18** (декември 2025) - VM рефакторинг, Sandbox & Capability-based imports
   - **VM рефакторинг по подсистеми:**
     - Извадени Frame, Builtins, Profiler/Trace, Imports, RustBackend в отделни модули
     - Намалена публична повърхност на VM класа
@@ -143,10 +143,18 @@
       - `frame.py` - Frame управление с `@dataclass`
       - `builtins.py` - BuiltinsRegistry с категоризирани функции (~500 реда)
       - `profiler.py` - VMProfiler за профилиране и трасиране
-      - `imports.py` - VMImports за импорт система
+      - `imports.py` - VMImports за импорт система с capability проверки
       - `rust_backend.py` - RustBackend за Rust интеграция
     - Рефакториран VM клас в `vm_refactored.py` с минимален интерфейс
     - Предимства: намален когнитивен товар, по-лесна perf-работа, по-чист код
+  - **Sandbox & Capability-based imports:**
+    - Доработен `core/sandbox.py` като строг gate в VM init
+    - По подразбиране строг SANDBOX режим (без файлов достъп/мрежа)
+    - Capabilities се подават експлицитно
+    - Capability-based импорт проверки в `VMImports`
+    - Rust имплементация в `rust_core/src/sandbox.rs` с feature flags
+    - Интегриран sandbox в Rust VM (`rust_core/src/vm.rs`)
+    - `sandbox` feature добавена в default features на Rust core
   - **LSP подобрения:**
     - Поправени Rust warnings в `v3_bridge.rs`
     - Добавени `#[allow(dead_code)]` атрибути за предвидени за бъдеща употреба структури
