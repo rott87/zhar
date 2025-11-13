@@ -97,6 +97,9 @@ pub mod execution_modes;
 #[cfg(feature = "python-bindings")]
 pub mod execution_modes_python;
 
+// Компилационен Pipeline
+pub mod compiler_pipeline;
+
 // Basic functionality (maintained for compatibility)
 mod minimal;
 

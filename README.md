@@ -713,6 +713,7 @@ python cli/zhar.py hello.zhar
 - Виж [docs/OWNERSHIP_INTEGRATION.md](docs/OWNERSHIP_INTEGRATION.md) за интеграция
 - Виж [docs/OWNERSHIP_COMPLETE.md](docs/OWNERSHIP_COMPLETE.md) за пълен преглед
 - Виж [docs/EXECUTION_MODES.md](docs/EXECUTION_MODES.md) за режими на изпълнение
+- Виж [docs/COMPILATION_PIPELINE.md](docs/COMPILATION_PIPELINE.md) за компилационен pipeline
 
 **Compile-time оптимизации (благодарение на статичната типизация):**
 - **Inline-ване на функции** — малки функции се inline-ват автоматично
