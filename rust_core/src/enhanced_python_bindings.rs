@@ -663,6 +663,13 @@ fn zhar_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
         use crate::performance_python::register_performance_module;
         register_performance_module(m)?;
     }
+    
+    // Add no-GIL architecture (if available)
+    #[cfg(feature = "python-bindings")]
+    {
+        use crate::no_gil_python::register_no_gil_module;
+        register_no_gil_module(m)?;
+    }
 
     // Add version constants
     m.add("__version__", "2.2.0")?;
