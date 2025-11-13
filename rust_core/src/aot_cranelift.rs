@@ -374,7 +374,7 @@ fn create_cranelift_function(
                 // За сега placeholder - в бъдеще ще се имплементира с blocks
                 // TODO: Имплементирай правилно JUMP с Cranelift blocks
                 if let Some(arg) = &instr.arg {
-                    if let Some(target_idx) = arg.as_u64() {
+                    if let Some(_target_idx) = arg.as_u64() {
                         // За сега просто пропускаме останалите инструкции
                         // В бъдеще ще създадем нов блок и ще направим jump
                         break;
@@ -390,13 +390,13 @@ fn create_cranelift_function(
                     let is_false = builder.ins().icmp(ir::condcodes::IntCC::Equal, condition, zero);
                     
                     if let Some(arg) = &instr.arg {
-                        if let Some(target_idx) = arg.as_u64() {
+                        if let Some(_target_idx) = arg.as_u64() {
                             // За сега просто пропускаме останалите инструкции ако условието е false
                             // В бъдеще ще създадем блокове и ще направим conditional jump
                             let one = builder.ins().iconst(types::I64, 1);
                             let zero_val = builder.ins().iconst(types::I64, 0);
-                            let result = builder.ins().select(is_false, zero_val, one);
-                            stack.push(result);
+                            let _result = builder.ins().select(is_false, zero_val, one);
+                            // stack.push(result); // За сега не пушваме резултата
                             break;
                         }
                     }
@@ -411,13 +411,13 @@ fn create_cranelift_function(
                     let is_true = builder.ins().icmp(ir::condcodes::IntCC::NotEqual, condition, zero);
                     
                     if let Some(arg) = &instr.arg {
-                        if let Some(target_idx) = arg.as_u64() {
+                        if let Some(_target_idx) = arg.as_u64() {
                             // За сега просто пропускаме останалите инструкции ако условието е true
                             // В бъдеще ще създадем блокове и ще направим conditional jump
                             let one = builder.ins().iconst(types::I64, 1);
                             let zero_val = builder.ins().iconst(types::I64, 0);
-                            let result = builder.ins().select(is_true, one, zero_val);
-                            stack.push(result);
+                            let _result = builder.ins().select(is_true, one, zero_val);
+                            // stack.push(result); // За сега не пушваме резултата
                             break;
                         }
                     }
@@ -440,11 +440,10 @@ fn create_cranelift_function(
                 // За сега placeholder - в бъдеще ще се имплементира с function calls
                 // TODO: Имплементирай правилно CALL с external functions или internal functions
                 // За сега просто премахваме аргументите от стека и пушваме 0
-                if let Some(arg) = &instr.arg {
-                    // Placeholder: върни 0
-                    let zero = builder.ins().iconst(types::I64, 0);
-                    stack.push(zero);
-                }
+                let _arg = &instr.arg; // За сега не използваме аргумента
+                // Placeholder: върни 0
+                let zero = builder.ins().iconst(types::I64, 0);
+                stack.push(zero);
             }
             _ => {
                 // Неподдържана инструкция - пропусни за сега
