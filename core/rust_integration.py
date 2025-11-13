@@ -145,16 +145,24 @@ def compile_aot(
         import zhar_core
         
         if hasattr(zhar_core, 'compile_aot'):
-            return zhar_core.compile_aot(
+            result = zhar_core.compile_aot(
                 ir_data,
                 target=target,
                 optimize=optimize,
                 output_path=output_path,
             )
+            # Проверявай дали резултатът е празен
+            if result and len(result) > 0:
+                return result
+            else:
+                logger.debug("Rust AOT компилация върна празен резултат (вероятно Rust модулът не е компилиран)")
+                return None
     except ImportError:
-        pass
+        logger.debug("zhar_core модулът не е наличен (Rust не е компилиран като Python extension)")
     except Exception as e:
         logger.warning(f"Rust AOT компилация не успее: {e}")
+        import traceback
+        logger.debug(traceback.format_exc())
     
     # Fallback: връщаме None (не е наличен)
     return None
