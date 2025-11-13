@@ -703,7 +703,49 @@ zhar/
 - **KPI/SLO:** [docs/KPI_SLO.md](docs/KPI_SLO.md) - Key Performance Indicators
 - **Native Backends:** [docs/NATIVE_BACKENDS.md](docs/NATIVE_BACKENDS.md) - Rust/Go/C++ Integration
 
-### Други ресурси
+### 🎯 Hero Projects
+
+Три демонстрационни проекта, показващи възможностите на ЖАР:
+
+- **🖥️ CLI Task Manager** - Интерактивен CLI инструмент за управление на задачи
+- **🌐 Web Calculator** - Web приложение с Flask backend
+- **🔌 IoT Simulator** - Симулатор на IoT устройство с сензорни данни
+
+Вижте [`hero_projects/`](hero_projects/) за подробности.
+
+## 🎬 Демо видеа
+
+Колекция от демонстрационни видеа за различни аспекти на ЖАР:
+
+- Инсталация и настройка
+- VS Code / LSP функции
+- Публичен Playground
+- Hero проекти
+- Напреднали техники
+
+Вижте [`docs/DEMO_VIDEOS.md`](docs/DEMO_VIDEOS.md) за пълна колекция.
+
+## 🌐 Публичен Playground
+
+Пробвайте ЖАР код директно в браузъра:
+
+**Playground**: https://playground.zhar-lang.org (примерен URL)
+
+Вижте [`docs/PLAYGROUND.md`](docs/PLAYGROUND.md) за подробности.
+
+## 📦 VS Code / LSP Extension
+
+Пълна поддръжка на Language Server Protocol:
+
+- Bulgarian autocomplete
+- Syntax highlighting
+- Error diagnostics
+- Hover information
+- Go to definition
+
+Вижте [`docs/VSCODE_LSP_INSTALL.md`](docs/VSCODE_LSP_INSTALL.md) за инсталационен гайд.
+
+## Други ресурси
 - **Спецификация:** [docs/SPEC.md](docs/SPEC.md)
 - **VM инструкции:** [docs/vm/INSTR.md](docs/vm/INSTR.md)
 - **Стандартна библиотека:** [std/README.md](std/README.md)
