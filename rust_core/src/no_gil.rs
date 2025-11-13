@@ -85,7 +85,7 @@ impl ParallelExecutor {
         }
 
         let results = self.execute_parallel(tasks);
-        results.iter().sum()
+        results.iter().fold(0u64, |acc, &x| acc.saturating_add(x))
     }
 }
 
