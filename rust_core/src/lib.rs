@@ -85,6 +85,9 @@ pub mod no_gil;
 pub mod no_gil_python;
 pub mod parallel_vm;
 
+// Ownership и Borrowing гаранции
+pub mod ownership_guarantees;
+
 // Basic functionality (maintained for compatibility)
 mod minimal;
 
