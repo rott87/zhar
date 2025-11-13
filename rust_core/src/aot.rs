@@ -3,7 +3,7 @@
 //! Този модул предоставя функционалност за компилиране на типизиран IR
 //! до native машинен код чрез Cranelift.
 
-use anyhow::{Context, Result};
+use anyhow::Result;
 #[cfg(feature = "jit")]
 use serde_json;
 
@@ -110,7 +110,6 @@ impl AOTCompiler {
             
             Ok(Self {
                 config,
-                jit_builder: None, // Placeholder - ще се инициализира при пълна имплементация
             })
         }
         
