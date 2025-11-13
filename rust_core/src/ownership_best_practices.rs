@@ -10,7 +10,7 @@ use std::collections::HashMap;
 ///
 /// Гарантира, че ресурсите се освобождават автоматично при излизане от scope.
 pub struct ResourceGuard<T> {
-    value: T,
+    value: Option<T>,
     cleanup: Option<Box<dyn FnOnce(&mut T)>>,
 }
 
@@ -18,7 +18,7 @@ impl<T> ResourceGuard<T> {
     /// Създава нов ResourceGuard
     pub fn new(value: T) -> Self {
         Self {
-            value,
+            value: Some(value),
             cleanup: None,
         }
     }
@@ -34,24 +34,27 @@ impl<T> ResourceGuard<T> {
 
     /// Връща mutable reference към стойността
     pub fn get_mut(&mut self) -> &mut T {
-        &mut self.value
+        self.value.as_mut().expect("ResourceGuard value was taken")
     }
 
     /// Връща immutable reference към стойността
     pub fn get(&self) -> &T {
-        &self.value
+        self.value.as_ref().expect("ResourceGuard value was taken")
     }
 
     /// Взема ownership на стойността
-    pub fn into_inner(self) -> T {
-        self.value
+    pub fn into_inner(mut self) -> T {
+        // Disable cleanup преди да вземем стойността
+        self.cleanup = None;
+        // Вземаме стойността от Option
+        self.value.take().expect("ResourceGuard value was already taken")
     }
 }
 
 impl<T> Drop for ResourceGuard<T> {
     fn drop(&mut self) {
-        if let Some(cleanup) = self.cleanup.take() {
-            cleanup(&mut self.value);
+        if let (Some(cleanup), Some(value)) = (self.cleanup.take(), self.value.as_mut()) {
+            cleanup(value);
         }
     }
 }
