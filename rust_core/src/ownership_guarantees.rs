@@ -3,16 +3,18 @@
 //! Този модул документира и демонстрира как Rust ownership системата
 //! гарантира безопасност и производителност в ЖАР ядрото.
 
-use crate::types::ZharValue;
 use crate::error::{ZharError, ZharResult};
 use std::collections::HashMap;
+
+// Използваме прости типове за демонстрация
+// В реалната имплементация бихме използвали ZharValue
 
 /// Демонстрация на Ownership системата
 ///
 /// Показва как ownership се предава без копиране.
-pub fn demonstrate_ownership() -> ZharResult<ZharValue> {
+pub fn demonstrate_ownership() -> ZharResult<i64> {
     // Създаване на owned стойност
-    let value = ZharValue::Integer(42);
+    let value = 42i64;
     
     // Ownership се предава, не се копира
     let result = process_owned_value(value);
@@ -26,13 +28,10 @@ pub fn demonstrate_ownership() -> ZharResult<ZharValue> {
 /// Обработва owned стойност
 ///
 /// Ownership се предава на функцията, която става собственик.
-fn process_owned_value(value: ZharValue) -> ZharValue {
+fn process_owned_value(value: i64) -> i64 {
     // value е owned тук
     // Можем да го модифицираме или да го върнем
-    match value {
-        ZharValue::Integer(n) => ZharValue::Integer(n * 2),
-        _ => value,
-    }
+    value * 2
     // value се освобождава автоматично при излизане от scope
 }
 
@@ -47,7 +46,7 @@ pub fn demonstrate_borrowing() -> ZharResult<i64> {
     let ref2 = &value;
     
     // Можем да използваме и двата reference едновременно
-    let sum = *ref1 + *ref2;
+    let _sum = *ref1 + *ref2;  // Използваме _ за да покажем, че е намерено
     
     // ref1 и ref2 излизат от scope тук
     
@@ -188,7 +187,7 @@ mod tests {
     #[test]
     fn test_ownership() {
         let result = demonstrate_ownership().unwrap();
-        assert!(matches!(result, ZharValue::Integer(84)));
+        assert_eq!(result, 84);
     }
 
     #[test]
