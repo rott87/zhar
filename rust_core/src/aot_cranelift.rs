@@ -5,6 +5,7 @@
 #[cfg(feature = "jit")]
 use cranelift_codegen::{
     ir::{self, Function, InstBuilder, Signature, AbiParam, UserFuncName, types},
+    isa::CallConv,
     settings::{self, Configurable},
     Context,
 };
