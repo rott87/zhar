@@ -656,6 +656,13 @@ fn zhar_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
         use crate::aot_python::register_aot_module;
         register_aot_module(m)?;
     }
+    
+    // Add performance optimizations (if available)
+    #[cfg(feature = "python-bindings")]
+    {
+        use crate::performance_python::register_performance_module;
+        register_performance_module(m)?;
+    }
 
     // Add version constants
     m.add("__version__", "2.2.0")?;
