@@ -253,6 +253,10 @@ def softmax_f32(X: np.ndarray) -> np.ndarray:
     Returns:
         Softmax probabilities
     """
+    if not HAS_NUMPY or np is None:
+        raise ZharFFIException(ZharStatus.ERROR_BACKEND_NOT_AVAILABLE,
+                               "NumPy не е наличен. Инсталирайте с: pip install numpy")
+    
     if not LIB or not hasattr(LIB, 'ZharSoftmaxF32'):
         # Python fallback
         X = np.asarray(X, dtype=np.float32)
