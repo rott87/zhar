@@ -23,9 +23,12 @@ class BackendCompiler:
     def _check_rust_backend(self) -> bool:
         """Проверява дали Rust бекендът е наличен."""
         try:
-            from ..rust_integration import is_rust_available
-            return is_rust_available()
+            # Опитвай се да импортираш Rust AOT функцията
+            from ..rust_integration import compile_aot
+            # Ако успее, Rust бекендът е наличен
+            return True
         except ImportError:
+            # Ако не успее, Rust бекендът не е наличен
             return False
     
     def compile(

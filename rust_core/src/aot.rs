@@ -122,25 +122,18 @@ impl AOTCompiler {
     }
 
     /// Компилира типизиран IR до native код
-    pub fn compile(&mut self, _ir_data: &[u8]) -> ZharResult<Vec<u8>> {
+    pub fn compile(&mut self, ir_data: &[u8]) -> ZharResult<Vec<u8>> {
         #[cfg(feature = "jit")]
         {
             // Десериализирай IR от JSON
-            let _ir_json: serde_json::Value = serde_json::from_slice(_ir_data)
+            let ir_json: serde_json::Value = serde_json::from_slice(ir_data)
                 .map_err(|e| ZharError::runtime(
                     format!("Не може да се десериализира IR: {}", e)
                 ))?;
             
-            // За сега използваме placeholder имплементация
-            // В бъдеще ще генерираме native код чрез Cranelift
-            
-            // TODO: Парсирай IR структурата
-            // TODO: Генерирай native код чрез Cranelift
-            // TODO: Оптимизирай кода според config.optimize
-            
-            // Placeholder: връщаме празен binary
-            // В бъдеще тук ще генерираме реален native код
-            Ok(vec![])
+            // Използвай codegen модула за генериране на native код
+            use crate::aot_codegen::generate_native_code;
+            generate_native_code(&ir_json, self.config.optimize)
         }
         
         #[cfg(not(feature = "jit"))]

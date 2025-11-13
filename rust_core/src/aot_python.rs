@@ -7,6 +7,7 @@ use crate::aot::{AOTConfig, AOTTarget, compile_to_native};
 
 #[cfg(all(feature = "python-bindings", feature = "jit"))]
 #[pyfunction]
+#[pyo3(signature = (ir_data, target=None, optimize=None, output_path=None))]
 pub fn compile_aot(
     ir_data: &[u8],
     target: Option<&str>,

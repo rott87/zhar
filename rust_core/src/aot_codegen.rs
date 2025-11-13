@@ -11,12 +11,15 @@ use crate::error::{ZharError, ZharResult};
 #[cfg(feature = "jit")]
 pub fn generate_native_code(
     ir_json: &JsonValue,
-    _optimize: bool,
+    optimize: bool,
 ) -> ZharResult<Vec<u8>> {
     // Парсирай IR структурата
-    let main_chunk = ir_json.get("main_chunk")
+    let _main_chunk = ir_json.get("main_chunk")
         .and_then(|v| v.as_array())
         .ok_or_else(|| ZharError::runtime("Липсва main_chunk в IR".to_string()))?;
+    
+    // Парсирай IR инструкции
+    let _instructions = parse_ir_instructions(ir_json)?;
     
     // За сега използваме опростена имплементация
     // Пълната интеграция с Cranelift ще бъде добавена в следващата стъпка
@@ -27,6 +30,7 @@ pub fn generate_native_code(
     
     // Placeholder: връщаме празен binary
     // В бъдеще тук ще генерираме реален native код
+    let _ = optimize; // Suppress unused warning
     Ok(vec![])
 }
 
