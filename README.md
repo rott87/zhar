@@ -134,9 +134,30 @@
     - Поправена обработка на `BINARY_SUB` за списъци - добавена типова проверка
     - Подобрена поддръжка за `BREAK` и `CONTINUE` statements в цикли
 
+- ✅ **v2.2.18** (декември 2025) - VM рефакторинг и подобрения
+  - **VM рефакторинг по подсистеми:**
+    - Извадени Frame, Builtins, Profiler/Trace, Imports, RustBackend в отделни модули
+    - Намалена публична повърхност на VM класа
+    - Въведени минимални интерфейси (protocols/@dataclass)
+    - Създадена модулна структура в `core/vm/`:
+      - `frame.py` - Frame управление с `@dataclass`
+      - `builtins.py` - BuiltinsRegistry с категоризирани функции (~500 реда)
+      - `profiler.py` - VMProfiler за профилиране и трасиране
+      - `imports.py` - VMImports за импорт система
+      - `rust_backend.py` - RustBackend за Rust интеграция
+    - Рефакториран VM клас в `vm_refactored.py` с минимален интерфейс
+    - Предимства: намален когнитивен товар, по-лесна perf-работа, по-чист код
+  - **LSP подобрения:**
+    - Поправени Rust warnings в `v3_bridge.rs`
+    - Добавени `#[allow(dead_code)]` атрибути за предвидени за бъдеща употреба структури
+  - **cSpell речник:**
+    - Добавен централен речник в `.vscode/settings.json`
+    - Добавени 84+ думи (български термини, технически термини, проектни думи)
+    - Стратегия: централен речник за често използвани думи, `// cspell:ignore` за редки
+
 ---
 
-### Текущо състояние (v2.2.17)
+### Текущо състояние (v2.2.18)
 
 **Последни постижения:**
 
@@ -624,6 +645,12 @@ zhar/
 ├── cli/                    # CLI интерфейс (run/repl/compile/check/fmt/test)
 ├── core/                   # Ядро на езика
 │   ├── syntax/             # Lexer, Parser, AST (Python прототип)
+│   ├── vm/                 # VM подсистеми (рефакторирани модули)
+│   │   ├── frame.py        # Frame управление
+│   │   ├── builtins.py     # Builtin функции регистър
+│   │   ├── profiler.py     # Профилиране и трасиране
+│   │   ├── imports.py      # Импорт система
+│   │   └── rust_backend.py # Rust backend интеграция
 │   ├── bridges/            # FFI мостове (Python, Ruby, PHP)
 │   ├── native/             # Native backends
 │   │   ├── cpp/            # C++ Core v2/v3

@@ -8,6 +8,7 @@
 // use std::os::raw::{c_char, c_int, c_uint, c_void};
 
 /// Резултат от v3 операции
+#[allow(dead_code)]
 #[derive(Debug, Clone)]
 pub struct V3Result<T> {
     pub success: bool,
@@ -39,7 +40,9 @@ pub struct V3Token {
 /// AST информация от v3 parser
 #[derive(Debug, Clone)]
 pub struct V3AST {
+    #[allow(dead_code)]
     pub node_count: usize,
+    #[allow(dead_code)]
     pub has_errors: bool,
 }
 
@@ -55,19 +58,19 @@ impl V3Bridge {
         let available = Self::check_v3_available();
         Self { available }
     }
-    
+
     /// Проверява дали v3 ядрото е налично
     fn check_v3_available() -> bool {
         // TODO: Проверка за наличност на libzhar_core_v3.so
         // За сега винаги връща false - ще се имплементира когато C ABI е готов
         false
     }
-    
+
     /// Проверява дали v3 е наличен
     pub fn is_available(&self) -> bool {
         self.available
     }
-    
+
     /// Лексира код чрез v3 lexer
     pub fn lex(&self, _source: &str) -> Result<Vec<V3Token>, V3Error> {
         if !self.available {
@@ -80,7 +83,7 @@ impl V3Bridge {
                 message: "v3 ядро не е налично".to_string(),
             });
         }
-        
+
         // TODO: Извикване на v3 C ABI lex функция
         // За сега връща грешка
         Err(V3Error {
@@ -92,7 +95,7 @@ impl V3Bridge {
             message: "v3 lex не е имплементиран".to_string(),
         })
     }
-    
+
     /// Парсира код чрез v3 parser
     pub fn parse(&self, _source: &str) -> Result<V3AST, V3Error> {
         if !self.available {
@@ -105,7 +108,7 @@ impl V3Bridge {
                 message: "v3 ядро не е налично".to_string(),
             });
         }
-        
+
         // TODO: Извикване на v3 C ABI parse функция
         // За сега връща грешка
         Err(V3Error {
@@ -117,8 +120,9 @@ impl V3Bridge {
             message: "v3 parse не е имплементиран".to_string(),
         })
     }
-    
+
     /// Лексира и парсира код (convenience)
+    #[allow(dead_code)]
     pub fn lex_and_parse(&self, source: &str) -> Result<(Vec<V3Token>, V3AST), V3Error> {
         let tokens = self.lex(source)?;
         let ast = self.parse(source)?;
@@ -159,4 +163,3 @@ impl From<V3Token> for crate::parser_bridge::TokenInfo {
         }
     }
 }
-
