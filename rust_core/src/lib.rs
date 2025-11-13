@@ -89,6 +89,8 @@ pub mod parallel_vm;
 pub mod ownership_guarantees;
 pub mod ownership_best_practices;
 pub mod ownership_analyzer;
+#[cfg(feature = "python-bindings")]
+pub mod ownership_python;
 
 // Basic functionality (maintained for compatibility)
 mod minimal;

@@ -72,6 +72,33 @@ for recommendation in analyzer.get_recommendations() {
 - **Arc само когато е необходимо**: 30% намаление на overhead
 - **RAII за ресурси**: 100% автоматично управление
 
+## 🐍 Python Интеграция
+
+### Ownership Analyzer от Python
+
+```python
+import zhar_core
+
+# Създаване на анализатор
+analyzer = zhar_core.OwnershipAnalyzer()
+
+# Анализ
+stats = analyzer.analyze()
+print(f"Owned: {stats.owned_values}, Borrowed: {stats.borrowed_values}")
+
+# Препоръки
+for recommendation in analyzer.get_recommendations():
+    print(recommendation)
+
+# Проверка на оптималност
+is_optimal = zhar_core.check_ownership_optimality()
+```
+
+### Примери
+
+- `examples/ownership_example.py` - Пълен пример за използване
+- `tests/test_ownership_python.py` - Автоматични тестове
+
 ## 🎯 Заключение
 
 Ownership и borrowing гаранциите са напълно интегрирани в ЖАР ядрото:
@@ -79,6 +106,7 @@ Ownership и borrowing гаранциите са напълно интегрир
 1. **Гаранции** - документирани и демонстрирани
 2. **Best practices** - помощни функции и ръководство
 3. **Анализ** - инструменти за проверка и оптимизация
+4. **Python bindings** - достъпни от Python
 
 **ЖАР е проектиран за безопасност и производителност!**
 

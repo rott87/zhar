@@ -665,11 +665,18 @@ fn zhar_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     }
     
     // Add no-GIL architecture (if available)
-    #[cfg(feature = "python-bindings")]
-    {
-        use crate::no_gil_python::register_no_gil_module;
-        register_no_gil_module(m)?;
-    }
+        #[cfg(feature = "python-bindings")]
+        {
+            use crate::no_gil_python::register_no_gil_module;
+            register_no_gil_module(m)?;
+        }
+
+        // Ownership analyzer
+        #[cfg(feature = "python-bindings")]
+        {
+            use crate::ownership_python::register_ownership_module;
+            register_ownership_module(m)?;
+        }
 
     // Add version constants
     m.add("__version__", "2.2.0")?;
