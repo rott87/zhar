@@ -65,9 +65,9 @@ fn parse_ir_instructions(ir_json: &JsonValue) -> ZharResult<Vec<IRInstruction>> 
 /// IR инструкция (опростена версия)
 #[cfg(feature = "jit")]
 #[derive(Debug, Clone)]
-struct IRInstruction {
-    op: String,
-    arg: Option<JsonValue>,
-    line: Option<usize>,
+pub(crate) struct IRInstruction {
+    pub op: String,
+    pub arg: Option<JsonValue>,
+    pub line: Option<usize>,
 }
 

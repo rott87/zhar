@@ -63,6 +63,8 @@ pub mod sandbox;
 pub mod aot;
 #[cfg(feature = "jit")]
 mod aot_codegen;
+#[cfg(feature = "jit")]
+mod aot_cranelift;
 #[cfg(all(feature = "jit", feature = "python-bindings"))]
 pub mod aot_python;
 

@@ -128,6 +128,11 @@ class BackendCompiler:
             
             # Fallback: използвай вградената имплементация
             # За сега връщаме празен binary (ще се подобри в бъдеще)
+            # Това е нормално, ако Rust бекендът не е наличен
+            import logging
+            logging.getLogger("zhar.backend").debug(
+                "Rust AOT не е наличен - използвам fallback (празен binary)"
+            )
             return b""
             
         except Exception as e:
