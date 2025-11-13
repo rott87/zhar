@@ -314,9 +314,60 @@ fn create_cranelift_function(
                     stack.push(result);
                 }
             }
+            "PUSH_STRING" => {
+                // За сега низовете се представят като указатели (i64)
+                // В бъдеще ще се имплементира правилно string handling
+                if let Some(arg) = &instr.arg {
+                    if let Some(s) = arg.as_str() {
+                        // За сега използваме hash на низа като placeholder
+                        // TODO: Имплементирай правилно string constants
+                        let hash = s.len() as i64; // Placeholder
+                        let val = builder.ins().iconst(types::I64, hash);
+                        stack.push(val);
+                    }
+                }
+            }
+            "POP_TOP" => {
+                // Премахни най-горния елемент от стека
+                if !stack.is_empty() {
+                    stack.pop();
+                }
+            }
+            "DUP_TOP" => {
+                // Дублирай най-горния елемент от стека
+                if let Some(top) = stack.last().copied() {
+                    stack.push(top);
+                }
+            }
+            "HALT" => {
+                // Спри изпълнението - върни 0
+                let zero = builder.ins().iconst(types::I64, 0);
+                builder.ins().return_(&[zero]);
+                return Ok(func);
+            }
+            "PRINT" => {
+                // За сега PRINT просто премахва стойността от стека
+                // В бъдеще ще се имплементира правилно I/O
+                // TODO: Имплементирай правилно PRINT с runtime calls
+                if !stack.is_empty() {
+                    stack.pop();
+                }
+            }
+            "LOAD_CONST" => {
+                // Зареди константа от constants table
+                // За сега placeholder - в бъдеще ще се имплементира правилно
+                if let Some(arg) = &instr.arg {
+                    if let Some(idx) = arg.as_u64() {
+                        // Placeholder: върни индекса като стойност
+                        let val = builder.ins().iconst(types::I64, idx as i64);
+                        stack.push(val);
+                    }
+                }
+            }
             _ => {
                 // Неподдържана инструкция - пропусни за сега
                 // TODO: Добави поддръжка за останалите инструкции
+                // (JUMP, JUMP_IF_FALSE, JUMP_IF_TRUE, CALL, RETURN, BUILD_LIST, BUILD_DICT, etc.)
             }
         }
     }
