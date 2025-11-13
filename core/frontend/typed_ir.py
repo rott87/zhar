@@ -55,6 +55,17 @@ class IRType(Enum):
     
     # Special
     HALT = "HALT"
+    
+    # Stack operations (за IR)
+    POP_TOP = "POP_TOP"
+    DUP_TOP = "DUP_TOP"
+    
+    # Additional operations
+    GET_ITER = "GET_ITER"
+    FOR_ITER = "FOR_ITER"
+    BUILD_LIST = "BUILD_LIST"
+    BUILD_DICT = "BUILD_DICT"
+    UNARY_MINUS = "UNARY_MINUS"
 
 
 @dataclass

@@ -14,6 +14,7 @@ from ..syntax.parser import parse
 from ..typecheck_v3 import typecheck_v3, TypecheckError
 from ..static_type_checker import StaticTypeChecker
 from .typed_ir import TypedIR, TypedIRProgram, TypedIRInstruction, IRType, TypeAnnotation
+from .ir_generator import TypedIRGenerator
 
 
 class FrontendCompiler:
@@ -74,12 +75,8 @@ class FrontendCompiler:
         Returns:
             Типизиран IR
         """
-        program = TypedIRProgram([], {}, [], [])
-        
-        # TODO: Имплементирай пълно генериране на типизиран IR от AST
-        # За сега създаваме базова структура
-        
-        return TypedIR(program)
+        generator = TypedIRGenerator(self.type_checker)
+        return generator.generate(ast)
 
 
 def compile_to_typed_ir(
