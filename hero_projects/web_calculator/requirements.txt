@@ -1,4 +1,5 @@
 # ЖАР Web Calculator - Dependencies
 Flask>=3.0.0
 Flask-CORS>=4.0.0
+numpy>=1.24.0
 
