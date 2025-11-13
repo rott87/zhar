@@ -698,6 +698,10 @@ if FLASK_AVAILABLE:
     @app.route('/api/status', methods=['GET'])
     def api_status():
         """Get server status."""
+        # Count examples
+        examples_dir = Path(__file__).parent.parent / 'examples' / 'working'
+        example_count = len(list(examples_dir.rglob('*.zhar'))) if examples_dir.exists() else 0
+        
         return jsonify({
             'status': 'online',
             'version': '3.0.0',
@@ -707,8 +711,92 @@ if FLASK_AVAILABLE:
                 'Doc API',
                 'Type checking',
                 'Code sharing',
+                'Example testing',
             ],
+            'examples_count': example_count
         })
+    
+    @app.route('/api/examples/list', methods=['GET'])
+    def api_list_examples():
+        """API endpoint за списък на примерите."""
+        try:
+            examples_dir = Path(__file__).parent.parent / 'examples' / 'working'
+            
+            if not examples_dir.exists():
+                return jsonify({
+                    'success': False,
+                    'error': 'Examples directory not found',
+                    'examples': []
+                })
+            
+            examples = []
+            for file_path in sorted(examples_dir.rglob('*.zhar')):
+                rel_path = file_path.relative_to(examples_dir)
+                examples.append({
+                    'path': str(rel_path),
+                    'full_path': str(file_path),
+                    'name': file_path.name,
+                    'category': str(rel_path.parent) if rel_path.parent != Path('.') else 'root'
+                })
+            
+            return jsonify({
+                'success': True,
+                'total': len(examples),
+                'examples': examples
+            })
+        except Exception as e:
+            return jsonify({
+                'success': False,
+                'error': str(e),
+                'error_type': type(e).__name__
+            }), 500
+    
+    @app.route('/api/examples/test', methods=['POST'])
+    def api_test_examples():
+        """API endpoint за тестване на примери."""
+        try:
+            from playground_v3.test_examples import test_all_examples
+            
+            examples_dir = Path(__file__).parent.parent / 'examples' / 'working'
+            summary = test_all_examples(examples_dir)
+            
+            return jsonify({
+                'success': True,
+                'summary': summary
+            })
+        except Exception as e:
+            return jsonify({
+                'success': False,
+                'error': str(e),
+                'error_type': type(e).__name__
+            }), 500
+    
+    @app.route('/api/examples/test/<path:example_path>', methods=['POST'])
+    def api_test_single_example(example_path: str):
+        """API endpoint за тестване на един пример."""
+        try:
+            from playground_v3.test_examples import test_example
+            
+            examples_dir = Path(__file__).parent.parent / 'examples' / 'working'
+            file_path = examples_dir / example_path
+            
+            if not file_path.exists():
+                return jsonify({
+                    'success': False,
+                    'error': f'Example file not found: {example_path}'
+                }), 404
+            
+            result = test_example(file_path)
+            return jsonify({
+                'success': True,
+                'result': result
+            })
+        except Exception as e:
+            return jsonify({
+                'success': False,
+                'error': str(e),
+                'error_type': type(e).__name__
+            }), 500
     
     
     def run_server(host: str = '0.0.0.0', port: int = 8080, debug: bool = False):
