@@ -79,6 +79,9 @@ pub mod performance;
 #[cfg(feature = "python-bindings")]
 pub mod performance_python;
 
+// Архитектура без GIL
+pub mod no_gil;
+
 // Basic functionality (maintained for compatibility)
 mod minimal;
 

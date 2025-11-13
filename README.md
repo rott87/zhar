@@ -704,7 +704,9 @@ python cli/zhar.py hello.zhar
 - **5–50x по-бърз от CPython** при числени изчисления, алгоритми и структурирани данни
 - **Rust ядро** — нулев overhead, без GIL, нативни оптимизации
 - **AOT компилация** — native код с Cranelift оптимизации
+- **Истински паралелизъм** — без GIL, паралелни нишки + async/await
 - Виж [docs/PERFORMANCE.md](docs/PERFORMANCE.md) за подробности
+- Виж [docs/NO_GIL_ARCHITECTURE.md](docs/NO_GIL_ARCHITECTURE.md) за архитектура без GIL
 
 **Compile-time оптимизации (благодарение на статичната типизация):**
 - **Inline-ване на функции** — малки функции се inline-ват автоматично
