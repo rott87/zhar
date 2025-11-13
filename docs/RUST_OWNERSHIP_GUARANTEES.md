@@ -332,6 +332,9 @@ cleanup(&mut resource);  // Лесно да се забрави
 
 ## 🔗 Свързани документи
 
+- [OWNERSHIP_BEST_PRACTICES.md](OWNERSHIP_BEST_PRACTICES.md) - Best practices
+- [OWNERSHIP_INTEGRATION.md](OWNERSHIP_INTEGRATION.md) - Интеграция
+- [OWNERSHIP_COMPLETE.md](OWNERSHIP_COMPLETE.md) - Пълен преглед
 - [ownership_best_practices.rs](../rust_core/src/ownership_best_practices.rs) - Best practices модул
 - [ownership_guarantees.rs](../rust_core/src/ownership_guarantees.rs) - Ownership гаранции модул
 

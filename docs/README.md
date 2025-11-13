@@ -26,6 +26,13 @@
 - **[AOT_USAGE.md](AOT_USAGE.md)** - Ръководство за използване
 - **[AOT_INSTRUCTIONS.md](AOT_INSTRUCTIONS.md)** - Списък на поддържаните инструкции
 
+### Ownership
+
+- **[RUST_OWNERSHIP_GUARANTEES.md](RUST_OWNERSHIP_GUARANTEES.md)** - Rust ownership гаранции
+- **[OWNERSHIP_BEST_PRACTICES.md](OWNERSHIP_BEST_PRACTICES.md)** - Best practices
+- **[OWNERSHIP_INTEGRATION.md](OWNERSHIP_INTEGRATION.md)** - Интеграция
+- **[OWNERSHIP_COMPLETE.md](OWNERSHIP_COMPLETE.md)** - Пълен преглед
+
 ### Общи
 
 - **[COMPLETE_FEATURES.md](COMPLETE_FEATURES.md)** - Пълен списък на функционалностите
