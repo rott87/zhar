@@ -2,9 +2,9 @@
 //!
 //! This module provides a service for hot path operations with tracing.
 
+use crate::advanced_memory::{AdvancedMemoryManager, AllocationStrategy};
 use crate::advanced_optimizations::AdvancedSIMD;
 use crate::bulgarian_support::BulgarianKeywords;
-use crate::advanced_memory::AdvancedMemoryManager;
 use tracing::{info, instrument, span, Level};
 
 /// Hot path service with tracing
@@ -51,7 +51,12 @@ impl HotPathService {
         let _guard = span.enter();
         
         info!(size = size, "Allocating memory");
-        self.memory_manager.allocate(size)
+        const HOT_PATH_ALIGNMENT: usize = 64;
+        self.memory_manager.allocate(
+            size,
+            HOT_PATH_ALIGNMENT,
+            AllocationStrategy::HotPath,
+        )
             .map_err(|e| format!("Memory allocation failed: {}", e).into())
     }
 }
