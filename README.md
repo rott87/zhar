@@ -1,620 +1,170 @@
 <!--
   ЖАР - Български програмен език
-  Модерен README с история от v1.0.0a1 до днес, подреден по важност
+  Консолидиран README с история, архитектура и практически ръководства
 -->
 
 # 🇧🇬 ЖАР (Zhar)
 
 ![MIT](https://img.shields.io/badge/license-MIT-brightgreen)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
+![Rust backend](https://img.shields.io/badge/rust-backend-orange)
 ![Version](https://img.shields.io/static/v1?label=version&message=2.2.20&color=blue)
 ![Status](https://img.shields.io/badge/status-active%20development-green)
 ![CI](https://img.shields.io/badge/CI-passing-brightgreen)
 ![Tests](https://img.shields.io/badge/tests-92%20passing-brightgreen)
-![Security](https://img.shields.io/badge/security-policy-blue)
 
-**ЖАР** е модерен програмен език с акцент върху писането на код на български език. Подходящ е за обучение, прототипиране и интеграция с native backends и FFI мостове.
-
----
-
-## 📜 История и развитие
-
-### v1.0.0a1 - v1.0.3 (май 2025) - Начало
-
-**Първи версии** с основните компоненти:
-
-- ✅ **v1.0.0a1** (20 май 2025) - Първа алфа версия
-  - REPL - интерактивна конзола за тестване
-  - Import loader - модулна система за импортиране
-  - Std skeleton - структура на стандартната библиотека
-  - VM builtins - вградени функции в виртуалната машина
-  - CLI подкоманди - команден интерфейс
-  - Legacy импорти - съвместимост със стари версии
-
-- ✅ **v1.0.3** - CLI подобрения
-  - CLI `-e/--eval` + `-v` опции
-  - MVP compiler (Печат)
-  - Runtime runner
-  - Cleanup .egg-info/build
-  - Документация и тестове
-
-**Основни файлове:**
-- `cli/zhar.py` - CLI интерфейс
-- `core/compiler.py` - компилатор
-- `core/vm.py` - виртуална машина
-- `core/runtime/` - runtime система
+**ЖАР** е модерна платформа за програмиране на български език. Комбинира Python фронтенд, Rust/C++ бекенди, VM, AOT/JIT/PGO pipeline, пълна observability поддръжка, AI асистент и богата документация. Използва се за обучение, прототипиране и реални backend/edge сценарии с FFI мостове към Rust, C/C++, Go, PHP и Python.
 
 ---
 
-### v0.1.4 - v0.1.9 (юни-юли 2025) - Развитие
+## 📚 Съдържание
 
-**Постепенно развитие на основните компоненти:**
-
-- ✅ **v0.1.4** - Lexer/Parser/AST, executor, примери
-- ✅ **v0.1.5** - CLI resolver, fallback/quick parser & executor, arithmetic & functions
-- ✅ **v0.1.6** - CLI quick control flow, boolean constants (истина/лъжа), fallback executor
-- ✅ **v0.1.7** - Функции/върни/лексикален обхват/рекурсия, Диапазон(), quick parser+executor
-- ✅ **v0.1.8** - MVP типова система (аннотации, проверка параметри/връщане, операции)
-- ✅ **v0.1.9** - Байткод + VM (скеле) + минимално RC, `--engine=vm` по подразбиране, дизасемблер
-
----
-
-### v1.8 - v2.0.0 (октомври-ноември 2025) - Професионализация
-
-**Развитие в професионална система:**
-
-- ✅ **v1.8+** - Модулна система
-  - ModuleLoader, `импортирай()` функция, module caching
-  - VM оптимизации - BytecodeOptimizer, constant folding, instruction caching
-  - Debug & Profiling - интерактивен Debugger, breakpoints, performance профилер
-  - Standard Library - 59 модула (математика, низове, структури, тестове, мрежа, regex)
-  - Bridge стабилизация - BaseBridge архитектура, rate limiting, security sandbox
-
-- ✅ **v2.0.0** (5 ноември 2025) - Стабилизирано C++ ядро
-  - RAII C++ Backend - производствено готово математическо ядро
-  - 15-минутен tutorial - пълна система за обучение
-  - Web интерпретатор - Flask-базирана платформа
-  - Организирана документация - структурирана docs/ йерархия
+1. [Накратко и визия](#-накратко-и-визия)
+2. [Основни акценти](#-основни-акценти)
+3. [История и версияции](#-история-и-версияции)
+4. [Текущо състояние и приоритети](#-текущо-състояние-и-приоритети)
+5. [Архитектура и pipeline](#-архитектура-и-pipeline)
+6. [Проектни компоненти](#-проектни-компоненти)
+7. [Бърз старт](#-бърз-старт)
+8. [Езикови примери](#-езикови-примери)
+9. [Структура на репото](#-структура-на-репото)
+10. [Документация и ресурси](#-документация-и-ресурси)
+11. [Производителност и инструменти](#-производителност-и-инструменти)
+12. [Принос и контакт](#-принос-и-контакт)
 
 ---
 
-### v2.1.0 - v2.1.1 (ноември 2025) - C++ Core v3
+## 🚀 Накратко и визия
 
-**Големи постижения:**
-
-- ✅ **v2.1.0** - C++ Core v3 архитектура
-  - Unicode-first Lexer - пълна поддръжка на кирилица, фразови ключови думи
-  - Recursive Descent Parser - коректен AST с Span tracking
-  - Error Recovery - синхронизация и graceful degradation
-  - EBNF съвместимост - формална граматика
-  - ZIR формат - platform-independent представяне
-  - VM execution - threaded interpreter
-  - Frontend API - тънък публичен API
-  - C ABI интерфейс - за Rust/Go/Python интеграция
-
-- ✅ **v2.1.1** (11 ноември 2025) - Comprehensive Testing
-  - Comprehensive examples testing - тества всички .zhar файлове
-  - EBNF Coverage Tests - тества всеки синтактичен елемент
-  - Test report generator - markdown отчети
-  - Examples test report - 29/121 успешни (24.0%)
+- **Език на български** с Unicode-first лексер, фразови ключови думи и богата стандартна библиотека (59+ модула).
+- **Безопасен runtime** – Rust ядро без GIL, Hybrid Scheduler, sandbox и capability-based imports.
+- **Наблюдаемост по дизайн** – `наблюдавай`, `@профилирай`, `@ограничи_ресурс`, OpenTelemetry/Prometheus интеграция.
+- **Разпределени DSL конструкции** – `кластер`, `възел`, `изпълни_на`, reliable messaging и discovery услуги.
+- **Интегриран AI асистент** – `zhar assistant`, AST/IR/git контекст, roadmap към IDE actions.
+- **Екосистема** – CLI, ZPM пакетен мениджър, LSP, playground, hero проекти и пълна документация на български/английски.
 
 ---
 
-### v2.2.0 - v2.2.16 (ноември 2025) - Unicode и поправки
+## ⭐ Основни акценти
 
-**Unicode стандарт и бъгфиксове:**
-
-- ✅ **v2.2.0** - Unicode и локализация имплементация
-  - UTF-8, NFC нормализация - всички файлове в UTF-8
-  - Централизирана таблица - `data/keywords.yaml` → генерирани таблици
-  - Фразови ключови думи - поддръжка на интервали
-  - i18n поддръжка - gettext за превод на съобщения
-  - CI локализация - `LANG=bg_BG.UTF-8`
-
-- ✅ **v2.2.2** - Type annotations подобрения
-  - Подобрена поддръжка за type annotations в функции
-  - Поддръжка за generics и български типове
-  - Поправена обработка на > токен в type annotations
-
-- ✅ **v2.2.16** (11 ноември 2025) - Поправка на български код
-  - Критична поправка: заменени всички `възвръща` → `връщай` (45+ случая)
-  - Поправен `core/bg_interpreter.py` - правилни ключови думи
-  - Всички ключови думи с малки букви (съответстват на `keywords.yaml`)
-
-- ✅ **v2.2.17** (12 ноември 2025) - Поправки в парсъра и стандартната библиотека
-  - **Парсер подобрения:**
-    - Добавена поддръжка за `иначе ако` (else if) - парсира се като вложен If в else_body
-    - Добавена поддръжка за `импортирай(...)` като expression в `expr_bp`
-    - Позволява използване като `нека алгебра = импортирай("алгебра")`
-  - **Стандартна библиотека (алгебра.zhar):**
-    - Поправена `ПолиномКъмНиз` функция - сега правилно връща полиномен низ (напр. `3x^2 + 2x + 1`)
-    - Поправена `НовПолином` - използва `Клонирай` вместо `Списък` за коректно копиране
-    - Поправени `СъбериПолиноми` и `ИзвадиПолиноми` - използват IF вместо тернарен оператор
-  - **VM подобрения:**
-    - Поправена обработка на `BINARY_SUB` за списъци - добавена типова проверка
-    - Подобрена поддръжка за `BREAK` и `CONTINUE` statements в цикли
-
-- ✅ **v2.2.20** (декември 2025) - Пълна интеграция на фронтенд/бекенд pipeline
-  - **IR Generator:**
-    - Пълна имплементация на TypedIRGenerator
-    - Поддръжка за всички основни statements и expressions
-    - Типова информация за всички изрази
-  - **CLI интеграция:**
-    - Команда `zhar build` за AOT компилация до native код
-    - Обновена команда `zhar compile` да използва новия pipeline
-    - Автоматичен fallback към стария pipeline при грешки
-    - Контрол чрез `ZHAR_USE_FRONTEND_BACKEND` environment variable
-  - **AOT компилация:**
-    - Поддръжка за различни платформи (exe, so, dll)
-    - Автоматично определяне на платформата
-    - Опции за оптимизации и verbose режим
-
-- ✅ **v2.2.19** (декември 2025) - Разделяне на фронтенд и бекенд
-  - **Фронтенд (Python):**
-    - Парсер + typechecker → типизиран IR
-    - Нов модул `core/frontend/` с `FrontendCompiler`
-    - `TypedIR` формат с типова информация за всички изрази
-    - `compile_to_typed_ir()` функция за компилация
-  - **Бекенд (Rust ядро):**
-    - Компилира типизиран IR → байткод или native код
-    - Нов модул `core/backend/` с `BackendCompiler`
-    - Поддръжка за различни целеви платформи:
-      - `VM_BYTECODE` - байткод за ЖАР-VM (бърз старт, REPL, скриптове)
-      - `NATIVE_EXE/SO/DLL` - native код (AOT, максимална скорост)
-    - `compile_ir_to_bytecode()` и `compile_ir_to_native()` функции
-  - **Предимства:**
-    - Ясно разделение на отговорности
-    - Гъвкавост - един фронтенд, различни бекенди
-    - Типова безопасност в IR
-    - Оптимизации базирани на типова информация
-  - **Документация:**
-    - README файлове за фронтенд и бекенд
-    - `FRONTEND_BACKEND_ARCHITECTURE.md` с пълна архитектура
-
-- ✅ **v2.2.18** (декември 2025) - VM рефакторинг, Sandbox & Capability-based imports, Силна статична типизация
-  - **VM рефакторинг по подсистеми:**
-    - Извадени Frame, Builtins, Profiler/Trace, Imports, RustBackend в отделни модули
-    - Намалена публична повърхност на VM класа
-    - Въведени минимални интерфейси (protocols/@dataclass)
-    - Създадена модулна структура в `core/vm/`:
-      - `frame.py` - Frame управление с `@dataclass`
-      - `builtins.py` - BuiltinsRegistry с категоризирани функции (~500 реда)
-      - `profiler.py` - VMProfiler за профилиране и трасиране
-      - `imports.py` - VMImports за импорт система с capability проверки
-      - `rust_backend.py` - RustBackend за Rust интеграция
-    - Рефакториран VM клас в `vm_refactored.py` с минимален интерфейс
-    - Предимства: намален когнитивен товар, по-лесна perf-работа, по-чист код
-  - **Sandbox & Capability-based imports:**
-    - Доработен `core/sandbox.py` като строг gate в VM init
-    - По подразбиране строг SANDBOX режим (без файлов достъп/мрежа)
-    - Capabilities се подават експлицитно
-    - Capability-based импорт проверки в `VMImports`
-    - Rust имплементация в `rust_core/src/sandbox.rs` с feature flags
-    - Интегриран sandbox в Rust VM (`rust_core/src/vm.rs`)
-    - `sandbox` feature добавена в default features на Rust core
-  - **Силна статична типизация по подразбиране:**
-    - Типизацията е задължителна по подразбиране (`strict_types=True`)
-    - Нов модул `core/static_type_checker.py` за статична типова проверка
-    - **Compile-time оптимизации:**
-      - **Inline-ване на функции** - малки функции (≤10 инструкции) се inline-ват автоматично
-      - **Разгръщане на generics** - без runtime overhead
-      - **Премахване на runtime проверки** - проверки, които могат да се направят при компилация
-    - Типовете се знаят при компилация → компилаторът може да:
-      - inline-ва функции (по-малко call overhead)
-      - разгръща шаблони (generics) без runtime overhead
-      - премахва проверки, които Python прави постоянно
-    - Интегрирано в `BytecodeOptimizer` с нови оптимизации
-  - **LSP подобрения:**
-    - Поправени Rust warnings в `v3_bridge.rs`
-    - Добавени `#[allow(dead_code)]` атрибути за предвидени за бъдеща употреба структури
-  - **cSpell речник:**
-    - Добавен централен речник в `.vscode/settings.json`
-    - Добавени 84+ думи (български термини, технически термини, проектни думи)
-    - Стратегия: централен речник за често използвани думи, `// cspell:ignore` за редки
+| Категория | Ключови точки |
+|-----------|---------------|
+| **Compiler** | Python фронтенд + Rust/C++ бекенди, Typed IR, ZIR формат, AOT/JIT/PGO pipeline |
+| **Runtime** | Hybrid Scheduler (OS нишки + async), VM refactor, sandbox, Rust backend, Cranelift AOT |
+| **Observability** | Tracing/metrics/logs, езикови директиви, resource limits, OTLP export |
+| **Distributed** | Discovery registry, messaging с ack/retry/idempotency, DSL за клъстери |
+| **AI Assistant** | CLI (`zhar assistant`), контекст агрегатор, runtime с различни провайдъри |
+| **Tooling** | CLI команди, ZPM, LSP, Playground, doc генератори, cSpell речници |
+| **Docs & Metrics** | 340+ markdown файла, roadmap-и, KPI/SLO, тестови отчети, hero проекти |
 
 ---
 
-### Текущо състояние (v2.2.20)
+## 🗓️ История и версияции
 
-**Последни постижения:**
+### v1.0.0a1 – v1.0.3 (май 2025)
+- REPL, import loader, VM builtins, CLI подкоманди, първи std skeleton.
 
-#### 🎯 Приоритет 1: Пълна компилаторна архитектура (C++ Core v3)
+### v0.1.4 – v0.1.9 (юни–юли 2025)
+- Lexer/Parser/AST, бърз executor, арифметика, рекурсия, ранна типова система, първи байткод + VM.
 
-**Статус**: ✅ **ЗАВЪРШЕНО**
+### v1.8 – v2.0.0 (октомври–ноември 2025)
+- Модулна система, VM оптимизации, debugger, 59 std модула, стабилизирано C++ ядро.
 
-- ✅ **Unicode-first Lexer** - пълна поддръжка на кирилица, фразови ключови думи, алтернативни варианти
-- ✅ **Recursive Descent Parser** - генерира коректен AST за всички конструктиви с Span tracking
-- ✅ **Error Recovery** - синхронизация и graceful degradation при грешки
-- ✅ **EBNF съвместимост** - формална граматика (`docs/grammar/grammar.ebnf`)
-- ✅ **ZIR формат** - platform-independent представяне, сериализуемо (binary/JSON)
-- ✅ **VM execution** - threaded interpreter за ZIR изпълнение
-- ✅ **Frontend API** - тънък публичен API (`lex()`, `parse()`, `lex_and_parse()`)
-- ✅ **C ABI интерфейс** - `zhar_lex()`, `zhar_parse()` за Rust/Go/Python интеграция
+### v2.1.0 – v2.1.1
+- C++ Core v3: Unicode-first лексер, recursive descent parser, ZIR, C ABI, ZIR VM, comprehensive тестове.
 
-**Файлове:**
-- `core/native/cpp/frontend/` - Lexer, Parser, AST
-- `core/native/cpp/v3/` - Frontend API, ZIR bridge
-- `core/native/cpp/ir/zir/` - ZIR формат
-- `core/native/cpp/backend/vm/` - VM (threaded interpreter)
-
-#### 🎯 Приоритет 2: Unicode стандарт и локализация
-
-**Статус**: ✅ **ЗАВЪРШЕНО** (ноември 2025)
-
-**Базов стандарт (важи за всички езици):**
-
-- ✅ **UTF-8, NFC нормализация** - всички файлове в UTF-8, ключови думи нормализирани до NFC
-- ✅ **Централизирана таблица** - `data/keywords.yaml` → генерирани таблици за Python/Rust/C++
-- ✅ **Десетичен разделител** - вътрешно `.`, опционално `,` чрез флаг
-- ✅ **Файлови пътища** - UTF-8, wide API на Windows
-- ✅ **Конзола/терминал** - UTF-8 изход/вход, локализация `bg_BG.UTF-8`
-- ✅ **Regex/Segmentation** - Unicode-осведомени библиотеки
-- ✅ **CI локализация** - `LANG=bg_BG.UTF-8`, валидация под български locale
-- ✅ **i18n поддръжка** - gettext за превод на съобщения, babel за форматиране на дати/числа
-
-**Лексер/идентификатори:**
-
-- ✅ **Не разчита на isalpha/isalnum** - собствени Unicode функции
-  - **Python:** `unicodedata.category()` за Unicode категории
-  - **Rust:** `unicode-xid` crate (XID_Start, XID_Continue)
-  - **C++:** ICU (`u_isIDStart`, `u_isIDPart`) или fallback
-- ✅ **Фразови ключови думи** - поддръжка на интервали (`иначе ако`, `край функция`, и др.)
-- ✅ **NFC нормализация** - всички ключови думи нормализирани преди проверка
-
-**Rust Unicode стандарт:**
-
-- ✅ **unicode-xid** - Unicode идентификатори (не използва `isalpha/isalnum`)
-- ✅ **unicode-normalization** - NFC/NFKC нормализация
-- ✅ **unicode-segmentation** - графемни клъстери
-- ✅ **regex** - Unicode by default
-- ✅ **clap/argh** - CLI аргументи с Unicode поддръжка
-- ✅ **ICU** (опционално) - Intl за Rust
-
-**C++ Unicode стандарт:**
-
-- ✅ **C++20/23** - стандарт и UTF-8 компилаторни опции
-- ✅ **ICU4C** (препоръчително) - Unicode нормализация, категории
-- ✅ **utfcpp** (fallback) - header-only UTF-8 обхождане
-- ✅ **{fmt}** - UTF-8 безопасно форматиране
-- ✅ **PCRE2/ICU regex** - Unicode regex с UCP/UTF флагове
-
-**Документация:**
-- `docs/CODING_STANDARD.md` - Базов стандарт за кодиране
-- `docs/LEXER_IDENTIFIERS_IMPLEMENTATION.md` - Имплементация на лексер/идентификатори
-- `docs/RUST_UNICODE_STANDARD.md` - Rust Unicode стандарт
-- `core/native/cpp/CPP_CODING_STANDARD.md` - C++ стандарт
-
-#### 🎯 Приоритет 3: Тестване и качество
-
-**Статус**: ✅ **ЗАВЪРШЕНО**
-
-- ✅ **Comprehensive lexer тестове** - Unicode, фразови ключови думи, escape-и, коментари
-- ✅ **Comprehensive parser тестове** - всички expression/statement типове, приоритети
-- ✅ **VM тестове** - изпълнение на ZIR, stack операции
-- ✅ **Property-based тестове** - Hypothesis тестове, AST consistency
-- ✅ **Golden files** - регресионни тестове, автоматизирани проверки
-- ✅ **EBNF Coverage Tests** - тества всеки синтактичен елемент от граматиката
-- ✅ **Examples Testing** - comprehensive test runner (29/121 успешни, 24.0%) ⚠️ Виж [docs/RISKS_AND_GAPS.md](docs/RISKS_AND_GAPS.md)
-
-**Файлове:**
-- `core/native/cpp/tests/unit/test_frontend_lexer_comprehensive.cpp`
-- `core/native/cpp/tests/unit/test_frontend_parser_comprehensive.cpp`
-- `tests/property_tests/test_cpp_python_diff.py`
-- `tests/golden/ebnf_coverage.py`
-- `scripts/test_all_examples_comprehensive.py`
-
-#### 🎯 Приоритет 4: CI/CD и бенчмаркинг
-
-**Статус**: ✅ **ЗАВЪРШЕНО**
-
-- ✅ **GitHub Actions** - build, тестове, benchmarks, regression checks
-- ✅ **Forgejo Actions** - съвместим workflow за self-hosted
-- ✅ **Build matrix** - Release/Debug, sanitizers, benchmarks
-- ✅ **Google Benchmark** - lexer, parser, VM performance
-- ✅ **Регресионни бенчмарки** - traffic light система (🟢 GREEN, 🟡 YELLOW, 🔴 RED)
-- ✅ **Автоматично обновяване на baseline** - на main branch
-
-**Файлове:**
-- `.github/workflows/cpp-core.yml`
-- `.forgejo/workflows/cpp-core.yml`
-- `core/native/cpp/tests/bench/bench_regression.cpp`
-
-#### 🎯 Приоритет 5: Native Backends
-
-**Статус**: ✅ **АКТИВНО**
-
-- ✅ **Rust Core** - high-performance backend, PyO3 интеграция, SIMD операции
-- ✅ **C++ Core v2** - векторни операции (i64/f64), OpenMP паралелизация
-- ✅ **C++ Core v3** - пълна компилаторна архитектура (frontend + ZIR + VM)
-- ✅ **Go Backends** - goroutines паралелизация, CGO интеграция
-- ✅ **C ABI слой** - безопасен FFI интерфейс
-
-**Файлове:**
-- `rust_core/` - Rust backend
-- `core/native/cpp/` - C++ backends
-- `core/native/go/` - Go kernels
-
-#### 🎯 Приоритет 6: Package Manager (ZPM)
-
-**Статус**: 🟡 **В ПРОЦЕС** - Стартиране на централен registry
-
-- ✅ **ZPM спецификация** - manifest, semver, vendor cache
-- ✅ **ZPM команди** - `init`, `add`, `update`, `lock`, `vendor` в `zpm/cli.py`
-- ✅ **Сигнатури/хешове** - ed25519, SHA256 поддръжка
-- ✅ **Интеграция** - със `std/zharlibs` разграничение
-- ✅ **zpm.lock** - Lock file генерация
-- ✅ **Vendor cache** - Локален vendor cache с сигнатури
-- ❌ **Централен registry** - Не е реализиран - нужна е registry инфраструктура
-- ❌ **Политики/подписване** - Не е реализирано - нужни са security политики
-- ❌ **Semver правила** - Частично реализирани - нужна е валидация
-
-**Следващи стъпки:**
-- Създаване на централен ZPM registry (https://registry.zhar.bg)
-- Имплементация на security политики и подписване на пакети
-- Валидация на semver правила в registry
-- Интеграция на registry с ZPM CLI
-
-**Файлове:**
-- `zpm/` - Package Manager
-- `zpm/cli.py` - ZPM CLI команди
-- `zpm/registry.py` - Registry имплементация (в процес)
-- `docs/ZPM_SPEC.md` - спецификация
-
-#### 🎯 Приоритет 7: Language Server Protocol (LSP)
-
-**Статус**: 🟡 **В ПРОЦЕС** - Довършване на diagnostics, code actions и go-to definition
-
-- ✅ **LSP server структура** - Rust LSP server в `lsp/` с tower-lsp
-- ✅ **Базови handlers** - DocumentHandler, CompletionHandler, HoverHandler
-- ✅ **Diagnostics структура** - Структурирани грешки в `core/native/cpp/diagnostics/error.h`
-- ✅ **Code actions структура** - CodeActionsHandler в `lsp/src/code_actions.rs`
-- ✅ **Go-to definition структура** - Definition provider в `lsp/src/server.rs`
-- ⚠️ **Diagnostics интеграция** - Частично реализирана - нужна е интеграция с v3 ядро
-- ⚠️ **Code actions** - Структура съществува, но не е довършена
-- ⚠️ **Go-to definition** - Структура съществува, но не е довършена
-- ❌ **0 unknown construct** - Не е достигнато - нужна е пълна валидация
-
-**Следващи стъпки:**
-- Довършване на diagnostics интеграция с v3 ядро (стабилна граматика)
-- Имплементация на code actions (quick fix, refactor)
-- Имплементация на go-to definition (symbol resolution)
-- Тест-гейт за 0 unknown construct в LSP diagnostics
-- Интеграция с VS Code и Neovim разширения
-
-**Файлове:**
-- `lsp/` - LSP server (Rust)
-- `lsp/src/server.rs` - LSP server имплементация
-- `lsp/src/handlers.rs` - LSP handlers
-- `lsp/src/diagnostics.rs` - Diagnostics имплементация
-- `lsp/src/code_actions.rs` - Code actions имплементация
-- `core/native/cpp/v3/IDE_INTEGRATION.md` - IDE интеграция документация
-
-#### 🎯 Приоритет 8: Playground (Web IDE)
-
-**Статус**: 🟡 **В ПРОЦЕС** - Web IDE демо с run/fmt/doc API
-
-- ✅ **Playground v3 структура** - `playground_v3/` с Flask server
-- ✅ **Run API** - `/api/run` за изпълнение на код
-- ✅ **Format API** - `/api/format` за форматиране на код (структура)
-- ✅ **Doc API** - `/api/doc` за документация (структура)
-- ✅ **Web интерфейс** - HTML/CSS/JavaScript frontend
-- ⚠️ **v3 ядро интеграция** - Частично реализирана - нужна е интеграция с C++ Core v3
-- ⚠️ **Format имплементация** - Структура съществува, но не е довършена
-- ⚠️ **Doc имплементация** - Структура съществува, но не е довършена
-- ❌ **Стабилно ядро** - Не е интегрирано - нужна е интеграция с v3 ядро
-
-**Следващи стъпки:**
-- Интеграция на playground с C++ Core v3 (стабилно ядро)
-- Довършване на format API имплементация
-- Довършване на doc API имплементация
-- Добавяне на допълнителни функции (share, export, import)
-- Публикуване на playground на публичен сайт
-
-**Файлове:**
-- `playground_v3/` - Playground v3 (Web IDE)
-- `playground_v3/server.py` - Playground server
-- `playground_v3/static/` - Frontend файлове
-- `playground/` - Стар playground (legacy)
-- `docs/DEVELOPER_TOOLS.md` - Developer tools документация
+### v2.2.0 – v2.2.20
+- Unicode стандарт (UTF-8/NFC, keywords.yaml, локализации), типови анотации, фразови ключови думи.
+- Parser подобрения (`иначе ако`, `импортирай()` expression), стандартна библиотека fix-ове, VM безопасност.
+- Пълна компилаторна архитектура (Typed IR, разделен фронтенд/бекенд, AOT/Cranelift) и doc automation.
 
 ---
 
-## 📊 Метрики и постижения
+## 🎯 Текущо състояние и приоритети
 
-### Кодова база
-- **204+ .zhar файла** - реален код и примери
-- **121 примера** в `examples/` - тествани и документирани
-- **10,536+ реда** ЖАР код
-- **242 тест файла** - comprehensive test suite
-- **59 std модула** - стандартна библиотека
-
-### Производителност
-- **≥3-10× ускорение** на горещите пътеки с Rust
-- **≥99.9% crash-free** на smoke тестове и REPL
-- **≥85% покритие** в `core.syntax`, `core.compiler`, `core.vm`
-
-### Качество
-- ✅ **Стабилност** - crash-free ≥99.9%
-- ✅ **Покритие** - ≥85% в критични модули
-- ✅ **CI/CD** - автоматизирани тестове и benchmarks
-- ✅ **Документация** - пълна API документация
-- ✅ **Examples Testing** - 29/121 успешни (24.0%)
-- ✅ **EBNF Coverage** - тестване на всеки синтактичен елемент
-- ✅ **Unicode поддръжка** - пълна поддръжка на кирилица и Unicode
-
-### 🎯 Метрики за успех
-
-**Цели за стабилност и качество на проекта:**
-
-#### 1. Grammar freeze (v3) + 0 „unknown construct" в LSP diagnostics
-**Статус**: 🟢 **ЗАВЪРШЕНА** - LSP diagnostics, code actions, и grammar validation имплементирани
-- ✅ **Grammar freeze (v3)**: Формална EBNF граматика в `docs/grammar/grammar.ebnf` (референция v1.0)
-- ✅ **LSP diagnostics**: Структурирани грешки в `core/native/cpp/diagnostics/error.h`
-- ✅ **LSP server структура**: Rust LSP server в `lsp/` с diagnostics, code actions, go-to definition
-- ✅ **Code actions**: Имплементирана - поправка на липсващи `край`, типови грешки, недефинирани променливи, липсващи параметри
-- ✅ **Go-to definition**: Имплементирана - symbol resolution с множествени опити за намиране на дефиниции
-- ✅ **Grammar validation**: Добавена валидация за 0 unknown construct в `lsp/src/grammar_validation.rs`
-- ✅ **0 unknown construct validation**: Имплементирана - проверка за unknown construct грешки в diagnostics с grammar validation модул
-- ✅ **0 unknown construct тест-гейт**: Добавен тест-гейт в CI/CD (`tests/lsp/test_unknown_construct_validation.py`)
-- ✅ **LSP интеграционни тестове**: Добавени тестове за code actions и go-to definition (`tests/lsp/test_lsp_integration.py`)
-- ✅ **Grammar validation интеграция**: Интегриран `grammar_validation` модул в diagnostics handler
-- ✅ **0 unknown construct тест-гейт**: Блокиращ тест в CI/CD (`lsp-validation` job)
-- ✅ **LSP интеграционни тестове**: Всички тестове минават успешно
-- ✅ **CI/CD интеграция**: LSP test jobs добавени в workflow
-- ⚠️ **LSP интеграция с v3 ядро**: В процес - нужна е интеграция с v3 ядро за production
-- ✅ **Импортирай като statement**: Завършено - поддръжка за `импортирай "модул"` statement
-- ✅ **Type annotations (фаза 1/2)**: Завършено - поддръжка за type annotations в променливи, параметри и return типове
-- ⚠️ **Миграция на примери**: В процес - текущо 38.7% успеваемост (72/186), цел ≥80%
-
-**Следващи стъпки:**
-- Тестване на code actions и go-to definition с реални LSP клиенти (VS Code, Neovim)
-- Performance оптимизация на LSP server
-- Добавяне на допълнителни code actions (refactor, organize imports)
-- Cross-file symbol resolution за go-to definition
-- Интеграция с v3 ядро за production deployment
-
-#### 2. 50+ „golden" файла, минаващи под 1s на стандартен лаптоп
-**Статус**: ✅ **ЗАВЪРШЕНО**
-- ✅ **Golden file тестове**: `tests/golden/test_golden_files.py`
-- ✅ **EBNF coverage тестове**: `tests/golden/ebnf_coverage.py`
-- ✅ **V3 acceptance suite**: `tests/golden/v3_acceptance_suite.py`
-- ✅ **Performance тестове**: `tests/golden/test_golden_performance.py`
-- ✅ **Golden файлове**: 50+ golden файла в `examples/golden/` (525%+ увеличение)
-- ✅ **Performance валидация**: Всички golden файлове се изпълняват под 1s
-  - Lex: < 0.05s
-  - Parse: < 0.1s
-  - Execute: < 1.0s
-- ✅ **Автоматично разширяване**: `scripts/expand_golden_files.py` за автоматично категоризиране
-
-**Документация:**
-- [Golden Tests README](tests/golden/README.md) - Пълна документация за golden тестове
-- [Golden Tests Complete](GOLDEN_TESTS_COMPLETE.md) - Обобщение на постигнатите цели
-
-#### 3. Първи публичен ZPM registry + ≥10 официални пакета
-**Статус**: 🟡 **В ПРОЦЕС** - Стартиране на централен registry
-- ✅ **ZPM спецификация**: Пълна спецификация в `docs/ZPM_SPEC.md`
-- ✅ **ZPM команди**: `init`, `add`, `update`, `lock`, `vendor` в `zpm/cli.py`
-- ✅ **Сигнатури и хешове**: ed25519, SHA256 поддръжка
-- ✅ **zpm.lock**: Lock file генерация
-- ✅ **Vendor cache**: Локален vendor cache с сигнатури
-- ✅ **Стандартна библиотека**: 59 std модула в `std/`
-- ❌ **Централен registry**: Не е реализиран - нужна е registry инфраструктура
-- ❌ **Политики/подписване**: Не е реализирано - нужни са security политики
-- ❌ **Semver правила**: Частично реализирани - нужна е валидация
-- ❌ **≥10 официални пакета**: Не е достигнато - нужни са официални пакети извън std
-
-**Следващи стъпки:**
-- Създаване на централен ZPM registry (https://registry.zhar.bg)
-- Имплементация на security политики и подписване на пакети
-- Валидация на semver правила в registry
-- Публикуване на ≥10 официални пакета (std разширения/примерни модули)
-- Интеграция на registry с ZPM CLI
-
-#### 4. Автогенерирана и публикувана BG/EN документация на stdlib
-**Статус**: 🟡 **В ПРОЦЕС** - Генератор завършен, нужна е публикация на публичен сайт
-- ✅ **Doc generator**: `tools/doc_generator.py` за автоматично генериране на документация
-- ✅ **Stdlib doc generator**: `tools/stdlib_doc_generator.py` за BG/EN документация на stdlib
-- ✅ **Структура на stdlib**: Документирана в `docs/std/STRUCTURE.md`
-- ✅ **Builtins документация**: `docs/std/BUILTINS.md`
-- ✅ **BG/EN документация генератор**: Генерира BG и EN документация от .zhar файлове
-- ✅ **Автоматизация скрипт**: `scripts/generate_and_publish_docs.py` за генериране и публикуване
-- ✅ **Документация генерирана**: 86 модула в `docs/stdlib/bg/` и `docs/stdlib/en/` (дедуплицирани)
-- ✅ **Функция екстракция**: Реализирана - извлича функции, параметри и коментари от AST
-- ✅ **Модул дедупликация**: Реализирана - избира модул с повече функции при дублирани имена
-- ✅ **CI/CD автоматизация**: Добавена в `.github/workflows/docs.yml` - автоматично генериране при промени
-- ✅ **Коментар екстракция**: Реализирана - извлича коментари преди функциите и в началото на тялото
-- ✅ **Коментар качество**: Подобрена - извлича коментари от тялото на функциите (по-релевантни описания)
-- ✅ **JSON metadata**: Генериран `docs/stdlib/metadata.json` за програмно използване (85 модула, 28 с функции, 179 функции общо)
-- ✅ **Пример качество**: Алгебра модул - 17 функции с описания (напр. НовПолином, СтепенПолином, ПочистиПолином)
-- ✅ **Типови анотации**: Реализирана - извлича типови анотации от параметри и return types
-- ✅ **Пример екстракция**: Реализирана - извлича примери от коментари с маркери (Пример:, Example:, Usage:)
-- ✅ **Функция сигнатури**: Подобрена - показва типови анотации и return types в сигнатурите
-- ✅ **MkDocs сайт**: Добавен `mkdocs.yml` за генериране на статичен сайт
-- ✅ **GitHub Pages**: Конфигурирано автоматично публикуване на GitHub Pages
-- ✅ **Документация сайт**: Статичен сайт с Material тема, търсене и навигация
-- ✅ **CNAME файл**: Създаден `docs/CNAME` за custom domain (docs.zhar.bg)
-- ✅ **Статус страница**: Добавена `docs/STATUS.md` с обзор на статуса
-- ✅ **Деплой ръководство**: Добавена `docs/DEPLOYMENT.md` с инструкции за деплой
-- ⚠️ **Типови анотации в stdlib**: Частично реализирана - нужни са типови анотации в stdlib функциите
-- ⚠️ **Публикувана документация**: Конфигурирана - нужна е активация на GitHub Pages и DNS настройка
-
-**Следващи стъпки:**
-1. **Активация на GitHub Pages** (вижте `docs/QUICKSTART.md` за инструкции)
-2. **Настройка на DNS** (CNAME запис за docs.zhar.bg - вижте `docs/QUICKSTART.md`)
-3. **Добавяне на типови анотации** в stdlib функциите (параметри и return types)
-4. **Добавяне на примери** в коментари на функциите (Пример:, Example:, Usage:)
-5. **Подобряване на документацията** (по-подробни описания, примери)
-6. **Добавяне на документация** за класове и методи
-
-**Бърз старт:**
-- Вижте `docs/QUICKSTART.md` за бърза инструкция за активиране на сайта
-- Вижте `docs/DEPLOYMENT.md` за подробни инструкции за деплой
-- Вижте `docs/STATUS.md` за статус на документацията
-
-#### 5. Playground: Web IDE демо с run/fmt/doc API
-**Статус**: 🟡 **В ПРОЦЕС** - Web IDE демо с run/fmt/doc API върху стабилно ядро
-- ✅ **Playground v3 структура**: `playground_v3/` с Flask server
-- ✅ **Run API**: `/api/run` за изпълнение на код
-- ✅ **Format API**: `/api/format` за форматиране на код (структура)
-- ✅ **Doc API**: `/api/doc` за документация (структура)
-- ✅ **Web интерфейс**: HTML/CSS/JavaScript frontend
-- ⚠️ **v3 ядро интеграция**: Частично реализирана - нужна е интеграция с C++ Core v3
-- ⚠️ **Format имплементация**: Структура съществува, но не е довършена
-- ⚠️ **Doc имплементация**: Структура съществува, но не е довършена
-- ❌ **Стабилно ядро**: Не е интегрирано - нужна е интеграция с v3 ядро
-
-**Следващи стъпки:**
-- Интеграция на playground с C++ Core v3 (стабилно ядро)
-- Довършване на format API имплементация
-- Довършване на doc API имплементация
-- Добавяне на допълнителни функции (share, export, import)
-- Публикуване на playground на публичен сайт
+| Приоритет | Статус | Акценти |
+|-----------|--------|---------|
+| Пълна компилаторна архитектура (C++ Core v3) | ✅ Завършено | Unicode-first lexer, parser, ZIR, VM, C ABI |
+| Unicode стандарт и локализация | ✅ Завършено | UTF-8/NFC, централизирани ключови думи, десетични разделители, CI локализация |
+| Тестване и качество | ✅ Завършено | Lexer/parser/VM suites, property tests, golden files, examples runner |
+| CI/CD и бенчмаркинг | ✅ Завършено | GitHub/Forgjo workflows, Google Benchmark, regression gates |
+| Native backends | ✅ Активно | Rust core, C++ Core v2/v3, Go kernels, C ABI |
+| ZPM registry | 🟡 В процес | CLI команди готови, нужда от централен registry и политики |
+| LSP | 🟡 В процес | Structure готова, остава завършване на diagnostics/code actions/go-to definition |
+| Playground v3 | 🟡 В процес | Run/format/doc API skeleton, нужда от пълна интеграция с v3 ядро |
+| Stdlib docs (BG/EN) | 🟡 В процес | Generator готов, търси се финално публикуване и типови анотации |
 
 ---
 
-## 🚀 Бърз старт
+## 🧠 Архитектура и pipeline
+
+```
+.zhar код → Лексер → Парсер → AST + Span → Семантика/Типове → Typed IR
+              ↓
+         BackendCompiler (Rust/C++) → байткод / native (Cranelift)
+              ↓
+        VM / AOT артефакти / distributed runtime
+```
+
+- **Фронтенд (Python)** – Unicode-first lexer/parser, статична типизация по подразбиране, Typed IR generator.
+- **Бекенд (Rust/C++)** – компилация към VM байткод или native (`VM_BYTECODE`, `NATIVE_EXE/SO/DLL`).
+- **Runtime** – Hybrid Scheduler, sandbox/capabilities, observability hooks.
+- **Distributed слой** – discovery registry, messaging с ack/retry, DSL конструкции в езика.
+- **Observability** – `core/observability.py`, Rust услуги, OTLP export, езикови директиви.
+- **AI assistant** – CLI + runtime (`assistant/`), контекст агрегатор, планирани IDE actions.
+
+---
+
+## 🧩 Проектни компоненти
+
+| Път | Описание |
+|-----|----------|
+| `cli/` | `zhar run/repl/check/compile/build/assistant`, observability флагове |
+| `core/` | Език, syntax, VM подсистеми, bridges, native backends |
+| `core/native/cpp/` | C++ Core v2/v3, frontend, ZIR, VM, benchmarks |
+| `rust_core/` | Rust backend, services, scheduler, sandbox |
+| `zpm/` | Package Manager (manifest, semver, locks, vendor cache) |
+| `examples/` | 200+ примера (golden, parser tests, quickstart, hero) |
+| `tests/` | Python/Rust/CPP unit, property, golden suites |
+| `docs/` | 340+ markdown файла (roadmap, specs, status, tutorials) |
+| `playground_v3/` | Web IDE (Flask server, run/fmt/doc API) |
+| `lsp/` | Rust-based Language Server |
+| `hero_projects/` | Showcase решения (CLI manager, Web calculator, IoT simulator) |
+
+---
+
+## ⚡ Бърз старт
 
 ### Инсталация
-
 ```bash
-# Клониране
 git clone https://git.vi-lab.eu/orion/zhar.git
 cd zhar
-
-# Python среда
-python -m venv .venv
-source .venv/bin/activate
+python -m venv .venv && source .venv/bin/activate
 pip install -e .[dev]
-
-# Проверка
-python cli/zhar.py --version
-# ЖАР 2.2.16
+python cli/zhar.py --version  # ЖАР 2.2.20
 ```
 
 ### Hello World
-
 ```bash
 cat > hello.zhar <<'EOF'
 печат "Здравей, свят!"
 EOF
-python cli/zhar.py hello.zhar
+python cli/zhar.py hello.zhar              # VM engine (default)
+python cli/zhar.py hello.zhar --engine=v3  # C++ Core v3
 ```
 
-### Използване на v3 engine
-
+### PyPI вариант
 ```bash
-# v3 engine (C++ Core)
-python cli/zhar.py hello.zhar --engine=v3
-
-# VM engine (по подразбиране)
-python cli/zhar.py hello.zhar
+pip install zhar
+zhar init пример && cd пример
+zhar run main.zhar
 ```
 
-**Повече детайли:** [Бърз старт](docs/QUICK_START.md)
+Повече: `docs/QUICK_START.md`.
 
 ---
 
-## 💡 Език: бързи примери
+## 💡 Езикови примери
 
 ### Променливи и операции
 ```zhar
@@ -640,13 +190,13 @@ python cli/zhar.py hello.zhar
 край
 ```
 
-### Функции
+### Функции и типове
 ```zhar
 функция удвои(х: число) -> число
     връщай х * 2
 край
 
-печат удвои(21)  # 42
+печат удвои(21)
 ```
 
 ### Фразови ключови думи
@@ -662,258 +212,83 @@ python cli/zhar.py hello.zhar
 край функция
 ```
 
-**Повече примери:** [Примери и употреба](docs/EXAMPLES.md)
+Повече: `docs/EXAMPLES.md` и `examples/`.
 
 ---
 
-## 🏗️ Как работи
-
-Основен pipeline:
-
-```
-Изходен код (.zhar)
-        ↓
-      Лексер (Unicode-first, EBNF съвместим)
-        ↓
-      Парсер (Recursive descent, error recovery)
-        ↓
-       AST (с Span tracking)
-        ↓
-  Семантика / Типова проверка
-        ↓
-   Компилатор → ZIR (Intermediate Representation)
-        ↓
-       VM / Изпълнение (Threaded interpreter)
-```
-
-**Компоненти:**
-
-**Фронтенд (Python):**
-- **Лексер** — Unicode-first tokenization, фразови ключови думи, NFC нормализация
-- **Парсер** — recursive descent, генерира AST с Span tracking
-- **Семантика/Типове** — обхвати, типове и връзки между идентификатори
-- **Статична типизация** — задължителна по подразбиране, compile-time оптимизации
-- **IR Generator** — генерира типизиран IR от типизиран AST
-
-**Бекенд (Rust ядро):**
-- **BackendCompiler** — компилира типизиран IR → байткод или native код
-- **VM** — threaded interpreter за байткод изпълнение
-- **AOT компилация (v2.2.20)** — ✅ Пълна имплементация с Cranelift, 35+ поддържани инструкции, генерира native код (.o/.exe/.so/.dll) за максимална скорост
-
-**Производителност:**
-- **5–50x по-бърз от CPython** при числени изчисления, алгоритми и структурирани данни
-- **Rust ядро** — нулев overhead, без GIL, нативни оптимизации
-- **AOT компилация** — native код с Cranelift оптимизации
-- **Истински паралелизъм** — без GIL, паралелни нишки + async/await
-- Виж [docs/PERFORMANCE.md](docs/PERFORMANCE.md) за подробности
-- Виж [docs/NO_GIL_ARCHITECTURE.md](docs/NO_GIL_ARCHITECTURE.md) за архитектура без GIL
-- Виж [docs/PARALLELISM_GUIDE.md](docs/PARALLELISM_GUIDE.md) за ръководство за паралелизъм
-- Виж [docs/RUST_OWNERSHIP_GUARANTEES.md](docs/RUST_OWNERSHIP_GUARANTEES.md) за Rust ownership гаранции
-- Виж [docs/OWNERSHIP_BEST_PRACTICES.md](docs/OWNERSHIP_BEST_PRACTICES.md) за best practices
-- Виж [docs/OWNERSHIP_INTEGRATION.md](docs/OWNERSHIP_INTEGRATION.md) за интеграция
-- Виж [docs/OWNERSHIP_COMPLETE.md](docs/OWNERSHIP_COMPLETE.md) за пълен преглед
-- Виж [docs/EXECUTION_MODES.md](docs/EXECUTION_MODES.md) за режими на изпълнение
-- Виж [docs/COMPILATION_PIPELINE.md](docs/COMPILATION_PIPELINE.md) за компилационен pipeline
-
-**Compile-time оптимизации (благодарение на статичната типизация):**
-- **Inline-ване на функции** — малки функции се inline-ват автоматично
-- **Разгръщане на generics** — без runtime overhead
-- **Премахване на runtime проверки** — проверки, които могат да се направят при компилация
-
----
-
-## 📁 Структура на проекта
+## 🗂️ Структура на репото
 
 ```
 zhar/
-├── cli/                    # CLI интерфейс (run/repl/compile/check/fmt/test)
-├── core/                   # Ядро на езика
-│   ├── syntax/             # Lexer, Parser, AST (Python прототип)
-│   ├── vm/                 # VM подсистеми (рефакторирани модули)
-│   │   ├── frame.py        # Frame управление
-│   │   ├── builtins.py     # Builtin функции регистър
-│   │   ├── profiler.py     # Профилиране и трасиране
-│   │   ├── imports.py      # Импорт система
-│   │   └── rust_backend.py # Rust backend интеграция
-│   ├── bridges/            # FFI мостове (Python, Ruby, PHP)
-│   ├── native/             # Native backends
-│   │   ├── cpp/            # C++ Core v2/v3
-│   │   │   ├── frontend/   # Lexer, Parser, AST (C++)
-│   │   │   ├── v3/         # v3 Compiler (Frontend API, ZIR bridge)
-│   │   │   ├── ir/zir/     # ZIR формат
-│   │   │   └── backend/vm/ # VM (threaded interpreter)
-│   │   └── go/             # Go kernels
-│   └── runtime/            # Runtime система
-├── rust_core/              # Rust backend (high-performance)
-├── std/                    # Стандартна библиотека (59 модула)
-├── zpm/                    # Package Manager (ZPM v1)
-├── examples/               # Всички примери за тестване (204+ файла)
-│   ├── golden/             # Golden файлове за регресионно тестване
-│   ├── parser_tests/       # Parser тестове
-│   ├── quickstart/         # Quickstart примери
-│   ├── tests/              # Функционални тестове
-│   ├── basic/              # Основни примери
-│   ├── bridges/            # Bridge примери
-│   └── ...                 # Други категории
-├── tests/                  # Тестове (242 файла) - НЕ съдържа .zhar файлове
-│   ├── unit/               # Unit тестове
-│   ├── property/           # Property-based тестове
-│   └── golden/             # Golden files тестове (чете от examples/golden/)
-├── data/                   # Данни (ключови думи, конфигурация)
-│   └── keywords.yaml       # Централизирана таблица с ключови думи
-├── locales/               # Локализации (i18n)
-│   ├── bg_BG/            # Български преводи (gettext PO/MO файлове)
-│   └── en_US/            # Английски преводи (gettext PO/MO файлове)
-├── .clang-format          # C++ форматиране конфигурация
-├── .clang-tidy            # C++ linting конфигурация
-├── rustfmt.toml           # Rust форматиране конфигурация
-├── .pre-commit-config.yaml # Pre-commit hooks конфигурация
-├── cspell.json            # Правопис конфигурация (cSpell)
-└── docs/                   # Документация
-    ├── grammar/            # EBNF граматика, token референция
-    ├── CODING_STANDARD.md  # Базов стандарт за кодиране
-    ├── I18N_STANDARD.md    # Интернационализация стандарт
-    ├── EDITOR_TOOLS.md     # Редактор и инструменти
-    ├── EXAMPLES_ORGANIZATION.md  # Организация на примерите
-    └── status/             # Статус документи
+├── cli/                    # CLI инструменти
+├── core/
+│   ├── syntax/             # Lexer, Parser, AST (Python)
+│   ├── vm/                 # Frame, builtins, profiler, imports, rust_backend
+│   ├── bridges/            # FFI мостове (Python, Ruby, PHP, Go)
+│   ├── native/cpp/         # C++ Core v2/v3, ZIR, backend
+│   ├── native/go/          # Go kernels
+│   └── runtime/            # Runtime услуги
+├── rust_core/              # Rust backend, scheduler, sandbox
+├── std/                    # Стандартна библиотека
+├── zpm/                    # Package Manager
+├── examples/               # Примери (basic, golden, parser_tests, hero)
+├── tests/                  # Unit/property/golden suites
+├── data/keywords.yaml      # Централизирани ключови думи
+├── locales/ (bg_BG, en_US) # gettext локализации
+├── docs/                   # Архитектура, планове, статус, tutorial-и
+└── playground_v3/, lsp/, hero_projects/, tools/, scripts/
 ```
 
 ---
 
-## 📚 Документация
+## 📘 Документация и ресурси
 
-### Основни документи
-- **Хъб:** [docs/README.md](docs/README.md) - навигационен център
-- **Бърз старт:** [docs/QUICK_START.md](docs/QUICK_START.md)
-- **Примери:** [docs/EXAMPLES.md](docs/EXAMPLES.md)
-- **Организация на примерите:** [docs/EXAMPLES_ORGANIZATION.md](docs/EXAMPLES_ORGANIZATION.md) - всички примери в `examples/`
-- **Roadmap:** [docs/ROADMAP.md](docs/ROADMAP.md)
-
-### Unicode и локализация
-- **Мини списък за внедряване:** [docs/IMPLEMENTATION_CHECKLIST.md](docs/IMPLEMENTATION_CHECKLIST.md) - Пълна проверка на всички Unicode и локализация компоненти
-- **Рискове и пропуски:** [docs/RISKS_AND_GAPS.md](docs/RISKS_AND_GAPS.md) - Наблюдаеми рискове, несъответствия в примерите, липсващи функционалности
-- **Следващи стъпки:** [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md) - План за следващите 5 критични стъпки за развитие
-- **Базов стандарт:** [docs/CODING_STANDARD.md](docs/CODING_STANDARD.md) - UTF-8, NFC, локализация
-- **Unicode специфики:** [docs/UNICODE_SPECIFICS.md](docs/UNICODE_SPECIFICS.md) - Case-fold, графемни клъстери, българско сортиране
-- **i18n стандарт:** [docs/I18N_STANDARD.md](docs/I18N_STANDARD.md) - Интернационализация и локализация (gettext, babel)
-- **Редактор и инструменти:** [docs/EDITOR_TOOLS.md](docs/EDITOR_TOOLS.md) - cSpell, black, rustfmt, clang-format, pre-commit hooks
-- **Python Unicode Best Practices:** [docs/PYTHON_UNICODE_BEST_PRACTICES.md](docs/PYTHON_UNICODE_BEST_PRACTICES.md) - CLI реконфигурация, нормализация, I/O
-- **Лексер/Идентификатори:** [docs/LEXER_IDENTIFIERS_IMPLEMENTATION.md](docs/LEXER_IDENTIFIERS_IMPLEMENTATION.md)
-- **Rust Unicode:** [docs/RUST_UNICODE_STANDARD.md](docs/RUST_UNICODE_STANDARD.md)
-- **C++ стандарт:** [core/native/cpp/CPP_CODING_STANDARD.md](core/native/cpp/CPP_CODING_STANDARD.md)
-
-### Техническа документация
-- **Frontend API:** [core/native/cpp/frontend/API.md](core/native/cpp/frontend/API.md) - Lexer/Parser API
-- **Architecture:** [core/native/cpp/ARCHITECTURE.md](core/native/cpp/ARCHITECTURE.md) - C++ Core архитектура
-- **API Reference:** [core/native/cpp/API.md](core/native/cpp/API.md) - C ABI и C++ API
-- **Grammar (EBNF):** [docs/grammar/grammar.ebnf](docs/grammar/grammar.ebnf) - формална граматика
-- **Acceptance Checklist:** [core/native/cpp/ACCEPTANCE_CHECKLIST.md](core/native/cpp/ACCEPTANCE_CHECKLIST.md)
-
-### Спецификации
-- **ZPM Specification:** [docs/ZPM_SPEC.md](docs/ZPM_SPEC.md) - Package Manager v1
-- **KPI/SLO:** [docs/KPI_SLO.md](docs/KPI_SLO.md) - Key Performance Indicators
-- **Native Backends:** [docs/NATIVE_BACKENDS.md](docs/NATIVE_BACKENDS.md) - Rust/Go/C++ Integration
-
-### 🎯 Hero Projects
-
-Три демонстрационни проекта, показващи възможностите на ЖАР:
-
-- **🖥️ CLI Task Manager** - Интерактивен CLI инструмент за управление на задачи
-- **🌐 Web Calculator** - Web приложение с Flask backend
-- **🔌 IoT Simulator** - Симулатор на IoT устройство с сензорни данни
-
-Вижте [`hero_projects/`](hero_projects/) за подробности.
-
-## 🎬 Демо видеа
-
-Колекция от демонстрационни видеа за различни аспекти на ЖАР:
-
-- Инсталация и настройка
-- VS Code / LSP функции
-- Публичен Playground
-- Hero проекти
-- Напреднали техники
-
-Вижте [`docs/DEMO_VIDEOS.md`](docs/DEMO_VIDEOS.md) за пълна колекция.
-
-## 🌐 Публичен Playground
-
-Пробвайте ЖАР код директно в браузъра:
-
-**Playground**: https://playground.zhar-lang.org (примерен URL)
-
-Вижте [`docs/PLAYGROUND.md`](docs/PLAYGROUND.md) за подробности.
-
-## 📦 VS Code / LSP Extension
-
-Пълна поддръжка на Language Server Protocol:
-
-- Bulgarian autocomplete
-- Syntax highlighting
-- Error diagnostics
-- Hover information
-- Go to definition
-
-Вижте [`docs/VSCODE_LSP_INSTALL.md`](docs/VSCODE_LSP_INSTALL.md) за инсталационен гайд.
-
-## 🐳 Docker
-
-Всички услуги са достъпни като Docker контейнери:
-
-- **Playground** - `docker-compose up playground`
-- **Web Calculator** - `docker-compose up web-calculator`
-- **Всички услуги** - `docker-compose up -d`
-
-Вижте [`docs/DOCKER_GUIDE.md`](docs/DOCKER_GUIDE.md) за пълна документация.
-
-## Други ресурси
-- **Спецификация:** [docs/SPEC.md](docs/SPEC.md)
-- **VM инструкции:** [docs/vm/INSTR.md](docs/vm/INSTR.md)
-- **Стандартна библиотека:** [std/README.md](std/README.md)
-- **Rust Core Guide:** [rust_core/README.md](rust_core/README.md)
-- **Release Notes:** [RELEASE_NOTES.md](RELEASE_NOTES.md) - Кратко обобщение на промените
-- **Changelog:** [CHANGELOG.md](CHANGELOG.md) - Пълен changelog
+- **Главен хъб:** `docs/README.md`
+- **Roadmap:** `docs/updates/2.3.0_NEW_UPDATE_PLAN.md`, `docs/ROADMAP.md`
+- **Observability:** `docs/OBSERVABILITY_PLAN.md`
+- **Distributed:** `docs/DISTRIBUTED_EXECUTION_PLAN.md`, `docs/DISTRIBUTED_DISCOVERY_DESIGN.md`
+- **AI Assistant:** `docs/AI_ASSISTANT_PLAN.md`
+- **Performance:** `docs/PERFORMANCE.md`, `docs/RUST_JIT_PGO_PLAN.md`, `docs/NO_GIL_ARCHITECTURE.md`, `docs/PARALLELISM_GUIDE.md`
+- **Unicode/i18n:** `docs/IMPLEMENTATION_CHECKLIST.md`, `docs/CODING_STANDARD.md`, `docs/I18N_STANDARD.md`, `docs/LEXER_IDENTIFIERS_IMPLEMENTATION.md`
+- **Package Manager:** `docs/ZPM_SPEC.md`
+- **Compiler pipeline:** `docs/COMPILATION_PIPELINE.md`, `core/native/cpp/ARCHITECTURE.md`
+- **Hero проекти:** `hero_projects/README.md`
+- **Demo видеа:** `docs/DEMO_VIDEOS.md`
+- **Playground:** `docs/PLAYGROUND.md`
+- **VS Code/LSP:** `docs/VSCODE_LSP_INSTALL.md`, `lsp/README.md`
 
 ---
 
-## 🤝 Как да допринесеш
+## ⚙️ Производителност и инструменти
 
-1. Форкни и създай клон
-2. Добави тестове и документация към промяната
-3. Следвай форматиращите и стилови правила (`black`, `ruff`, `cargo fmt`, `clippy`)
-4. Изпрати Merge Request
-
-**Подробности:** [CONTRIBUTING.md](CONTRIBUTING.md)
-
----
-
-## 📄 Лиценз и Legal
-
-Проектът е под **MIT License** — виж [LICENSE](LICENSE).
-
-### Legal документи
-- **License:** [LICENSE](LICENSE) - MIT License
-- **Security Policy:** [.github/SECURITY.md](.github/SECURITY.md) - Докладване на vulnerabilities
-- **Release Notes:** [RELEASE_NOTES.md](RELEASE_NOTES.md) - Кратко обобщение на releases
-- **Changelog:** [CHANGELOG.md](CHANGELOG.md) - Пълен changelog
-- **Legal Info:** [docs/LEGAL.md](docs/LEGAL.md) - Пълна legal информация
+- **Hybrid Scheduler** – `rust_core/src/scheduler.rs`, OS нишки + Tokio executor.
+- **JIT/AOT/PGO** – `docs/RUST_JIT_PGO_PLAN.md`, `rust_core/scripts/pgo_build.sh`.
+- **Observability** – `core/observability.py`, `rust_core/src/services/metrics_service.rs`, OTLP export.
+- **Distributed runtime** – `core/discovery/registry.py`, `rust_core/src/services/discovery_service.rs`, `core/distributed/messaging.py`.
+- **cSpell** – `.cspell.json`, `cspell.json`, централен речник с български/технически термини.
+- **Pre-commit** – `.pre-commit-config.yaml` (black, ruff, mypy, clang-format, cargo fmt/clippy).
+- **Benchmarks** – `core/native/cpp/tests/bench`, `benchmarks/`, `coverage.xml`, `tests/golden/test_golden_performance.py`.
 
 ---
 
-## 📞 Контакти
+## 🤝 Принос и контакт
 
-- Имейл: **rott@mail.bg**
-- Gitea: **https://git.vi-lab.eu/orion/zhar**
+1. Форк / клон → `feature/...`
+2. Форматиране и lint: `black`, `ruff`, `cargo fmt`, `clang-format`, `cspell`.
+3. Добави тестове и документация.
+4. PR/merge request с описание на промяната.
+
+**Документи:** `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `LICENSE`.
+
+**Контакти:**
+- Имейл: `rott@mail.bg`
+- Gitea: https://git.vi-lab.eu/orion/zhar
 - Discord: **ЖАР Community** (`discord.gg/zhar-bg`)
 
 ---
 
 ## 🙏 Благодарности
 
-**Вдъхновение:** Python, Ruby, Lua, Elixir, Rust  
-**Теория:** Vaughan Pratt (парсери), Robert Nystrom (VM), „Dragon Book"  
-**Общност:** Bulgarian Developers, академични партньори, open-source общността
+Вдъхновение: Python, Ruby, Lua, Elixir, Rust. Теория: Vaughan Pratt, Robert Nystrom, "Dragon Book". Общност: Bulgarian Developers, академични партньори и всички contributors.
 
----
-
-**ЖАР** - Българският програмен език за обучение, прототипиране и интеграция! 🚀
+**ЖАР** – Българският програмен език за обучение, прототипиране и интеграция! 🚀
