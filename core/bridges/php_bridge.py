@@ -1,21 +1,24 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import queue
-import re
 import shutil
 import subprocess
 import threading
-import time
 from pathlib import Path
-from typing import Any
+from typing import Any, IO
+
+JsonValue = object
+JsonDict = dict[str, JsonValue]
+
+logger = logging.getLogger(__name__)
 
 
 class PHPBridge:
     def _preexec_limits(self):
         try:
-            import os
             import pwd
             import resource
 
@@ -27,19 +30,18 @@ class PHPBridge:
             resource.setrlimit(resource.RLIMIT_NOFILE, (nof, nof))
             user = os.getenv("ZHAR_BRIDGE_USER", "")
             if user:
-                import pwd
-
                 pw = pwd.getpwnam(user)
                 os.setgid(pw.pw_gid)
                 os.setuid(pw.pw_uid)
-        except Exception:
-            pass
+        except Exception as exc:  # pragma: no cover - safety net
+            logger.exception("Failed to apply PHP bridge limits", exc_info=exc)
 
     def __init__(self):
         self.proc: subprocess.Popen[str] | None = None
         self._out_q: queue.Queue[str] = queue.Queue()
-        self._reader = None
-        self._lock = threading.Lock()
+        self._reader: threading.Thread | None = None
+        self._lock: threading.Lock = threading.Lock()
+        self._log_file: IO[str] | None = None
         self._start()
 
     def _start(self):
@@ -51,12 +53,16 @@ class PHPBridge:
         env = os.environ.copy()
         env["ZHAR_ROOT"] = str(root)
 
-        cmd = ["php", str(server)]
+        # Use -n to skip system php.ini files that force-load unavailable extensions
+        cmd = ["php", "-n", str(server)]
+        log_path = Path("logs/bridges/php.log")
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        self._log_file = log_path.open("a", encoding="utf-8")
         self.proc = subprocess.Popen(
             cmd,
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
-            stderr=open("logs/bridges/php.log", "a"),
+            stderr=self._log_file,
             text=True,
             bufsize=1,
             env=env,
@@ -71,7 +77,14 @@ class PHPBridge:
         self._reader = threading.Thread(target=_reader, daemon=True)
         self._reader.start()
 
-    def _request(self, payload: dict) -> Any:
+    def __del__(self):
+        if self._log_file and not self._log_file.closed:
+            try:
+                self._log_file.close()
+            except Exception:  # pragma: no cover - best effort
+                pass
+
+    def _request(self, payload: JsonDict) -> JsonDict:
         if not self.proc or self.proc.poll() is not None:
             raise RuntimeError("PHP процесът не работи.")
         data = json.dumps(payload, ensure_ascii=False)
@@ -83,11 +96,11 @@ class PHPBridge:
                 line = self._out_q.get(
                     timeout=float(os.getenv("ZHAR_BRIDGE_TIMEOUT_SECS", "10"))
                 )
-            except queue.Empty:
-                raise RuntimeError("PHP timeout")
-        resp = json.loads(line)
+            except queue.Empty as exc:
+                raise RuntimeError("PHP timeout") from exc
+        resp: JsonDict = json.loads(line)
         if resp.get("ok"):
-            return resp.get("result")
+            return resp
         raise RuntimeError(f"PHP грешка: {resp.get('error')}")
 
     # -------- Public API --------
@@ -97,14 +110,17 @@ class PHPBridge:
         #  - 'Class::method'   (статични методи)
         #  - 'Class#method'    (инстансни методи; първият аргумент е handle)
         name = str(name)
-        return self._request({"method": name, "args": list(args or [])})
+        response = self._request({"method": name, "args": list(args or [])})
+        return response.get("result")
 
     def require(self, path: str) -> bool:
-        return bool(self._request({"method": "require", "args": [str(path)]}))
+        response = self._request({"method": "require", "args": [str(path)]})
+        return bool(response.get("result"))
 
     def create(self, cls: str, args: list[Any] | None = None) -> Any:
         # нов обект: връща handle { "__php_handle__": id, "class": "..." }
-        return self._request({"method": f"new {cls}", "args": list(args or [])})
+        response = self._request({"method": f"new {cls}", "args": list(args or [])})
+        return response.get("result")
 
 
 _bridge_singleton: PHPBridge | None = None
