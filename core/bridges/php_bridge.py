@@ -17,6 +17,9 @@ logger = logging.getLogger(__name__)
 
 
 class PHPBridge:
+    _reader: threading.Thread | None
+    _lock: threading.Lock
+
     def _preexec_limits(self):
         try:
             import pwd
