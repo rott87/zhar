@@ -8,18 +8,15 @@ import shutil
 import subprocess
 import threading
 from pathlib import Path
-from typing import Any, IO
+from typing import IO, cast
 
 JsonValue = object
-JsonDict = dict[str, JsonValue]
+JsonMap = dict[str, JsonValue]
 
 logger = logging.getLogger(__name__)
 
 
 class PHPBridge:
-    _reader: threading.Thread | None
-    _lock: threading.Lock
-
     def _preexec_limits(self):
         try:
             import pwd
@@ -69,7 +66,7 @@ class PHPBridge:
             text=True,
             bufsize=1,
             env=env,
-            preexec_fn=self._preexec_limits,
+            preexec_fn=self._preexec_limits,  # subprocess limits set in child
         )
 
         def _reader():
@@ -84,16 +81,16 @@ class PHPBridge:
         if self._log_file and not self._log_file.closed:
             try:
                 self._log_file.close()
-            except Exception:  # pragma: no cover - best effort
-                pass
+            except Exception as exc:  # pragma: no cover - best effort
+                logger.debug("Failed to close PHP bridge log file", exc_info=exc)
 
-    def _request(self, payload: JsonDict) -> JsonDict:
+    def _request(self, payload: JsonMap) -> JsonMap:
         if not self.proc or self.proc.poll() is not None:
             raise RuntimeError("PHP процесът не работи.")
         data = json.dumps(payload, ensure_ascii=False)
         with self._lock:
             assert self.proc.stdin is not None
-            self.proc.stdin.write(data + "\n")
+            _ = self.proc.stdin.write(data + "\n")
             self.proc.stdin.flush()
             try:
                 line = self._out_q.get(
@@ -101,13 +98,13 @@ class PHPBridge:
                 )
             except queue.Empty as exc:
                 raise RuntimeError("PHP timeout") from exc
-        resp: JsonDict = json.loads(line)
+        resp = cast("JsonMap", json.loads(line))
         if resp.get("ok"):
             return resp
         raise RuntimeError(f"PHP грешка: {resp.get('error')}")
 
     # -------- Public API --------
-    def call(self, name: str, args: list[Any] | None) -> Any:
+    def call(self, name: str, args: list[JsonValue] | None) -> JsonValue:
         # Поддържаме:
         #  - 'namespace\\func' (функции)
         #  - 'Class::method'   (статични методи)
@@ -120,7 +117,7 @@ class PHPBridge:
         response = self._request({"method": "require", "args": [str(path)]})
         return bool(response.get("result"))
 
-    def create(self, cls: str, args: list[Any] | None = None) -> Any:
+    def create(self, cls: str, args: list[JsonValue] | None = None) -> JsonValue:
         # нов обект: връща handle { "__php_handle__": id, "class": "..." }
         response = self._request({"method": f"new {cls}", "args": list(args or [])})
         return response.get("result")
