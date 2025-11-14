@@ -1,8 +1,6 @@
 import argparse
 import os
-
-# Премахнат unused import
-# import pathlib
+from pathlib import Path
 import sys
 from importlib.metadata import PackageNotFoundError, version
 
@@ -347,6 +345,34 @@ def __zhar_inline_eval(prog):
     for st in body:
         last = ev(st)
     return last
+
+
+def _cmd_assistant(args):
+    try:
+        from assistant import collect_context, AssistantRuntime
+    except ImportError:
+        print(_("Assistant module не е наличен."))
+        return 1
+
+    source = None
+    filename = None
+    if getattr(args, "file", None):
+        filename = os.path.abspath(args.file)
+        try:
+            source = Path(filename).read_text(encoding="utf-8")
+        except OSError as exc:
+            print(_("Error reading file: %s") % exc)
+            return 1
+
+    context = collect_context(source=source, filename=filename)
+    runtime = AssistantRuntime()
+    response = runtime.query(args.prompt, context)
+    print(response.text)
+    if response.actions:
+        print(_("Предложени действия:"))
+        for action in response.actions:
+            print(f" - {action}")
+    return 0
 
 
 def _cmd_run(args):
@@ -977,6 +1003,19 @@ def main() -> int:
         help="Покажи допълнителна информация при изпълнение",
     )
     p.add_argument(
+        "--otel-endpoint",
+        dest="otel_endpoint",
+        default=os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT"),
+        help="OTLP endpoint за tracing (напр. http://localhost:4317)",
+    )
+    p.add_argument(
+        "--prometheus-port",
+        dest="prometheus_port",
+        type=int,
+        default=int(os.environ.get("PROMETHEUS_PORT", "0") or 0),
+        help="Стартирай Prometheus metrics endpoint на този порт (0 = изключено)",
+    )
+    p.add_argument(
         "--strict-types",
         action="store_true",
         help="Грешките от семантика/типове спират изпълнението (еквивалент на ZHAR_TC=strict)",
@@ -1437,7 +1476,28 @@ def main() -> int:
 
     sp.set_defaults(func=_cmd_pkg)
 
+    # Команда assistant
+    sp = sub.add_parser(
+        "assistant",
+        help="AI асистент (lint/refactor/doc)",
+        description="ЖАР AI асистент – предоставя предложения на база AST/IR/git контекст.",
+    )
+    sp.add_argument("prompt", help="Въпрос или инструкция към асистента")
+    sp.add_argument(
+        "--file",
+        dest="file",
+        help="Опционален файл за контекст (AST, код)",
+    )
+    sp.set_defaults(func=_cmd_assistant)
+
     args = p.parse_args()
+
+    # Глобална конфигурация за наблюдаемост (OTLP/Prometheus)
+    if getattr(args, "otel_endpoint", None):
+        os.environ["OTEL_EXPORTER_OTLP_ENDPOINT"] = args.otel_endpoint
+    if getattr(args, "prometheus_port", 0):
+        os.environ["PROMETHEUS_ENABLED"] = "true"
+        os.environ["PROMETHEUS_PORT"] = str(args.prometheus_port)
 
     # Проверяваме версията първо
     if args.version:

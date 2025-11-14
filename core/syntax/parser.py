@@ -158,6 +158,10 @@ class Parser:
             
             return If(it.line, it.col, condition, then_body, else_body)
 
+        # наблюдавай блок
+        if self.cur().kind == "IDENT" and self.cur().value == "наблюдавай":
+            return self._parse_observe_block()
+
         # while/докато цикъл
         if self.cur().kind == "WHILE" or (self.cur().kind == "IDENT" and self.cur().value in ("while", "докато")):
             if self.cur().kind == "WHILE":
@@ -624,6 +628,31 @@ class Parser:
         if tok.kind == ".":
             return 45  # достъп до атрибут/метод
         return 0
+
+    def _parse_observe_block(self) -> ObservedBlock:
+        start = self.expect("IDENT")
+        tag = None
+        context_expr = None
+
+        if self.cur().kind == "STRING":
+            tag = self.expect("STRING").value
+
+        if self.cur().kind == "IDENT" and self.cur().value == "с":
+            self.expect("IDENT")
+            if self.cur().kind == "IDENT" and self.cur().value == "контекст":
+                self.expect("IDENT")
+            else:
+                self.expect("IDENT", "контекст")
+            context_expr = self.expr_bp(0)
+
+        self.expect("{", None)
+        body: List[Stmt] = []
+        while self.cur().kind != "}" and self.cur().kind != "EOF":
+            body.append(self.statement())
+            if self.accept(";", None):
+                pass
+        self.expect("}", None)
+        return ObservedBlock(start.line, start.col, tag, context_expr, body)
 
     def expr_bp(self, min_bp: int) -> Expr:
         t = self.cur()

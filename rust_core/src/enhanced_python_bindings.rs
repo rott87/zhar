@@ -11,11 +11,12 @@
 use crate::advanced_optimizations::{AdvancedOptimizer, AdvancedSIMD, ProfileData};
 use crate::bulgarian_support::BulgarianKeywords;
 use crate::error::ZharError;
-use crate::logging::Logger;
+use crate::logging::{Logger, LogLevel, LogEntry};
+use crate::services::MetricsService;
 
 use pyo3::prelude::*;
 use pyo3::exceptions::{PyRuntimeError, PyValueError};
-use pyo3::types::{PyDict, PyDictMethods};
+use pyo3::types::{PyDict, PyDictMethods, PyAnyMethods};
 use pyo3::{create_exception, wrap_pyfunction};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -214,6 +215,46 @@ impl PySIMDOperations {
 
             Ok(dict.unbind())
         })
+    }
+}
+
+/// Observability bridge (logging + metrics)
+#[pyclass(name = "Observability")]
+pub struct PyObservability {
+    logger: Logger,
+    metrics: MetricsService,
+}
+
+#[pymethods]
+impl PyObservability {
+    #[new]
+    fn new(level: Option<&str>) -> Self {
+        let log_level = level
+            .and_then(LogLevel::from_str)
+            .unwrap_or(LogLevel::Info);
+        Self {
+            logger: Logger::with_level(log_level),
+            metrics: MetricsService::new(),
+        }
+    }
+
+    fn log(&self, py: Python<'_>, level: &str, message: &str, context: Option<&PyDict>) -> PyResult<()> {
+        let log_level = LogLevel::from_str(level).unwrap_or(LogLevel::Info);
+        let mut entry = LogEntry::new(log_level, "observability", message);
+        if let Some(ctx) = context {
+            let ctx_repr = ctx.repr()?.extract::<String>()?;
+            entry = entry.with_context(&ctx_repr);
+        }
+        self.logger.log(entry);
+        Ok(())
+    }
+
+    fn inc_metric(&self, name: &str, value: f64) {
+        self.metrics.inc_counter(name.to_string(), value);
+    }
+
+    fn observe_latency(&self, name: &str, seconds: f64) {
+        self.metrics.observe_latency(name.to_string(), seconds);
     }
 }
 
@@ -633,6 +674,7 @@ fn zhar_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PyAdvancedOptimizer>()?;
     m.add_class::<PyAsyncVM>()?;
     m.add_class::<PyZharLogger>()?;
+    m.add_class::<PyObservability>()?;
 
     // Add exceptions
     m.add("ZharException", m.py().get_type_bound::<ZharException>())?;

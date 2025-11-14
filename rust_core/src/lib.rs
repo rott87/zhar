@@ -73,6 +73,7 @@ pub mod advanced_optimizations;
 pub mod advanced_memory;
 pub mod benchmarking;
 pub mod multithreading;
+pub mod scheduler;
 
 // Производителностни оптимизации
 pub mod performance;
@@ -98,6 +99,7 @@ pub mod execution_modes;
 pub mod execution_modes_python;
 
 // Компилационен Pipeline
+pub mod instruction;
 pub mod compiler_pipeline;
 
 // Basic functionality (maintained for compatibility)
@@ -119,15 +121,7 @@ pub mod serialization;
 #[cfg(feature = "hot-paths")]
 pub mod hot_paths_ffi;
 
-// Services (conditional - only with feature)
-// Забележка: services използва tracing_subscriber, който не е в dependencies
-// Затова го правим conditional
-#[cfg(all(feature = "debugging", feature = "profiling"))]
 pub mod services;
-
-// Feature flag for services (for conditional compilation checks)
-#[cfg(all(feature = "debugging", feature = "profiling"))]
-pub use services as _;
 
 // Debugging (conditional - only in debug builds or with feature)
 #[cfg(any(debug_assertions, feature = "debugging"))]
@@ -145,6 +139,8 @@ pub use advanced_optimizations::{AdvancedOptimizer, AdvancedSIMD, ProfileData, J
 pub use advanced_memory::{AdvancedMemoryManager, AllocationStrategy, ManagedMemory};
 pub use benchmarking::{AdvancedBenchmark, ZharBenchmarkSuite, BenchmarkConfig, BenchmarkResult};
 pub use multithreading::{WorkStealingScheduler, ParallelVMExecutor, Task, TaskPriority, TaskResult};
+pub use scheduler::{HybridScheduler, SchedulerLane, CpuTaskHandle};
+pub use services::{TracingService, MetricsService, MetricsSnapshot, DiscoveryService};
 
 // Python bindings (when feature is enabled)
 #[cfg(feature = "python-bindings")]

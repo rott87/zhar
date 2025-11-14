@@ -125,6 +125,14 @@ class Block(Stmt):
 
 
 @dataclass
+class ObservedBlock(Stmt):
+    """наблюдавай ["tag"] [с контекст expr] { ... }"""
+    tag: Optional[str]
+    context_expr: Optional[Expr]
+    body: List[Stmt]
+
+
+@dataclass
 class Continue(Stmt):
     """Continue statement: продължи"""
     pass
@@ -197,6 +205,7 @@ class Function(Stmt):
     params: List[Parameter]  # Списък от параметри с type annotations
     body: List[Stmt]
     return_type: Optional[TypeAnnotation] = None  # Опционален return type
+    annotations: Optional[List[str]] = None  # езикови анотации (@профилирай, и т.н.)
 
 
 @dataclass

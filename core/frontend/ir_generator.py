@@ -7,7 +7,7 @@ from typing import Optional, Any
 from ..syntax.ast import (
     Program, Stmt, Expr, ExprStmt, Assign, If, While, For, Function, Return,
     Number, String, Name, UnaryOp, Call, ListExpr, DictExpr, AttributeAccess,
-    Index,
+    Index, ObservedBlock,
 )
 from ..static_type_checker import StaticTypeChecker
 from .typed_ir import (
@@ -87,6 +87,10 @@ class TypedIRGenerator:
             if stmt.value:
                 self._generate_expr(stmt.value)
             self._emit(IRType.RETURN, source_line=stmt.line)
+        
+        elif isinstance(stmt, ObservedBlock):
+            for inner in stmt.body:
+                self._generate_stmt(inner)
     
     def _generate_expr(self, expr: Expr) -> Optional[TypeAnnotation]:
         """Генерира IR инструкции за expression и връща типова информация."""

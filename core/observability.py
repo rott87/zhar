@@ -1,15 +1,19 @@
-"""
-Observability for Python VM with OpenTelemetry.
+"""Observability helpers for ЖАР (Python)."""
 
-Provides spans for compile/run, labels for module/size,
-metrics aggregation, and canary gates for EDA test stand.
-"""
 from __future__ import annotations
 
 import os
 import time
-from typing import Any, Dict, Optional
 from contextlib import contextmanager
+from typing import Any, Dict, Iterator, Optional
+
+try:
+    import zhar_core  # type: ignore
+
+    _HAS_RUST_OBS = hasattr(zhar_core, "Observability")
+except ImportError:  # pragma: no cover - optional dependency
+    zhar_core = None  # type: ignore
+    _HAS_RUST_OBS = False
 
 try:
     from opentelemetry import trace
@@ -17,16 +21,17 @@ try:
     from opentelemetry.sdk.trace import TracerProvider
     from opentelemetry.sdk.trace.export import BatchSpanProcessor
     from opentelemetry.sdk.resources import Resource
-    from opentelemetry.instrumentation.auto_instrumentation import sitecustomize
+
     OTEL_AVAILABLE = True
-except ImportError:
+except ImportError:  # pragma: no cover - optional dependency
     OTEL_AVAILABLE = False
     trace = None
 
 try:
-    from prometheus_client import Counter, Histogram, Gauge, CollectorRegistry, generate_latest
+    from prometheus_client import Counter, Histogram, Gauge, generate_latest
+
     PROMETHEUS_AVAILABLE = True
-except ImportError:
+except ImportError:  # pragma: no cover - optional dependency
     PROMETHEUS_AVAILABLE = False
     Counter = None
     Histogram = None
@@ -40,6 +45,12 @@ class Observability:
         """Initialize observability."""
         self.enable_otel = enable_otel and OTEL_AVAILABLE
         self.enable_prometheus = enable_prometheus and PROMETHEUS_AVAILABLE
+        self._rust = None
+        if _HAS_RUST_OBS:
+            try:
+                self._rust = zhar_core.Observability()  # type: ignore[attr-defined]
+            except Exception:  # pragma: no cover - fallback silently
+                self._rust = None
         
         # Initialize OpenTelemetry
         if self.enable_otel:
@@ -152,12 +163,75 @@ class Observability:
             self.run_counter.labels(module=module, status=status).inc()
             self.run_latency.labels(module=module).observe(latency)
             self.p95_latency.labels(operation="run").observe(latency)
+        if self._rust:
+            self._rust.observe_latency(module, latency)
     
     def get_metrics(self) -> str:
         """Get Prometheus metrics."""
         if not self.enable_prometheus:
             return ""
         return generate_latest().decode('utf-8')
+
+    # ---- New unified API ----
+    def log(self, level: str, data: Dict[str, Any]) -> None:
+        if self._rust:
+            self._rust.log(level, str(data), data)
+            return
+        print(f"[{level}] {data}")
+
+    def inc_metric(self, name: str, value: float = 1.0) -> None:
+        if self._rust:
+            self._rust.inc_metric(name, value)
+            return
+        if self.enable_prometheus:
+            self.run_counter.labels(module=name, status="custom").inc(value)
+
+    def observe_latency_metric(self, name: str, seconds: float) -> None:
+        if self._rust:
+            self._rust.observe_latency(name, seconds)
+            return
+        if self.enable_prometheus:
+            self.run_latency.labels(module=name).observe(seconds)
+
+
+@contextmanager
+def observe(name: str, context: Optional[Dict[str, Any]] = None) -> Iterator[None]:
+    """Context manager за наблюдение на блок."""
+    obs = get_observability()
+    start = time.perf_counter()
+    status = "success"
+    try:
+        obs.log("info", {"event": "start", "span": name, "context": context or {}})
+        yield
+    except Exception:
+        status = "error"
+        obs.log("error", {"event": "error", "span": name, "context": context or {}})
+        raise
+    finally:
+        duration = time.perf_counter() - start
+        obs.observe_latency_metric(name, duration)
+        obs.log(
+            "info",
+            {
+                "event": "end",
+                "span": name,
+                "duration_sec": duration,
+                "status": status,
+            },
+        )
+
+
+def log(level: str, data: Dict[str, Any]) -> None:
+    """Структуриран лог."""
+    get_observability().log(level, data)
+
+
+def inc_metric(name: str, labels: Optional[Dict[str, str]] = None, value: float = 1.0) -> None:
+    """Инкрементира counter метрика."""
+    payload = {"labels": labels or {}, "value": value}
+    get_observability().inc_metric(name, value)
+    # също логваме за visibility
+    get_observability().log("debug", {"metric": name, **payload})
 
 
 # Global observability instance
@@ -170,6 +244,9 @@ def get_observability() -> Observability:
     if _observability is None:
         enable_otel = os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT") is not None
         enable_prometheus = os.getenv("PROMETHEUS_ENABLED", "true").lower() == "true"
-        _observability = Observability(enable_otel=enable_otel, enable_prometheus=enable_prometheus)
+        _observability = Observability(
+            enable_otel=enable_otel,
+            enable_prometheus=enable_prometheus,
+        )
     return _observability
 
