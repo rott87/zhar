@@ -48,7 +48,11 @@ class ProfiledVM(VM):
         # Изпълняваме с профилиране
         start_time = time.time()
         try:
-            result = super().run(optimized_code, globals)
+            # VM.run() приема само code, globals се предават чрез run_module
+            if globals:
+                result = super().run_module(optimized_code, globals)
+            else:
+                result = super().run(optimized_code)
         finally:
             execution_time = time.time() - start_time
             self.execution_times[code_hash] += execution_time
