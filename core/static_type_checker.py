@@ -13,6 +13,8 @@ from dataclasses import dataclass, field
 from .bytecode import Code, Instruction
 from .typecheck_v3 import typecheck_v3, TypecheckError
 from .syntax.ast import Program
+from .type_system import get_type_system
+from .enhanced_type_checker import EnhancedTypeChecker
 
 
 @dataclass
@@ -51,19 +53,40 @@ class StaticTypeChecker:
         self.inline_candidates: List[InlineCandidate] = []
         self.generic_instances: Dict[str, Dict[str, str]] = {}  # generic_name -> {param: concrete_type}
         self.errors: List[TypecheckError] = []
+        # Интеграция с новата типова система
+        self.type_system = get_type_system()
+        self.enhanced_checker = EnhancedTypeChecker(self.type_system, strict=strict)
     
-    def check_program(self, prog: Program) -> List[TypecheckError]:
+    def check_program(self, prog: Program, file_path: str | None = None) -> List[TypecheckError]:
         """
         Проверява програмата за типови грешки.
         
         Args:
             prog: AST програма
+            file_path: Път до файла (за грешки)
             
         Returns:
             Списък от типови грешки (празен ако няма грешки)
         """
-        # Извикай съществуващата типова проверка
-        self.errors = typecheck_v3(prog, strict_mode=self.strict)
+        # Използвай подобрения тип проверявач (ако е наличен)
+        try:
+            enhanced_errors = self.enhanced_checker.check_program(prog, file_path)
+            if enhanced_errors:
+                self.errors = enhanced_errors
+                if self.strict:
+                    return self.errors
+        except Exception:
+            # Fallback към старата типова проверка
+            pass
+        
+        # Извикай съществуващата типова проверка (fallback или допълнение)
+        v3_errors = typecheck_v3(prog, strict_mode=self.strict, file_path=file_path)
+        if v3_errors:
+            # Обедини грешките (без дубликати)
+            existing_messages = {e.message for e in self.errors}
+            for error in v3_errors:
+                if error.message not in existing_messages:
+                    self.errors.append(error)
         
         # Ако има грешки и сме в strict режим, спри
         if self.errors and self.strict:

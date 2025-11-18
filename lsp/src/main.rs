@@ -18,6 +18,7 @@ mod parser_bridge;
 mod symbols;
 mod code_actions;
 mod v3_bridge;
+mod code_analysis;
 
 pub use handlers::*;
 pub use server::*;

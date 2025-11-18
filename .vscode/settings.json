@@ -34,7 +34,7 @@
   // Автоматично импортиране
   "rust-analyzer.assist.importGranularity": "module",
   "rust-analyzer.assist.importPrefix": "by_crate",
-  "cmake.sourceDirectory": "/home/Ghost/Z/zhar/build/_deps/fmt-src",
+  "cmake.sourceDirectory": "/home/ghost/zhar/core/native/cpp",
   
   // cSpell речник
   "cSpell.words": [

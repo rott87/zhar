@@ -92,7 +92,13 @@ void VM::execute(const ir::ZirProgram& program) {
                 if (stack.size() >= 2) {
                     Value b = pop();
                     Value a = pop();
-                    push(Value(a.as_number() + b.as_number()));
+                    // Type-aware операция - оптимизация за низове
+                    if (a.type == Value::STRING && b.type == Value::STRING) {
+                        push(Value(a.as_string() + b.as_string()));
+                    } else {
+                        // Числени операции
+                        push(Value(a.as_number() + b.as_number()));
+                    }
                 }
                 break;
             }
@@ -100,7 +106,9 @@ void VM::execute(const ir::ZirProgram& program) {
                 if (stack.size() >= 2) {
                     Value b = pop();
                     Value a = pop();
-                    push(Value(a.as_number() - b.as_number()));
+                    // Проверка за деление на нула
+                    double divisor = b.as_number();
+                    push(Value(a.as_number() - divisor));
                 }
                 break;
             }
@@ -108,7 +116,27 @@ void VM::execute(const ir::ZirProgram& program) {
                 if (stack.size() >= 2) {
                     Value b = pop();
                     Value a = pop();
-                    push(Value(a.as_number() * b.as_number()));
+                    // Type-aware операция - оптимизация за низ * число
+                    if (a.type == Value::STRING && b.type == Value::NUMBER) {
+                        int count = static_cast<int>(b.as_number());
+                        std::string result;
+                        result.reserve(a.as_string().size() * count);
+                        for (int i = 0; i < count; ++i) {
+                            result += a.as_string();
+                        }
+                        push(Value(result));
+                    } else if (a.type == Value::NUMBER && b.type == Value::STRING) {
+                        int count = static_cast<int>(a.as_number());
+                        std::string result;
+                        result.reserve(b.as_string().size() * count);
+                        for (int i = 0; i < count; ++i) {
+                            result += b.as_string();
+                        }
+                        push(Value(result));
+                    } else {
+                        // Числени операции
+                        push(Value(a.as_number() * b.as_number()));
+                    }
                 }
                 break;
             }

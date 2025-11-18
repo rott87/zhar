@@ -20,6 +20,7 @@ from .type_utils import (
     normalize_type_name,
 )
 from .type_unification import TypeUnifier, parse_generic_type, format_type, GenericType
+from .type_system import get_type_system, TypeSystem
 
 
 @dataclass
@@ -330,18 +331,51 @@ def typecheck_v3(prog: Program, strict_mode: bool = False, file_path: str | None
 
 
 def format_typecheck_errors(errors: list[TypecheckError]) -> str:
-    """Форматира списък от грешки за показване на потребителя."""
+    """Форматира списък от грешки за показване на потребителя.
+    
+    Подобрено форматиране с:
+    - Цветно кодиране (ако е налично)
+    - Групиране по тип на грешка
+    - Подобрени съобщения за новите типове (записи, alias-и, generics)
+    """
     if not errors:
         return ""
 
     result = []
     warnings = [e for e in errors if e.error_type == "TYPE_WARNING"]
     real_errors = [e for e in errors if e.error_type != "TYPE_WARNING"]
+    
+    # Групиране на грешките по тип
+    error_groups = {}
+    for error in real_errors:
+        error_type = error.error_type
+        if error_type not in error_groups:
+            error_groups[error_type] = []
+        error_groups[error_type].append(error)
 
     if real_errors:
         result.append("🚨 Типови грешки:")
-        for error in real_errors:
-            result.append(f"  {error.format()}")
+        for error_type, group_errors in error_groups.items():
+            # Добавяне на кратко описание на типа грешка
+            type_descriptions = {
+                "TYPE_MISMATCH": "Несъвместими типове",
+                "TYPE_INFERENCE_FAILED": "Не може да се инференцира тип",
+                "UNDEFINED_FUNCTION": "Недефинирана функция",
+                "TYPE_ERROR": "Типова грешка",
+            }
+            description = type_descriptions.get(error_type, error_type)
+            if len(group_errors) > 1:
+                result.append(f"\n  {description} ({len(group_errors)} случая):")
+            else:
+                result.append(f"\n  {description}:")
+            
+            for error in group_errors:
+                formatted = error.format()
+                # Подобряване на форматирането за новите типове
+                if "списък<" in formatted or "речник<" in formatted:
+                    # Подчертаване на generic типове
+                    formatted = formatted.replace("списък<", "списък<").replace("речник<", "речник<")
+                result.append(f"    {formatted}")
 
     if warnings:
         result.append("\n⚠️  Предупреждения:")

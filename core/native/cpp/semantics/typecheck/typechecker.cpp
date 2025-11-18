@@ -246,14 +246,68 @@ Type TypeChecker::check_expr(const frontend::ast::Expr& expr) {
         return check_call(*call);
     }
     if (auto* list_expr = dynamic_cast<const frontend::ast::ListExpr*>(&expr)) {
-        // List type - for now, return UNKNOWN (future: implement generic types)
-        // TODO: Implement generic list type checking
-        return Type::unknown();
+        // List type - проверка за типове на елементите
+        if (list_expr->elements.empty()) {
+            // Празен списък - връщаме UNKNOWN (не можем да инференцираме типа)
+            return Type::unknown();
+        }
+        
+        // Проверяваме типа на първия елемент
+        Type first_element_type = check_expr(*list_expr->elements[0]);
+        
+        // Проверяваме дали всички елементи имат същия тип
+        for (size_t i = 1; i < list_expr->elements.size(); ++i) {
+            Type element_type = check_expr(*list_expr->elements[i]);
+            if (element_type != first_element_type && 
+                element_type.kind != TypeKind::UNKNOWN && 
+                first_element_type.kind != TypeKind::UNKNOWN) {
+                // Различни типове в списъка - предупреждение
+                error(list_expr->elements[i]->span, 
+                      ErrorCode::TYPE_MISMATCH, 
+                      "Елементите в списъка трябва да са от един и същ тип");
+            }
+        }
+        
+        // Връщаме типа на елементите (за сега без generic поддръжка в C++)
+        // В бъдеще може да се добави GenericType структура
+        return first_element_type;  // Връщаме типа на елементите като индикация
     }
     if (auto* dict_expr = dynamic_cast<const frontend::ast::DictExpr*>(&expr)) {
-        // Dict type - for now, return UNKNOWN (future: implement generic types)
-        // TODO: Implement generic dict type checking
-        return Type::unknown();
+        // Dict type - проверка за типове на ключове и стойности
+        if (dict_expr->entries.empty()) {
+            // Празен речник - връщаме UNKNOWN
+            return Type::unknown();
+        }
+        
+        // Проверяваме типа на първия ключ и стойност
+        Type first_key_type = check_expr(*dict_expr->entries[0].first);
+        Type first_value_type = check_expr(*dict_expr->entries[0].second);
+        
+        // Проверяваме дали всички ключове и стойности имат същите типове
+        for (size_t i = 1; i < dict_expr->entries.size(); ++i) {
+            Type key_type = check_expr(*dict_expr->entries[i].first);
+            Type value_type = check_expr(*dict_expr->entries[i].second);
+            
+            if (key_type != first_key_type && 
+                key_type.kind != TypeKind::UNKNOWN && 
+                first_key_type.kind != TypeKind::UNKNOWN) {
+                error(dict_expr->entries[i].first->span,
+                      ErrorCode::TYPE_MISMATCH,
+                      "Ключовете в речника трябва да са от един и същ тип");
+            }
+            
+            if (value_type != first_value_type && 
+                value_type.kind != TypeKind::UNKNOWN && 
+                first_value_type.kind != TypeKind::UNKNOWN) {
+                error(dict_expr->entries[i].second->span,
+                      ErrorCode::TYPE_MISMATCH,
+                      "Стойностите в речника трябва да са от един и същ тип");
+            }
+        }
+        
+        // Връщаме типа на стойностите като индикация
+        // В бъдеще може да се добави GenericType за речник<K, V>
+        return first_value_type;
     }
     if (auto* null_expr = dynamic_cast<const frontend::ast::NullExpr*>(&expr)) {
         // Null type - for now, return UNKNOWN (future: implement option types)

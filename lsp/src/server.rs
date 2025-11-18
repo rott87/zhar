@@ -6,8 +6,10 @@ use tower_lsp::jsonrpc::Result;
 use crate::handlers::{DocumentHandler, CompletionHandler, HoverHandler, DiagnosticsHandler, SemanticTokensHandler};
 use crate::symbols::SymbolTable;
 use crate::code_actions::CodeActionsHandler;
+use crate::code_analysis::CodeAnalyzer;
 use std::sync::Arc;
 use tokio::sync::Mutex;
+use tokio::time::{Duration, Instant};
 
 pub struct ZharLanguageServer {
     client: Client,
@@ -18,6 +20,10 @@ pub struct ZharLanguageServer {
     semantic_tokens: Arc<Mutex<SemanticTokensHandler>>,
     symbols: Arc<Mutex<SymbolTable>>,
     code_actions: Arc<Mutex<CodeActionsHandler>>,
+    // Debouncing за real-time error checking
+    last_parse_time: Arc<Mutex<std::collections::HashMap<String, Instant>>>,
+    // Code analyzer за tooling
+    code_analyzer: Arc<CodeAnalyzer>,
 }
 
 impl ZharLanguageServer {
@@ -31,6 +37,8 @@ impl ZharLanguageServer {
             semantic_tokens: Arc::new(Mutex::new(SemanticTokensHandler::new())),
             symbols: Arc::new(Mutex::new(SymbolTable::new())),
             code_actions: Arc::new(Mutex::new(CodeActionsHandler::new())),
+            last_parse_time: Arc::new(Mutex::new(std::collections::HashMap::new())),
+            code_analyzer: Arc::new(CodeAnalyzer::new()),
         }
     }
 }
@@ -54,6 +62,7 @@ impl LanguageServer for ZharLanguageServer {
                 }),
                 hover_provider: Some(HoverProviderCapability::Simple(true)),
                 definition_provider: Some(OneOf::Left(true)),
+                references_provider: Some(OneOf::Left(true)),
                 document_symbol_provider: Some(OneOf::Left(true)),
                 code_action_provider: Some(CodeActionProviderCapability::Simple(true)),
                 semantic_tokens_provider: Some(
@@ -111,7 +120,7 @@ impl LanguageServer for ZharLanguageServer {
     }
     
     async fn did_change(&self, params: DidChangeTextDocumentParams) {
-        // Handle document change
+        // Handle document change with debouncing for performance
         let uri = params.text_document.uri.to_string();
         
         // Update document
@@ -121,28 +130,70 @@ impl LanguageServer for ZharLanguageServer {
             let text = change.text.clone();
             drop(documents);
             
-            // Re-parse and validate
-            self.update_diagnostics(&uri, &text).await;
-            self.update_semantic_tokens(&uri, &text).await;
-            self.update_symbols(&uri, &text).await;
+            // Debouncing: парсираме само ако е минало достатъчно време от последния parse
+            let should_parse = {
+                let mut last_parse = self.last_parse_time.lock().await;
+                let now = Instant::now();
+                let last = last_parse.get(&uri).copied();
+                
+                if let Some(last_time) = last {
+                    // Парсираме само ако е минало поне 150ms от последния parse
+                    if now.duration_since(last_time) >= Duration::from_millis(150) {
+                        last_parse.insert(uri.clone(), now);
+                        true
+                    } else {
+                        false
+                    }
+                } else {
+                    // Първи път - парсираме веднага
+                    last_parse.insert(uri.clone(), now);
+                    true
+                }
+            };
+            
+            if should_parse {
+                // Re-parse and validate (debounced)
+                self.update_diagnostics(&uri, &text).await;
+                self.update_semantic_tokens(&uri, &text).await;
+                self.update_symbols(&uri, &text).await;
+            }
         }
     }
     
     async fn completion(&self, params: CompletionParams) -> Result<Option<CompletionResponse>> {
-        // Provide code completion
+        // Provide code completion with context awareness and symbols
         let uri = params.text_document_position.text_document.uri.to_string();
         let position = params.text_document_position.position;
         
-        let items = self.completions.get_completions(&uri, position);
+        // Взимане на текст на документа за контекст
+        let documents = self.documents.lock().await;
+        let document_text = documents.get(&uri).map(|s| s.as_str());
+        drop(documents);
+        
+        // Взимане на symbol table за символи
+        let symbols = self.symbols.lock().await;
+        let items = self.completions.get_completions(&uri, position, document_text, Some(&*symbols));
+        drop(symbols);
+        
         Ok(Some(CompletionResponse::Array(items)))
     }
     
     async fn hover(&self, params: HoverParams) -> Result<Option<Hover>> {
-        // Provide hover information
+        // Provide hover information with symbol table
         let uri = params.text_document_position_params.text_document.uri.to_string();
         let position = params.text_document_position_params.position;
         
-        Ok(self.hover.get_hover(&uri, position))
+        // Взимане на текст на документа
+        let documents = self.documents.lock().await;
+        let document_text = documents.get(&uri).map(|s| s.as_str());
+        drop(documents);
+        
+        // Взимане на symbol table
+        let symbols = self.symbols.lock().await;
+        let hover_result = self.hover.get_hover(&uri, position, document_text, Some(&*symbols));
+        drop(symbols);
+        
+        Ok(hover_result)
     }
     
     async fn goto_definition(
@@ -182,6 +233,74 @@ impl LanguageServer for ZharLanguageServer {
                 }
             };
             Ok(result)
+        } else {
+            Ok(None)
+        }
+    }
+    
+    async fn references(&self, params: ReferenceParams) -> Result<Option<Vec<Location>>> {
+        // Find all references to symbol at position
+        let uri = params.text_document_position.text_document.uri.to_string();
+        let position = params.text_document_position.position;
+        
+        // Взимане на текст на документа
+        let documents = self.documents.lock().await;
+        let text = documents.get(&uri).cloned().unwrap_or_default();
+        drop(documents);
+        
+        // Намиране на идентификатор на позицията
+        let identifier = Self::find_identifier_at_position(&text, position.line, position.character);
+        
+        if let Some(ident) = identifier {
+            let symbols = self.symbols.lock().await;
+            
+            // Намиране на символа
+            if let Some(symbol) = symbols.get_symbol(&ident) {
+                // Връщане на дефиницията и всички употреби
+                let mut locations = vec![symbol.definition.clone()];
+                
+                // Добавяне на употребите (ако има)
+                locations.extend(symbol.usages.clone());
+                
+                drop(symbols);
+                return Ok(Some(locations));
+            }
+            
+            // Ако не намерим символа, търсим всички места където се използва това име
+            let mut locations = Vec::new();
+            let lines: Vec<&str> = text.lines().collect();
+            
+            for (line_idx, line) in lines.iter().enumerate() {
+                // Просто търсене на идентификатора в текста
+                let mut start = 0;
+                while let Some(pos) = line[start..].find(&ident) {
+                    let char_pos = start + pos;
+                    // Проверка дали е валиден идентификатор (не част от друг идентификатор)
+                    let is_valid = (char_pos == 0 || !line.chars().nth(char_pos - 1).map(|c| c.is_alphanumeric() || c == '_').unwrap_or(false))
+                        && (char_pos + ident.len() >= line.len() || !line.chars().nth(char_pos + ident.len()).map(|c| c.is_alphanumeric() || c == '_').unwrap_or(false));
+                    
+                    if is_valid {
+                        let uri_parsed = uri.parse().unwrap_or_else(|_| tower_lsp::lsp_types::Url::parse("file:///").unwrap());
+                        locations.push(Location {
+                            uri: uri_parsed.clone(),
+                            range: Range {
+                                start: Position {
+                                    line: line_idx as u32,
+                                    character: char_pos as u32,
+                                },
+                                end: Position {
+                                    line: line_idx as u32,
+                                    character: (char_pos + ident.len()) as u32,
+                                },
+                            },
+                        });
+                    }
+                    start = char_pos + ident.len();
+                }
+            }
+            
+            drop(symbols);
+            Ok(Some(locations))
         } else {
             Ok(None)
         }

@@ -23,6 +23,8 @@ impl DiagnosticsHandler {
     /// Генерира diagnostics от парсер грешки
     /// Валидира че няма "unknown construct" грешки (0 unknown construct goal)
     pub fn generate_diagnostics(&mut self, uri: String, errors: Vec<ErrorInfo>) {
+        // Парсиране на URI за използване в related information
+        let uri_parsed = uri.parse().ok();
         // Валидация за 0 unknown construct с grammar validation модула
         let has_unknown_constructs = !validate_no_unknown_constructs(&errors);
         
@@ -51,7 +53,7 @@ impl DiagnosticsHandler {
         
         let diagnostics: Vec<Diagnostic> = errors
             .into_iter()
-            .map(|err| self.error_to_diagnostic(err))
+            .map(|err| self.error_to_diagnostic_with_uri(err, uri_parsed.as_ref()))
             .collect();
         
         self.diagnostics.insert(uri, diagnostics);
@@ -59,6 +61,11 @@ impl DiagnosticsHandler {
     
     /// Конвертира парсер грешка към LSP Diagnostic
     fn error_to_diagnostic(&self, error: ErrorInfo) -> Diagnostic {
+        self.error_to_diagnostic_with_uri(error, None)
+    }
+    
+    /// Конвертира парсер грешка към LSP Diagnostic с URI за related information
+    fn error_to_diagnostic_with_uri(&self, error: ErrorInfo, uri: Option<&tower_lsp::lsp_types::Url>) -> Diagnostic {
         // Определяне на severity според код на грешката
         let severity = match error.code.as_str() {
             "LEX_ERROR" | "PARSE_ERROR" => DiagnosticSeverity::ERROR,
@@ -82,9 +89,27 @@ impl DiagnosticsHandler {
         };
         
         // Добавяне на suggestion като related information
-        // TODO: Добави suggestion като related information (за сега не използваме suggestion)
-        let _suggestion = error.suggestion.as_ref();
-        let related_information = None;
+        let related_information = if let Some(suggestion) = error.suggestion.as_ref() {
+            let suggestion_uri = uri.cloned().unwrap_or_else(|| tower_lsp::lsp_types::Url::parse("file:///").unwrap());
+            Some(vec![DiagnosticRelatedInformation {
+                location: Location {
+                    uri: suggestion_uri,
+                    range: Range {
+                        start: Position {
+                            line: error.line.saturating_sub(1) as u32,
+                            character: error.column.saturating_sub(1) as u32,
+                        },
+                        end: Position {
+                            line: error.line.saturating_sub(1) as u32,
+                            character: (error.column + error.length.unwrap_or(1)).saturating_sub(1) as u32,
+                        },
+                    },
+                },
+                message: format!("Предложение: {}", suggestion),
+            }])
+        } else {
+            None
+        };
         
         Diagnostic {
             range: Range {

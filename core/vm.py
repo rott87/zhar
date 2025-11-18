@@ -183,6 +183,17 @@ class VM:
         self.profile_data: ProfileData | None = None
         self.trace_enabled = False  # Ново за 1.9
         self.trace_instructions = 0  # Брояч на изпълнени инструкции
+        
+        # Интеграция с оптимизирания VM
+        self.use_optimized_vm = True  # Използвай оптимизирания VM ако е наличен
+        self._optimized_vm = None
+        try:
+            from .vm_optimized import OptimizedVM
+            self._optimized_vm = OptimizedVM()
+            vm_logger.debug("✅ Оптимизиран VM активиран")
+        except ImportError:
+            self.use_optimized_vm = False
+            vm_logger.debug("ℹ️ Оптимизиран VM не е наличен - използва се стандартния VM")
 
         # Rust integration
         self.rust_enabled = RUST_ENABLED
@@ -885,6 +896,19 @@ class VM:
         # Оптимизирай кода ако е разрешено
         if self.optimization_enabled:
             code = bytecode_optimizer.optimize(code)
+            
+            # Опит за използване на оптимизирания VM
+            if self.use_optimized_vm and self._optimized_vm:
+                try:
+                    result = self._optimized_vm.execute(code)
+                    if self.profiling_enabled and start_time:
+                        elapsed = time.time() - start_time
+                        vm_logger.debug("⏱️ Изпълнение завършено за %.4f секунди", elapsed)
+                    return result
+                except (RuntimeError, NotImplementedError) as e:
+                    # Fallback към стандартния VM ако оптимизираният не поддържа операция
+                    vm_logger.debug("⚠️ Оптимизиран VM fallback: %s", e)
+                    # Продължаваме със стандартния VM
 
         # Започни профилиране ако е разрешено
         start_time = None
