@@ -24,6 +24,7 @@ from .vm_memory import (
     NumericOperations,
     LogicalOperations,
 )
+from .memory_optimizer import get_memory_optimizer
 
 
 class ValueType(Enum):
