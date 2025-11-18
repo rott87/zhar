@@ -224,6 +224,8 @@ class VM:
             "Печати": print,
             "печат": print,  # lowercase variant
             "покажи": print,
+            "четене": input,  # Вход от потребителя
+            "вход": input,  # Алтернативно име
             "истина": True,
             "лъжа": False,
             "Цяло": int,

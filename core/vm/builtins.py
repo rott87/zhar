@@ -75,6 +75,7 @@ class BuiltinsRegistry:
         self._register_advanced_math()
         self._register_ml_modules()
         self._register_rust_integration()
+        # _register_io е интегриран в _register_basic
     
     def _register_math(self) -> None:
         """Регистрира математически функции."""
@@ -98,12 +99,27 @@ class BuiltinsRegistry:
     
     def _register_basic(self) -> None:
         """Регистрира основни функции."""
+        def _read(prompt: str = "") -> str:
+            """Чете вход от потребителя.
+            
+            Args:
+                prompt: Опционален prompt за показване
+                
+            Returns:
+                Въведеният низ
+            """
+            if prompt:
+                return input(str(prompt))
+            return input()
+        
         self.builtins.update({
             "Print": print,
             "Печат": print,
             "Печати": print,
             "печат": print,
             "покажи": print,
+            "четене": _read,  # Вход от потребителя
+            "вход": _read,  # Алтернативно име
             "истина": True,
             "лъжа": False,
             "Цяло": int,
