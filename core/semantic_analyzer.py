@@ -18,7 +18,7 @@ from enum import Enum
 from .syntax.ast import (
     Program, Stmt, Expr, Assign, Function, If, While, For,
     Return, Call, Name, Number, String, ListExpr, DictExpr,
-    BinaryOp, UnaryOp, TypeAnnotation
+    TypeAnnotation
 )
 from .error_handler import ErrorHandler, ParseErrorCode, Span
 
@@ -358,10 +358,10 @@ class SemanticAnalyzer:
                     return f"речник<{key_types[0]}, {value_types[0]}>"
             return "речник"
         
-        elif isinstance(expr, BinaryOp):
-            # Анализираме операндите
-            left_type = self._analyze_expression(expr.left) if hasattr(expr, 'left') else None
-            right_type = self._analyze_expression(expr.right) if hasattr(expr, 'right') else None
+        elif hasattr(expr, 'op') and hasattr(expr, 'left') and hasattr(expr, 'right'):
+            # Binary операция (ако има op, left, right)
+            left_type = self._analyze_expression(expr.left)
+            right_type = self._analyze_expression(expr.right)
             
             # Определяме типа на резултата според операцията
             if expr.op in ("+", "-", "*", "/", "%"):
@@ -381,9 +381,9 @@ class SemanticAnalyzer:
             
             return None
         
-        elif isinstance(expr, UnaryOp):
-            # Анализираме операнда
-            operand_type = self._analyze_expression(expr.operand) if hasattr(expr, 'operand') else None
+        elif hasattr(expr, 'op') and hasattr(expr, 'operand'):
+            # Unary операция (ако има op, operand)
+            operand_type = self._analyze_expression(expr.operand)
             
             if expr.op == "не":
                 return "булев"
