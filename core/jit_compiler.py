@@ -213,9 +213,13 @@ class AdaptiveOptimizer:
         # Стандартни оптимизации
         from .optimizer import BytecodeOptimizer
         optimizer = BytecodeOptimizer()
-        # Изключваме function_inlining ако не е наличен методът
+        # Изключваме оптимизации ако методите не са налични
         if not hasattr(optimizer, '_inline_functions'):
             optimizer.optimizations_enabled["function_inlining"] = False
+        if not hasattr(optimizer, '_remove_runtime_checks'):
+            optimizer.optimizations_enabled["remove_runtime_checks"] = False
+        if not hasattr(optimizer, '_combine_instructions'):
+            optimizer.optimizations_enabled["instruction_combining"] = False
         return optimizer.optimize(code)
     
     def _apply_aggressive_optimizations(self, code: Code) -> Code:
@@ -243,13 +247,16 @@ class AdaptiveOptimizer:
             "remove_runtime_checks": True,
         }
         
-        # Оптимизираме (без inline функции ако не е наличен методът)
-        try:
-            return optimizer.optimize(code)
-        except AttributeError:
-            # Ако няма _inline_functions, използваме само наличните оптимизации
+        # Изключваме оптимизации ако методите не са налични
+        if not hasattr(optimizer, '_inline_functions'):
             optimizer.optimizations_enabled["function_inlining"] = False
-            return optimizer.optimize(code)
+        if not hasattr(optimizer, '_remove_runtime_checks'):
+            optimizer.optimizations_enabled["remove_runtime_checks"] = False
+        if not hasattr(optimizer, '_combine_instructions'):
+            optimizer.optimizations_enabled["instruction_combining"] = False
+        
+        # Оптимизираме
+        return optimizer.optimize(code)
     
     def record_profile(self, code_hash: str, execution_time: float) -> None:
         """Записва профилни данни.
