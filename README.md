@@ -134,7 +134,7 @@
     - Поправена обработка на `BINARY_SUB` за списъци - добавена типова проверка
     - Подобрена поддръжка за `BREAK` и `CONTINUE` statements в цикли
 
-- ✅ **v2.2.20** (декември 2025) - Пълна интеграция на фронтенд/бекенд pipeline
+- ✅ **v2.2.20** (ноември 2025) - Пълна интеграция на фронтенд/бекенд pipeline и FFI/Bridges подобрения
   - **IR Generator:**
     - Пълна имплементация на TypedIRGenerator
     - Поддръжка за всички основни statements и expressions
@@ -148,6 +148,25 @@
     - Поддръжка за различни платформи (exe, so, dll)
     - Автоматично определяне на платформата
     - Опции за оптимизации и verbose режим
+  - **FFI/Bridges модул - Многоезична платформа:**
+    - ✅ **Поправка на string операции** - всички bridge-ове (Python, Ruby, PHP) работят правилно
+      - Python: `str.upper`, `str.lower` и други string методи
+      - Ruby: `String#upcase`, `String#downcase` и други
+      - PHP: `strtoupper`, `strtolower` и други функции
+    - ✅ **Интеграция с BaseBridge** - унифициран API за всички bridge-ове
+      - Security profiles (strict, sandboxed, open)
+      - Rate limiting и timeout management
+      - Автоматично error handling
+      - Backward compatibility
+    - ✅ **Стандарти за междуплатформена комуникация** - документирани в `docs/BRIDGE_STANDARDS.md`
+      - Унифициран API за string операции
+      - Стандарти за типова конвертация
+      - Unicode поддръжка (UTF-8)
+      - Best practices и error handling
+    - ✅ **Автоматично преобразуване на код** - модул `core/bridges/code_transpiler.py`
+      - Преобразуване на ЖАР код към Python, Ruby, PHP
+      - Преобразуване на ключови думи, типове и string методи
+      - Подготовка за bidirectional mapping
 
 - ✅ **v2.2.19** (декември 2025) - Разделяне на фронтенд и бекенд
   - **Фронтенд (Python):**
@@ -735,7 +754,13 @@ zhar/
 │   │   ├── profiler.py     # Профилиране и трасиране
 │   │   ├── imports.py      # Импорт система
 │   │   └── rust_backend.py # Rust backend интеграция
-│   ├── bridges/            # FFI мостове (Python, Ruby, PHP)
+│   ├── bridges/            # FFI мостове (Python, Ruby, PHP) - Многоезична платформа
+│   │   ├── base.py         # BaseBridge - унифициран API
+│   │   ├── security.py     # Security profiles (strict, sandboxed, open)
+│   │   ├── python_bridge.py # Python bridge с BaseBridge интеграция
+│   │   ├── ruby_bridge.py  # Ruby bridge
+│   │   ├── php_bridge.py   # PHP bridge
+│   │   └── code_transpiler.py # Автоматично преобразуване на код
 │   ├── native/             # Native backends
 │   │   ├── cpp/            # C++ Core v2/v3
 │   │   │   ├── frontend/   # Lexer, Parser, AST (C++)
