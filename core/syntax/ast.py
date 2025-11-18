@@ -1,13 +1,22 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
+
+from .error_handler import Span
 
 
 @dataclass
 class Node:
+    """Базов клас за всички AST nodes."""
+    
     line: int
     col: int
+    
+    def get_span(self) -> Span:
+        """Връща span на node-а."""
+        # Fallback към line/col
+        return Span(self.line, self.col, self.line, self.col)
 
 
 @dataclass

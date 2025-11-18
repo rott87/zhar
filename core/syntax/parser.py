@@ -1,21 +1,34 @@
 from __future__ import annotations
 
-from typing import List
+from typing import List, Optional
 
 from .ast import *
 from .lexer import LexError, Tok, tokenize
 from .ast import Name, AttributeAccess, String, Call, ExprStmt
+from .error_handler import ErrorHandler, ParseErrorCode, Span
 
 
 class ParseError(SyntaxError):
+    """Backward compatibility - старият ParseError."""
     pass
 
 
 class Parser:
-    def __init__(self, src: str):
+    def __init__(self, src: str, use_error_handler: bool = True):
+        """Инициализира парсер.
+        
+        Args:
+            src: Изходният код
+            use_error_handler: Използвай новия error handler (по подразбиране True)
+        """
         self.src = src
         self.toks = list(tokenize(src))
         self.i = 0
+        self.use_error_handler = use_error_handler
+        self.error_handler: Optional[ErrorHandler] = None
+        
+        if use_error_handler:
+            self.error_handler = ErrorHandler(src)
 
     def cur(self) -> Tok:
         return self.toks[self.i]
@@ -32,6 +45,18 @@ class Parser:
         return False
 
     def expect(self, kind: str, val: str | None = None) -> Tok:
+        """Очаква токен от определен вид.
+        
+        Args:
+            kind: Вид на токена
+            val: Стойност на токена (опционално)
+            
+        Returns:
+            Токенът
+            
+        Raises:
+            ParseError: Ако токенът не е очакваният
+        """
         t = self.cur()
         # Поддръжка за OP токени с конкретна стойност
         if kind == "OP" and val is not None:
@@ -41,14 +66,53 @@ class Parser:
         elif t.kind == kind and (val is None or t.value == val):
             self.i += 1
             return t
+        
+        # Грешка - използваме error handler ако е наличен
         exp = val if val is not None else kind
-        src_line = self.src.split("\n")[t.line - 1]
-        pointer = " " * (t.col - 1) + "^"
-        raise ParseError(
-            f"Синтактична грешка на ред {t.line}, колона {t.col}:\n"
-            f"{src_line}\n{pointer}\n"
-            f"Очаквах {exp}, получих {t.kind}('{t.value}')"
-        )
+        received = f"{t.kind}('{t.value}')" if hasattr(t, 'value') else str(t.kind)
+        
+        if self.error_handler:
+            span = Span.from_token(t)
+            self.error_handler.unexpected_token(
+                t,
+                expected=exp,
+                suggestion=self._suggest_fix(kind, val, t)
+            )
+            # Връщаме токена за error recovery
+            return t
+        else:
+            # Старо поведение - хвърляме exception
+            src_line = self.src.split("\n")[t.line - 1]
+            pointer = " " * (t.col - 1) + "^"
+            raise ParseError(
+                f"Синтактична грешка на ред {t.line}, колона {t.col}:\n"
+                f"{src_line}\n{pointer}\n"
+                f"Очаквах {exp}, получих {received}"
+            )
+    
+    def _suggest_fix(self, expected_kind: str, expected_val: str | None, token: Tok) -> str | None:
+        """Предлага поправка за грешка.
+        
+        Args:
+            expected_kind: Очакван вид
+            expected_val: Очаквана стойност
+            token: Текущият токен
+            
+        Returns:
+            Предложение за поправка или None
+        """
+        # Прости suggestions
+        if expected_kind == "}" and token.kind != "}":
+            return "Добавете затваряща скоба '}'"
+        if expected_kind == ")" and token.kind != ")":
+            return "Добавете затваряща скоба ')'"
+        if expected_kind == "]" and token.kind != "]":
+            return "Добавете затваряща скоба ']'"
+        if expected_kind == "IDENT" and token.kind != "IDENT":
+            return "Очаква се идентификатор"
+        if expected_kind == "STRING" and token.kind != "STRING":
+            return "Очаква се низ в кавички"
+        return None
 
     def parse(self) -> Program:
         body: List[Stmt] = []
