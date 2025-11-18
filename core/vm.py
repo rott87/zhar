@@ -187,6 +187,7 @@ class VM:
         # Интеграция с оптимизирания VM
         self.use_optimized_vm = True  # Използвай оптимизирания VM ако е наличен
         self._optimized_vm = None
+        self._profiled_vm = None
         try:
             from .vm_optimized import OptimizedVM
             self._optimized_vm = OptimizedVM()
@@ -194,6 +195,15 @@ class VM:
         except ImportError:
             self.use_optimized_vm = False
             vm_logger.debug("ℹ️ Оптимизиран VM не е наличен - използва се стандартния VM")
+        
+        # Интеграция с профилирания VM (ако е наличен)
+        try:
+            from .vm_profiled import ProfiledVM
+            self._profiled_vm = ProfiledVM()
+            self._profiled_vm.enable_profiling()
+            vm_logger.debug("✅ Профилиран VM активиран")
+        except ImportError:
+            vm_logger.debug("ℹ️ Профилиран VM не е наличен")
 
         # Rust integration
         self.rust_enabled = RUST_ENABLED
