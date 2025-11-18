@@ -15,6 +15,7 @@ def compile_to_vm(
     expand_generics: bool = True,
     remove_runtime_checks: bool = True,
     use_frontend_backend: bool = True,  # Използвай новия фронтенд/бекенд pipeline
+    run_semantic_analysis: bool = True,  # Изпълнявай semantic анализ
 ) -> Code:
     """
     Компилира програма до VM байткод със статична типизация.
@@ -26,6 +27,7 @@ def compile_to_vm(
         expand_generics: Разгръщай generics
         remove_runtime_checks: Премахвай runtime проверки
         use_frontend_backend: Използвай новия фронтенд/бекенд pipeline
+        run_semantic_analysis: Изпълнявай semantic анализ (MVP 0.1)
         
     Returns:
         Компилиран код
