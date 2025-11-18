@@ -20,7 +20,7 @@ from .syntax.ast import (
     Return, Call, Name, Number, String, ListExpr, DictExpr,
     TypeAnnotation
 )
-from .error_handler import ErrorHandler, ParseErrorCode, Span
+from .syntax.error_handler import ErrorHandler, ParseErrorCode, Span
 
 
 class SymbolKind(Enum):
