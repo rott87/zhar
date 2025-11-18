@@ -1,128 +1,78 @@
-# Git attributes за ЖАР проекта
-# Конфигурира Git да разпознава различни типове файлове правилно
-# UTF-8 encoding за всички текстови файлове
+# ЖАР файлове - третиране като текстови файлове
+*.zhar text eol=lf diff
+*.zhar linguist-detectable=true
+*.zhar linguist-language=Zhar
 
-# Auto detect text files and perform LF normalization
+# Осигуряване на правилна кодировка за .zhar файлове
+*.zhar text encoding=utf-8
+
+# Python файлове
+*.py text eol=lf diff
+*.pyi text eol=lf diff
+
+# Rust файлове
+*.rs text eol=lf diff
+
+# C++ файлове
+*.cpp text eol=lf diff
+*.hpp text eol=lf diff
+*.h text eol=lf diff
+*.c text eol=lf diff
+
+# Конфигурационни файлове
+*.toml text eol=lf diff
+*.yaml text eol=lf diff
+*.yml text eol=lf diff
+*.json text eol=lf diff
+*.md text eol=lf diff
+*.txt text eol=lf diff
+
+# Документация
+*.rst text eol=lf diff
+
+# Скриптове
+*.sh text eol=lf diff
+*.bash text eol=lf diff
+
+# Makefile
+Makefile text eol=lf diff
+*.mk text eol=lf diff
+
+# CMake
+CMakeLists.txt text eol=lf diff
+*.cmake text eol=lf diff
+
+# Бинарни файлове - не трябва да се третират като текст
+*.pyc binary
+*.pyo binary
+*.pyd binary
+*.so binary
+*.dylib binary
+*.dll binary
+*.exe binary
+*.o binary
+*.a binary
+*.lib binary
+*.obj binary
+
+# Архиви
+*.zip binary
+*.tar binary
+*.tar.gz binary
+*.tgz binary
+*.rar binary
+*.7z binary
+
+# Изображения
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.svg text eol=lf diff
+
+# UTF-8 encoding за всички текстови файлове
 * text=auto
 
-# ЖАР език файлове (UTF-8)
-*.zhar linguist-language=Zhar
-*.zhar text eol=lf charset=utf-8
-*.zhr linguist-language=Zhar
-*.zhr text eol=lf charset=utf-8
-
-# Python файлове (UTF-8)
-*.py linguist-language=Python
-*.py text eol=lf charset=utf-8
-*.pyi linguist-language=Python
-*.pyi text eol=lf charset=utf-8
-
-# Rust файлове (UTF-8)
-*.rs linguist-language=Rust
-*.rs text eol=lf charset=utf-8
-Cargo.toml linguist-language=TOML
-Cargo.toml text eol=lf charset=utf-8
-Cargo.lock linguist-language=TOML
-Cargo.lock text eol=lf charset=utf-8
-
-# C++ файлове (UTF-8)
-*.cpp linguist-language=C++
-*.cpp text eol=lf charset=utf-8
-*.hpp linguist-language=C++
-*.hpp text eol=lf charset=utf-8
-*.cc linguist-language=C++
-*.cc text eol=lf charset=utf-8
-*.cxx linguist-language=C++
-*.cxx text eol=lf charset=utf-8
-*.h linguist-language=C++
-*.h text eol=lf charset=utf-8
-
-# Go файлове (UTF-8)
-*.go linguist-language=Go
-*.go text eol=lf charset=utf-8
-go.mod linguist-language=Go
-go.mod text eol=lf charset=utf-8
-go.sum linguist-language=Go
-go.sum text eol=lf charset=utf-8
-
-# JavaScript/TypeScript (UTF-8)
-*.js linguist-language=JavaScript
-*.js text eol=lf charset=utf-8
-*.ts linguist-language=TypeScript
-*.ts text eol=lf charset=utf-8
-*.jsx linguist-language=JavaScript
-*.jsx text eol=lf charset=utf-8
-*.tsx linguist-language=TypeScript
-*.tsx text eol=lf charset=utf-8
-
-# Конфигурационни файлове (UTF-8)
-*.toml linguist-language=TOML
-*.toml text eol=lf charset=utf-8
-*.yaml linguist-language=YAML
-*.yaml text eol=lf charset=utf-8
-*.yml linguist-language=YAML
-*.yml text eol=lf charset=utf-8
-*.json linguist-language=JSON
-*.json text eol=lf charset=utf-8
-*.ini linguist-language=INI
-*.ini text eol=lf charset=utf-8
-*.cfg linguist-language=INI
-*.cfg text eol=lf charset=utf-8
-CMakeLists.txt text eol=lf charset=utf-8
-Makefile text eol=lf charset=utf-8
-
-# Markdown и документация (UTF-8)
-*.md linguist-language=Markdown
-*.md text eol=lf charset=utf-8
-*.rst linguist-language=reStructuredText
-*.rst text eol=lf charset=utf-8
-*.txt text eol=lf charset=utf-8
-
-# Shell скриптове (UTF-8)
-*.sh linguist-language=Shell
-*.sh text eol=lf charset=utf-8
-*.bash linguist-language=Shell
-*.bash text eol=lf charset=utf-8
-*.zsh linguist-language=Shell
-*.zsh text eol=lf charset=utf-8
-*.fish linguist-language=Shell
-*.fish text eol=lf charset=utf-8
-
-# Gettext файлове (UTF-8)
-*.po text eol=lf charset=utf-8
-*.pot text eol=lf charset=utf-8
-
-# Bytecode и генерирани файлове
-*.bytecode linguist-generated=true
-*.zbc linguist-generated=true
-*.pyc linguist-generated=true
-*.pyo linguist-generated=true
-__pycache__/ linguist-generated=true
-target/ linguist-generated=true
-*.so linguist-generated=true
-*.dll linguist-generated=true
-*.dylib linguist-generated=true
-
-# Изключване на определени директории от статистиките
-tests/ linguist-vendored=false
-examples/ linguist-documentation=true
-docs/ linguist-documentation=true
-archive/ linguist-vendored=true
-backups/ linguist-vendored=true
-
-# Специфични за ЖАР файлове
-*.zhar.bytecode linguist-generated=true
-*.zbc linguist-generated=true
-*.zhar.ast linguist-generated=true
-*.zhar.tokens linguist-generated=true
-
-# Логове и временни файлове
-logs/ linguist-generated=true
-*.log linguist-generated=true
-*.tmp linguist-generated=true
-*.temp linguist-generated=true
-
-# Node.js (ако има уеб компоненти)
-node_modules/ linguist-vendored=true
-package-lock.json linguist-generated=true
-yarn.lock linguist-generated=true
+# Нормализация на line endings
+* text=auto eol=lf
