@@ -240,7 +240,13 @@ class AdaptiveOptimizer:
             "remove_runtime_checks": True,
         }
         
-        return optimizer.optimize(code)
+        # Оптимизираме (без inline функции ако не е наличен методът)
+        try:
+            return optimizer.optimize(code)
+        except AttributeError:
+            # Ако няма _inline_functions, използваме само наличните оптимизации
+            optimizer.optimizations_enabled["function_inlining"] = False
+            return optimizer.optimize(code)
     
     def record_profile(self, code_hash: str, execution_time: float) -> None:
         """Записва профилни данни.
