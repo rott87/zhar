@@ -213,6 +213,9 @@ class AdaptiveOptimizer:
         # Стандартни оптимизации
         from .optimizer import BytecodeOptimizer
         optimizer = BytecodeOptimizer()
+        # Изключваме function_inlining ако не е наличен методът
+        if not hasattr(optimizer, '_inline_functions'):
+            optimizer.optimizations_enabled["function_inlining"] = False
         return optimizer.optimize(code)
     
     def _apply_aggressive_optimizations(self, code: Code) -> Code:
