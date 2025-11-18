@@ -135,18 +135,36 @@ set(ZHAR_CORE_SOURCES
     zhar_cpp_core.cpp
     unicode_utils.cpp
     semantics/typecheck/typechecker.cpp
+    frontend/lexer/lexer.cpp
+    frontend/ast/node.cpp
+    frontend/parser/parser.cpp
+    ir/zir/zir.cpp
+    backend/vm/vm.cpp
 )
 
 # Create shared library libzhar_cpp_core
 add_library(zhar_cpp_core SHARED ${ZHAR_CORE_SOURCES})
+
+# Include directories for frontend files
+target_include_directories(zhar_cpp_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/frontend
+    ${CMAKE_CURRENT_SOURCE_DIR}/frontend/lexer
+    ${CMAKE_CURRENT_SOURCE_DIR}/frontend/ast
+    ${CMAKE_CURRENT_SOURCE_DIR}/frontend/parser
+    ${CMAKE_CURRENT_SOURCE_DIR}/ir
+    ${CMAKE_CURRENT_SOURCE_DIR}/ir/zir
+    ${CMAKE_CURRENT_SOURCE_DIR}/backend
+    ${CMAKE_CURRENT_SOURCE_DIR}/backend/vm
+)
 
 # Set library properties
 set_target_properties(zhar_cpp_core PROPERTIES
     OUTPUT_NAME "zhar_cpp_core"
     VERSION ${PROJECT_VERSION}
     SOVERSION 2
-    CXX_VISIBILITY_PRESET hidden
-    VISIBILITY_INLINES_HIDDEN ON
+    CXX_VISIBILITY_PRESET default
+    VISIBILITY_INLINES_HIDDEN OFF
     POSITION_INDEPENDENT_CODE ON
 )
 
@@ -253,11 +271,34 @@ if(ZHAR_REGEX_BACKEND STREQUAL "ICU")
         target_compile_definitions(zhar_cpp_core PUBLIC ZHAR_USE_ICU_REGEX=1)
         message(STATUS "Using ICU (UnicodeRegex) for regex.")
     else()
-        # Ако ICU не е наличен, трябва да го намерим
-        find_package(ICU REQUIRED COMPONENTS uc i18n)
-        target_link_libraries(zhar_cpp_core PUBLIC ICU::uc ICU::i18n)
-        target_compile_definitions(zhar_cpp_core PUBLIC ZHAR_USE_ICU_REGEX=1)
-        message(STATUS "Using ICU (UnicodeRegex) for regex.")
+        # Ако ICU не е наличен, опитай да го намерим (без REQUIRED, за да не спре компилацията)
+        find_package(ICU QUIET COMPONENTS uc i18n)
+        if(ICU_FOUND)
+            target_link_libraries(zhar_cpp_core PUBLIC ICU::uc ICU::i18n)
+            target_compile_definitions(zhar_cpp_core PUBLIC ZHAR_USE_ICU_REGEX=1)
+            message(STATUS "Using ICU (UnicodeRegex) for regex.")
+        else()
+            message(WARNING "ICU not found for regex backend. Falling back to PCRE2 or disabling regex support.")
+            # Върни се към PCRE2, ако е наличен
+            find_package(PCRE2 QUIET)
+            if(PCRE2_FOUND)
+                if(TARGET PCRE2::8BIT)
+                    target_link_libraries(zhar_cpp_core PUBLIC PCRE2::8BIT)
+                elseif(TARGET PCRE2::pcre2-8)
+                    target_link_libraries(zhar_cpp_core PUBLIC PCRE2::pcre2-8)
+                elseif(TARGET PCRE2::PCRE2)
+                    target_link_libraries(zhar_cpp_core PUBLIC PCRE2::PCRE2)
+                elseif(PCRE2_LIBRARIES)
+                    target_link_libraries(zhar_cpp_core PUBLIC ${PCRE2_LIBRARIES})
+                    target_include_directories(zhar_cpp_core PUBLIC ${PCRE2_INCLUDE_DIRS})
+                endif()
+                target_compile_definitions(zhar_cpp_core PUBLIC ZHAR_HAS_PCRE2=1)
+                message(STATUS "Falling back to PCRE2 for regex.")
+                set(ZHAR_REGEX_BACKEND "PCRE2" CACHE STRING "" FORCE)
+            else()
+                message(WARNING "Neither ICU nor PCRE2 available for regex. Regex support will be limited.")
+            endif()
+        endif()
     endif()
 endif()
 
@@ -419,11 +460,34 @@ if(ZHAR_V3)
             target_compile_definitions(zhar_core_v3 PUBLIC ZHAR_USE_ICU_REGEX=1)
             message(STATUS "Using ICU (UnicodeRegex) for regex (v3).")
         else()
-            # Ако ICU не е наличен, трябва да го намерим
-            find_package(ICU REQUIRED COMPONENTS uc i18n)
-            target_link_libraries(zhar_core_v3 PUBLIC ICU::uc ICU::i18n)
-            target_compile_definitions(zhar_core_v3 PUBLIC ZHAR_USE_ICU_REGEX=1)
-            message(STATUS "Using ICU (UnicodeRegex) for regex (v3).")
+            # Ако ICU не е наличен, опитай да го намерим (без REQUIRED, за да не спре компилацията)
+            find_package(ICU QUIET COMPONENTS uc i18n)
+            if(ICU_FOUND)
+                target_link_libraries(zhar_core_v3 PUBLIC ICU::uc ICU::i18n)
+                target_compile_definitions(zhar_core_v3 PUBLIC ZHAR_USE_ICU_REGEX=1)
+                message(STATUS "Using ICU (UnicodeRegex) for regex (v3).")
+            else()
+                message(WARNING "ICU not found for regex backend (v3). Falling back to PCRE2 or disabling regex support.")
+                # Върни се към PCRE2, ако е наличен
+                find_package(PCRE2 QUIET)
+                if(PCRE2_FOUND)
+                    if(TARGET PCRE2::8BIT)
+                        target_link_libraries(zhar_core_v3 PUBLIC PCRE2::8BIT)
+                    elseif(TARGET PCRE2::pcre2-8)
+                        target_link_libraries(zhar_core_v3 PUBLIC PCRE2::pcre2-8)
+                    elseif(TARGET PCRE2::PCRE2)
+                        target_link_libraries(zhar_core_v3 PUBLIC PCRE2::PCRE2)
+                    elseif(PCRE2_LIBRARIES)
+                        target_link_libraries(zhar_core_v3 PUBLIC ${PCRE2_LIBRARIES})
+                        target_include_directories(zhar_core_v3 PUBLIC ${PCRE2_INCLUDE_DIRS})
+                    endif()
+                    target_compile_definitions(zhar_core_v3 PUBLIC ZHAR_HAS_PCRE2=1)
+                    message(STATUS "Falling back to PCRE2 for regex (v3).")
+                    set(ZHAR_REGEX_BACKEND "PCRE2" CACHE STRING "" FORCE)
+                else()
+                    message(WARNING "Neither ICU nor PCRE2 available for regex (v3). Regex support will be limited.")
+                endif()
+            endif()
         endif()
     endif()
 

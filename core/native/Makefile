@@ -1,7 +1,7 @@
 # ЖАР 2.1.0 - Native Backend Build System
 
 CXX ?= g++
-GOPATH_SET := $(shell go env GOPATH)
+GOPATH_SET := $(shell go env GOPATH 2>/dev/null || echo "")
 
 # Build targets
 all: cpp go
@@ -23,11 +23,19 @@ cpp-debug:
 
 # Go backend with optimizations  
 go:
-	cd go && go build -buildmode=c-shared -ldflags="-s -w" -o libzhar_go_kernels.so kernels.go
+	@if command -v go >/dev/null 2>&1; then \
+		cd go && go build -buildmode=c-shared -ldflags="-s -w" -o libzhar_go_kernels.so kernels.go; \
+	else \
+		echo "Warning: Go не е инсталиран. Пропускане на Go backend."; \
+	fi
 
 # Go debug build
 go-debug:
-	cd go && go build -buildmode=c-shared -gcflags="-N -l" -o libzhar_go_kernels_debug.so kernels.go
+	@if command -v go >/dev/null 2>&1; then \
+		cd go && go build -buildmode=c-shared -gcflags="-N -l" -o libzhar_go_kernels_debug.so kernels.go; \
+	else \
+		echo "Warning: Go не е инсталиран. Пропускане на Go debug build."; \
+	fi
 
 # Cleanup
 clean:
@@ -61,7 +69,11 @@ benchmark: all
 info:
 	@echo "Системна информация:"
 	@echo "  CXX: $(CXX)"
-	@echo "  Go version: $$(go version)"
+	@if command -v go >/dev/null 2>&1; then \
+		echo "  Go version: $$(go version)"; \
+	else \
+		echo "  Go: не е инсталиран"; \
+	fi
 	@echo "  CPU cores: $$(nproc)"
 	@echo "  Available backends:"
 	@ls -la cpp/libzhar_cpp_kernels.so go/libzhar_go_kernels.so 2>/dev/null || echo "    No backends built yet"

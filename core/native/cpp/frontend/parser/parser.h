@@ -30,6 +30,7 @@ private:
     
     // Token access
     const Token& peek() const;
+    const Token& peek(size_t offset) const;
     const Token& previous() const;
     bool is_at_end() const;
     bool check(TokenKind kind) const;
@@ -45,10 +46,14 @@ private:
     std::unique_ptr<ast::Stmt> statement();
     std::unique_ptr<ast::Stmt> declaration();
     std::unique_ptr<ast::Stmt> let_declaration();
+    std::unique_ptr<ast::Stmt> const_declaration();
     std::unique_ptr<ast::Stmt> function_declaration();
     std::unique_ptr<ast::Stmt> print_statement();
     std::unique_ptr<ast::Stmt> if_statement();
     std::unique_ptr<ast::Stmt> while_statement();
+    std::unique_ptr<ast::Stmt> for_statement();
+    std::unique_ptr<ast::Stmt> import_statement();
+    std::unique_ptr<ast::Stmt> block_statement();
     std::unique_ptr<ast::Stmt> return_statement();
     std::unique_ptr<ast::Stmt> expression_statement();
     
@@ -66,6 +71,7 @@ private:
     
     // Helper
     Span span_from_tokens(const Token& start, const Token& end) const;
+    Span span_from_spans(const Span& start, const Span& end) const;
 };
 
 } // namespace frontend

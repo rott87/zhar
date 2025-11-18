@@ -14,12 +14,12 @@
 #endif
 
 // Version string
-const char* zhar_version(void) {
+extern "C" const char* zhar_version(void) {
     return "2.0.0";
 }
 
 // Vector sum i64
-int64_t zhar_vector_sum_i64(const int64_t* data, size_t len) {
+extern "C" int64_t zhar_vector_sum_i64(const int64_t* data, size_t len) {
     if (!data || len == 0) {
         return 0;
     }
@@ -63,7 +63,7 @@ double zhar_vector_sum_f64(const double* data, size_t len) {
 }
 
 // Vector dot product i64
-int64_t zhar_vector_dot_i64(const int64_t* a, const int64_t* b, size_t len) {
+extern "C" int64_t zhar_vector_dot_i64(const int64_t* a, const int64_t* b, size_t len) {
     if (!a || !b || len == 0) {
         return 0;
     }
@@ -115,7 +115,7 @@ double zhar_vector_dot_f64(const double* a, const double* b, size_t len) {
 }
 
 // Vector add i64 (in-place)
-int zhar_vector_add_i64(int64_t* a, const int64_t* b, size_t len) {
+extern "C" int zhar_vector_add_i64(int64_t* a, const int64_t* b, size_t len) {
     if (!a || !b || len == 0) {
         return -1;
     }
@@ -138,7 +138,7 @@ int zhar_vector_add_i64(int64_t* a, const int64_t* b, size_t len) {
 }
 
 // Vector add f64 (in-place)
-int zhar_vector_add_f64(double* a, const double* b, size_t len) {
+extern "C" int zhar_vector_add_f64(double* a, const double* b, size_t len) {
     if (!a || !b || len == 0) {
         return -1;
     }
@@ -161,7 +161,7 @@ int zhar_vector_add_f64(double* a, const double* b, size_t len) {
 }
 
 // Vector add i64 (out-of-place)
-int zhar_vector_add_i64_out(const int64_t* a, const int64_t* b, int64_t* out, size_t len) {
+extern "C" int zhar_vector_add_i64_out(const int64_t* a, const int64_t* b, int64_t* out, size_t len) {
     if (!a || !b || !out || len == 0) {
         return -1;
     }
@@ -184,7 +184,7 @@ int zhar_vector_add_i64_out(const int64_t* a, const int64_t* b, int64_t* out, si
 }
 
 // Vector add f64 (out-of-place)
-int zhar_vector_add_f64_out(const double* a, const double* b, double* out, size_t len) {
+extern "C" int zhar_vector_add_f64_out(const double* a, const double* b, double* out, size_t len) {
     if (!a || !b || !out || len == 0) {
         return -1;
     }

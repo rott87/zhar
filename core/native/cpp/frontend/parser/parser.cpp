@@ -394,7 +394,7 @@ std::unique_ptr<ast::Expr> Parser::assignment() {
         }
         
         if (auto* name = dynamic_cast<ast::IdentifierExpr*>(expr.get())) {
-            Span span = span_from_tokens(name->span, value->span);
+            Span span = span_from_spans(name->span, value->span);
             return std::make_unique<ast::AssignmentExpr>(span, name->name, std::move(value));
         }
         
@@ -422,7 +422,7 @@ std::unique_ptr<ast::Expr> Parser::logical_or() {
             ));
             break;
         }
-        Span span = span_from_tokens(expr->span, right->span);
+        Span span = span_from_spans(expr->span, right->span);
         expr = std::make_unique<ast::BinaryExpr>(span, std::move(expr), "или", std::move(right));
     }
     
@@ -443,7 +443,7 @@ std::unique_ptr<ast::Expr> Parser::logical_and() {
             ));
             break;
         }
-        Span span = span_from_tokens(expr->span, right->span);
+        Span span = span_from_spans(expr->span, right->span);
         expr = std::make_unique<ast::BinaryExpr>(span, std::move(expr), "и", std::move(right));
     }
     
@@ -464,7 +464,7 @@ std::unique_ptr<ast::Expr> Parser::equality() {
             ));
             break;
         }
-        Span span = span_from_tokens(expr->span, right->span);
+        Span span = span_from_spans(expr->span, right->span);
         expr = std::make_unique<ast::BinaryExpr>(span, std::move(expr), op.value, std::move(right));
     }
     
@@ -486,7 +486,7 @@ std::unique_ptr<ast::Expr> Parser::comparison() {
             ));
             break;
         }
-        Span span = span_from_tokens(expr->span, right->span);
+        Span span = span_from_spans(expr->span, right->span);
         expr = std::make_unique<ast::BinaryExpr>(span, std::move(expr), op.value, std::move(right));
     }
     
@@ -507,7 +507,7 @@ std::unique_ptr<ast::Expr> Parser::term() {
             ));
             break;
         }
-        Span span = span_from_tokens(expr->span, right->span);
+        Span span = span_from_spans(expr->span, right->span);
         expr = std::make_unique<ast::BinaryExpr>(span, std::move(expr), op.value, std::move(right));
     }
     
@@ -528,7 +528,7 @@ std::unique_ptr<ast::Expr> Parser::factor() {
             ));
             break;
         }
-        Span span = span_from_tokens(expr->span, right->span);
+        Span span = span_from_spans(expr->span, right->span);
         expr = std::make_unique<ast::BinaryExpr>(span, std::move(expr), op.value, std::move(right));
     }
     
@@ -548,7 +548,7 @@ std::unique_ptr<ast::Expr> Parser::unary() {
             // Return dummy expression
             return std::make_unique<ast::NumberExpr>(op.span, 0.0);
         }
-        Span span = span_from_tokens(op.span, right->span);
+        Span span = span_from_spans(op.span, right->span);
         return std::make_unique<ast::UnaryExpr>(span, op.value, std::move(right));
     }
     
@@ -571,7 +571,7 @@ std::unique_ptr<ast::Expr> Parser::call() {
                 } while (match(TokenKind::SYM_COMMA));
             }
             Token paren = consume(TokenKind::SYM_RPAREN, "Очаквах ')'");
-            Span span = span_from_tokens(expr->span, paren.span);
+            Span span = span_from_spans(expr->span, paren.span);
             expr = std::make_unique<ast::CallExpr>(span, std::move(expr), std::move(args));
         } else if (match(TokenKind::SYM_LBRACKET)) {
             // Index or slice
@@ -585,19 +585,19 @@ std::unique_ptr<ast::Expr> Parser::call() {
                         step = check(TokenKind::SYM_RBRACKET) ? nullptr : expression();
                     }
                     consume(TokenKind::SYM_RBRACKET, "Очаквах ']'");
-                    Span span = span_from_tokens(expr->span, previous().span);
+                    Span span = span_from_spans(expr->span, previous().span);
                     expr = std::make_unique<ast::SliceExpr>(span, std::move(expr), std::move(start), std::move(end), std::move(step));
                 } else {
                     // Just index
                     consume(TokenKind::SYM_RBRACKET, "Очаквах ']'");
-                    Span span = span_from_tokens(expr->span, previous().span);
+                    Span span = span_from_spans(expr->span, previous().span);
                     expr = std::make_unique<ast::IndexExpr>(span, std::move(expr), std::move(start));
                 }
             } else {
                 // Index expression
                 auto index = expression();
                 consume(TokenKind::SYM_RBRACKET, "Очаквах ']'");
-                Span span = span_from_tokens(expr->span, previous().span);
+                Span span = span_from_spans(expr->span, previous().span);
                 expr = std::make_unique<ast::IndexExpr>(span, std::move(expr), std::move(index));
             }
         } else if (match(TokenKind::SYM_DOT)) {
@@ -606,7 +606,7 @@ std::unique_ptr<ast::Expr> Parser::call() {
             if (attr_token.kind == TokenKind::ERROR_TOKEN) {
                 break;
             }
-            Span span = span_from_tokens(expr->span, attr_token.span);
+            Span span = span_from_spans(expr->span, attr_token.span);
             expr = std::make_unique<ast::AttributeAccessExpr>(span, std::move(expr), attr_token.value);
         } else {
             break;
@@ -656,7 +656,7 @@ std::unique_ptr<ast::Expr> Parser::primary() {
             } while (match(TokenKind::SYM_COMMA));
         }
         Token bracket = consume(TokenKind::SYM_RBRACKET, "Очаквах ']'");
-        Span span = span_from_tokens(previous().span, bracket.span);
+        Span span = span_from_spans(previous().span, bracket.span);
         return std::make_unique<ast::ListExpr>(span, std::move(elements));
     }
     
@@ -674,7 +674,7 @@ std::unique_ptr<ast::Expr> Parser::primary() {
             } while (match(TokenKind::SYM_COMMA));
         }
         Token brace = consume(TokenKind::SYM_RBRACE, "Очаквах '}'");
-        Span span = span_from_tokens(previous().span, brace.span);
+        Span span = span_from_spans(previous().span, brace.span);
         return std::make_unique<ast::DictExpr>(span, std::move(pairs));
     }
     
@@ -698,6 +698,13 @@ std::unique_ptr<ast::Expr> Parser::primary() {
 
 const Token& Parser::peek() const {
     return tokens[current];
+}
+
+const Token& Parser::peek(size_t offset) const {
+    if (current + offset >= tokens.size()) {
+        return tokens.back(); // Return last token (EOF) if out of bounds
+    }
+    return tokens[current + offset];
 }
 
 const Token& Parser::previous() const {
@@ -786,6 +793,14 @@ Span Parser::span_from_tokens(const Token& start, const Token& end) const {
         start.span.start_line, start.span.start_col,
         end.span.end_line, end.span.end_col,
         start.span.start_pos, end.span.end_pos
+    );
+}
+
+Span Parser::span_from_spans(const Span& start, const Span& end) const {
+    return Span(
+        start.start_line, start.start_col,
+        end.end_line, end.end_col,
+        start.start_pos, end.end_pos
     );
 }
 

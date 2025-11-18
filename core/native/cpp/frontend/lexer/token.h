@@ -191,7 +191,7 @@ struct Token {
 };
 
 // Lexer
-class Lexer {
+class __attribute__((visibility("default"))) Lexer {
 public:
     explicit Lexer(const std::string& source);
     
@@ -208,6 +208,7 @@ private:
     uint32_t col;
     std::vector<Error> errors;
     
+    bool is_at_end() const;
     char current() const;
     char peek(size_t offset = 1) const;
     void advance();
