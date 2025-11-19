@@ -16,10 +16,10 @@ from .rust_backend import RustBackend
 
 # Импортирай VM от рефакторирания файл
 try:
-    from ..vm_refactored import VM
+    from ..vm_refactored import VM, Function
 except ImportError:
     # Fallback към оригиналния VM
-    from ..vm import VM
+    from ..vm import VM, Function
 
 __all__ = [
     "Frame",
@@ -27,5 +27,7 @@ __all__ = [
     "VMProfiler",
     "VMImports",
     "RustBackend",
+    "VM",
+    "Function",
 ]
 
