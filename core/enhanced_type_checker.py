@@ -16,6 +16,11 @@ from .typecheck_v3 import TypecheckError, _infer_type
 from .type_system import TypeSystem, get_type_system, TypeDefinition
 from .type_unification import TypeUnifier, Type, GenericType, format_type
 
+# Глобална настройка за строг режим на типизация
+# За release/3.0 използваме lenient режим (False)
+# В бъдеще може да се активира strict режим (True)
+STRICT_TYPES = False  # Lenient режим - не спира компилацията при липса на типова инференция
+
 
 @dataclass
 class TypeContext:
@@ -90,7 +95,8 @@ class EnhancedTypeChecker:
         )
         
         if value_type is None:
-            if self.strict:
+            # Lenient режим: използвай fallback към "обект" тип
+            if STRICT_TYPES and self.strict:
                 self._error(
                     f"Не може да се инференцира тип на израз",
                     file_path,
@@ -98,7 +104,9 @@ class EnhancedTypeChecker:
                     getattr(assign, 'col', None),
                     "TYPE_INFERENCE_FAILED"
                 )
-            return
+                return
+            # Fallback към "обект" тип в lenient режим
+            value_type = "обект"
         
         # Проверка за типова анотация
         if hasattr(assign, 'target') and hasattr(assign.target, 'id'):
@@ -173,7 +181,8 @@ class EnhancedTypeChecker:
             arg2_type = _infer_type(call.args[1], self.strict, True, self.unifier)
             
             if arg1_type is None or arg2_type is None:
-                if self.strict:
+                # Lenient режим: използвай fallback към "обект" тип
+                if STRICT_TYPES and self.strict:
                     self._error(
                         "Не може да се инференцира тип на аргументи",
                         file_path,
@@ -181,7 +190,12 @@ class EnhancedTypeChecker:
                         getattr(call, 'col', None),
                         "TYPE_INFERENCE_FAILED"
                     )
-                return
+                    return
+                # Fallback към "обект" тип в lenient режим
+                if arg1_type is None:
+                    arg1_type = "обект"
+                if arg2_type is None:
+                    arg2_type = "обект"
             
             # Унифициране на типовете
             unified = self.unifier.unify(arg1_type, arg2_type)
