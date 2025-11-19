@@ -12,7 +12,7 @@ from typing import Any, Dict, List, Optional
 from .zir_v3 import (
     IRType, IRTypeKind, IROpcode, IROperand,
     IRInstruction, BasicBlockIR, FunctionIR, ProgramIR,
-    ParamIR, LocalIR
+    ParamIR, LocalIR, GlobalIR
 )
 
 
