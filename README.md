@@ -171,6 +171,8 @@ GitHub Actions автоматично ще build-не всички артефа�
 - ✅ **Lenient type inference:** Въведен lenient режим за type inference с fallback към `"обект"` тип (`core/enhanced_type_checker.py`)
   - `STRICT_TYPES = False` по подразбиране
   - Позволява компилация дори с непълна типова информация
+  - **Тествано:** Функции без типови анотации не хвърлят `TypecheckError` (виж `tests/test_lenient_mode.py`)
+  - Пример: `функция сума(а, б) връщай а + б край функция` - работи без TypecheckError
 - ✅ **Function parameter types:** Fallback към `'обект'` тип за параметри на функции без анотации
   - Приложено в `semantic_analyzer.py`, `ir_generator.py`, `enhanced_type_checker.py`
 - ✅ **Integration тестове:** Добавен минимален integration тест за semantic pipeline (`tests/integration/test_semantic_pipeline.py`)
