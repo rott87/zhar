@@ -64,7 +64,7 @@ rust = [
 zhar = "cli.zhar:main"
 
 [tool.setuptools.packages.find]
-include = ["core*", "objects*", "std*", "tool*", "cli*"]
+include = ["core*", "objects*", "std*", "tool*", "cli*", "zhar_core*"]
 exclude = [
     "*.bak*",
     "*.*.bak",
