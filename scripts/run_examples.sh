@@ -38,14 +38,14 @@ find examples/ -name "*.zhar" | sort | while read file; do
     
     case $CORE in
         python)
-            # Python core
-            if python -m core.vm "$file" > /tmp/zhar_output.txt 2>&1; then
+            # Python core (using zhar CLI)
+            if zhar run "$file" > /tmp/zhar_output.txt 2>&1; then
                 echo -e "${GREEN}✅ OK${NC}"
                 PASSED=$((PASSED + 1))
             else
                 echo -e "${RED}❌ FAIL${NC}"
                 echo -e "${YELLOW}Error output:${NC}"
-                cat /tmp/zhar_output.txt | head -5
+                cat /tmp/zhar_output.txt | head -10
                 FAILED=$((FAILED + 1))
             fi
             ;;
