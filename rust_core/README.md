@@ -20,6 +20,13 @@ High-performance Rust core for the ЖАР programming language with professional
 - `advanced_optimizations` - SIMD, PGO, JIT compilation, memory pools
 - `python_integration` - Python bindings for all core features
 
+## What's New (v2.2.23)
+
+- ✅ **`isinstance()` builtin** – пълна имплементация (`isinstance(obj, type_or_tuple)`) с нормализирани имена на типове и tuple проверки, достъпна във VM builtins.
+- ✅ **Изчистен `ZharValue`** – премахнато дублирано enum определение, фиксиран pattern matching за функции и актуализирани тестове за call stack информация.
+- ✅ **Документиран roadmap** – всички TODO коментари в semantic/type checking са заменени с ясни планове за option types, iterable inference и module import проверки.
+  - Детайли: `rust_core/RUST_STABILIZATION_V2.2.22.md`
+
 ## Usage
 
 ### Python Integration

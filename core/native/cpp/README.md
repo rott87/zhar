@@ -4,6 +4,14 @@
 
 ЖАР C++ Kernels е high-performance математическа библиотека, предоставяща optimized операции за machine learning и scientific computing приложения. Библиотеката използва съвременни C++ техники включително RAII memory management, OpenMP parallelization и SIMD optimizations.
 
+## What's New (v2.2.24)
+
+- ✅ **Версия 2.2.24** – `CMakeLists.txt` и `zhar_version()` отразяват актуалната версия на ядрото и shared library артефактите.
+- ✅ **TypeChecker roadmap** – всички TODO коментари са заменени с конкретни планове за option types, iterable inference, function signatures и return проверки.
+- ✅ **ZIR serialization план** – `ir/zir/zir.cpp` описва предстоящите binary/JSON формати и валидации, което улеснява tooling-а.
+- ✅ **FFI бележки** – бъдещата конверсия на note съобщения е документирана, за да се осигури по-богато error reporting.
+  - Детайли: `core/native/cpp/CPP_STABILIZATION_V2.2.24.md`
+
 ## 🏗️ Архитектура
 
 ### Основни компоненти

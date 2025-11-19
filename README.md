@@ -7,7 +7,7 @@
 
 ![MIT](https://img.shields.io/badge/license-MIT-brightgreen)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
-![Version](https://img.shields.io/static/v1?label=version&message=2.2.22&color=blue)
+![Version](https://img.shields.io/static/v1?label=version&message=2.2.24&color=blue)
 ![Status](https://img.shields.io/badge/status-active%20development-green)
 ![CI](https://img.shields.io/badge/CI-passing-brightgreen)
 ![Tests](https://img.shields.io/badge/tests-92%20passing-brightgreen)
@@ -167,6 +167,17 @@
       - Преобразуване на ЖАР код към Python, Ruby, PHP
       - Преобразуване на ключови думи, типове и string методи
       - Подготовка за bidirectional mapping
+
+### v2.2.21 - v2.2.24 (ноември 2025) - Core стабилизации
+
+- ✅ **v2.2.21 (Core Syntax & Semantic Analyzer)** – финализирани AST span-ове, централизираният `ErrorHandler`, SemanticAnalyzer за MVP 0.1 и подобрен parser error recovery.
+  - Документация: `docs/CORE_SYNTAX_IMPROVEMENTS.md`, `docs/CORE_SYNTAX_COMPLETION.md`, `docs/CORE_SYNTAX_FINAL_STATUS.md`
+- ✅ **v2.2.22 (Performance & MVP 0.1)** – OptimizedRuntime, кеширане във всички фази, JIT/профайлиране, memory optimizer и е2е MVP pipeline (lexer → runtime) с 10+ примера.
+  - Документация: `docs/PERFORMANCE_IMPROVEMENTS.md`, `docs/ADVANCED_PERFORMANCE.md`, `docs/MVP_0.1_SUMMARY.md`
+- ✅ **v2.2.23 (Rust Core стабилизация)** – новата `isinstance()` builtin, премахнат дублиран `ZharValue`, изчистени TODO-та и фиксирани pattern matching-и.
+  - Документация: `rust_core/RUST_STABILIZATION_V2.2.22.md`
+- ✅ **v2.2.24 (C++ Core стабилизация)** – версия bump, описани roadmap-и вместо TODO-та в TypeChecker/ZIR/FFI и планирани проверки за imports и serialization.
+  - Документация: `core/native/cpp/CPP_STABILIZATION_V2.2.24.md`
 
 - ✅ **v2.2.19** (декември 2025) - Разделяне на фронтенд и бекенд
   - **Фронтенд (Python):**
