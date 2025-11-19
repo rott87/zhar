@@ -12,8 +12,8 @@ from typing import List, Optional
 from .syntax.parser import Parser
 from .syntax.ast import Program
 from .semantic_analyzer import SemanticAnalyzer, SemanticResult
-from .semantic import get_semantic_errors, has_semantic_errors
-from .error_handler import ErrorHandler
+from .semantic import get_semantic_errors, has_semantic_errors, get_semantic_error_messages
+from .syntax.error_handler import ErrorHandler
 from .compiler import compile_to_vm
 from .bytecode import Code
 
