@@ -248,8 +248,11 @@ class TypedIR:
         constants = list(self.program.constants)
         names = list(self.program.names)
         
-        for ir_instr in self.program.main_chunk:
-            # Проверяваме дали е функция placeholder
+        i = 0
+        while i < len(self.program.main_chunk):
+            ir_instr = self.program.main_chunk[i]
+            
+            # Проверяваме дали е функция placeholder (LOAD_CONST __FUNCTION__name)
             if (ir_instr.op == IRType.LOAD_CONST and 
                 isinstance(ir_instr.arg, str) and 
                 ir_instr.arg.startswith("__FUNCTION__")):
@@ -262,6 +265,23 @@ class TypedIR:
                     constants.append(func_code)
                     # Генерирай MAKE_FUNCTION
                     instructions.append(Instruction("MAKE_FUNCTION", func_const_idx))
+                    
+                    # Проверяваме дали следващата инструкция е STORE_VAR за същата функция
+                    if (i + 1 < len(self.program.main_chunk) and 
+                        self.program.main_chunk[i + 1].op == IRType.STORE_VAR):
+                        # Следващата инструкция е STORE_VAR - използваме нейния аргумент
+                        store_instr = self.program.main_chunk[i + 1]
+                        name_idx = store_instr.arg
+                        # Уверете се, че името е в names списъка
+                        if name_idx < len(self.program.names):
+                            name = self.program.names[name_idx]
+                            if name not in names:
+                                names.append(name)
+                            name_idx = names.index(name)
+                        instructions.append(Instruction("STORE_NAME", name_idx))
+                        i += 2  # Пропусни и двете инструкции (LOAD_CONST и STORE_VAR)
+                        continue
+                i += 1
                 continue
             
             # Мапване от IRType към bytecode опкодове
