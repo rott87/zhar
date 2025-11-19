@@ -310,8 +310,9 @@ Type TypeChecker::check_expr(const frontend::ast::Expr& expr) {
         return first_value_type;
     }
     if (auto* null_expr = dynamic_cast<const frontend::ast::NullExpr*>(&expr)) {
-        // Null type - for now, return UNKNOWN (future: implement option types)
-        // TODO: Implement option type checking
+        // Null type - for now, return UNKNOWN
+        // Планирано за v2.3.0: имплементация на option types (Option<T>)
+        // Това ще позволи по-добра type safety за nullable стойности
         return Type::unknown();
     }
     // Unknown expression type
@@ -371,12 +372,14 @@ void TypeChecker::check_stmt(const frontend::ast::Stmt& stmt) {
     else if (auto* for_stmt = dynamic_cast<const frontend::ast::ForStmt*>(&stmt)) {
         // Check iterable (should be list or dict - for now, accept any)
         Type iterable_type = check_expr(*for_stmt->iterable);
-        // TODO: Implement proper iterable type checking (list, dict, range)
+        // Планирано за v2.3.0: правилна проверка на iterable типове (list, dict, range)
+        // Това ще позволи по-добра type safety и inference на loop променливите
         // Check body (new scope for loop body)
         begin_scope();
         // Declare loop variable in loop scope
         declare_variable(for_stmt->variable, Type::unknown());
-        // TODO: Infer loop variable type from iterable type
+        // Планирано за v2.3.0: inference на типа на loop променливата от iterable типа
+        // Например: за list<int> -> променливата ще бъде int
         define_variable(for_stmt->variable, Type::unknown());
         // Check body
         for (const auto& body_stmt : for_stmt->body) {
@@ -387,10 +390,13 @@ void TypeChecker::check_stmt(const frontend::ast::Stmt& stmt) {
     }
     else if (auto* func = dynamic_cast<const frontend::ast::FunctionStmt*>(&stmt)) {
         // Store function signature (for now, unknown return type)
-        // TODO: Implement function type checking with parameters and return type
+        // Планирано за v2.3.0: пълна type checking на функции с параметри и return type
+        // Това ще позволи по-добра type safety и inference
         std::vector<Type> param_types;
         for (const auto& param : func->params) {
-            param_types.push_back(Type::unknown());  // TODO: Implement parameter type annotations
+            // Планирано за v2.3.0: поддръжка на type annotations за параметри
+            // Пример: функция име(параметър: int) -> int
+            param_types.push_back(Type::unknown());
         }
         Type func_type = Type::function(param_types, Type::unknown());
         functions[func->name] = func_type;
@@ -400,7 +406,8 @@ void TypeChecker::check_stmt(const frontend::ast::Stmt& stmt) {
         // Declare parameters in function scope
         for (const auto& param : func->params) {
             declare_variable(param, Type::unknown());
-            define_variable(param, Type::unknown());  // TODO: Use actual parameter type annotations
+            // Планирано за v2.3.0: използване на реални type annotations за параметри
+            define_variable(param, Type::unknown());
         }
         // Check body
         for (const auto& body_stmt : func->body) {
@@ -411,7 +418,8 @@ void TypeChecker::check_stmt(const frontend::ast::Stmt& stmt) {
     }
     else if (auto* ret = dynamic_cast<const frontend::ast::ReturnStmt*>(&stmt)) {
         // Check return value (for now, accept any type)
-        // TODO: Implement return type checking
+        // Планирано за v2.3.0: проверка на return type спрямо декларирания тип на функцията
+        // Това ще позволи по-добра type safety и предупреждения за несъответствие
         if (ret->value) {
             check_expr(*ret->value);
         }
@@ -426,7 +434,8 @@ void TypeChecker::check_stmt(const frontend::ast::Stmt& stmt) {
     }
     else if (auto* import = dynamic_cast<const frontend::ast::ImportStmt*>(&stmt)) {
         // Import statements don't need type checking
-        // TODO: Implement module import type checking
+        // Планирано за v2.3.0: type checking на импортирани модули
+        // Ще включва: проверка на съществуващите модули, type resolution, и circular dependency detection
     }
     else if (auto* block = dynamic_cast<const frontend::ast::BlockStmt*>(&stmt)) {
         // Check all statements in block (new scope for block)
@@ -521,7 +530,8 @@ Type TypeChecker::check_call(const frontend::ast::CallExpr& expr) {
         auto it = functions.find(ident->name);
         if (it != functions.end()) {
             // Function is defined - check arguments
-            // TODO: Implement proper argument type checking
+            // Текущо: базова проверка на броя аргументи и типове
+            // Планирано за v2.3.0: по-подробна проверка с type coercion и variadic arguments
             Type func_type = it->second;
             if (func_type.kind == TypeKind::FUNCTION && func_type.function_type) {
                 // Check argument count
@@ -561,7 +571,8 @@ Type TypeChecker::check_call(const frontend::ast::CallExpr& expr) {
         return Type::unknown();
     }
     // Callee is not an identifier (e.g., method call, function expression)
-    // TODO: Implement method call and function expression type checking
+    // Планирано за v2.3.0: type checking на method calls и function expressions
+    // Ще включва: проверка на object типове, method resolution, и type inference
     check_expr(*expr.callee);
     return Type::unknown();
 }

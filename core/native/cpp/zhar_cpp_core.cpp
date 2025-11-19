@@ -15,7 +15,7 @@
 
 // Version string
 extern "C" const char* zhar_version(void) {
-    return "2.0.0";
+    return "2.2.24";
 }
 
 // Vector sum i64

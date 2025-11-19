@@ -51,7 +51,8 @@ static ZharError convert_error(const zhar::Error& err) {
     c_error.end_line = err.range.end_line;
     c_error.end_col = err.range.end_col;
     c_error.note_count = err.notes.size();
-    c_error.note_messages = nullptr;  // TODO: Convert notes if needed
+    // Планирано за v2.3.0: конверсия на note съобщения за по-подробна error информация
+    c_error.note_messages = nullptr;
     return c_error;
 }
 

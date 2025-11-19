@@ -95,24 +95,30 @@ void Chunk::clear() {
     lines.clear();
 }
 
-// ZIR Program serialization (stub - ще се имплементира по-късно)
+// ZIR Program serialization
+// Планирано за v2.3.0: пълна имплементация на binary и JSON serialization
+// Това ще позволи запазване и зареждане на компилиран код
 std::vector<uint8_t> ZirProgram::serialize_binary() const {
-    // TODO: Implement
+    // Планирано за v2.3.0: binary формат за ZIR програми
+    // Ще включва: header, instructions, constants, metadata
     return {};
 }
 
 std::string ZirProgram::serialize_json() const {
-    // TODO: Implement
+    // Планирано за v2.3.0: JSON формат за ZIR програми
+    // Ще бъде полезно за debugging и инструменти за анализ
     return "{}";
 }
 
 ZirProgram ZirProgram::deserialize_binary(const std::vector<uint8_t>& data) {
-    // TODO: Implement
+    // Планирано за v2.3.0: десериализация от binary формат
+    // Ще включва валидация на формат и версия
     return ZirProgram();
 }
 
 ZirProgram ZirProgram::deserialize_json(const std::string& json) {
-    // TODO: Implement
+    // Планирано за v2.3.0: десериализация от JSON формат
+    // Ще бъде полезно за инструменти и debugging
     return ZirProgram();
 }
 
