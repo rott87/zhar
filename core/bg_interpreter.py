@@ -427,3 +427,8 @@ class Interpreter:
 
     def interpret(self, tree):
         return self.visit(tree)
+
+
+# Alias за обратна съвместимост със старите тестове
+# Някои тестове очакват BGInterpreter вместо Interpreter
+BGInterpreter = Interpreter
