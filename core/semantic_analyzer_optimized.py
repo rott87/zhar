@@ -114,11 +114,11 @@ class OptimizedSemanticAnalyzer:
         # Batch processing
         self._pending_checks: List[Tuple[Stmt, str]] = []
     
-    def analyze(self, program: Program) -> SemanticResult:
-        """Анализира програма (оптимизирано).
+    def analyze(self, ast: Program) -> SemanticResult:
+        """Анализира AST програма (оптимизирано).
         
         Args:
-            program: Program AST node
+            ast: Program AST node
             
         Returns:
             SemanticResult с резултатите от анализа
@@ -136,7 +136,7 @@ class OptimizedSemanticAnalyzer:
         self.scope_stack = [global_scope]
         
         # Batch processing: събираме всички statements
-        statements = list(program.body)
+        statements = list(ast.body)
         
         # Анализираме всички statements (batch)
         for stmt in statements:

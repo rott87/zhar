@@ -271,11 +271,11 @@ class SemanticAnalyzer:
         self.warnings: List[str] = []
         self.type_env: TypeEnvironment = TypeEnvironment()
     
-    def analyze(self, program: Program) -> SemanticResult:
-        """Анализира програма.
+    def analyze(self, ast: Program) -> SemanticResult:
+        """Анализира AST програма.
         
         Args:
-            program: Program AST node
+            ast: Program AST node
             
         Returns:
             SemanticResult с резултатите от анализа
@@ -290,7 +290,7 @@ class SemanticAnalyzer:
         self.scope_stack = [global_scope]
         
         # Анализираме всички statements
-        for stmt in program.body:
+        for stmt in ast.body:
             self._analyze_statement(stmt)
         
         # Създаваме SymbolTable
