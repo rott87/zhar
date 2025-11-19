@@ -94,6 +94,8 @@ class TypedIRFunction:
     return_type: TypeAnnotation
     instructions: List[TypedIRInstruction]
     locals: Dict[str, TypeAnnotation] = field(default_factory=dict)  # Локални променливи
+    constants: List[Any] = field(default_factory=list)  # Constants използвани в функцията
+    names: List[str] = field(default_factory=list)  # Names използвани в функцията
 
 
 @dataclass
@@ -152,14 +154,122 @@ class TypedIR:
         """Конвертира типизирания IR към байткод за VM."""
         from ..bytecode import Code, Instruction  # type: ignore
         
+        # Първо компилирай всички функции в Code обекти
+        function_codes = {}
+        for func_name, func in self.program.functions.items():
+            # Конвертирай функцията в байткод
+            func_instructions = []
+            func_constants = []
+            func_names = []
+            
+            # Мапване на индекси от глобалните constants/names към локалните
+            const_map = {}  # глобален индекс -> локален индекс
+            name_map = {}   # глобален индекс -> локален индекс
+            
+            for ir_instr in func.instructions:
+                op_map = {
+                    IRType.PUSH_NUMBER: "LOAD_CONST",
+                    IRType.PUSH_STRING: "LOAD_CONST",
+                    IRType.PUSH_BOOLEAN: "LOAD_CONST",
+                    IRType.LOAD_CONST: "LOAD_CONST",
+                    IRType.LOAD_VAR: "LOAD_NAME",
+                    IRType.STORE_VAR: "STORE_NAME",
+                    IRType.ADD: "BINARY_ADD",
+                    IRType.SUB: "BINARY_SUB",
+                    IRType.MUL: "BINARY_MUL",
+                    IRType.DIV: "BINARY_DIV",
+                    IRType.MOD: "BINARY_MOD",
+                    IRType.PRINT: "PRINT",
+                    IRType.CALL: "CALL",
+                    IRType.RETURN: "RETURN",
+                    IRType.JUMP: "JUMP",
+                    IRType.JUMP_IF_FALSE: "JUMP_IF_FALSE",
+                    IRType.JUMP_IF_TRUE: "JUMP_IF_TRUE",
+                }
+                bytecode_op = op_map.get(ir_instr.op)
+                if bytecode_op:
+                    arg = ir_instr.arg
+                    if bytecode_op == "LOAD_CONST":
+                        # Мапвай константа
+                        # arg може да е индекс в глобалните constants или директна стойност
+                        if isinstance(arg, int):
+                            # Това е индекс в глобалните constants
+                            if arg < len(self.program.constants):
+                                const_value = self.program.constants[arg]
+                                # Проверяваме дали вече е в локалните constants
+                                if const_value not in func_constants:
+                                    const_map[arg] = len(func_constants)
+                                    func_constants.append(const_value)
+                                else:
+                                    const_map[arg] = func_constants.index(const_value)
+                                arg = const_map[arg]
+                            else:
+                                # Невалиден индекс - пропускаме
+                                continue
+                        else:
+                            # Директна стойност - добави я в локалните constants
+                            if arg not in func_constants:
+                                func_constants.append(arg)
+                            arg = func_constants.index(arg)
+                    elif bytecode_op in ("LOAD_NAME", "STORE_NAME"):
+                        # Мапвай име
+                        if arg not in name_map:
+                            # Вземи името от глобалните names
+                            if isinstance(arg, int) and arg < len(self.program.names):
+                                name_value = self.program.names[arg]
+                                name_map[arg] = len(func_names)
+                                func_names.append(name_value)
+                            else:
+                                # Директно име
+                                name_map[arg] = len(func_names)
+                                func_names.append(arg)
+                        arg = name_map[arg]
+                    
+                    func_instructions.append(Instruction(bytecode_op, arg))
+            
+            # Създай Code обект за функцията
+            param_names = [p[0] for p in func.params]
+            # Добави параметрите в names, ако не са вече там
+            for param_name in param_names:
+                if param_name not in func_names:
+                    func_names.append(param_name)
+            
+            func_code = Code(
+                consts=func_constants,
+                names=func_names,
+                instrs=func_instructions,
+                argnames=param_names,
+                name=func_name,
+            )
+            function_codes[func_name] = func_code
+        
         # Конвертирай типизираните инструкции към байткод
         instructions = []
+        constants = list(self.program.constants)
+        names = list(self.program.names)
+        
         for ir_instr in self.program.main_chunk:
+            # Проверяваме дали е функция placeholder
+            if (ir_instr.op == IRType.LOAD_CONST and 
+                isinstance(ir_instr.arg, str) and 
+                ir_instr.arg.startswith("__FUNCTION__")):
+                # Това е функция - генерирай MAKE_FUNCTION
+                func_name = ir_instr.arg.replace("__FUNCTION__", "")
+                if func_name in function_codes:
+                    func_code = function_codes[func_name]
+                    # Добави функцията в constants
+                    func_const_idx = len(constants)
+                    constants.append(func_code)
+                    # Генерирай MAKE_FUNCTION
+                    instructions.append(Instruction("MAKE_FUNCTION", func_const_idx))
+                continue
+            
             # Мапване от IRType към bytecode опкодове
             op_map = {
                 IRType.PUSH_NUMBER: "LOAD_CONST",
                 IRType.PUSH_STRING: "LOAD_CONST",
                 IRType.PUSH_BOOLEAN: "LOAD_CONST",
+                IRType.LOAD_CONST: "LOAD_CONST",
                 IRType.LOAD_VAR: "LOAD_NAME",
                 IRType.STORE_VAR: "STORE_NAME",
                 IRType.ADD: "BINARY_ADD",
@@ -180,8 +290,8 @@ class TypedIR:
                 instructions.append(Instruction(bytecode_op, ir_instr.arg))
         
         return Code(
-            consts=self.program.constants,
-            names=self.program.names,
+            consts=constants,
+            names=names,
             instrs=instructions,
             argnames=None,
             name="<module>",

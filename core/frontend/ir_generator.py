@@ -340,16 +340,29 @@ class TypedIRGenerator:
             param_type = TypeAnnotation("число")  # TODO: вземи от type annotation
             params.append((param_name, param_type))
         
+        # Запази текущите constants и names за функцията
+        old_constants = list(self.program.constants)
+        old_names = list(self.program.names)
+        
         # Генерирай body
         func_instructions = []
         old_chunk = self.program.main_chunk
         self.program.main_chunk = func_instructions
         
+        # Изчисти constants и names за функцията (ще се попълнят от body)
+        func_constants_start = len(self.program.constants)
+        func_names_start = len(self.program.names)
+        
         for body_stmt in stmt.body:
             self._generate_stmt(body_stmt)
         
-        # Връщане към основния chunk
+        # Извлечи constants и names, добавени в функцията
+        func_constants = self.program.constants[func_constants_start:]
+        func_names = self.program.names[func_names_start:]
+        
+        # Връщане към основния chunk и възстановяване на constants/names
         self.program.main_chunk = old_chunk
+        # Запазваме constants и names, защото могат да се използват и в основния chunk
         
         # Създай функция
         return_type = TypeAnnotation("число")  # TODO: вземи от return type annotation
@@ -360,11 +373,20 @@ class TypedIRGenerator:
             instructions=func_instructions,
         )
         
+        # Запази constants и names за функцията
+        func.constants = func_constants
+        func.names = func_names
+        
         self.program.functions[stmt.name] = func
         
-        # MAKE_FUNCTION инструкция
-        # За сега просто запазваме функцията в functions dict
-        # В бъдеще може да се добави MAKE_FUNCTION в IRType
+        # Генерирай инструкции за регистриране на функцията в глобалния scope
+        # Функцията ще се компилира в Code обект в бекенда
+        # Временно решение: добави placeholder инструкция, която бекендът ще замени
+        # с MAKE_FUNCTION + STORE_NAME
+        name_idx = self._add_name(stmt.name)
+        # Използваме специален аргумент за да маркираме, че това е функция
+        self._emit(IRType.LOAD_CONST, f"__FUNCTION__{stmt.name}", source_line=stmt.line)
+        self._emit(IRType.STORE_VAR, name_idx, source_line=stmt.line)
     
     def _emit(self, op: IRType, arg: Optional[Any] = None, source_line: Optional[int] = None) -> None:
         """Добавя IR инструкция."""
