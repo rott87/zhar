@@ -6,9 +6,11 @@ Helper функции за работа със semantic анализ резул�
 включително адаптери за обратна съвместимост.
 """
 
-from typing import List, Union, Dict, Any
+from typing import List, Union, Dict, Any, Optional
 
-from .semantic_analyzer import SemanticResult, SemanticError
+from .semantic_analyzer import SemanticResult, SemanticError, SemanticAnalyzer
+from .syntax.ast import Program
+from .syntax.error_handler import ErrorHandler
 
 
 def get_semantic_errors(result_or_list: Union[SemanticResult, Dict[str, Any], List[Any]]) -> List[Any]:
@@ -93,3 +95,35 @@ def has_semantic_errors(result_or_list: Union[SemanticResult, Dict[str, Any], Li
     else:
         # Приемаме, че е списък
         return len(result_or_list) > 0 if isinstance(result_or_list, list) else bool(result_or_list)
+
+
+def semantic_check(program: Program, error_handler: Optional[ErrorHandler] = None) -> List[Any]:
+    """Извършва semantic анализ на програма и връща списък от грешки.
+    
+    Това е основната функция за semantic проверка, използвана от CLI.
+    Тя обвива SemanticAnalyzer и предоставя прост интерфейс за получаване на грешки.
+    
+    Args:
+        program: AST Program обект за анализ
+        error_handler: Опционален ErrorHandler за по-добри грешки (ако None, създава нов)
+        
+    Returns:
+        Списък от semantic грешки (SemanticError обекти или низове)
+        
+    Examples:
+        >>> from core.syntax.parser import Parser
+        >>> parser = Parser("нека x = 10")
+        >>> prog = parser.parse()
+        >>> errors = semantic_check(prog)
+        >>> if errors:
+        ...     print("Има semantic грешки!")
+    """
+    if error_handler is None:
+        from .syntax.error_handler import ErrorHandler
+        error_handler = ErrorHandler()
+    
+    analyzer = SemanticAnalyzer(error_handler=error_handler)
+    result = analyzer.analyze(program)
+    
+    # Връщаме списъка от грешки
+    return get_semantic_errors(result)
