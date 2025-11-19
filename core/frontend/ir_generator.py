@@ -337,7 +337,12 @@ class TypedIRGenerator:
         params = []
         for param in stmt.params:
             param_name = param.name if hasattr(param, 'name') else param
-            param_type = TypeAnnotation("число")  # TODO: вземи от type annotation
+            # Ако има типова анотация, използвай я; иначе fallback към "обект" (Any тип)
+            if hasattr(param, 'type_annotation') and param.type_annotation:
+                param_type = TypeAnnotation(param.type_annotation.type_name)
+            else:
+                # Fallback към "обект" тип при липса на анотация (lenient режим)
+                param_type = TypeAnnotation("обект")
             params.append((param_name, param_type))
         
         # Запази текущите constants и names за функцията

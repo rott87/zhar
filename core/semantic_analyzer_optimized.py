@@ -243,10 +243,18 @@ class OptimizedSemanticAnalyzer:
         
         # Добавяме параметрите в обхвата на функцията (batch)
         for param in func.params:
+            # Ако няма типова анотация, използвай "обект" като fallback (Any тип)
+            param_type = None
+            if param.type_annotation:
+                param_type = param.type_annotation.type_name
+            else:
+                # Fallback към "обект" тип при липса на анотация (lenient режим)
+                param_type = "обект"
+            
             param_symbol = Symbol(
                 name=param.name,
                 kind=SymbolKind.PARAMETER,
-                type=param.type_annotation.type_name if param.type_annotation else None,
+                type=param_type,
                 defined_at=param.get_span() if hasattr(param, 'get_span') else None
             )
             function_scope.add_symbol(param_symbol)
