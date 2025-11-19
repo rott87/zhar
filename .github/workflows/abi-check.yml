@@ -1,0 +1,41 @@
+name: ABI Compatibility
+
+on:
+  push:
+    paths:
+      - 'rust_core/**'
+      - 'core/native/cpp/**'
+      - '.github/workflows/abi-check.yml'
+      - 'docs/ABI_POLICY.md'
+  pull_request:
+    paths:
+      - 'rust_core/**'
+      - 'core/native/cpp/**'
+      - '.github/workflows/abi-check.yml'
+      - 'docs/ABI_POLICY.md'
+
+jobs:
+  abi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install cargo-deny
+        run: cargo install cargo-deny --locked
+
+      - name: Run cargo-deny
+        working-directory: rust_core
+        run: cargo deny check
+
+      - name: Install cbindgen
+        run: cargo install cbindgen --locked
+
+      - name: Generate ABI header via cbindgen
+        working-directory: rust_core
+        run: |
+          cbindgen --config cbindgen.toml --crate zhar_core --output include/zhar_core_abi.generated.h
+          diff -u include/zhar_core_abi.h include/zhar_core_abi.generated.h
+
