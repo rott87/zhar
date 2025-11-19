@@ -205,10 +205,95 @@ jobs:
           path: rust_core/dist/*.tar.gz
           retention-days: 30
 
+  # Build Rust documentation
+  build-rust-docs:
+    name: 📚 Build Rust Docs
+    needs: sync-versions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 🦀 Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: 📚 Build documentation
+        run: |
+          cd rust_core
+          cargo doc --no-deps --workspace --all-features --release
+
+      - name: 📦 Package documentation
+        run: |
+          cd rust_core/target/doc
+          tar czf ../../../zhar-core-docs-${{ github.ref_name }}.tar.gz .
+          cd ../../..
+
+      - name: 📤 Upload docs artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-docs
+          path: zhar-core-docs-*.tar.gz
+          retention-days: 30
+
+  # Build Docker images
+  build-docker:
+    name: 🐳 Build Docker Images
+    needs: sync-versions
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 📋 Extract version
+        id: extract-version
+        run: |
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+            VERSION="${{ github.event.inputs.version }}"
+          else
+            VERSION="${GITHUB_REF#refs/tags/v}"
+          fi
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "📦 Docker version: $VERSION"
+
+      - name: 🔐 Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 🐳 Build and push Playground image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./playground_v3/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/zhar-playground:${{ steps.extract-version.outputs.version }}
+            ghcr.io/${{ github.repository_owner }}/zhar-playground:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: 📝 Generate Docker digest file
+        run: |
+          VERSION="${{ steps.extract-version.outputs.version }}"
+          echo "# Docker Image Digests for v${VERSION}" > docker-digests-${VERSION}.txt
+          echo "" >> docker-digests-${VERSION}.txt
+          echo "## Playground" >> docker-digests-${VERSION}.txt
+          docker image inspect ghcr.io/${{ github.repository_owner }}/zhar-playground:${VERSION} --format='{{.RepoDigests}}' >> docker-digests-${VERSION}.txt || echo "Digest not available" >> docker-digests-${VERSION}.txt
+
+      - name: 📤 Upload digest file
+        uses: actions/upload-artifact@v4
+        with:
+          name: docker-digests
+          path: docker-digests-*.txt
+          retention-days: 30
+
   # Create GitHub Release
   create-release:
     name: 🏷️ Create Release
-    needs: [sync-versions, build-wheels, build-sdist]
+    needs: [sync-versions, build-wheels, build-sdist, build-rust-docs, build-docker]
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/v')
     steps:
@@ -279,6 +364,31 @@ jobs:
         uses: softprops/action-gh-release@v1
         with:
           files: dist/**/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 📝 Add Docker image info to release notes
+        run: |
+          VERSION="${{ steps.extract-version.outputs.version }}"
+          if [ -f "dist/docker-digests/docker-digests-${VERSION}.txt" ]; then
+            echo "" >> dist/RELEASE_NOTES_APPEND.txt
+            echo "## 🐳 Docker Images" >> dist/RELEASE_NOTES_APPEND.txt
+            echo "" >> dist/RELEASE_NOTES_APPEND.txt
+            cat dist/docker-digests/docker-digests-${VERSION}.txt >> dist/RELEASE_NOTES_APPEND.txt
+            echo "" >> dist/RELEASE_NOTES_APPEND.txt
+            echo "Pull with:" >> dist/RELEASE_NOTES_APPEND.txt
+            echo "\`\`\`bash" >> dist/RELEASE_NOTES_APPEND.txt
+            echo "docker pull ghcr.io/${{ github.repository_owner }}/zhar-playground:${VERSION}" >> dist/RELEASE_NOTES_APPEND.txt
+            echo "\`\`\`" >> dist/RELEASE_NOTES_APPEND.txt
+            # Append to release notes
+            cat dist/RELEASE_NOTES_APPEND.txt >> $GITHUB_STEP_SUMMARY || true
+          fi
+
+      - name: 📤 Upload Docker digest to release
+        if: always()
+        uses: softprops/action-gh-release@v1
+        with:
+          files: dist/docker-digests/*.txt
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

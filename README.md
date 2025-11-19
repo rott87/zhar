@@ -93,6 +93,37 @@
 - Quick Start и други секции в README се генерират от `docs/` чрез `python scripts/sync_quickstart.py`.
 - Wiki и публичният сайт се изграждат чрез `mkdocs build`.
 
+## 🚀 Release Engineering
+
+ЖАР следва формален **release цикъл** (alpha → beta → rc → stable) с автоматизирани артефакти:
+
+- **📋 Release Policy:** [`RELEASE.md`](RELEASE.md) - Критерии за версиониране (MAJOR/MINOR/PATCH)
+- **🔄 Release Process:** [`docs/RELEASE_PROCESS.md`](docs/RELEASE_PROCESS.md) - Пълен процес и артефакти
+- **✅ Release Checklist:** [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) - Pre-release валидация
+
+### Release Artifacts
+
+Всеки release автоматично генерира:
+- ✅ **Python wheels** (manylinux, macOS, Windows) за Python 3.10, 3.11, 3.12
+- ✅ **Rust documentation** (`cargo doc --no-deps --workspace`)
+- ✅ **Docker images** (`ghcr.io/vi-team-security-group/zhar-playground:vX.Y.Z`)
+- ✅ **Source distribution** (sdist)
+- ✅ **Checksums & digests** (SHA256SUMS.txt, docker-digests.txt)
+
+### Създаване на Release
+
+```bash
+# Alpha (от main)
+./scripts/create_release.sh 3.0.0-alpha.1 "First alpha" --channel alpha
+
+# Beta/RC/Stable (от release/X.Y branch)
+git checkout -b release/3.0
+./scripts/create_release.sh 3.0.0-beta.1 "First beta" --channel beta
+git push origin release/3.0 && git push origin v3.0.0-beta.1
+```
+
+GitHub Actions автоматично ще build-не всички артефакти и ще създаде GitHub Release.
+
 ## 🧰 Distribution & DX
 
 - **Install script:** `scripts/install.sh` (supports overrides via `ZHAR_INSTALL_*` env vars).  
@@ -102,6 +133,14 @@
 - **Hello-world шаблон:** `templates/hello-world/` – копирай и стартирай `zhar run hello_world.zhar`.
 - **Devcontainer / Codespace:** `.devcontainer/` предоставя готова Python 3.11 среда с инсталирани dev зависимости.
 - **DX / Packaging roadmap:** виж [`docs/DISTRIBUTION_DX_PLAN.md`](docs/DISTRIBUTION_DX_PLAN.md) за prebuilt binaries и distro пакети.
+
+## 🆕 Последни ъпдейти (v2.2.24)
+
+- **Release Engineering:** внедрен alpha→beta→rc→stable цикъл, ABI/FFI policy и cargo-deny + cbindgen гейтове (`docs/RELEASE_PROCESS.md`, `docs/ABI_POLICY.md`).
+- **ZPM v1:** подписване (ed25519), lock/vendor политики и smoke тестове (`docs/ZPM_SPEC.md`, `tests/zpm/test_smoke.py`).
+- **Performance & Profiling:** Truth-set benchmark gates + flamegraphs в CI (`benchmarks/run_truth_set.py`, `.github/workflows/perf-truth-set.yml`, `docs/PERFORMANCE_IMPROVEMENTS.md`).
+- **DX & Distribution:** install.sh, hello-world шаблони, devcontainers, публичен план за пакети (`scripts/install.sh`, `templates/hello-world/`, `.devcontainer/`, `docs/DISTRIBUTION_DX_PLAN.md`).
+- **Documentation Sync:** README quick start секция се генерира автоматично от `docs/QUICK_START_GUIDE.md` (виж `scripts/sync_quickstart.py` и `docs/DOCS_SYNC_POLICY.md`).
 
 ---
 
