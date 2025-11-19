@@ -11,7 +11,7 @@ from typing import List, Optional
 
 from .syntax.parser import Parser
 from .syntax.ast import Program
-from .semantic_analyzer import SemanticAnalyzer
+from .semantic_analyzer import SemanticAnalyzer, SemanticResult
 from .error_handler import ErrorHandler
 from .compiler import compile_to_vm
 from .bytecode import Code
@@ -21,7 +21,7 @@ def compile_mvp_0_1(
     source: str,
     run_semantic_analysis: bool = True,
     strict_types: bool = True
-) -> tuple[Code, Optional[dict]]:
+) -> tuple[Code, Optional[SemanticResult]]:
     """Компилира ЖАР 0.1 MVP код с пълна semantic проверка.
     
     Args:
@@ -49,8 +49,8 @@ def compile_mvp_0_1(
         semantic_result = analyzer.analyze(program)
         
         # Проверка за semantic грешки
-        if semantic_result["errors"]:
-            error_messages = "\n".join(semantic_result["errors"])
+        if semantic_result.has_errors():
+            error_messages = semantic_result.format_errors()
             raise SyntaxError(f"Semantic грешки:\n{error_messages}")
     
     # Компилация до байткод
@@ -92,7 +92,7 @@ def validate_mvp_0_1(source: str) -> dict:
         source: Изходният код
         
     Returns:
-        Резултат от валидацията
+        Резултат от валидацията (за обратна съвместимост с dict)
     """
     parser = Parser(source, use_error_handler=True)
     program = parser.parse()
@@ -100,13 +100,14 @@ def validate_mvp_0_1(source: str) -> dict:
     analyzer = SemanticAnalyzer(error_handler=parser.error_handler)
     semantic_result = analyzer.analyze(program)
     
+    # За обратна съвместимост връщаме dict, но използваме новия SemanticResult
     return {
-        "valid": len(semantic_result["errors"]) == 0,
+        "valid": not semantic_result.has_errors(),
         "parse_errors": len(parser.error_handler.errors) if parser.error_handler else 0,
-        "semantic_errors": len(semantic_result["errors"]),
-        "warnings": len(semantic_result["warnings"]),
-        "symbols": semantic_result["symbols"],
-        "errors": semantic_result["errors"],
-        "warnings": semantic_result["warnings"]
+        "semantic_errors": len(semantic_result.errors),
+        "warnings": len(semantic_result.warnings),
+        "symbols": semantic_result.symbols,  # За обратна съвместимост
+        "errors": semantic_result.get_error_messages(),  # За обратна съвместимост
+        "warnings": semantic_result.warnings  # За обратна съвместимост
     }
 

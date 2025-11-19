@@ -23,6 +23,192 @@ from .syntax.ast import (
 from .syntax.error_handler import ErrorHandler, ParseErrorCode, Span
 
 
+@dataclass
+class SemanticError:
+    """Структурирана грешка от semantic анализа.
+    
+    Този клас предоставя стабилен тип за грешки, който може да се разширява
+    в бъдеще без да нарушава съществуващия код.
+    """
+    message: str
+    file_path: Optional[str] = None
+    line: Optional[int] = None
+    column: Optional[int] = None
+    error_type: str = "SEMANTIC_ERROR"
+    suggestion: Optional[str] = None
+    
+    def format(self) -> str:
+        """Форматира грешката за изход."""
+        location = ""
+        if self.file_path:
+            location += f"{self.file_path}"
+        if self.line is not None:
+            location += f":{self.line}"
+        if self.column is not None:
+            location += f":{self.column}"
+        
+        if location:
+            result = f"{location}: {self.error_type}: {self.message}"
+        else:
+            result = f"{self.error_type}: {self.message}"
+        
+        if self.suggestion:
+            result += f"\n  Предложение: {self.suggestion}"
+        
+        return result
+
+
+class SymbolTable:
+    """Symbol table wrapper около Scope.
+    
+    Този клас предоставя стабилен интерфейс за достъп до символи,
+    който може да се разширява в бъдеще без да нарушава съществуващия код.
+    """
+    
+    def __init__(self, root_scope: "Scope"):
+        """Инициализира symbol table.
+        
+        Args:
+            root_scope: Коренният scope (глобален обхват)
+        """
+        self.root_scope = root_scope
+    
+    def get_symbol(self, name: str) -> Optional["Symbol"]:
+        """Връща символ по име.
+        
+        Args:
+            name: Име на символа
+            
+        Returns:
+            Symbol обект или None ако не е намерен
+        """
+        return self.root_scope.get_symbol(name)
+    
+    def has_symbol(self, name: str) -> bool:
+        """Проверява дали символът съществува.
+        
+        Args:
+            name: Име на символа
+            
+        Returns:
+            True ако символът съществува, False иначе
+        """
+        return self.root_scope.has_symbol(name)
+    
+    def get_all_symbols(self) -> List["Symbol"]:
+        """Връща всички символи от всички обхвати.
+        
+        Returns:
+            Списък от всички символи
+        """
+        symbols = []
+        scope = self.root_scope
+        while scope:
+            symbols.extend(scope.symbols.values())
+            # За сега връщаме само от root scope
+            # В бъдеще може да се обхождат всички обхвати
+            break
+        return symbols
+
+
+class TypeEnvironment:
+    """Type environment за съхранение на типова информация.
+    
+    Този клас предоставя стабилен интерфейс за достъп до типова информация,
+    който може да се разширява в бъдеще без да нарушава съществуващия код.
+    """
+    
+    def __init__(self):
+        """Инициализира type environment."""
+        self._types: Dict[str, str] = {}  # name -> type
+    
+    def get_type(self, name: str) -> Optional[str]:
+        """Връща тип на променлива.
+        
+        Args:
+            name: Име на променливата
+            
+        Returns:
+            Тип на променливата или None
+        """
+        return self._types.get(name)
+    
+    def set_type(self, name: str, type_name: str) -> None:
+        """Задава тип на променлива.
+        
+        Args:
+            name: Име на променливата
+            type_name: Тип на променливата
+        """
+        self._types[name] = type_name
+    
+    def has_type(self, name: str) -> bool:
+        """Проверява дали има типова информация за променлива.
+        
+        Args:
+            name: Име на променливата
+            
+        Returns:
+            True ако има типова информация, False иначе
+        """
+        return name in self._types
+    
+    def get_all_types(self) -> Dict[str, str]:
+        """Връща всички типове.
+        
+        Returns:
+            Dictionary от име -> тип
+        """
+        return self._types.copy()
+
+
+@dataclass
+class SemanticResult:
+    """Стабилен тип за резултат от semantic анализа.
+    
+    Този dataclass предоставя структуриран резултат вместо "гол dict",
+    което прави кода по-типобезопасен и лесен за разширяване.
+    
+    Атрибути:
+        errors: Списък от semantic грешки
+        symbol_table: Symbol table с всички символи
+        type_env: Type environment с типова информация
+        warnings: Списък от предупреждения (за обратна съвместимост)
+        symbols: Списък от символи като dict (за обратна съвместимост)
+        scope_count: Брой обхвати (за обратна съвместимост)
+    """
+    errors: List[SemanticError]
+    symbol_table: SymbolTable
+    type_env: TypeEnvironment
+    warnings: List[str] = field(default_factory=list)
+    symbols: List[Dict[str, Any]] = field(default_factory=list)
+    scope_count: int = 0
+    
+    def has_errors(self) -> bool:
+        """Проверява дали има грешки.
+        
+        Returns:
+            True ако има грешки, False иначе
+        """
+        return len(self.errors) > 0
+    
+    def get_error_messages(self) -> List[str]:
+        """Връща списък от съобщения за грешки.
+        
+        Returns:
+            Списък от съобщения за грешки (за обратна съвместимост)
+        """
+        return [e.message for e in self.errors]
+    
+    def format_errors(self) -> str:
+        """Форматира всички грешки за изход.
+        
+        Returns:
+            Форматиран низ с всички грешки
+        """
+        return "\n".join(e.format() for e in self.errors)
+
+
 class SymbolKind(Enum):
     """Вид на символ."""
     
@@ -81,20 +267,22 @@ class SemanticAnalyzer:
         self.error_handler = error_handler
         self.current_scope: Optional[Scope] = None
         self.scope_stack: List[Scope] = []
-        self.errors: List[str] = []
+        self.errors: List[SemanticError] = []
         self.warnings: List[str] = []
+        self.type_env: TypeEnvironment = TypeEnvironment()
     
-    def analyze(self, program: Program) -> Dict[str, Any]:
+    def analyze(self, program: Program) -> SemanticResult:
         """Анализира програма.
         
         Args:
             program: Program AST node
             
         Returns:
-            Резултат от анализа (symbols, errors, warnings)
+            SemanticResult с резултатите от анализа
         """
         self.errors.clear()
         self.warnings.clear()
+        self.type_env = TypeEnvironment()
         
         # Създаваме глобален обхват
         global_scope = Scope(level=0)
@@ -105,12 +293,21 @@ class SemanticAnalyzer:
         for stmt in program.body:
             self._analyze_statement(stmt)
         
-        return {
-            "symbols": self._collect_symbols(),
-            "errors": self.errors.copy(),
-            "warnings": self.warnings.copy(),
-            "scope_count": len(self.scope_stack)
-        }
+        # Създаваме SymbolTable
+        symbol_table = SymbolTable(global_scope)
+        
+        # Събираме символите за обратна съвместимост
+        symbols_dict = self._collect_symbols()
+        
+        # Връщаме SemanticResult
+        return SemanticResult(
+            errors=self.errors.copy(),
+            symbol_table=symbol_table,
+            type_env=self.type_env,
+            warnings=self.warnings.copy(),
+            symbols=symbols_dict,
+            scope_count=len(self.scope_stack)
+        )
     
     def _analyze_statement(self, stmt: Stmt) -> None:
         """Анализира statement.
@@ -455,7 +652,13 @@ class SemanticAnalyzer:
             message: Съобщение за грешката
             span: Позиция на грешката
         """
-        self.errors.append(message)
+        error = SemanticError(
+            message=message,
+            line=span.start_line if span else None,
+            column=span.start_col if span else None,
+            error_type="SEMANTIC_ERROR"
+        )
+        self.errors.append(error)
         if self.error_handler and span:
             self.error_handler.add_error(
                 ParseErrorCode.INVALID_EXPRESSION,

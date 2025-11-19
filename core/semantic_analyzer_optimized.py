@@ -23,6 +23,7 @@ from .syntax.ast import (
     TypeAnnotation
 )
 from .syntax.error_handler import ErrorHandler, ParseErrorCode, Span
+from .semantic_analyzer import SemanticResult, SemanticError, SymbolTable, TypeEnvironment
 
 
 class SymbolKind(Enum):
@@ -101,8 +102,9 @@ class OptimizedSemanticAnalyzer:
         self.error_handler = error_handler
         self.current_scope: Optional[Scope] = None
         self.scope_stack: List[Scope] = []
-        self.errors: List[str] = []
+        self.errors: List[SemanticError] = []
         self.warnings: List[str] = []
+        self.type_env: TypeEnvironment = TypeEnvironment()
         
         # Кеш за type inference
         self._type_cache: Dict[int, Optional[str]] = {}
@@ -112,17 +114,18 @@ class OptimizedSemanticAnalyzer:
         # Batch processing
         self._pending_checks: List[Tuple[Stmt, str]] = []
     
-    def analyze(self, program: Program) -> Dict[str, Any]:
+    def analyze(self, program: Program) -> SemanticResult:
         """Анализира програма (оптимизирано).
         
         Args:
             program: Program AST node
             
         Returns:
-            Резултат от анализа (symbols, errors, warnings)
+            SemanticResult с резултатите от анализа
         """
         self.errors.clear()
         self.warnings.clear()
+        self.type_env = TypeEnvironment()
         self._type_cache.clear()
         self._expr_to_id.clear()
         self._expr_id_counter = 0
@@ -142,14 +145,21 @@ class OptimizedSemanticAnalyzer:
         # Изпълняваме pending checks
         self._process_pending_checks()
         
-        return {
-            "symbols": self._collect_symbols(),
-            "errors": self.errors.copy(),
-            "warnings": self.warnings.copy(),
-            "scope_count": len(self.scope_stack),
-            "cache_hits": getattr(self, '_cache_hits', 0),
-            "cache_misses": getattr(self, '_cache_misses', 0)
-        }
+        # Създаваме SymbolTable
+        symbol_table = SymbolTable(global_scope)
+        
+        # Събираме символите за обратна съвместимост
+        symbols_dict = self._collect_symbols()
+        
+        # Връщаме SemanticResult
+        return SemanticResult(
+            errors=self.errors.copy(),
+            symbol_table=symbol_table,
+            type_env=self.type_env,
+            warnings=self.warnings.copy(),
+            symbols=symbols_dict,
+            scope_count=len(self.scope_stack)
+        )
     
     def _get_expr_id(self, expr: Expr) -> int:
         """Връща уникален ID за expression (за кеширане)."""
@@ -552,7 +562,13 @@ class OptimizedSemanticAnalyzer:
             message: Съобщение за грешката
             span: Позиция на грешката
         """
-        self.errors.append(message)
+        error = SemanticError(
+            message=message,
+            line=span.start_line if span else None,
+            column=span.start_col if span else None,
+            error_type="SEMANTIC_ERROR"
+        )
+        self.errors.append(error)
         if self.error_handler and span:
             self.error_handler.add_error(
                 ParseErrorCode.INVALID_EXPRESSION,
