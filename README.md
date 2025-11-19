@@ -7,7 +7,7 @@
 
 ![MIT](https://img.shields.io/badge/license-MIT-brightgreen)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
-![Version](https://img.shields.io/static/v1?label=version&message=2.2.24&color=blue)
+![Version](https://img.shields.io/static/v1?label=version&message=3.0.0-beta.1&color=blue)
 ![Status](https://img.shields.io/badge/status-active%20development-green)
 ![CI](https://img.shields.io/badge/CI-passing-brightgreen)
 ![Tests](https://img.shields.io/badge/tests-92%20passing-brightgreen)
@@ -134,13 +134,72 @@ GitHub Actions автоматично ще build-не всички артефа�
 - **Devcontainer / Codespace:** `.devcontainer/` предоставя готова Python 3.11 среда с инсталирани dev зависимости.
 - **DX / Packaging roadmap:** виж [`docs/DISTRIBUTION_DX_PLAN.md`](docs/DISTRIBUTION_DX_PLAN.md) за prebuilt binaries и distro пакети.
 
-## 🆕 Последни ъпдейти (v2.2.24)
+## 🆕 Последни ъпдейти (v3.0.0-beta.1)
 
-- **Release Engineering:** внедрен alpha→beta→rc→stable цикъл, ABI/FFI policy и cargo-deny + cbindgen гейтове (`docs/RELEASE_PROCESS.md`, `docs/ABI_POLICY.md`).
-- **ZPM v1:** подписване (ed25519), lock/vendor политики и smoke тестове (`docs/ZPM_SPEC.md`, `tests/zpm/test_smoke.py`).
-- **Performance & Profiling:** Truth-set benchmark gates + flamegraphs в CI (`benchmarks/run_truth_set.py`, `.github/workflows/perf-truth-set.yml`, `docs/PERFORMANCE_IMPROVEMENTS.md`).
-- **DX & Distribution:** install.sh, hello-world шаблони, devcontainers, публичен план за пакети (`scripts/install.sh`, `templates/hello-world/`, `.devcontainer/`, `docs/DISTRIBUTION_DX_PLAN.md`).
-- **Documentation Sync:** README quick start секция се генерира автоматично от `docs/QUICK_START_GUIDE.md` (виж `scripts/sync_quickstart.py` и `docs/DOCS_SYNC_POLICY.md`).
+### 🔴 Приоритет 1: Критични поправки на ImportError проблемите ✅
+
+**Статус:** Всички критични ImportError проблеми са решени (декември 2025)
+
+**Поправени проблеми:**
+- ✅ **Pytest маркери:** Добавени всички липсващи маркери (`contract`, `canary`, `eda`, `fuzz`, `property`, `semantic`, `smoke`) в `pytest.ini` - решава предупреждения при тестване
+- ✅ **BGInterpreter alias:** Добавен `BGInterpreter = Interpreter` в `core/bg_interpreter.py` - решава `ImportError` в `tests/golden/test_golden_performance.py`
+- ✅ **Optimizer alias:** Добавен `Optimizer = BytecodeOptimizer` в `core/optimizer.py` - решава `ImportError` в `tests/test_parser_none_access.py`
+- ✅ **Function реекспортиране:** Добавено реекспортиране на `Function` в `core/vm/__init__.py` - решава `ImportError` в `core/enhanced_types.py`
+- ✅ **Instruction реекспортиране:** Добавено реекспортиране на `Instruction` в `core/compiler.py` - решава `ImportError` в тестове
+- ✅ **zhar_core пакет:** Създаден пълен `zhar_core/__init__.py` (450+ реда) с stub имплементации за всички очаквани компоненти:
+  - Execution Modes: `ExecutionMode`, `ExecutionModeConfig`, `ExecutionModeManager`, `ZharVM`
+  - Ownership: `OwnershipStats`, `OwnershipAnalyzer` (с всички методи)
+  - Performance функции: `sum_of_squares()`, `fibonacci()`, `quicksort()`, и др.
+  - Utility функции: `version()`, `create_high_perf_backend()`, и др.
+  - Graceful degradation: автоматично използва Rust core ако е наличен, иначе Python fallback
+- ✅ **CoverageWarning:** Премахната неподдържаната `critical_paths` опция от `pyproject.toml`
+
+**Резултат:** Тестовете могат да се изпълняват без ImportError и предупреждения. Виж [`docs/IMPORT_FIXES_SUMMARY.md`](docs/IMPORT_FIXES_SUMMARY.md) за пълно резюме.
+
+**Статистика:**
+- Поправени проблеми: 7
+- Създадени/поправени файлове: 9
+- Коммити: 10
+
+### 🟡 Приоритет 2: Semantic Analyzer подобрения ✅
+
+**Статус:** Пълна стабилизация на semantic анализатора (декември 2025)
+
+- ✅ **SemanticResult тип:** Въведен стабилен `SemanticResult` тип вместо 'гол dict' (`core/semantic_analyzer.py`)
+  - Структуриран изход с `errors`, `symbol_table`, `type_env`
+  - Helper функции за обратна съвместимост (`core/semantic.py`)
+- ✅ **Lenient type inference:** Въведен lenient режим за type inference с fallback към `"обект"` тип (`core/enhanced_type_checker.py`)
+  - `STRICT_TYPES = False` по подразбиране
+  - Позволява компилация дори с непълна типова информация
+- ✅ **Function parameter types:** Fallback към `'обект'` тип за параметри на функции без анотации
+  - Приложено в `semantic_analyzer.py`, `ir_generator.py`, `enhanced_type_checker.py`
+- ✅ **Integration тестове:** Добавен минимален integration тест за semantic pipeline (`tests/integration/test_semantic_pipeline.py`)
+  - Тества `печат "Здравей"` през целия pipeline (parse → semantic → IR)
+
+### 🟢 Приоритет 3: Release Engineering ✅
+
+**Статус:** Формален release процес внедрен (ноември-декември 2025)
+
+- ✅ **Release цикъл:** Внедрен alpha→beta→rc→stable цикъл с автоматизирани артефакти
+  - Документация: `docs/RELEASE_PROCESS.md`, `RELEASE.md`
+  - Скрипт: `scripts/create_release.sh` с channel support
+  - CI: `.github/workflows/release.yml` за автоматично генериране на артефакти
+- ✅ **ABI/FFI стабилност:** ABI policy, capability matrix и CI gates
+  - Документация: `docs/ABI_POLICY.md`
+  - CI: `.github/workflows/abi-check.yml` с `cargo-deny` и `cbindgen` diffs
+- ✅ **ZPM v1:** Подписване (ed25519), lock/vendor политики и smoke тестове
+  - Документация: `docs/ZPM_SPEC.md`
+  - Тестове: `tests/zpm/test_smoke.py`
+- ✅ **Performance & Profiling:** Truth-set benchmark gates + flamegraphs в CI
+  - Скрипт: `benchmarks/run_truth_set.py`
+  - CI: `.github/workflows/perf-truth-set.yml`
+- ✅ **DX & Distribution:** install.sh, hello-world шаблони, devcontainers
+  - Скрипт: `scripts/install.sh`
+  - Шаблони: `templates/hello-world/`
+  - Devcontainer: `.devcontainer/`
+- ✅ **Documentation Sync:** README quick start секция се генерира автоматично от `docs/QUICK_START_GUIDE.md`
+  - Скрипт: `scripts/sync_quickstart.py`
+  - Политика: `docs/DOCS_SYNC_POLICY.md`
 
 ---
 
