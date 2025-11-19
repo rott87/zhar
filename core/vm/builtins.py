@@ -127,6 +127,9 @@ class BuiltinsRegistry:
             "Случайно": random.random,
             "СлучайноЦяло": lambda a, b: int(random.randint(int(a), int(b))),
             "Дължина": lambda s: (len(s) if hasattr(s, "__len__") else len(str(s))),
+            "дължина": lambda s: (len(s) if hasattr(s, "__len__") else len(str(s))),
+            "низ": str,  # Конверсия към низ
+            "Низ": str,  # Алтернативно име
             "Подниз": lambda s, a, b=None: str(s)[
                 int(a) : int(a) + int(b) if b is not None else None
             ],

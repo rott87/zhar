@@ -1203,14 +1203,43 @@ class Parser:
                     self.expect(";", None)
             self.expect("}", None)
         else:
-            # Тяло без скоби - парсираме до "край"
-            while self.cur().kind != "END" and self.cur().kind != "EOF":
-                body.append(self.statement())
-                # Опционален ; след statement
-                if self.cur().kind == ";":
-                    self.expect(";", None)
-            if self.cur().kind == "END":
+            # Тяло без скоби - парсираме до "край функция" или "край"
+            while self.cur().kind != "EOF":
+                # Проверяваме дали следващият токен е "край функция"
+                if self.cur().kind == "END":
+                    # Проверяваме дали след "край" има "функция"
+                    saved_i = self.i
+                    self.i += 1  # Преминаваме над "край"
+                    if self.cur().kind == "FUNC" or (self.cur().kind == "IDENT" and self.cur().value == "функция"):
+                        # Това е "край функция" - спираме парсирането
+                        self.i = saved_i  # Връщаме се назад
+                        break
+                    else:
+                        # Това е само "край" - не е за функция, парсираме го като statement
+                        self.i = saved_i  # Връщаме се назад
+                
+                # Ако е END или ENDFUNCTION, спираме
+                if self.cur().kind == "END" or self.cur().kind == "ENDFUNCTION":
+                    break
+                
+                try:
+                    body.append(self.statement())
+                    # Опционален ; след statement
+                    if self.cur().kind == ";":
+                        self.expect(";", None)
+                except ParseError as e:
+                    # Ако получим ParseError и текущият токен е END/ENDFUNCTION, спираме
+                    if self.cur().kind == "END" or self.cur().kind == "ENDFUNCTION":
+                        break
+                    raise
+            # Приемаме "край функция" или "край"
+            if self.cur().kind == "ENDFUNCTION":
+                self.expect("ENDFUNCTION", None)
+            elif self.cur().kind == "END":
                 self.expect("END", None)
+                # Ако след "край" има "функция", го консумираме
+                if self.cur().kind == "FUNC" or (self.cur().kind == "IDENT" and self.cur().value == "функция"):
+                    self.i += 1
         
         return Function(func_tok.line, func_tok.col, func_name, params, body, return_type)
 
