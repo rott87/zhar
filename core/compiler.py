@@ -1,6 +1,6 @@
 from typing import List, Tuple, Optional
 
-from .bytecode import Code
+from .bytecode import Code, Instruction
 from .compiler_bc import compile_program
 from .static_type_checker import compile_with_static_types
 from .syntax.ast import Program
