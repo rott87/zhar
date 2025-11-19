@@ -97,7 +97,7 @@ def has_semantic_errors(result_or_list: Union[SemanticResult, Dict[str, Any], Li
         return len(result_or_list) > 0 if isinstance(result_or_list, list) else bool(result_or_list)
 
 
-def semantic_check(program: Program, error_handler: Optional[ErrorHandler] = None) -> List[Any]:
+def semantic_check(program: Program, error_handler: Optional[ErrorHandler] = None, source: Optional[str] = None) -> List[Any]:
     """Извършва semantic анализ на програма и връща списък от грешки.
     
     Това е основната функция за semantic проверка, използвана от CLI.
@@ -106,6 +106,7 @@ def semantic_check(program: Program, error_handler: Optional[ErrorHandler] = Non
     Args:
         program: AST Program обект за анализ
         error_handler: Опционален ErrorHandler за по-добри грешки (ако None, създава нов)
+        source: Изходен код (използва се за ErrorHandler, ако error_handler е None)
         
     Returns:
         Списък от semantic грешки (SemanticError обекти или низове)
@@ -120,7 +121,8 @@ def semantic_check(program: Program, error_handler: Optional[ErrorHandler] = Non
     """
     if error_handler is None:
         from .syntax.error_handler import ErrorHandler
-        error_handler = ErrorHandler()
+        # ErrorHandler изисква source, използваме празен низ ако не е предоставен
+        error_handler = ErrorHandler(source or "")
     
     analyzer = SemanticAnalyzer(error_handler=error_handler)
     result = analyzer.analyze(program)
