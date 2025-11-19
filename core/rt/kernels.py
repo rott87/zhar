@@ -24,7 +24,7 @@ try:
     from core.native.ffi import relu_inplace_f32 as _native_relu
 
     _HAVE_NATIVE = True
-    logger.info("ЖАР Native backend загружен: %s", BACKEND)
+    logger.info("ЖАР Native backend зареден: %s", BACKEND)
 except (ImportError, OSError, RuntimeError) as e:
     _HAVE_NATIVE = False
     BACKEND = "python"
