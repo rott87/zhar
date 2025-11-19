@@ -1,53 +1,95 @@
 """
-Семантичен анализатор (v3, чернова).
-- Проверява базово: неизвестни имена в ExprStmt/Assign, типова съвместимост (минимална), валидност на повикванията.
-- Връща списък от съобщения (низове). Празен списък означава "без грешки".
+Semantic Analysis Helpers
+========================
+
+Helper функции за работа със semantic анализ резултати,
+включително адаптери за обратна съвместимост.
 """
 
-from __future__ import annotations
+from typing import List, Union, Dict, Any
 
-from typing import List, Set
-
-from .syntax.ast import Assign, Call, ExprStmt, Name, Program
+from .semantic_analyzer import SemanticResult, SemanticError
 
 
-def semantic_check(prog: Program) -> List[str]:
-    errors: List[str] = []
-    defined: Set[str] = set()
+def get_semantic_errors(result_or_list: Union[SemanticResult, Dict[str, Any], List[Any]]) -> List[Any]:
+    """Извлича списък от грешки от semantic анализ резултат.
+    
+    Този helper функция предоставя обратна съвместимост между:
+    - Новия SemanticResult тип
+    - Стария dict формат
+    - Директен списък от грешки
+    
+    Args:
+        result_or_list: SemanticResult, dict с ключ "errors", или списък от грешки
+        
+    Returns:
+        Списък от грешки (SemanticError обекти, низове, или други формати)
+        
+    Examples:
+        >>> result = analyzer.analyze(ast)
+        >>> errors = get_semantic_errors(result)
+        >>> if errors:
+        ...     print("Има грешки!")
+    """
+    if isinstance(result_or_list, SemanticResult):
+        return result_or_list.errors
+    elif isinstance(result_or_list, dict):
+        return result_or_list.get("errors", [])
+    else:
+        # Приемаме, че е списък от грешки
+        return result_or_list if isinstance(result_or_list, list) else []
 
-    def check_expr(e):
-        from .syntax.ast import DictExpr, ListExpr, Number, String
 
-        if isinstance(e, (Number, String)):
-            return
-        if isinstance(e, Name):
-            if e.id not in defined:
-                errors.append(f"Неизвестно име: {e.id} @ {e.line}:{e.col}")
-            return
-        if isinstance(e, ListExpr):
-            for it in e.elements:
-                check_expr(it)
-            return
-        if isinstance(e, DictExpr):
-            for k, v in e.entries:
-                check_expr(k)
-                check_expr(v)
-            return
-        if isinstance(e, Call):
-            # Позволяваме свободно повикване; имената може да са builtins на VM
-            for a in e.args:
-                check_expr(a)
-            return
-        # други видове (бинарни като Call са вече покрити)
-        return
-
-    for st in getattr(prog, "body", []) or []:
-        if isinstance(st, Assign):
-            check_expr(st.value)
-            defined.add(st.name)
-        elif isinstance(st, ExprStmt):
-            check_expr(st.expr)
+def get_semantic_error_messages(result_or_list: Union[SemanticResult, Dict[str, Any], List[Any]]) -> List[str]:
+    """Извлича списък от съобщения за грешки от semantic анализ резултат.
+    
+    Args:
+        result_or_list: SemanticResult, dict с ключ "errors", или списък от грешки
+        
+    Returns:
+        Списък от съобщения за грешки (низове)
+        
+    Examples:
+        >>> result = analyzer.analyze(ast)
+        >>> error_messages = get_semantic_error_messages(result)
+        >>> for msg in error_messages:
+        ...     print(msg)
+    """
+    errors = get_semantic_errors(result_or_list)
+    
+    # Конвертираме SemanticError обекти към низове
+    messages = []
+    for error in errors:
+        if isinstance(error, SemanticError):
+            messages.append(error.message)
+        elif isinstance(error, str):
+            messages.append(error)
         else:
-            # игнорираме други конструкции в тази чернова
-            pass
-    return errors
+            # Опитваме се да конвертираме към низ
+            messages.append(str(error))
+    
+    return messages
+
+
+def has_semantic_errors(result_or_list: Union[SemanticResult, Dict[str, Any], List[Any]]) -> bool:
+    """Проверява дали има semantic грешки.
+    
+    Args:
+        result_or_list: SemanticResult, dict с ключ "errors", или списък от грешки
+        
+    Returns:
+        True ако има грешки, False иначе
+        
+    Examples:
+        >>> result = analyzer.analyze(ast)
+        >>> if has_semantic_errors(result):
+        ...     print("Има грешки!")
+    """
+    if isinstance(result_or_list, SemanticResult):
+        return result_or_list.has_errors()
+    elif isinstance(result_or_list, dict):
+        errors = result_or_list.get("errors", [])
+        return len(errors) > 0 if isinstance(errors, list) else bool(errors)
+    else:
+        # Приемаме, че е списък
+        return len(result_or_list) > 0 if isinstance(result_or_list, list) else bool(result_or_list)

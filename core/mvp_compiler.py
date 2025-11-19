@@ -12,6 +12,7 @@ from typing import List, Optional
 from .syntax.parser import Parser
 from .syntax.ast import Program
 from .semantic_analyzer import SemanticAnalyzer, SemanticResult
+from .semantic import get_semantic_errors, has_semantic_errors
 from .error_handler import ErrorHandler
 from .compiler import compile_to_vm
 from .bytecode import Code
@@ -48,9 +49,14 @@ def compile_mvp_0_1(
         analyzer = SemanticAnalyzer(error_handler=parser.error_handler)
         semantic_result = analyzer.analyze(program)
         
-        # Проверка за semantic грешки
-        if semantic_result.has_errors():
-            error_messages = semantic_result.format_errors()
+        # Проверка за semantic грешки (използвай helper за обратна съвместимост)
+        if has_semantic_errors(semantic_result):
+            errors = get_semantic_errors(semantic_result)
+            if isinstance(semantic_result, SemanticResult):
+                error_messages = semantic_result.format_errors()
+            else:
+                # Fallback за стария dict формат
+                error_messages = "\n".join(str(e) for e in errors)
             raise SyntaxError(f"Semantic грешки:\n{error_messages}")
     
     # Компилация до байткод
@@ -100,14 +106,18 @@ def validate_mvp_0_1(source: str) -> dict:
     analyzer = SemanticAnalyzer(error_handler=parser.error_handler)
     semantic_result = analyzer.analyze(program)
     
+    # Използвай helper функции за обратна съвместимост
+    errors = get_semantic_errors(semantic_result)
+    error_messages = get_semantic_error_messages(semantic_result)
+    
     # За обратна съвместимост връщаме dict, но използваме новия SemanticResult
     return {
-        "valid": not semantic_result.has_errors(),
+        "valid": not has_semantic_errors(semantic_result),
         "parse_errors": len(parser.error_handler.errors) if parser.error_handler else 0,
-        "semantic_errors": len(semantic_result.errors),
-        "warnings": len(semantic_result.warnings),
-        "symbols": semantic_result.symbols,  # За обратна съвместимост
-        "errors": semantic_result.get_error_messages(),  # За обратна съвместимост
-        "warnings": semantic_result.warnings  # За обратна съвместимост
+        "semantic_errors": len(errors),
+        "warnings": len(semantic_result.warnings) if isinstance(semantic_result, SemanticResult) else len(semantic_result.get("warnings", [])),
+        "symbols": semantic_result.symbols if isinstance(semantic_result, SemanticResult) else semantic_result.get("symbols", []),  # За обратна съвместимост
+        "errors": error_messages,  # За обратна съвместимост
+        "warnings": semantic_result.warnings if isinstance(semantic_result, SemanticResult) else semantic_result.get("warnings", [])  # За обратна съвместимост
     }
 
