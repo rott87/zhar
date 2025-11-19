@@ -3,6 +3,15 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fmt;
 
+/// ЖАР функция
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ZharFunction {
+    pub name: String,
+    pub args: Vec<String>,
+    pub code: Vec<u8>,  // Bytecode
+    pub is_native: bool,
+}
+
 /// ЖАР стойности представени ефективно в Rust
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum ZharValue {
@@ -37,28 +46,6 @@ impl fmt::Display for ZharValue {
             }
         }
     }
-}
-
-/// ЖАР стойности представени ефективно в Rust
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub enum ZharValue {
-    Null,
-    Bool(bool),
-    Int(i64),
-    Float(f64),
-    String(String),
-    List(Vec<ZharValue>),
-    Dict(HashMap<String, ZharValue>),
-    Function(ZharFunction),
-}
-
-/// ЖАР функция
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ZharFunction {
-    pub name: String,
-    pub args: Vec<String>,
-    pub code: Vec<u8>,  // Bytecode
-    pub is_native: bool,
 }
 
 /// ЖАР обект с metadata

@@ -621,11 +621,11 @@ impl ZharVM {
             .ok_or("Stack underflow")?;
         
         match func {
-            ZharValue::Function { name, args: param_names, body } => {
+            ZharValue::Function(func) => {
                 // Create call info for debugging
                 if self.config.debug_mode {
                     let call_info = CallInfo {
-                        function_name: name.clone(),
+                        function_name: func.name.clone(),
                         line_number: self.frames[frame_idx].pc,
                         arguments: args.clone(),
                         locals: HashMap::new(),
@@ -640,13 +640,13 @@ impl ZharVM {
                 
                 // Create new frame for function
                 let mut locals = HashMap::new();
-                for (i, param) in param_names.iter().enumerate() {
+                for (i, param) in func.args.iter().enumerate() {
                     if i < args.len() {
                         locals.insert(param.clone(), args[i].clone());
                     }
                 }
                 
-                let new_frame = Frame::new(body, locals);
+                let new_frame = Frame::new(func.code.clone(), locals);
                 self.frames.push(new_frame);
                 self.current_frame = Some(self.frames.len() - 1);
             },
@@ -901,9 +901,75 @@ fn builtin_type(args: &[ZharValue]) -> Result<ZharValue, String> {
     Ok(ZharValue::String(type_name.to_string()))
 }
 
-fn builtin_isinstance(_args: &[ZharValue]) -> Result<ZharValue, String> {
-    // TODO: Implement isinstance
-    Ok(ZharValue::Bool(false))
+/// Проверява дали обект е инстанция на определен тип
+/// 
+/// Сигнатура: isinstance(obj, type_or_tuple) -> bool
+/// 
+/// Поддържа:
+/// - Единичен тип като string ("int", "str", "list", etc.)
+/// - Tuple от типове за множествена проверка
+fn builtin_isinstance(args: &[ZharValue]) -> Result<ZharValue, String> {
+    if args.len() != 2 {
+        return Err("isinstance() takes exactly 2 arguments".to_string());
+    }
+    
+    let obj = &args[0];
+    let type_spec = &args[1];
+    
+    // Определи типа на обекта
+    let obj_type = match obj {
+        ZharValue::Null => "null",
+        ZharValue::Bool(_) => "bool",
+        ZharValue::Int(_) => "int",
+        ZharValue::Float(_) => "float",
+        ZharValue::String(_) => "string",
+        ZharValue::List(_) => "list",
+        ZharValue::Dict(_) => "dict",
+        ZharValue::Function { .. } => "function",
+    };
+    
+    // Проверка спрямо type_spec
+    let matches = match type_spec {
+        // Единичен тип като string
+        ZharValue::String(type_name) => {
+            // Нормализираме имената на типовете
+            let normalized_type = match type_name.as_str() {
+                "null" | "None" => "null",
+                "bool" | "boolean" => "bool",
+                "int" | "integer" => "int",
+                "float" | "double" => "float",
+                "str" | "string" => "string",
+                "list" | "array" => "list",
+                "dict" | "map" | "object" => "dict",
+                "function" | "func" | "callable" => "function",
+                _ => type_name.as_str(),
+            };
+            obj_type == normalized_type
+        },
+        // Tuple от типове - рекурсивна проверка
+        ZharValue::List(types) => {
+            types.iter().any(|t| {
+                if let Ok(result) = builtin_isinstance(&[obj.clone(), t.clone()]) {
+                    if let ZharValue::Bool(b) = result {
+                        b
+                    } else {
+                        false
+                    }
+                } else {
+                    false
+                }
+            })
+        },
+        // Други типове - не се поддържат
+        _ => {
+            return Err(format!(
+                "isinstance() arg 2 must be a type or a tuple of types, got {}",
+                type_spec.type_name()
+            ));
+        }
+    };
+    
+    Ok(ZharValue::Bool(matches))
 }
 
 fn builtin_print(args: &[ZharValue]) -> Result<ZharValue, String> {

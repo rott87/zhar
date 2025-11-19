@@ -1,4 +1,4 @@
-//! ЖАР Rust Core - Professional Implementation v2.2.0
+//! ЖАР Rust Core - Professional Implementation v2.2.23
 //!
 //! This is the high-performance Rust core for the ЖАР programming language.
 //! It provides:

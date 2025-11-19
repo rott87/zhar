@@ -90,8 +90,10 @@ impl BulgarianKeywords {
 
         Self {
             keywords,
-            word_operators: HashMap::new(),  // TODO: генерирай от отделна таблица
-            unicode_symbols: HashMap::new(),  // TODO: генерирай от отделна таблица
+            // Word operators и unicode symbols ще бъдат имплементирани в бъдеща версия
+            // Планирано за v2.3.0: генериране от отделни таблици за по-добра поддръжка
+            word_operators: HashMap::new(),
+            unicode_symbols: HashMap::new(),
         }
     }
 }

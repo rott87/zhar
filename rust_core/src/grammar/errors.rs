@@ -141,9 +141,11 @@ impl GrammarError {
     /// Create syntax error
     #[inline]
     pub fn syntax_error(message: &str, span: Span) -> Self {
+        // Забележка: Българският превод ще бъде добавен в бъдеща версия
+        // Планирано за v2.3.0: автоматичен превод на error съобщения
         Self {
             message: message.to_string(),
-            message_bg: message.to_string(), // TODO: Translate to Bulgarian
+            message_bg: message.to_string(),
             span,
             error_type: ErrorType::SyntaxError,
             suggestion: None,
