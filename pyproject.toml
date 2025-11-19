@@ -155,15 +155,17 @@ precision = 2
 fail_under = 80
 
 # Critical paths coverage thresholds
-[tool.coverage.report.critical_paths]
-# Core VM and parser (critical paths) - ≥85-90% for critical paths
-core_vm = 90
-core_parser = 90
-core_grammar = 90  # Grammar module (tokenizer/parser)
-core_compiler = 85
-core_optimizer = 85  # Optimizer (critical for performance)
-core_bridges = 80
-core_std_loader = 85  # Std loader (critical for DX)
+# NOTE: critical_paths не е стандартна опция за coverage и е коментирана
+# За бъдеща употреба, когато coverage добави поддръжка за custom thresholds:
+# [tool.coverage.report.critical_paths]
+# # Core VM and parser (critical paths) - ≥85-90% for critical paths
+# core_vm = 90
+# core_parser = 90
+# core_grammar = 90  # Grammar module (tokenizer/parser)
+# core_compiler = 85
+# core_optimizer = 85  # Optimizer (critical for performance)
+# core_bridges = 80
+# core_std_loader = 85  # Std loader (critical for DX)
 
 [tool.coverage.html]
 directory = "htmlcov"
