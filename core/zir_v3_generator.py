@@ -201,7 +201,7 @@ class IRGeneratorV3:
                         if arg_op:
                             arg_ops.append(arg_op)
                     
-                    # Генерирай CALL към built-in печат
+                    # Генерирай PRINT (built-in)
                     if arg_ops:
                         self.builder.emit(
                             IROpcode.PRINT,
@@ -209,10 +209,10 @@ class IRGeneratorV3:
                         )
                 return None  # печат не връща стойност
             
-            # Обикновена функция
+            # Обикновена функция - създай func операнд
             func_op = IROperand("func", func_name, IRType(IRTypeKind.FUNCTION))
         else:
-            # Извикване на израз (не име)
+            # Извикване на израз (не име) - генерирай IR за израза
             func_op = self.visit_expr(expr.func)
             if func_op is None:
                 func_op = self.builder.new_temp(IRType(IRTypeKind.FUNCTION))
