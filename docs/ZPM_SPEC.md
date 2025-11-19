@@ -223,3 +223,46 @@ loader = StdLoaderV1()
 5. **Use lock files for reproducible builds**
 6. **Vendor dependencies for offline builds**
 
+---
+
+## Signing & Verification Policy (v1)
+
+| Layer | Requirement | Tools / Files |
+|-------|-------------|---------------|
+| Package authors | Подписване на релийз артефакт с **ed25519** | `zpm signing init`, `.zpm/vendor/signatures.sig` |
+| Registry | Проверка на подписи + trust list | `registry/signing_keys.json`, `registry_server.py` |
+| Clients (`zpm vendor`) | Валидация на hash + подпис преди cache | `VendorCache.verify_package`, `.zpm/vendor/hashes.sha256` |
+
+- Нов ключ ⇒ bump MINOR версия + обновяване на trust store;
+- Пакет без подпис е позволен само ако `zpm.toml` зададе `signatures_enabled=false` (отразява се в `zpm.lock` metadata);
+- Trust store по подразбиране: `~/.zpm/keys/trust_store.json`, override чрез `ZPM_TRUST_STORE`.
+
+## Lockfile & Vendor Cache Requirements
+
+1. `zpm.lock` е source-of-truth; CI/Release използват единствено него при build.
+2. `lockfile_version` + `generated_at` се обновяват при всяко `zpm lock`.
+3. Vendor cache съдържа:
+   - `metadata.json` (package → version/source/path/hash)
+   - `hashes.sha256`, `signatures.sig`
+   - `{name}-{version}/` директория с копие на пакета
+4. Release pipeline изпълнява `zpm vendor --verify` или `VendorCache.verify_all_packages()`.
+
+## Registry Compatibility & Mirrors
+
+- Официален registry: `https://registry.zhar.bg`; mirror: `https://mirror.vi-lab.eu/zpm`; локален fallback: `file://./registry`.
+- Клиентите могат да дефинират mirrors:
+  ```toml
+  [zpm.mirrors]
+  primary = "https://registry.zhar.bg"
+  mirror1 = "https://mirror.vi-lab.eu/zpm"
+  fallback = "file://./registry"
+  ```
+- Registry API връща `X-ZPM-Protocol-Version: 1` и публикува `compatibility.json`, описващ минимална версия на клиента.
+- Пакетите трябва да спазват SemVer и да публикуват SHA256 + подпис; нарушението води до оттегляне от registry.
+
+## CI Smoke Tests & Examples
+
+- `pytest tests/zpm/test_smoke.py` – гарантира, че `zpm.lock` и vendor cache работят (hash + подпис stub).
+- (Планирано) GitHub Actions `zpm-smoke.yml`: `zpm init`/`zpm add`/`zpm lock`/`zpm vendor` срещу локален registry от `registry/`.
+- Интеграционни примери живеят в `examples/mvp_0.1_basic.zhar` и бъдещ `examples/zpm/` (todo: миграция).
+
