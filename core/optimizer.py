@@ -428,3 +428,7 @@ class ProfileData:
 # Глобални инстанции
 bytecode_optimizer = BytecodeOptimizer()
 instruction_cache = InstructionCache()
+
+# Alias за обратна съвместимост със старите тестове
+# Някои тестове очакват Optimizer вместо BytecodeOptimizer
+Optimizer = BytecodeOptimizer
