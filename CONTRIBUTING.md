@@ -152,6 +152,16 @@ docs(readme): обнови roadmap секцията
 test(compiler): добави тестове за edge cases
 ```
 
+### Issues, Milestones & Projects
+
+- Създавайте issues чрез шаблоните (Bug / Feature / Tech Debt) и задавайте **labels**, **milestone** и **Project column** (`Public Roadmap`).
+- В commit съобщенията и PR описанията използвайте ключови думи за автоматична връзка:
+  - `Fixes #123`, `Closes #123`, `Resolves #123` – issue се затваря при merge.
+  - `Refs #123` – частичен напредък без автоматично затваряне.
+- Всеки PR трябва да има секция `## Linked Issues` в описанието (пример: `Fixes #205`).
+- Преди merge проверете, че Project картата е преместена в `Review`/`Done` и milestone е настроен правилно.
+- За по-големи работни пакети използвайте GitHub Projects view „Public Roadmap“ с колони `Backlog → Ready → In Progress → Review → Blocked → Done`.
+
 #### Кодови стандарти
 
 **Python код:**
