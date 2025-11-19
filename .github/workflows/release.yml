@@ -370,11 +370,13 @@ jobs:
       - name: 📝 Add Docker image info to release notes
         run: |
           VERSION="${{ steps.extract-version.outputs.version }}"
-          if [ -f "dist/docker-digests/docker-digests-${VERSION}.txt" ]; then
+          # Find Docker digest file (may be in different artifact paths)
+          DIGEST_FILE=$(find dist -name "docker-digests-*.txt" -type f | head -1)
+          if [ -n "$DIGEST_FILE" ] && [ -f "$DIGEST_FILE" ]; then
             echo "" >> dist/RELEASE_NOTES_APPEND.txt
             echo "## 🐳 Docker Images" >> dist/RELEASE_NOTES_APPEND.txt
             echo "" >> dist/RELEASE_NOTES_APPEND.txt
-            cat dist/docker-digests/docker-digests-${VERSION}.txt >> dist/RELEASE_NOTES_APPEND.txt
+            cat "$DIGEST_FILE" >> dist/RELEASE_NOTES_APPEND.txt
             echo "" >> dist/RELEASE_NOTES_APPEND.txt
             echo "Pull with:" >> dist/RELEASE_NOTES_APPEND.txt
             echo "\`\`\`bash" >> dist/RELEASE_NOTES_APPEND.txt
@@ -388,7 +390,7 @@ jobs:
         if: always()
         uses: softprops/action-gh-release@v1
         with:
-          files: dist/docker-digests/*.txt
+          files: dist/**/docker-digests-*.txt
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
