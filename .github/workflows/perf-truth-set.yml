@@ -1,0 +1,53 @@
+name: Truth Set Benchmarks
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags:
+      - "v*.*.*"
+
+jobs:
+  truth-set:
+    runs-on: ubuntu-latest
+    env:
+      TRUTH_SET_THRESHOLD: 5.0
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m venv .venv
+          source .venv/bin/activate
+          pip install --upgrade pip
+          pip install -e ".[dev]" py-spy
+
+      - name: Run truth-set benchmarks with perf gate
+        run: |
+          source .venv/bin/activate
+          python benchmarks/run_truth_set.py
+
+      - name: Upload benchmark results
+        uses: actions/upload-artifact@v4
+        with:
+          name: truth-set-results
+          path: benchmarks/truth_set_results.json
+
+      - name: Generate flamegraph (tags only)
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          source .venv/bin/activate
+          py-spy record --output truth-set-flamegraph.svg --format flamegraph -- python benchmarks/truth_set.py
+
+      - name: Upload flamegraph
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: actions/upload-artifact@v4
+        with:
+          name: truth-set-flamegraph
+          path: truth-set-flamegraph.svg
+

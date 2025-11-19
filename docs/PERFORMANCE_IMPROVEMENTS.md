@@ -12,6 +12,19 @@
 
 ---
 
+## Truth Set Benchmarks & Flamegraphs
+
+- **CI Gate:** workflow `perf-truth-set.yml` (push → `main`, всички тагове) изпълнява `python benchmarks/run_truth_set.py`, който сравнява резултатите със `benchmarks/truth_set_baseline.json`. Регресия > **±5%** проваля build-а.
+- **Резултати:** `benchmarks/truth_set_results.json` се качва като artifact за всяко изпълнение; вътре има mean/std/min/max за всякакъв тест.
+- **Flamegraphs:** при всеки таг (alpha/beta/rc/stable) се изпълнява `py-spy record --format flamegraph` и се качва `truth-set-flamegraph.svg` към GitHub artifacts / releases.
+- **Локално стартиране:**
+  ```bash
+  python benchmarks/run_truth_set.py
+  py-spy record --output flame.svg -- python benchmarks/truth_set.py
+  ```
+
+---
+
 ## 1. Оптимизиран Semantic Analyzer
 
 ### Файл: `core/semantic_analyzer_optimized.py`

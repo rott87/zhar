@@ -93,6 +93,16 @@
 - Quick Start и други секции в README се генерират от `docs/` чрез `python scripts/sync_quickstart.py`.
 - Wiki и публичният сайт се изграждат чрез `mkdocs build`.
 
+## 🧰 Distribution & DX
+
+- **Install script:** `scripts/install.sh` (supports overrides via `ZHAR_INSTALL_*` env vars).  
+  ```bash
+  curl -sSL https://raw.githubusercontent.com/vi-team-security-group/zhar/main/scripts/install.sh | bash
+  ```
+- **Hello-world шаблон:** `templates/hello-world/` – копирай и стартирай `zhar run hello_world.zhar`.
+- **Devcontainer / Codespace:** `.devcontainer/` предоставя готова Python 3.11 среда с инсталирани dev зависимости.
+- **DX / Packaging roadmap:** виж [`docs/DISTRIBUTION_DX_PLAN.md`](docs/DISTRIBUTION_DX_PLAN.md) за prebuilt binaries и distro пакети.
+
 ---
 
 ## 📜 История и развитие
