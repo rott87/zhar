@@ -1,198 +1,116 @@
-# ЖАР (Zhar) Examples - Примери и демонстрации
+# 📚 Система от примери за тестване на всички ядра на ЖАР
 
-Тази директория съдържа всички примери, демонстрации и тестове за ЖАР програмния език.
+## 🎯 Цел
 
-**Важно:** Всички примери за тестване са винаги в папка `examples/`. Никакви `.zhar` примери не трябва да са в `tests/`.
+Тази директория съдържа единна система от примери (лесни → много трудни), които се изпълняват през **всички ядра** и служат за:
+
+- ✅ **Функционален тест** - проверка дали ядрото работи правилно
+- ✅ **Сравнение на поведение** - гарантиране на еднакво поведение между ядрата
+- ✅ **Основа за бенчмаркове** - стандартизирани примери за производителност
+
+---
 
 ## 📁 Структура
 
-### `/golden/` - Golden файлове за регресионно тестване
-Канонични примери за валидация на лексера, парсера и компилатора.
+Примерите са организирани по нива на трудност:
 
-- `hello_world.zhar` - Базов "Здравей, свят!" пример
-- `arithmetic.zhar` - Аритметични операции
-- `expressions.zhar` - Изрази
-- `functions.zhar` - Функции
-- `if_else.zhar` - Условни конструкции
-- `literals.zhar` - Литерали
-- `loops.zhar` - Цикли
+- **`01_lesni/`** - Основни конструкции (печат, променливи, аритметика, условия)
+- **`02_leko_trudni/`** - Цикли, списъци, базови алгоритми
+- **`03_trudni/`** - Рекурсия, матрици, по-сложни структури
+- **`04_mnogo_trudni/`** - Сложни алгоритми (QuickSort, оптимизации)
 
-**Използване:** `tests/golden/test_golden_files.py`
+---
 
-### `/parser_tests/` - Parser тестове
-Примери за тестване на парсера и различни синтактични конструкции.
+## 🚀 Как да стартираш примерите
 
-- `test_01.zhar` до `test_10.zhar` - Различни синтактични примери
-
-**Използване:** Тестване на парсера
-
-### `/quickstart/` - Quickstart примери
-Примери от QUICKSTART документацията, използвани за тестване.
-
-- `basic_examples.zhar` - Базови примери (променливи, печат)
-- `function_example.zhar` - Пример с функции
-- `conditional_example.zhar` - Пример с условия
-- `import_example.zhar` - Пример с импортиране
-- `loop_example.zhar` - Пример с цикли
-
-**Използване:** `tests/test_quickstart.py`
-
-### `/basic/` - Основни примери
-- `hello.zhar` - "Hello World" пример
-- `demo.zhar` - Основна демонстрация на Zhar
-- `ex01_hello.zhar` - `ex15_power.zhar` - Систематични примери с `.expect` файлове
-- `fib.zhar`, `t1.zhar`, `t2.zhar`, `two.zhar` - Различни малки примери
-- `проба*.zhar` - Експериментални примери
-
-### `/tests/` - Функционални тестове
-Файлови операции, контролни структури, индексиране и срезове, време и криптография, грешки и изключения.
-
-- Файлови операции: `test_files.zhar`, `test_files_simple.zhar`
-- Контролни структури: `test_for_simple.zhar`, `test_for_noprint.zhar`
-- Индексиране и срезове: `test_indexing.zhar`, `test_simple_slice.zhar`
-- Време и криптография: `test_time.zhar`, `test_crypto_json.zhar`
-- Грешки и изключения: `test_exceptions.zhar`, `test_auto_errors.zhar`
-- PHP специфични: `test_php_direct.zhar`, `test_php_simple.zhar`
-
-### `/bridges/` - Bridge (FFI) примери и тестове
-#### Sprint 4 Unified Bridge API:
-- `test_bridge_basic.zhar` - Основни bridge тестове (Python/Ruby/PHP)
-- `test_bridge_unified.zhar` - Унифициран bridge синтаксис тестове
-- `test_new_names.zhar` - Нова наименувания (Извикай/Настрой)
-- `test_simple_bridge.zhar` - Прости bridge примери
-
-#### Конкретни bridge демонстрации:
-- `python_stdlib_demo.zhar` - Python standard library примери
-- `ruby_demo.zhar`, `ruby_stdlib_demo.zhar` - Ruby bridge примери  
-- `php_demo.zhar`, `php_oop_demo.zhar`, `php_stdlib_demo.zhar` - PHP bridge примери
-- `complex_demo.zhar` - Сложни математически операции
-- `linalg_demo.zhar` - Линейна алгебра демонстрации
-- `stdlib_demo.zhar` - Zhar standard library примери
-
-### `/advanced/` - Напреднали примери
-- `calculator_complete.zhar` - Пълен калкулатор
-- `calculator_comprehensive.zhar` - Комплексен калкулатор
-- `calculator_interactive.zhar` - Интерактивен калкулатор
-- `calculator_scientific.zhar` - Научен калкулатор
-
-### `/calculators/` - Калкулатори
-- `геометричен_калкулатор.zhar` - Геометричен калкулатор
-- `мой_калкулатор.zhar` - Потребителски калкулатор
-- `мостов_калкулатор.zhar` - Калкулатор с мостове
-
-### `/1_9_algebra_mathematics/` - Алгебра и математика (v1.9)
-- `01_polynomial_operations.zhar` - Полиномни операции
-- `02_gcd_lcm_operations.zhar` - НОД и НОК операции
-- `03_modular_arithmetic.zhar` - Модулна аритметика
-- `04_matrix_operations.zhar` - Матрични операции
-- `05_linear_systems.zhar` - Линейни системи
-- `06_determinants_analysis.zhar` - Детерминанти и анализ
-- `07_gaussian_elimination.zhar` - Гаусова елиминация
-- `08_polynomial_interpolation.zhar` - Полиномна интерполация
-- `09_numerical_roots.zhar` - Числени корени
-- `10_network_analysis.zhar` - Мрежов анализ
-
-### `/1_9_mathematics/` - Математика (v1.9)
-Разширени математически примери
-
-### `/1_9_demos/` - Демонстрации (v1.9)
-- `demo_1_9_simple.zhar` - Проста демонстрация
-- `demo_session_1_9.zhar` - Демо сесия
-- `математика_демо.zhar` - Математическа демонстрация
-- `структури_демо.zhar` - Демонстрация на структури
-- `тестове_демо.zhar` - Демонстрация на тестове
-
-### `/1.9.1/` - Примери за версия 1.9.1
-- `basic_attributes.zhar` - Основни атрибути
-- `nested_objects.zhar` - Вложени обекти
-- `object_methods.zhar` - Методи на обекти
-- `person_example.zhar` - Пример с Person
-- `point_geometry.zhar` - Геометричен пример
-
-### `/legacy_1_8/` - Примери от версия 1.8
-- `basic_demo.zhar` - Основна демонстрация
-- `demo_1_8.zhar` - Демо за версия 1.8
-- `demo_working.zhar` - Работещо демо
-
-### `/tutorial/` - Уроци
-Уроци и примери за обучение
-
-### `/mlx/` - MLX примери
-- `linear_law.zhar` - Линеен закон
-- `monotone_regression.zhar` - Монотонна регресия
-- `parity_with_proof.zhar` - Парност с доказателство
-
-### `/kernels/` - Kernel примери
-- `simple_test.zhar` - Прост тест
-- `test_ml_integration.py` - ML интеграция
-- `test_native.zhar` - Native тест
-
-## Изпълнение на примерите
-
-Всички примери могат да се изпълнят със:
+### Python ядро
 
 ```bash
-# От root директорията на проекта
-python -m cli.zhar run examples/basic/hello.zhar
-python -m cli.zhar run examples/golden/hello_world.zhar
-python -m cli.zhar run examples/quickstart/function_example.zhar
-python -m cli.zhar run examples/tests/test_factorial.zhar
+# От корена на проекта
+zhar run examples/01_lesni/01_hello_svyat.zhar
+
+# Или с явно указание на ядро
+python -m core.vm examples/01_lesni/01_hello_svyat.zhar
 ```
 
-## Тестване на примерите
+### Rust ядро
 
-### Comprehensive test runner
 ```bash
-# Тестване на всички примери
-python scripts/test_all_examples_comprehensive.py
+# Когато Rust core е компилиран
+cd rust_core
+cargo run --release -- examples/../examples/01_lesni/01_hello_svyat.zhar
 ```
 
-### Golden files тестове
+### Native ядро (C++)
+
 ```bash
-# Тестване на golden файлове
-pytest tests/golden/test_golden_files.py -v
+# Когато C++ core е компилиран
+./build/zhar_cpp_core examples/01_lesni/01_hello_svyat.zhar
 ```
 
-### Quickstart тестове
+---
+
+## 📋 Списък на примерите
+
+| # | Име | Файл | Ниво | Описание |
+|---|-----|------|------|----------|
+| 1 | Hello, ЖАР | `01_lesni/01_hello_svyat.zhar` | Лесно | Базов печат |
+| 2 | Прости сметки | `01_lesni/02_prosti_smetki.zhar` | Лесно | Аритметика и приоритет |
+| 3 | Знак на число | `01_lesni/03_uslovie_sign.zhar` | Лесно | Условни конструкции |
+| 4 | Сума 1–100 | `02_leko_trudni/04_sum_1_do_100.zhar` | Леко трудно | Цикли и акумулация |
+| 5 | FizzBuzz | `02_leko_trudni/05_fizzbuzz.zhar` | Леко трудно | Комбинирани условия |
+| 6 | Максимум в списък | `02_leko_trudni/06_max_v_spisak.zhar` | Леко трудно | Обхождане на списъци |
+| 7 | Факториел (рекурсивен) | `03_trudni/07_factorial_recursive.zhar` | Трудно | Рекурсия |
+| 8 | Умножение на матрици 3x3 | `03_trudni/08_mnojenie_matrici_3x3.zhar` | Трудно | Вложени цикли, матрици |
+| 9 | QuickSort | `04_mnogo_trudni/09_quick_sort.zhar` | Много трудно | Сложен алгоритъм, рекурсия |
+| 10 | Фибоначи (rec vs iter) | `04_mnogo_trudni/10_fibonacci_benchmark.zhar` | Много трудно | Сравнение на подходи |
+
+---
+
+## ✅ Проверка на ядрата
+
+За да се счита едно ядро за **минимално работещо**, то трябва да мине през **всички 10 примера** успешно.
+
+Прогресът се проследява в [`CORES_PROGRESS.md`](CORES_PROGRESS.md).
+
+---
+
+## 🔧 Автоматизация
+
+За автоматично изпълнение на всички примери:
+
 ```bash
-# Тестване на quickstart примери
-pytest tests/test_quickstart.py -v
+# Python ядро
+./scripts/run_examples.sh --core=python
+
+# Rust ядро
+./scripts/run_examples.sh --core=rust
+
+# Native ядро
+./scripts/run_examples.sh --core=native
 ```
 
-## Sprint 4 Bridge Examples
+---
 
-Унифицирания bridge API позволява еднакъв синтаксис за всички мостове:
+## 📝 Добавяне на нов пример
 
-```zhar
-// Python
-резултат = Извикай("python::math.sqrt", 16)
+1. Избери подходящото ниво на трудност
+2. Създай файл с формат `NN_име.zhar`
+3. Добави коментари с:
+   - Описание на задачата
+   - Очаквани резултати
+   - Забележки (ако има)
+4. Обнови таблицата в `CORES_PROGRESS.md`
+5. Тествай примера през всички ядра
 
-// Ruby  
-текст = Извикай("ruby::String.upcase", "hello")
+---
 
-// PHP
-хеш = Извикай("php::md5", "data")
+## 📚 Допълнителна документация
 
-// Конфигурация
-Настрой("python", "timeout", 10)
-```
+- [`CORES_PROGRESS.md`](CORES_PROGRESS.md) - Таблица за проследяване на прогреса
+- [`docs/EXAMPLES_TESTING.md`](../docs/EXAMPLES_TESTING.md) - Пълна документация
 
-Вижте `bridges/test_new_names.zhar` за пълни примери.
+---
 
-## Организация
-
-**Важно правило:** Всички примери за тестване са винаги в папка `examples/`. Никакви `.zhar` примери не трябва да са в `tests/`.
-
-- `examples/golden/` - Golden файлове за регресионно тестване
-- `examples/parser_tests/` - Parser тестове
-- `examples/quickstart/` - Quickstart примери
-- `examples/tests/` - Функционални тестове
-- `examples/basic/` - Основни примери
-- `examples/bridges/` - Bridge примери
-- `examples/advanced/` - Напреднали примери
-- `examples/calculators/` - Калкулатори
-- `examples/1_9_*/` - Примери за версия 1.9
-- `examples/legacy_1_8/` - Примери от версия 1.8
-- `examples/tutorial/` - Уроци
-- `examples/mlx/` - MLX примери
-- `examples/kernels/` - Kernel примери
+**Дата:** 2025-01-27  
+**Версия:** 1.0
