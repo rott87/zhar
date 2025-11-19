@@ -9,6 +9,34 @@
 - ✅ **GitHub Releases** с автоматично качване на assets
 - ✅ **PyPI upload** (опционално)
 
+## 🕒 Release Cycle (alpha → beta → rc → stable)
+
+| Phase | Tag pattern | Branch source | Цел | Гейтинг критерии |
+|-------|-------------|---------------|-----|------------------|
+| Alpha | `vX.Y.Z-alpha.N` | `main` (PGO/LTO nightly build) | feature-complete snapshot за ранно тестване от VI Lab | ✅ CI зелено, ✅ unit + smoke тестове, ✅ Docker playground build |
+| Beta  | `vX.Y.Z-beta.N`  | `release/X.Y` branch | feature freeze, документация, dry-run на всички артефакти | ✅ Alpha checklist, ✅ docs & examples обновени, ✅ wheels + docker images качени в pre-release |
+| RC    | `vX.Y.Z-rc.N`    | `release/X.Y` branch | кандидат за stable; само bug/perf fixes | ✅ `docs/RELEASE_CHECKLIST.md`, ✅ regression & performance бенчове, ✅ подписи/SHASUM публикувани |
+| Stable| `vX.Y.Z`         | tag върху `release/X.Y` (merge → `main`) | официално издание за публичен канал | ✅ RC приет, ✅ всички assets качени в GitHub Release, ✅ PyPI/cargo/docker push завършени |
+
+### Tagging & GitHub Releases
+
+- Всеки tag (alpha/beta/rc/stable) стартира `release.yml` и създава **GitHub Release** със съответния pre-release flag.
+- Release notes се генерират автоматично; при RC и stable се преглеждат ръчно преди публикуване.
+- Теглата се именуват `v2.3.0-alpha.1`, `v2.3.0-beta.1`, `v2.3.0-rc.1`, `v2.3.0`. Stable винаги е последен и без префикс.
+
+### Branch Policy
+
+1. `main` приема feature work и nightly алфи чрез `scripts/create_release.sh --channel alpha`.
+2. При подготовка на версия `X.Y`, създай `release/X.Y` и прехвърли всички блокиращи фиксове там.
+3. Beta и RC таговете винаги идват от `release/X.Y`. След stable, branch-ът се мерджва и маркира като protected.
+
+### Checklist per Phase
+
+- **Alpha:** минимален smoke тест, `docker-compose build playground`, `maturin build --release --features python-bindings`.
+- **Beta:** изпълни целия `docs/RELEASE_CHECKLIST.md`, добави changelog секция, качи предварителните docker/wheel артефакти в Release (mark as pre-release).
+- **RC:** подписани SHASUM файлове (`scripts/create_release.sh --generate-shasums`), final docs (`cargo doc --no-deps --workspace`), `docker push` към `ghcr.io`.
+- **Stable:** повторна валидация (`scripts/validate_release.sh vX.Y.Z`), PyPI/cargo публикация, финален Release с всички assets и checksums.
+
 ---
 
 ## 🔄 Version Synchronization
@@ -112,6 +140,68 @@ maturin build --release \
 # Build source distribution
 maturin sdist
 ```
+
+## 📦 Release Artifacts Matrix (VI Lab)
+
+| Категория | Какво доставяме | Tooling / източник | Какво качваме в Release |
+|-----------|-----------------|--------------------|-------------------------|
+| Python wheels | manylinux + Windows + macOS wheels + `sdist` | `scripts/create_release.sh` → `release.yml` (`maturin build --release --features python-bindings`) | Всички `.whl` + `*.tar.gz`, `SHA256SUMS.txt` |
+| Rust crates & docs | `zhar_core` crate + generated docs | `cargo publish -p zhar_core`, `cargo doc --no-deps --workspace --all-features` | `cargo publish` output (as note) + `zhar-core-docs-${TAG}.tar.gz` |
+| Docker images | Playground, Dev API, Runner | `playground_v3/Dockerfile`, `web/Dockerfile`, `docker-compose.yml` | Release note section с image tags + digest файл (`docker-digests-${TAG}.txt`) |
+
+### Python Wheels (maturin)
+
+- Препоръчително: `./scripts/create_release.sh v2.3.0-alpha.1 "Alpha 1"` – скриптът подготвя changelog, синхронизира версиите и стартира `release.yml`.
+- Резервен локален build:
+
+```bash
+cd rust_core
+export MATURIN_PGO=1  # активира PGO/LTO флаговете от pyproject.toml
+maturin build --release --features "python-bindings jit simd" --out dist/
+maturin sdist
+sha256sum dist/* > SHA256SUMS.txt
+```
+
+- В GitHub Release (alpha/beta/rc/stable) прикачваме всички `dist/*.whl`, `dist/*.tar.gz` и `SHA256SUMS.txt`. PyPI upload се задейства автоматично за stable ако `PYPI_API_TOKEN` е наличен.
+
+### Rust crate и документация
+
+```bash
+cd rust_core
+cargo publish -p zhar_core --allow-dirty
+cargo doc --no-deps --workspace --all-features
+tar -C target/doc -czf ../artifacts/zhar-core-docs-${TAG}.tar.gz .
+```
+
+- Публикуваме crate-a след успешен RC. Документацията се качва като артефакт във Release и се синхронизира с `docs.zhar.bg`.
+- Release notes включва `cargo publish` URL и commit hash за проследимост.
+
+### Docker images (playground, dev, runner)
+
+```bash
+export REGISTRY=ghcr.io/vi-team-security-group
+export TAG=v2.3.0-beta.1
+
+# Playground (Flask playground API)
+docker build -f playground_v3/Dockerfile -t ${REGISTRY}/zhar-playground:${TAG} .
+docker push ${REGISTRY}/zhar-playground:${TAG}
+
+# Dev image (web interpreter + tooling)
+docker build -f web/Dockerfile -t ${REGISTRY}/zhar-dev:${TAG} web
+docker push ${REGISTRY}/zhar-dev:${TAG}
+
+# Runner image (CLI runner) – reuse dev bits, different entrypoint at runtime
+docker tag ${REGISTRY}/zhar-dev:${TAG} ${REGISTRY}/zhar-runner:${TAG}
+docker push ${REGISTRY}/zhar-runner:${TAG}
+```
+
+- Compose smoke тест:
+  ```bash
+  TAG=v2.3.0-beta.1 docker compose build playground
+  TAG=v2.3.0-beta.1 docker compose up playground -d
+  ```
+- В Release-а добавяме файл `docker-digests-${TAG}.txt` с `docker inspect --format '{{index .RepoDigests 0}}'`.
+- Digests се копират и в internal VI Lab registry (`registry.zhar.bg`) чрез `docker pull` + `docker tag` + `docker push`.
 
 ---
 
