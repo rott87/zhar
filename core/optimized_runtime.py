@@ -7,7 +7,7 @@
 
 from __future__ import annotations
 
-from typing import Dict, Any, Optional, Tuple
+from typing import Dict, Any, Optional, Tuple, Sequence
 import time
 
 from .syntax.parser import Parser
@@ -254,4 +254,63 @@ def run_optimized(source: str, filename: Optional[str] = None,
     """
     runtime = get_optimized_runtime()
     return runtime.compile_and_run(source, filename, globals)
+
+
+def compile_and_run(
+    source: str,
+    *,
+    module_name: str = "main",
+    execution_mode: str = "performance",
+    features: Optional[Sequence[str]] = None,
+) -> Dict[str, Any]:
+    """Компилира и изпълнява код с оптимизации (съвместим API с reference_runtime).
+    
+    Args:
+        source: Изходният код
+        module_name: Име на модула
+        execution_mode: Режим на изпълнение ("safe", "performance", "hot-path")
+        features: Списък от features (не се използва за сега)
+        
+    Returns:
+        Dict с резултат и статистики (съвместим формат с reference_runtime)
+    """
+    runtime = get_optimized_runtime(
+        use_cache=True,
+        use_profiling=(execution_mode == "performance"),
+        use_jit=(execution_mode != "safe"),
+        use_memory_optimization=(execution_mode != "safe")
+    )
+    
+    result, stats = runtime.compile_and_run(source, filename=module_name)
+    
+    # Конвертирай в съвместим формат с reference_runtime
+    return {
+        "success": True,
+        "diagnostics": [],
+        "result": result,
+        "version": "optimized-runtime/3.0.0",
+        "core_api": 3,
+        "engine": "optimized-runtime",
+        "stats": stats
+    }
+
+
+def get_core_capabilities() -> Dict[str, Any]:
+    """Връща capabilities на optimized runtime (съвместим API с reference_runtime).
+    
+    Returns:
+        Dict с engine информация
+    """
+    return {
+        "engine_name": "optimized-runtime",
+        "engine_version": "3.0.0",
+        "core_api_version": 3,
+        "supports_features": ["safe", "performance", "hot-path"],
+        "optimizations": {
+            "cache": True,
+            "profiling": True,
+            "jit": True,
+            "memory_optimization": True
+        }
+    }
 

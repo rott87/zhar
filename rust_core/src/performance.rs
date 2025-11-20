@@ -87,7 +87,6 @@ pub mod numerical {
         
         let len = numbers.len();
         let chunks = len / 4;
-        let remainder = len % 4;
         
         let mut sum = f64x4::ZERO;
         

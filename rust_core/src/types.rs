@@ -1,4 +1,6 @@
 use pyo3::prelude::*;
+use pyo3::types::{PyDict, PyList, PyAnyMethods};
+use pyo3::Bound;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fmt;
@@ -84,7 +86,7 @@ impl ZharObject {
     
     /// Създава от Python обект
     #[staticmethod]
-    pub fn from_python(obj: &PyAny) -> PyResult<Self> {
+    pub fn from_python(obj: &Bound<'_, PyAny>) -> PyResult<Self> {
         let json_value = python_to_json(obj)?;
         let value = serde_json::to_string(&json_value)
             .map_err(|e| PyErr::new::<pyo3::exceptions::PyValueError, _>(
@@ -113,14 +115,14 @@ impl ZharValue {
             ZharValue::Float(f) => Ok(f.to_object(py)),
             ZharValue::String(s) => Ok(s.to_object(py)),
             ZharValue::List(items) => {
-                let py_list = pyo3::types::PyList::empty(py);
+                let py_list = PyList::empty_bound(py);
                 for item in items {
                     py_list.append(item.to_python(py)?)?;
                 }
                 Ok(py_list.to_object(py))
             },
             ZharValue::Dict(dict) => {
-                let py_dict = pyo3::types::PyDict::new(py);
+                let py_dict = PyDict::new_bound(py);
                 for (key, value) in dict {
                     py_dict.set_item(key, value.to_python(py)?)?;
                 }
@@ -134,7 +136,7 @@ impl ZharValue {
     }
     
     /// Създава от Python обект
-    pub fn from_python(obj: &PyAny) -> PyResult<Self> {
+    pub fn from_python(obj: &Bound<'_, PyAny>) -> PyResult<Self> {
         if obj.is_none() {
             Ok(ZharValue::Null)
         } else if let Ok(b) = obj.extract::<bool>() {
@@ -145,22 +147,22 @@ impl ZharValue {
             Ok(ZharValue::Float(f))
         } else if let Ok(s) = obj.extract::<String>() {
             Ok(ZharValue::String(s))
-        } else if let Ok(list) = obj.downcast::<pyo3::types::PyList>() {
+        } else if let Ok(list) = obj.downcast::<PyList>() {
             let mut items = Vec::new();
             for item in list.iter() {
-                items.push(ZharValue::from_python(item)?);
+                items.push(ZharValue::from_python(&item)?);
             }
             Ok(ZharValue::List(items))
-        } else if let Ok(dict) = obj.downcast::<pyo3::types::PyDict>() {
+        } else if let Ok(dict) = obj.downcast::<PyDict>() {
             let mut map = HashMap::new();
             for (key, value) in dict.iter() {
                 let key_str = key.extract::<String>()?;
-                map.insert(key_str, ZharValue::from_python(value)?);
+                map.insert(key_str, ZharValue::from_python(&value)?);
             }
             Ok(ZharValue::Dict(map))
         } else {
             // Fallback - конвертираме към string
-            Ok(ZharValue::String(format!("{}", obj)))
+            Ok(ZharValue::String(format!("{:?}", obj)))
         }
     }
     
@@ -209,14 +211,14 @@ fn json_to_python(py: Python, json: &serde_json::Value) -> PyResult<PyObject> {
         },
         serde_json::Value::String(s) => Ok(s.to_object(py)),
         serde_json::Value::Array(arr) => {
-            let py_list = pyo3::types::PyList::empty(py);
+            let py_list = PyList::empty_bound(py);
             for item in arr {
                 py_list.append(json_to_python(py, item)?)?;
             }
             Ok(py_list.to_object(py))
         },
         serde_json::Value::Object(obj) => {
-            let py_dict = pyo3::types::PyDict::new(py);
+            let py_dict = PyDict::new_bound(py);
             for (key, value) in obj {
                 py_dict.set_item(key, json_to_python(py, value)?)?;
             }
@@ -225,7 +227,7 @@ fn json_to_python(py: Python, json: &serde_json::Value) -> PyResult<PyObject> {
     }
 }
 
-fn python_to_json(obj: &PyAny) -> PyResult<serde_json::Value> {
+fn python_to_json(obj: &Bound<'_, PyAny>) -> PyResult<serde_json::Value> {
     if obj.is_none() {
         Ok(serde_json::Value::Null)
     } else if let Ok(b) = obj.extract::<bool>() {
@@ -238,21 +240,21 @@ fn python_to_json(obj: &PyAny) -> PyResult<serde_json::Value> {
             .unwrap_or(serde_json::Value::Null))
     } else if let Ok(s) = obj.extract::<String>() {
         Ok(serde_json::Value::String(s))
-    } else if let Ok(list) = obj.downcast::<pyo3::types::PyList>() {
+    } else if let Ok(list) = obj.downcast::<PyList>() {
         let mut arr = Vec::new();
         for item in list.iter() {
-            arr.push(python_to_json(item)?);
+            arr.push(python_to_json(&item)?);
         }
         Ok(serde_json::Value::Array(arr))
-    } else if let Ok(dict) = obj.downcast::<pyo3::types::PyDict>() {
+    } else if let Ok(dict) = obj.downcast::<PyDict>() {
         let mut map = serde_json::Map::new();
         for (key, value) in dict.iter() {
             let key_str = key.extract::<String>()?;
-            map.insert(key_str, python_to_json(value)?);
+            map.insert(key_str, python_to_json(&value)?);
         }
         Ok(serde_json::Value::Object(map))
     } else {
         // Fallback - конвертираме към string
-        Ok(serde_json::Value::String(format!("{}", obj)))
+        Ok(serde_json::Value::String(format!("{:?}", obj)))
     }
 }

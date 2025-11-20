@@ -13,6 +13,7 @@ use std::collections::HashMap;
 /// В Python, GIL би ограничил паралелното изпълнение.
 /// В ЖАР, всяка нишка изпълнява код независимо.
 pub struct ParallelVMExecutor {
+    #[allow(dead_code)] // Използва се при инициализация на thread pool
     thread_pool_size: usize,
 }
 

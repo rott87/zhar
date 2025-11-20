@@ -82,7 +82,10 @@ def compile_and_run(
 
     vm = VM()
     vm.optimization_enabled = execution_mode != "safe"
-    vm.profiling_enabled = execution_mode == "performance"
+    if execution_mode == "performance":
+        vm.enable_profiling()
+    else:
+        vm.disable_profiling()
 
     try:
         result = vm.run_module(bytecode)

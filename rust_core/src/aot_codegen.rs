@@ -60,6 +60,7 @@ fn parse_ir_instructions(ir_json: &JsonValue) -> ZharResult<Vec<IRInstruction>> 
 pub(crate) struct IRInstruction {
     pub op: String,
     pub arg: Option<JsonValue>,
+    #[allow(dead_code)] // Използва се в JIT компилацията
     pub line: Option<usize>,
 }
 

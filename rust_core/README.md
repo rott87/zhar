@@ -1,3 +1,19 @@
+# ЖАР Rust Core
+
+## ⚠️ Python 3.14 Съвместимост
+
+Ако използваш Python 3.14, задай environment variable преди компилация:
+
+```bash
+export PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1
+```
+
+Или използвай wrapper скрипта: `./build_wrapper.sh check`
+
+Виж `README_BUILD.md` за пълни инструкции.
+
+---
+
 # ЖАР Rust Core - Professional Implementation
 
 High-performance Rust core for the ЖАР programming language with professional-grade features.

@@ -1,6 +1,9 @@
 #!/bin/bash
-# Лекотегло тестване на Rust ядрото
+# Тестване на Rust ядро - Лекотегло
 # Тества само основните модули без тежките зависимости
+
+# Задаване на environment variable за Python 3.14 съвместимост
+export PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1
 
 set -e
 

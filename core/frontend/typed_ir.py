@@ -308,6 +308,8 @@ class TypedIR:
             bytecode_op = op_map.get(ir_instr.op)
             if bytecode_op:
                 instructions.append(Instruction(bytecode_op, ir_instr.arg))
+            
+            i += 1  # ВАЖНО: Инкрементирай i винаги, за да избегнеш безкраен цикъл
         
         return Code(
             consts=constants,

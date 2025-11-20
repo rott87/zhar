@@ -47,6 +47,12 @@ pub mod error;
 pub mod logging;
 mod debug_config;  // Conditional compilation за логване и debug
 pub use debug_config::{ENABLE_LOGGING, ENABLE_VM_DEBUG};
+pub mod arena;  // Arena allocator за AST/IR/bytecode
+mod vm_optimized;  // Оптимизирани версии на VM операции
+pub mod compact_bytecode;  // Компактен bytecode формат за максимална производителност
+
+// Core types
+pub mod types;  // ZharValue и други типове
 
 // Language support  
 pub mod bulgarian_support;

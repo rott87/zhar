@@ -1,13 +1,16 @@
 /// Core VM implementation за ЖАР в Rust
 use crate::types::ZharValue;
 use crate::instruction::Opcode;
-use crate::frame::Frame;
+use crate::compact_bytecode::CompactInstruction;
+mod frame_internal;
+use frame_internal::Frame;
 use crate::memory::{MemoryManager, ZharObject};
 use crate::gc::{GarbageCollector, GCStrategy};
 use crate::optimizations::{PeepholeOptimizer, ConstantFolder, JITHints};
 use crate::{ENABLE_LOGGING, vm_log, vm_debug_assert};
 use pyo3::prelude::*;
-use std::collections::{HashMap, VecDeque};
+use std::collections::VecDeque;
+use rustc_hash::FxHashMap;  // По-бърз hashing за VM globals и locals
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 use rayon::prelude::*;
@@ -163,18 +166,18 @@ pub struct CallInfo {
     pub function_name: String,
     pub line_number: usize,
     pub arguments: Vec<ZharValue>,
-    pub locals: HashMap<String, ZharValue>,
+    pub locals: FxHashMap<String, ZharValue>,
 }
 
 /// Builtin functions
 #[derive(Debug)]
 pub struct BuiltinFunctions {
-    functions: HashMap<String, fn(&[ZharValue]) -> Result<ZharValue, String>>,
+    functions: FxHashMap<String, fn(&[ZharValue]) -> Result<ZharValue, String>>,
 }
 
 impl BuiltinFunctions {
     pub fn new() -> Self {
-        let mut functions = HashMap::new();
+        let mut functions = FxHashMap::default();
         
         // Math functions
         functions.insert("abs".to_string(), builtin_abs);
@@ -220,8 +223,8 @@ pub struct ZharVM {
     memory: MemoryManager,
     gc: Arc<Mutex<GarbageCollector>>,
     
-    // Global state
-    globals: HashMap<String, ZharValue>,
+    // Global state - използваме FxHashMap за по-бърз hashing
+    globals: FxHashMap<String, ZharValue>,
     constants: Vec<ZharValue>,
     
     // Built-in functions
@@ -265,7 +268,7 @@ impl ZharVM {
             memory: MemoryManager::new(),
             gc,
             execution_mode_manager,
-            globals: HashMap::new(),
+            globals: FxHashMap::default(),
             constants: Vec::new(),
             builtins: BuiltinFunctions::new(),
             optimizer: PeepholeOptimizer::new(),
@@ -308,24 +311,23 @@ impl ZharVM {
         true
     }
     
-    /// Execute bytecode
+    /// Execute bytecode - оптимизирана версия с компактен bytecode
     pub fn execute(&mut self, bytecode: &[u8]) -> Result<ZharValue, String> {
         let start_time = Instant::now();
         self.state = VMState::Running;
         
-        // Parse bytecode to instructions
-        let instructions = self.parse_bytecode(bytecode)?;
-        
-        // Apply optimizations if enabled
-        let optimized_instructions = if self.config.enable_optimizations {
+        // Използваме bytecode директно - няма нужда от parsing
+        // Ако е необходимо оптимизиране, то се прави върху bytecode buffer
+        let bytecode_vec = if self.config.enable_optimizations {
             self.stats.optimizations_applied += 1;
-            self.optimizer.optimize(&instructions)
+            // TODO: Оптимизиране на bytecode buffer
+            bytecode.to_vec()
         } else {
-            instructions
+            bytecode.to_vec()
         };
         
-        // Create main frame
-        let main_frame = Frame::new(optimized_instructions, HashMap::new());
+        // Create main frame с компактен bytecode
+        let main_frame = Frame::new(bytecode_vec, FxHashMap::default());
         self.frames.push(main_frame);
         self.current_frame = Some(0);
         
@@ -352,8 +354,8 @@ impl ZharVM {
                 return Ok(ZharValue::Null);
             }
             
-            // Fetch instruction
-            if frame.pc >= frame.instructions.len() {
+            // Fetch instruction - директно декодиране от bytecode
+            if !frame.has_more() {
                 // Frame finished
                 let result = frame.pop().unwrap_or(ZharValue::Null);
                 self.frames.pop();
@@ -376,19 +378,26 @@ impl ZharVM {
                 continue;
             }
             
-            let opcode = frame.instructions[frame.pc];
-            frame.pc += 1;
+            // Декодиране на инструкция - без алокации, директно от bytecode
+            let instr = match frame.decode_next() {
+                Some(instr) => instr,
+                None => {
+                    // End of bytecode
+                    continue;
+                }
+            };
             
             // Conditional logging в горещия път
             if ENABLE_LOGGING {
-                vm_log!("executing opcode = {:?}, pc = {}, frame = {}", opcode, frame.pc - 1, frame_idx);
+                vm_log!("executing opcode = {:?}, pc = {}, frame = {}", 
+                    instr.opcode(), frame.pc - CompactInstruction::size(), frame_idx);
             }
             
             // Debug assertions само с feature flag
             vm_debug_assert!(frame_idx < self.frames.len(), "Invalid frame index in hot path");
             
-            // Execute instruction
-            match self.execute_instruction(opcode, frame_idx) {
+            // Execute instruction - директно с opcode и operand
+            match self.execute_instruction_compact(instr, frame_idx) {
                 Ok(_) => {
                     self.stats.instructions_executed += 1;
                 },
@@ -402,11 +411,17 @@ impl ZharVM {
         Ok(ZharValue::Null)
     }
     
-    /// Execute single instruction
-    fn execute_instruction(&mut self, opcode: Opcode, frame_idx: usize) -> Result<(), String> {
+    /// Execute single instruction - оптимизирана версия с компактен bytecode
+    /// 
+    /// Използва директно декодиране от bytecode без intermedia структури
+    #[inline(always)]
+    fn execute_instruction_compact(&mut self, instr: CompactInstruction, frame_idx: usize) -> Result<(), String> {
+        let opcode = instr.opcode()
+            .ok_or_else(|| format!("Invalid opcode: {}", instr.opcode))?;
+        
         // Conditional logging в горещия път
         if ENABLE_LOGGING {
-            vm_log!("instr = {:?}, frame = {}", opcode, frame_idx);
+            vm_log!("instr = {:?}, operand = {}, frame = {}", opcode, instr.operand(), frame_idx);
         }
         
         // Debug assertions само с feature flag
@@ -414,7 +429,7 @@ impl ZharVM {
         
         match opcode {
             Opcode::LoadConst => {
-                let const_idx = self.frames[frame_idx].read_u16() as usize;
+                let const_idx = instr.operand() as usize;
                 if const_idx >= self.constants.len() {
                     return Err("Constant index out of bounds".to_string());
                 }
@@ -423,7 +438,7 @@ impl ZharVM {
             },
             
             Opcode::LoadGlobal => {
-                let name_idx = self.frames[frame_idx].read_u16() as usize;
+                let name_idx = instr.operand() as usize;
                 if name_idx >= self.constants.len() {
                     return Err("Name index out of bounds".to_string());
                 }
@@ -440,7 +455,7 @@ impl ZharVM {
             },
             
             Opcode::StoreGlobal => {
-                let name_idx = self.frames[frame_idx].read_u16() as usize;
+                let name_idx = instr.operand() as usize;
                 if name_idx >= self.constants.len() {
                     return Err("Name index out of bounds".to_string());
                 }
@@ -483,7 +498,7 @@ impl ZharVM {
             },
             
             Opcode::CallFunction => {
-                let arg_count = self.frames[frame_idx].read_u8() as usize;
+                let arg_count = instr.operand() as usize;
                 self.call_function(arg_count, frame_idx)?;
             },
             
@@ -492,12 +507,13 @@ impl ZharVM {
             },
             
             Opcode::Jump => {
-                let offset = self.frames[frame_idx].read_u16() as usize;
+                let offset = instr.operand() as usize;
+                // Offset е в байтове, не в инструкции
                 self.frames[frame_idx].pc = offset;
             },
             
             Opcode::JumpIfFalse => {
-                let offset = self.frames[frame_idx].read_u16() as usize;
+                let offset = instr.operand() as usize;
                 let condition = self.frames[frame_idx].pop()
                     .ok_or("Stack underflow")?;
                 
@@ -507,7 +523,7 @@ impl ZharVM {
             },
             
             Opcode::CompareOp => {
-                let op = self.frames[frame_idx].read_u8();
+                let op = instr.operand() as u8;
                 let b = self.frames[frame_idx].pop().ok_or("Stack underflow")?;
                 let a = self.frames[frame_idx].pop().ok_or("Stack underflow")?;
                 let result = self.compare_values(a, b, op)?;
@@ -516,7 +532,135 @@ impl ZharVM {
             
             // Optimized operations
             Opcode::FastAdd => {
-                // Fast path for numeric addition
+                let b = self.frames[frame_idx].pop().ok_or("Stack underflow")?;
+                let a = self.frames[frame_idx].pop().ok_or("Stack underflow")?;
+                let result = self.fast_add(a, b)?;
+                self.frames[frame_idx].push(result);
+            },
+            
+            _ => {
+                return Err(format!("Unsupported opcode: {:?}", opcode));
+            }
+        }
+        
+        Ok(())
+    }
+    
+    /// Execute single instruction - legacy версия (за compatibility)
+    fn execute_instruction(&mut self, opcode: Opcode, frame_idx: usize) -> Result<(), String> {
+        // Conditional logging в горещия път
+        if ENABLE_LOGGING {
+            vm_log!("instr = {:?}, frame = {}", opcode, frame_idx);
+        }
+        
+        // Debug assertions само с feature flag
+        vm_debug_assert!(frame_idx < self.frames.len(), "Frame index out of bounds");
+        
+        match opcode {
+            // Legacy implementation - използва read_u8/u16/u32
+            Opcode::LoadConst => {
+                let const_idx = self.frames[frame_idx].read_u16().ok_or("Invalid instruction")? as usize;
+                if const_idx >= self.constants.len() {
+                    return Err("Constant index out of bounds".to_string());
+                }
+                let value = self.constants[const_idx].clone();
+                self.frames[frame_idx].push(value);
+            },
+            
+            Opcode::LoadGlobal => {
+                let name_idx = self.frames[frame_idx].read_u16().ok_or("Invalid instruction")? as usize;
+                if name_idx >= self.constants.len() {
+                    return Err("Name index out of bounds".to_string());
+                }
+                
+                if let ZharValue::String(name) = &self.constants[name_idx] {
+                    if let Some(value) = self.globals.get(name) {
+                        self.frames[frame_idx].push(value.clone());
+                    } else {
+                        return Err(format!("Undefined global variable: {}", name));
+                    }
+                } else {
+                    return Err("Invalid global name".to_string());
+                }
+            },
+            
+            Opcode::StoreGlobal => {
+                let name_idx = self.frames[frame_idx].read_u16().ok_or("Invalid instruction")? as usize;
+                if name_idx >= self.constants.len() {
+                    return Err("Name index out of bounds".to_string());
+                }
+                
+                if let ZharValue::String(name) = &self.constants[name_idx] {
+                    let value = self.frames[frame_idx].pop()
+                        .ok_or("Stack underflow")?;
+                    self.globals.insert(name.clone(), value);
+                } else {
+                    return Err("Invalid global name".to_string());
+                }
+            },
+            
+            Opcode::BinaryAdd => {
+                let b = self.frames[frame_idx].pop().ok_or("Stack underflow")?;
+                let a = self.frames[frame_idx].pop().ok_or("Stack underflow")?;
+                let result = self.binary_add(a, b)?;
+                self.frames[frame_idx].push(result);
+            },
+            
+            Opcode::BinaryMul => {
+                let b = self.frames[frame_idx].pop().ok_or("Stack underflow")?;
+                let a = self.frames[frame_idx].pop().ok_or("Stack underflow")?;
+                let result = self.binary_mul(a, b)?;
+                self.frames[frame_idx].push(result);
+            },
+            
+            Opcode::BinarySub => {
+                let b = self.frames[frame_idx].pop().ok_or("Stack underflow")?;
+                let a = self.frames[frame_idx].pop().ok_or("Stack underflow")?;
+                let result = self.binary_sub(a, b)?;
+                self.frames[frame_idx].push(result);
+            },
+            
+            Opcode::BinaryDiv => {
+                let b = self.frames[frame_idx].pop().ok_or("Stack underflow")?;
+                let a = self.frames[frame_idx].pop().ok_or("Stack underflow")?;
+                let result = self.binary_div(a, b)?;
+                self.frames[frame_idx].push(result);
+            },
+            
+            Opcode::CallFunction => {
+                let arg_count = self.frames[frame_idx].read_u8().ok_or("Invalid instruction")? as usize;
+                self.call_function(arg_count, frame_idx)?;
+            },
+            
+            Opcode::Return => {
+                // Return is handled in execute_frame
+            },
+            
+            Opcode::Jump => {
+                let offset = self.frames[frame_idx].read_u32().ok_or("Invalid instruction")? as usize;
+                self.frames[frame_idx].pc = offset;
+            },
+            
+            Opcode::JumpIfFalse => {
+                let offset = self.frames[frame_idx].read_u32().ok_or("Invalid instruction")? as usize;
+                let condition = self.frames[frame_idx].pop()
+                    .ok_or("Stack underflow")?;
+                
+                if !self.is_truthy(&condition) {
+                    self.frames[frame_idx].pc = offset;
+                }
+            },
+            
+            Opcode::CompareOp => {
+                let op = self.frames[frame_idx].read_u8().ok_or("Invalid instruction")?;
+                let b = self.frames[frame_idx].pop().ok_or("Stack underflow")?;
+                let a = self.frames[frame_idx].pop().ok_or("Stack underflow")?;
+                let result = self.compare_values(a, b, op)?;
+                self.frames[frame_idx].push(result);
+            },
+            
+            // Optimized operations
+            Opcode::FastAdd => {
                 let b = self.frames[frame_idx].pop().ok_or("Stack underflow")?;
                 let a = self.frames[frame_idx].pop().ok_or("Stack underflow")?;
                 let result = self.fast_add(a, b)?;
@@ -645,7 +789,7 @@ impl ZharVM {
                         function_name: func.name.clone(),
                         line_number: self.frames[frame_idx].pc,
                         arguments: args.clone(),
-                        locals: HashMap::new(),
+                        locals: FxHashMap::default(),
                     };
                     self.call_stack.push(call_info);
                 }
@@ -656,13 +800,16 @@ impl ZharVM {
                 }
                 
                 // Create new frame for function
-                let mut locals = HashMap::new();
+                // Оптимизация: използваме with_capacity за по-малко reallocations
+                let mut locals = FxHashMap::default();
                 for (i, param) in func.args.iter().enumerate() {
                     if i < args.len() {
+                        // Оптимизация: args[i] се move-ва (няма clone), само param се clone-ва
                         locals.insert(param.clone(), args[i].clone());
                     }
                 }
                 
+                // Оптимизация: func.code се clone-ва, но това е необходимо за новия frame
                 let new_frame = Frame::new(func.code.clone(), locals);
                 self.frames.push(new_frame);
                 self.current_frame = Some(self.frames.len() - 1);

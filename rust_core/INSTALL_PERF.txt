@@ -1,0 +1,6 @@
+За да инсталираш perf, изпълни:
+
+sudo dnf install perf
+
+След това можеш да изпълниш:
+./scripts/profile_hot_spots.sh

@@ -1,0 +1,14 @@
+БЪРЗА ПОПРАВКА ЗА PYTHON 3.14
+
+Проблем:
+  error: the configured Python interpreter version (3.14) is newer than PyO3's maximum supported version (3.13)
+
+Решение:
+  export PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1
+  cargo check
+
+Или използвай wrapper:
+  ./build_wrapper.sh check
+
+За постоянно решение, добави в ~/.bashrc:
+  export PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1

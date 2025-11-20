@@ -234,35 +234,37 @@ skips = ["B101", "B601"]
 skips = ["*_test.py", "*/test_*.py"]
 
 # Pytest configuration  
-[tool.pytest.ini_options]
-minversion = "7.0"
-addopts = [
-    "--strict-config", 
-    "--strict-markers",
-    "--tb=short",
-    "--cov=core",
-    "--cov=cli", 
-    "--cov-report=term-missing",
-    "--cov-report=html",
-    "--cov-fail-under=80"
-]
-testpaths = ["tests", "core"]
-python_files = ["test_*.py", "*_test.py"]
-python_classes = ["Test*"]
-python_functions = ["test_*"]
-markers = [
-    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
-    "integration: marks tests as integration tests",
-    "performance: marks tests as performance tests", 
-    "security: marks tests as security tests",
-    "contract: marks tests as contract tests",
-    "property: marks tests as property-based tests",
-    "fuzz: marks tests as fuzz tests",
-    "eda: marks tests as EDA (Event-Driven Architecture) tests",
-    "critical: marks tests as critical path tests",
-    "smoke: marks tests as smoke tests",
-    "canary: marks tests as canary tests"
-]
+# NOTE: pytest.ini се използва за основна конфигурация
+# Това е само за допълнителни опции, ако са нужни
+# [tool.pytest.ini_options]
+# minversion = "7.0"
+# addopts = [
+#     "--strict-config", 
+#     "--strict-markers",
+#     "--tb=short",
+#     "--cov=core",
+#     "--cov=cli", 
+#     "--cov-report=term-missing",
+#     "--cov-report=html",
+#     "--cov-fail-under=80"
+# ]
+# testpaths = ["tests", "core"]
+# python_files = ["test_*.py", "*_test.py"]
+# python_classes = ["Test*"]
+# python_functions = ["test_*"]
+# markers = [
+#     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+#     "integration: marks tests as integration tests",
+#     "performance: marks tests as performance tests", 
+#     "security: marks tests as security tests",
+#     "contract: marks tests as contract tests",
+#     "property: marks tests as property-based tests",
+#     "fuzz: marks tests as fuzz tests",
+#     "eda: marks tests as EDA (Event-Driven Architecture) tests",
+#     "critical: marks tests as critical path tests",
+#     "smoke: marks tests as smoke tests",
+#     "canary: marks tests as canary tests"
+# ]
 timeout = 60
 filterwarnings = [
     "error",

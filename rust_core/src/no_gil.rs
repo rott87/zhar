@@ -21,6 +21,7 @@ use std::collections::HashMap;
 /// В Python, GIL ограничава паралелизма - само една нишка може да изпълнява Python код.
 /// В ЖАР, Rust ядрото позволява истински паралелно изпълнение.
 pub struct ParallelExecutor {
+    #[allow(dead_code)] // Използва се при инициализация на thread pool
     thread_pool_size: usize,
 }
 
