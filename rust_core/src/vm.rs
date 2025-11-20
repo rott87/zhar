@@ -5,6 +5,7 @@ use crate::frame::Frame;
 use crate::memory::{MemoryManager, ZharObject};
 use crate::gc::{GarbageCollector, GCStrategy};
 use crate::optimizations::{PeepholeOptimizer, ConstantFolder, JITHints};
+use crate::{ENABLE_LOGGING, vm_log, vm_debug_assert};
 use pyo3::prelude::*;
 use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex};
@@ -378,6 +379,14 @@ impl ZharVM {
             let opcode = frame.instructions[frame.pc];
             frame.pc += 1;
             
+            // Conditional logging в горещия път
+            if ENABLE_LOGGING {
+                vm_log!("executing opcode = {:?}, pc = {}, frame = {}", opcode, frame.pc - 1, frame_idx);
+            }
+            
+            // Debug assertions само с feature flag
+            vm_debug_assert!(frame_idx < self.frames.len(), "Invalid frame index in hot path");
+            
             // Execute instruction
             match self.execute_instruction(opcode, frame_idx) {
                 Ok(_) => {
@@ -395,6 +404,14 @@ impl ZharVM {
     
     /// Execute single instruction
     fn execute_instruction(&mut self, opcode: Opcode, frame_idx: usize) -> Result<(), String> {
+        // Conditional logging в горещия път
+        if ENABLE_LOGGING {
+            vm_log!("instr = {:?}, frame = {}", opcode, frame_idx);
+        }
+        
+        // Debug assertions само с feature flag
+        vm_debug_assert!(frame_idx < self.frames.len(), "Frame index out of bounds");
+        
         match opcode {
             Opcode::LoadConst => {
                 let const_idx = self.frames[frame_idx].read_u16() as usize;
@@ -977,6 +994,11 @@ fn builtin_print(args: &[ZharValue]) -> Result<ZharValue, String> {
         .map(|v| v.to_string())
         .collect::<Vec<_>>()
         .join(" ");
+    
+    // Conditional logging - в release builds няма overhead
+    if ENABLE_LOGGING {
+        vm_log!("builtin_print: {}", output);
+    }
     
     println!("{}", output);
     Ok(ZharValue::Null)

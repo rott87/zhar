@@ -25,32 +25,38 @@ impl HotPathService {
     }
 
     /// Execute SIMD operation with tracing
-    #[instrument(skip(self), fields(operation = "simd_vector_add"))]
+    #[cfg_attr(feature = "tracing", instrument(skip(self), fields(operation = "simd_vector_add")))]
     pub fn simd_vector_add(&self, a: &[f64], b: &[f64]) -> Vec<f64> {
-        let span = span!(Level::INFO, "simd_vector_add");
-        let _guard = span.enter();
-        
-        info!(a_len = a.len(), b_len = b.len(), "Executing SIMD vector add");
+        #[cfg(feature = "tracing")]
+        {
+            let span = span!(Level::INFO, "simd_vector_add");
+            let _guard = span.enter();
+            info!(a_len = a.len(), b_len = b.len(), "Executing SIMD vector add");
+        }
         self.simd.vector_add_f64(a, b)
     }
 
     /// Check Bulgarian keyword with tracing
-    #[instrument(skip(self), fields(operation = "is_keyword"))]
+    #[cfg_attr(feature = "tracing", instrument(skip(self), fields(operation = "is_keyword")))]
     pub fn is_keyword(&self, word: &str) -> bool {
-        let span = span!(Level::INFO, "is_keyword");
-        let _guard = span.enter();
-        
-        info!(word = word, "Checking Bulgarian keyword");
+        #[cfg(feature = "tracing")]
+        {
+            let span = span!(Level::INFO, "is_keyword");
+            let _guard = span.enter();
+            info!(word = word, "Checking Bulgarian keyword");
+        }
         self.keywords.is_keyword(word)
     }
 
     /// Allocate memory with tracing
-    #[instrument(skip(self), fields(operation = "allocate"))]
+    #[cfg_attr(feature = "tracing", instrument(skip(self), fields(operation = "allocate")))]
     pub fn allocate(&mut self, size: usize) -> Result<*mut u8, Box<dyn std::error::Error>> {
-        let span = span!(Level::INFO, "allocate");
-        let _guard = span.enter();
-        
-        info!(size = size, "Allocating memory");
+        #[cfg(feature = "tracing")]
+        {
+            let span = span!(Level::INFO, "allocate");
+            let _guard = span.enter();
+            info!(size = size, "Allocating memory");
+        }
         const HOT_PATH_ALIGNMENT: usize = 64;
         self.memory_manager.allocate(
             size,

@@ -30,6 +30,7 @@ sandbox = []  # Sandbox режим по подразбиране (без фай�
 # Internal features for tests and benchmarks
 grammar = ["bytes"]  # tokenizer използва bytes
 debugging = ["dep:tracing", "dep:tracing-subscriber", "dep:color-eyre"]
+debug-vm = []  # Debug assertions и логване в VM (само за development)
 serialization = []
 hot-paths = []
 benchmarks = []  # бенчовете няма да се билдват по подразбиране
@@ -129,14 +130,15 @@ proptest = "1.4"
 tempfile = "3.8"
 
 [profile.release]
-# Максимални оптимизации за production
-opt-level = 3
-lto = "fat"
-codegen-units = 1
-panic = "abort"
-strip = true
-# Runtime оптимизации
-overflow-checks = false  # По-бързо изпълнение (само ако е безопасно)
+# Агресивни оптимизации за production
+opt-level = 3          # максимална оптимизация
+lto = "fat"            # Link Time Optimization за целия crate graph
+codegen-units = 1      # по-бавен билд, но по-бърз код
+panic = "abort"        # по-малък и по-бърз бинарник, ако не ти трябват unwinding паники
+strip = true           # маха символната информация
+debug = false          # няма debug info в release
+incremental = false    # по-бързо изпълнение за сметка на по-бавни build-ове
+overflow-checks = false # ако си ок да няма runtime проверки за препълване
 
 [profile.release.package."*"]
 # Оптимизации за всички dependencies
@@ -152,10 +154,9 @@ codegen-units = 16  # Паралелна компилация на повече 
 split-debuginfo = "packed"  # По-компактно debug info
 
 [profile.bench]
-# Оптимизации за бенчмарки
-opt-level = 3
-debug = true
-lto = true
+# Оптимизации за бенчмарки - наследява release с debug за flamegraphs
+inherits = "release"
+debug = true     # за да има добри flamegraphs
 
 [profile.test]
 # Оптимизации за тестове - баланс между скорост и debug

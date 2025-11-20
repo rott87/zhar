@@ -45,6 +45,8 @@
 // Core modules
 pub mod error;
 pub mod logging;
+mod debug_config;  // Conditional compilation за логване и debug
+pub use debug_config::{ENABLE_LOGGING, ENABLE_VM_DEBUG};
 
 // Language support  
 pub mod bulgarian_support;
