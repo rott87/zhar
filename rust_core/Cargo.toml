@@ -5,7 +5,7 @@ edition = "2021"
 description = "Rust-powered core for the ЖАР programming language"
 authors = ["ЖАР Team <dev@zhar.bg>"]
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/zhar-dev/zhar"
+repository = "https://git.vi-lab.eu/orion/zhar"
 homepage = "https://zhar.bg"
 documentation = "https://docs.zhar.bg"
 keywords = ["compiler", "interpreter", "vm", "language", "bulgarian"]
@@ -42,7 +42,7 @@ protobuf = []  # за serialization модул
 avro = []  # за serialization модул
 mimalloc = []  # за allocator_benchmark
 jemalloc = []  # за allocator_benchmark
-services = []  # за services модул (conditional на debugging + profiling)
+services = ["dep:tracing", "dep:tracing-subscriber"]  # за services модул
 
 [dependencies]
 # Core language features
@@ -135,12 +135,21 @@ lto = "fat"
 codegen-units = 1
 panic = "abort"
 strip = true
+# Runtime оптимизации
+overflow-checks = false  # По-бързо изпълнение (само ако е безопасно)
+
+[profile.release.package."*"]
+# Оптимизации за всички dependencies
+opt-level = 3
 
 [profile.dev]
-# По-бърз debug build
+# По-бърз debug build с оптимизации за скорост
 opt-level = 1
 debug = true
 incremental = true
+# Ускоряване на компилацията
+codegen-units = 16  # Паралелна компилация на повече единици
+split-debuginfo = "packed"  # По-компактно debug info
 
 [profile.bench]
 # Оптимизации за бенчмарки
@@ -149,9 +158,12 @@ debug = true
 lto = true
 
 [profile.test]
-# Оптимизации за тестове
+# Оптимизации за тестове - баланс между скорост и debug
 opt-level = 1
 debug = true
+incremental = true
+codegen-units = 16  # Паралелна компилация
+split-debuginfo = "packed"
 
 [[bin]]
 name = "zhar_bench"

@@ -4,7 +4,7 @@ version = "1.0.0"
 description = "Official JSON package for ЖАР - JSON parsing, serialization, and manipulation"
 authors = ["ЖАР Team <dev@zhar.bg>"]
 license = "MIT"
-repository = "https://github.com/zhar-lang/zhar/tree/main/std/json"
+repository = "https://git.vi-lab.eu/orion/zhar/src/branch/main/std/json"
 
 [dependencies]
 

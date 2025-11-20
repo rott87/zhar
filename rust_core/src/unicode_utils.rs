@@ -351,7 +351,7 @@ pub fn grapheme_length(text: &str) -> usize {
 /// ```
 /// use zhar_core::unicode_utils::grapheme_slice;
 ///
-/// assert_eq!(grapheme_slice("ако", 0, 2), "ак");
+/// assert_eq!(grapheme_slice("ако", 0, Some(2)), "ак");
 /// ```
 pub fn grapheme_slice(text: &str, start: usize, end: Option<usize>) -> String {
     #[cfg(feature = "bulgarian-full")]

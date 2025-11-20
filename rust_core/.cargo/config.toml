@@ -1,54 +1,22 @@
-# Cargo configuration for wheel builds
-# Фиксирани профили за различни платформи
+# Cargo конфигурация за оптимизация на build процеса
 
 [build]
-# Target directory за wheel builds
-target-dir = "target"
+# Използвай всички налични ядра за компилация
+# jobs се определя автоматично от cargo, не трябва да се задава тук
 
-[profile.release]
-# Максимални оптимизации за production wheels
-opt-level = 3
-lto = "thin"
-codegen-units = 1
-panic = "abort"
-strip = "symbols"
-debug = false
+# Кеширане и инкрементални builds
+[target.'cfg(all())']
+rustflags = [
+    "-C", "link-arg=-fuse-ld=lld",  # По-бърз linker (ако е наличен)
+]
 
-[profile.release-lto]
-# Full LTO за максимална оптимизация (по-бавно компилиране)
-inherits = "release"
-lto = "fat"
+# Оптимизации за компилация
+[profile.dev.package."*"]
+opt-level = 1  # Баланс между скорост и debug
 
-[profile.release-size]
-# Оптимизация за размер (по-малък binary)
-inherits = "release"
-opt-level = "z"
-target-cpu = "generic"
+[profile.test.package."*"]
+opt-level = 1  # Баланс за тестове
 
-[profile.release-debug]
-# Release с debug info за troubleshooting
-inherits = "release"
-panic = "unwind"
-strip = false
-debug = true
-
-# Target-specific configurations
-[target.x86_64-unknown-linux-gnu]
-# Linux x64 optimizations
-rustflags = ["-C", "target-cpu=native"]
-
-[target.aarch64-unknown-linux-gnu]
-# Linux arm64 optimizations
-rustflags = ["-C", "target-cpu=native"]
-
-[target.x86_64-pc-windows-msvc]
-# Windows x64 optimizations
-rustflags = ["-C", "target-cpu=native"]
-
-[target.x86_64-apple-darwin]
-# macOS Intel optimizations
-rustflags = ["-C", "target-cpu=native"]
-
-[target.aarch64-apple-darwin]
-# macOS Apple Silicon optimizations
-rustflags = ["-C", "target-cpu=native"]
+# Netlify build оптимизации (ако се използва)
+[netlify]
+rust-version = "1.80"

@@ -4,7 +4,7 @@ version = "1.0.0"
 description = "Official math package for ЖАР - arithmetic, algebra, geometry, trigonometry, statistics"
 authors = ["ЖАР Team <dev@zhar.bg>"]
 license = "MIT"
-repository = "https://github.com/zhar-lang/zhar/tree/main/std/math"
+repository = "https://git.vi-lab.eu/orion/zhar/src/branch/main/std/math"
 
 [dependencies]
 

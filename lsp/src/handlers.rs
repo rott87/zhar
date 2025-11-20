@@ -99,7 +99,7 @@ impl CompletionHandler {
         }
     }
     
-    pub fn get_completions(&self, uri: &str, position: Position, document_text: Option<&str>, symbol_table: Option<&crate::symbols::SymbolTable>) -> Vec<CompletionItem> {
+    pub fn get_completions(&self, _uri: &str, position: Position, document_text: Option<&str>, symbol_table: Option<&crate::symbols::SymbolTable>) -> Vec<CompletionItem> {
         // Контекстно-осъзнат autocomplete с символи от symbol table
         let mut completions = Vec::new();
         
@@ -272,7 +272,7 @@ impl HoverHandler {
         }
     }
     
-    pub fn get_hover(&self, uri: &str, position: Position, document_text: Option<&str>, symbol_table: Option<&crate::symbols::SymbolTable>) -> Option<Hover> {
+    pub fn get_hover(&self, _uri: &str, position: Position, document_text: Option<&str>, symbol_table: Option<&crate::symbols::SymbolTable>) -> Option<Hover> {
         // Намиране на идентификатор или ключова дума на позицията
         if let Some(text) = document_text {
             if let Some(identifier) = Self::find_identifier_at_position(text, position) {

@@ -73,7 +73,6 @@ pub mod advanced_optimizations;
 pub mod advanced_memory;
 pub mod benchmarking;
 pub mod multithreading;
-pub mod scheduler;
 
 // Производителностни оптимизации
 pub mod performance;
@@ -121,6 +120,7 @@ pub mod serialization;
 #[cfg(feature = "hot-paths")]
 pub mod hot_paths_ffi;
 
+#[cfg(feature = "services")]
 pub mod services;
 
 // Debugging (conditional - only in debug builds or with feature)
@@ -139,7 +139,7 @@ pub use advanced_optimizations::{AdvancedOptimizer, AdvancedSIMD, ProfileData, J
 pub use advanced_memory::{AdvancedMemoryManager, AllocationStrategy, ManagedMemory};
 pub use benchmarking::{AdvancedBenchmark, ZharBenchmarkSuite, BenchmarkConfig, BenchmarkResult};
 pub use multithreading::{WorkStealingScheduler, ParallelVMExecutor, Task, TaskPriority, TaskResult};
-pub use scheduler::{HybridScheduler, SchedulerLane, CpuTaskHandle};
+#[cfg(feature = "services")]
 pub use services::{TracingService, MetricsService, MetricsSnapshot, DiscoveryService};
 
 // Python bindings (when feature is enabled)
@@ -153,6 +153,7 @@ pub use minimal::*;
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const BUILD_TIMESTAMP: &str = "2024-01-01T00:00:00Z"; // env!("VERGEN_BUILD_TIMESTAMP");
 pub const GIT_SHA: &str = "unknown"; // env!("VERGEN_GIT_SHA");
+pub const CORE_API_VERSION: u32 = 3;
 
 /// Get comprehensive version information
 pub fn version_info() -> std::collections::HashMap<String, String> {

@@ -55,7 +55,7 @@ impl HotPathService {
         self.memory_manager.allocate(
             size,
             HOT_PATH_ALIGNMENT,
-            AllocationStrategy::HotPath,
+            AllocationStrategy::SmallObject,
         )
             .map_err(|e| format!("Memory allocation failed: {}", e).into())
     }

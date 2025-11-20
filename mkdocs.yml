@@ -4,7 +4,7 @@ site_author: ЖАР Team
 site_url: https://docs.zhar.bg
 
 repo_name: zhar/stdlib
-repo_url: https://github.com/zhar/zhar
+repo_url: https://git.vi-lab.eu/orion/zhar
 edit_uri: edit/main/docs/stdlib/
 
 theme:
@@ -73,7 +73,7 @@ extra:
     provider: mike
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/zhar/zhar
+      link: https://git.vi-lab.eu/orion/zhar
     - icon: fontawesome/brands/gitlab
       link: https://gitlab.com/zhar/zhar
 

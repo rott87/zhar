@@ -175,7 +175,7 @@ zhar run simulator.zhar
 
 ## 🔗 Полезни линкове
 
-- **GitHub**: https://github.com/zhar-lang/zhar
+- **Repository**: https://git.vi-lab.eu/orion/zhar
 - **Documentation**: https://docs.zhar-lang.org
 - **Playground**: https://playground.zhar-lang.org
 

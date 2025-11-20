@@ -10,7 +10,7 @@
 //! - Bytecode Loader - зарежда bytecode от файл
 //! - VM - изпълнява bytecode
 
-use crate::error::ZharResult;
+use crate::error::{ZharError, ZharResult};
 use crate::instruction::Opcode;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -62,7 +62,7 @@ impl Compiler {
     }
 
     /// Компилира source код в bytecode
-    pub fn compile(&self, source: &str, module_name: &str) -> ZharResult<BytecodeModule> {
+    pub fn compile(&self, _source: &str, module_name: &str) -> ZharResult<BytecodeModule> {
         // TODO: Парсване на source код и генериране на bytecode
         // За сега връщаме примерен bytecode
         
@@ -116,7 +116,7 @@ impl BytecodeWriter {
         // Instructions
         file.write_all(&(module.instructions.len() as u32).to_le_bytes())?;
         for instr in &module.instructions {
-            file.write_all(&(instr.opcode as u8).to_le_bytes())?;
+            file.write_all(&[instr.opcode.to_u8()])?;
             match instr.operand {
                 Some(op) => {
                     file.write_all(&1u8.to_le_bytes())?;  // Has operand
@@ -169,9 +169,7 @@ impl BytecodeLoader {
         
         // Magic number
         if &buffer[offset..offset+4] != b"ZHAR" {
-            return Err(crate::error::ZharError::Runtime {
-                message: "Invalid bytecode file".to_string(),
-            }.into());
+            return Err(ZharError::runtime("Invalid bytecode file"));
         }
         offset += 4;
         
@@ -199,32 +197,8 @@ impl BytecodeLoader {
         for _ in 0..instr_count {
             // Safe conversion from u8 to Opcode
             let opcode_byte = buffer[offset];
-            let opcode = match opcode_byte {
-                0 => Opcode::Nop,
-                1 => Opcode::LoadConst,
-                2 => Opcode::LoadGlobal,
-                3 => Opcode::StoreGlobal,
-                4 => Opcode::LoadLocal,
-                5 => Opcode::StoreLocal,
-                6 => Opcode::Call,
-                7 => Opcode::Return,
-                8 => Opcode::Jump,
-                9 => Opcode::JumpIfFalse,
-                10 => Opcode::Add,
-                11 => Opcode::Sub,
-                12 => Opcode::Mul,
-                13 => Opcode::Div,
-                14 => Opcode::Mod,
-                15 => Opcode::Eq,
-                16 => Opcode::Ne,
-                17 => Opcode::Lt,
-                18 => Opcode::Le,
-                19 => Opcode::Gt,
-                20 => Opcode::Ge,
-                _ => return Err(ZharError::Runtime {
-                    message: format!("Invalid opcode: {}", opcode_byte),
-                }.into()),
-            };
+            let opcode = Opcode::from_u8(opcode_byte)
+                .ok_or_else(|| ZharError::runtime(format!("Invalid opcode: {}", opcode_byte)))?;
             offset += 1;
             let has_operand = buffer[offset] != 0;
             offset += 1;
@@ -367,7 +341,7 @@ impl BytecodeModule {
         let mut result = Vec::new();
         
         for instr in &self.instructions {
-            result.push(instr.opcode as u8);
+            result.push(instr.opcode.to_u8());
             if let Some(op) = instr.operand {
                 result.push(1);  // Has operand
                 result.extend_from_slice(&op.to_le_bytes());

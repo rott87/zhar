@@ -421,9 +421,7 @@ void Lexer::skip_whitespace() {
         if (c == ' ' || c == '\r' || c == '\t') {
             advance();
         } else if (c == '\n') {
-            line++;
-            col = 1;
-            advance();
+            advance(); // advance() ще увеличи line и reset col
         } else {
             break;
         }
@@ -458,6 +456,10 @@ void Lexer::skip_line_comment() {
     while (!is_at_end() && current() != '\n') {
         advance();
     }
+    // Пропускаме новия ред (ако има такъв)
+    if (!is_at_end() && current() == '\n') {
+        advance();
+    }
 }
 
 void Lexer::skip_block_comment() {
@@ -480,11 +482,7 @@ void Lexer::skip_block_comment() {
             advance(); // consume '*'
             advance(); // consume ')'
         } else {
-            if (current() == '\n') {
-                line++;
-                col = 1;
-            }
-            advance();
+            advance(); // advance() ще обновява line и col правилно
         }
     }
     
@@ -619,22 +617,25 @@ Token Lexer::scan_identifier() {
     
     // Read identifier with Unicode support
     std::string value;
-    size_t temp_pos = pos;
     
     // Read first character (must be letter or _)
     // Не разчита на локални функции - използва Unicode утилити
+    size_t temp_pos = pos;
     char32_t first = read_utf8_char(source, temp_pos);
     if (zhar::unicode::is_unicode_identifier_start(first) || first == U'_') {
         // Convert back to UTF-8 for storage
         if (first < 0x80) {
             value += static_cast<char>(first);
+            // Обновяваме pos чрез advance() за правилно следене на line/col
+            while (pos < temp_pos) {
+                advance();
+            }
         } else {
             // Include original UTF-8 bytes
             while (pos < temp_pos && pos < source.length()) {
                 value += source[pos];
-                pos++;
+                advance(); // Използваме advance() за правилно следене на line/col
             }
-            temp_pos = pos;
         }
     } else {
         // Fallback to ASCII
@@ -651,12 +652,15 @@ Token Lexer::scan_identifier() {
         if (zhar::unicode::is_unicode_identifier_continue(c) || c == U'_') {
             if (c < 0x80) {
                 value += static_cast<char>(c);
-                pos = temp_pos;
+                // Обновяваме pos чрез advance() за правилно следене на line/col
+                while (pos < temp_pos) {
+                    advance();
+                }
             } else {
                 // Include UTF-8 bytes
                 while (pos < temp_pos && pos < source.length()) {
                     value += source[pos];
-                    pos++;
+                    advance(); // Използваме advance() за правилно следене на line/col
                 }
             }
         } else {
@@ -850,7 +854,11 @@ void Lexer::recover_from_error() {
     // Skip to next safe point: ;, }, or newline
     while (!is_at_end()) {
         char c = current();
-        if (c == ';' || c == '}' || c == '\n') {
+        if (c == ';' || c == '}') {
+            advance(); // Consume the safe character
+            break;
+        } else if (c == '\n') {
+            advance(); // Consume newline - advance() will update line/col
             break;
         }
         advance();
@@ -886,11 +894,15 @@ bool Lexer::is_at_end() const {
 
 Token Lexer::make_token(TokenKind kind, const std::string& value, 
                         size_t start_pos, uint32_t start_line, uint32_t start_col) {
-    Span span = span_from_to(start_pos, pos);
+    // Използваме подадените start_line и start_col вместо да ги преизчисляваме
+    // Това гарантира правилни позиции дори когато има нови редове в token-а
+    Span span;
     span.start_line = start_line;
     span.start_col = start_col;
     span.end_line = line;
     span.end_col = col;
+    span.start_pos = start_pos;
+    span.end_pos = pos;
     return Token(kind, value, span);
 }
 

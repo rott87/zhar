@@ -59,11 +59,6 @@ impl DiagnosticsHandler {
         self.diagnostics.insert(uri, diagnostics);
     }
     
-    /// Конвертира парсер грешка към LSP Diagnostic
-    fn error_to_diagnostic(&self, error: ErrorInfo) -> Diagnostic {
-        self.error_to_diagnostic_with_uri(error, None)
-    }
-    
     /// Конвертира парсер грешка към LSP Diagnostic с URI за related information
     fn error_to_diagnostic_with_uri(&self, error: ErrorInfo, uri: Option<&tower_lsp::lsp_types::Url>) -> Diagnostic {
         // Определяне на severity според код на грешката

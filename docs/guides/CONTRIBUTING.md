@@ -13,7 +13,7 @@
 
 ### 🐛 Докладване на бъгове
 
-1. Проверете дали бъгът [вече не е докладван](https://github.com/yourusername/zhar/issues)
+1. Проверете дали бъгът [вече не е докладван](https://git.vi-lab.eu/orion/zhar/issues)
 2. Създайте нов issue с:
    - **Заглавие**: Кратко описание
    - **Описание**: Детайлно обяснение
@@ -65,11 +65,11 @@ ValueError: ...
 # 1. Fork на репото в GitHub
 
 # 2. Clone на вашия fork
-git clone https://github.com/YOUR_USERNAME/zhar.git
+git clone https://git.vi-lab.eu/YOUR_USERNAME/zhar.git
 cd zhar
 
 # 3. Добави upstream remote
-git remote add upstream https://github.com/yourusername/zhar.git
+git remote add upstream https://git.vi-lab.eu/orion/zhar.git
 
 # 4. Създай виртуална среда
 python3 -m venv .venv

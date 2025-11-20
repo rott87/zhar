@@ -11,6 +11,7 @@ use crate::advanced_optimizations::{AdvancedOptimizer, AdvancedSIMD, ProfileData
 use crate::bulgarian_support::BulgarianKeywords;
 use crate::error::ZharError;
 use crate::logging::{LogEntry, LogLevel, Logger};
+#[cfg(feature = "services")]
 use crate::services::MetricsService;
 
 use pyo3::exceptions::{PyRuntimeError, PyValueError};
@@ -22,6 +23,21 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use tokio::runtime::Runtime;
+
+#[cfg(not(feature = "services"))]
+#[derive(Clone, Default)]
+struct MetricsService;
+
+#[cfg(not(feature = "services"))]
+impl MetricsService {
+    fn new() -> Self {
+        Self
+    }
+
+    fn inc_counter(&self, _name: String, _value: f64) {}
+
+    fn observe_latency(&self, _name: String, _value: f64) {}
+}
 
 // Custom Python exception for ЖАР errors
 create_exception!(zhar_core, ZharException, pyo3::exceptions::PyException);

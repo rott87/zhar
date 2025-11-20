@@ -440,6 +440,12 @@ impl From<std::fmt::Error> for ZharError {
     }
 }
 
+impl From<std::string::FromUtf8Error> for ZharError {
+    fn from(err: std::string::FromUtf8Error) -> Self {
+        ZharError::runtime(format!("UTF-8 conversion failed: {}", err))
+    }
+}
+
 // Error recovery and retry functionality
 impl ZharError {
     /// Create recovery strategy for this error

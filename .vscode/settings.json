@@ -1,126 +1,47 @@
 {
-  // Rust Analyzer настройки
-  "rust-analyzer.enable": true,
+  // Rust Analyzer настройки за ЖАР проект
+  "rust-analyzer.linkedProjects": [
+    "${workspaceFolder}/lsp/Cargo.toml",
+    "${workspaceFolder}/rust_core/Cargo.toml"
+  ],
+  
+  // Изключване на тежките директории от индексиране
+  "rust-analyzer.files.excludeDirs": [
+    "${workspaceFolder}/build",
+    "${workspaceFolder}/std",
+    "${workspaceFolder}/archive",
+    "${workspaceFolder}/target",
+    "${workspaceFolder}/lsp/target",
+    "${workspaceFolder}/rust_core/target",
+    "${workspaceFolder}/**/target"
+  ],
+  
+  // Настройки за производителност
+  "rust-analyzer.cargo.buildScripts.enable": true,
+  "rust-analyzer.procMacro.enable": true,
   "rust-analyzer.checkOnSave.enable": true,
   "rust-analyzer.checkOnSave.command": "clippy",
-  "rust-analyzer.cargo.buildScripts.enable": true,
-  "rust-analyzer.cargo.allFeatures": true,
-  "rust-analyzer.procMacro.enable": true,
+  "rust-analyzer.checkOnSave.allTargets": false,
   
-  // Отключване на RLS (ако е инсталиран)
-  "rust-client.engine": "rust-analyzer",
+  // Настройки за LSP проекта
+  "rust-analyzer.cargo.features": "all",
+  "rust-analyzer.inlayHints.typeHints.enable": true,
+  "rust-analyzer.inlayHints.parameterHints.enable": true,
   
-  // Настройки за workspace
-  "rust-analyzer.linkedProjects": [],
-  "rust-analyzer.cargo.workspaceRoot": "${workspaceFolder}",
-  
-  // Форматиране
-  "rust-analyzer.rustfmt.extraArgs": [],
-  "[rust]": {
-    "editor.defaultFormatter": "rust-lang.rust-analyzer",
-    "editor.formatOnSave": true
+  // File watcher изключвания за производителност
+  "files.watcherExclude": {
+    "**/target/**": true,
+    "**/build/**": true,
+    "**/std/**": true,
+    "**/.git/objects/**": true,
+    "**/.git/subtree-cache/**": true,
+    "**/node_modules/**": true
   },
   
   // Допълнителни настройки
-  "rust-analyzer.inlayHints.typeHints.enable": true,
-  "rust-analyzer.inlayHints.parameterHints.enable": true,
-  "rust-analyzer.inlayHints.chainingHints.enable": true,
-  "rust-analyzer.inlayHints.lifetimeElisionHints.enable": "skip_trivial",
-  
-  // Линтиране
+  "rust-analyzer.assist.importGranularity": "module",
+  "rust-analyzer.completion.autoimport.enable": true,
   "rust-analyzer.diagnostics.enable": true,
   "rust-analyzer.diagnostics.enableExperimental": true,
-  
-  // Автоматично импортиране
-  "rust-analyzer.assist.importGranularity": "module",
-  "rust-analyzer.assist.importPrefix": "by_crate",
-  "cmake.sourceDirectory": "/home/ghost/zhar/core/native/cpp",
-  
-  // cSpell речник
-  "cSpell.words": [
-    "Токен",
-    "ЖАР",
-    "Zhar",
-    "libzhar",
-    "ABI",
-    "FFI",
-    "AST",
-    "LSP",
-    "lexer",
-    "parser",
-    "модификатор",
-    "модификатори",
-    "сериализация",
-    "генериране",
-    "скрипт",
-    "скрипта",
-    "конвертира",
-    "конвертиране",
-    "извличане",
-    "валидация",
-    "валидира",
-    "диагностика",
-    "диагностики",
-    "символ",
-    "символи",
-    "дефиниция",
-    "дефиниции",
-    "идентификатор",
-    "идентификатори",
-    "токенизиране",
-    "лексер",
-    "парсер",
-    "мапира",
-    "обхождане",
-    "разграничи",
-    "присвояване",
-    "декларация",
-    "параметър",
-    "параметри",
-    "интеграция",
-    "интерфейс",
-    "модул",
-    "функционалност",
-    "операции",
-    "грешка",
-    "грешки",
-    "информация",
-    "проверка",
-    "наличие",
-    "библиотека",
-    "създава",
-    "проверява",
-    "извикване",
-    "връща",
-    "актуализира",
-    "изчиства",
-    "обновява",
-    "ядро",
-    "ядра",
-    "зареждане",
-    "bindings",
-    "benchmarking",
-    "поправка",
-    "липсващи",
-    "добавяне",
-    "импортиране",
-    "разпознати",
-    "неизвестна",
-    "конструкция",
-    "конструкции",
-    "съобщения",
-    "съобщение",
-    "предлагане",
-    "предлага",
-    "употреби",
-    "употреба",
-    "гарантиране",
-    "граматични",
-    "граматична",
-    "предоставя",
-    "използва",
-    "използване",
-    "недефинирана",
-    "недефиниран"
-  ]
+  "cmake.sourceDirectory": "/home/ghost/zhar/build/_deps/fmt-src"
 }

@@ -89,5 +89,5 @@ curl -X POST http://localhost:5000/api/clear-history
 
 - **ЖАР Documentation**: https://docs.zhar-lang.org
 - **Playground**: https://playground.zhar-lang.org
-- **GitHub**: https://github.com/zhar-lang/zhar
+- **Repository**: https://git.vi-lab.eu/orion/zhar
 

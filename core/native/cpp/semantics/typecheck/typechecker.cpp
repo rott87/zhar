@@ -274,24 +274,24 @@ Type TypeChecker::check_expr(const frontend::ast::Expr& expr) {
     }
     if (auto* dict_expr = dynamic_cast<const frontend::ast::DictExpr*>(&expr)) {
         // Dict type - проверка за типове на ключове и стойности
-        if (dict_expr->entries.empty()) {
+        if (dict_expr->pairs.empty()) {
             // Празен речник - връщаме UNKNOWN
             return Type::unknown();
         }
         
         // Проверяваме типа на първия ключ и стойност
-        Type first_key_type = check_expr(*dict_expr->entries[0].first);
-        Type first_value_type = check_expr(*dict_expr->entries[0].second);
+        Type first_key_type = check_expr(*dict_expr->pairs[0].first);
+        Type first_value_type = check_expr(*dict_expr->pairs[0].second);
         
         // Проверяваме дали всички ключове и стойности имат същите типове
-        for (size_t i = 1; i < dict_expr->entries.size(); ++i) {
-            Type key_type = check_expr(*dict_expr->entries[i].first);
-            Type value_type = check_expr(*dict_expr->entries[i].second);
+        for (size_t i = 1; i < dict_expr->pairs.size(); ++i) {
+            Type key_type = check_expr(*dict_expr->pairs[i].first);
+            Type value_type = check_expr(*dict_expr->pairs[i].second);
             
             if (key_type != first_key_type && 
                 key_type.kind != TypeKind::UNKNOWN && 
                 first_key_type.kind != TypeKind::UNKNOWN) {
-                error(dict_expr->entries[i].first->span,
+                error(dict_expr->pairs[i].first->span,
                       ErrorCode::TYPE_MISMATCH,
                       "Ключовете в речника трябва да са от един и същ тип");
             }
@@ -299,7 +299,7 @@ Type TypeChecker::check_expr(const frontend::ast::Expr& expr) {
             if (value_type != first_value_type && 
                 value_type.kind != TypeKind::UNKNOWN && 
                 first_value_type.kind != TypeKind::UNKNOWN) {
-                error(dict_expr->entries[i].second->span,
+                error(dict_expr->pairs[i].second->span,
                       ErrorCode::TYPE_MISMATCH,
                       "Стойностите в речника трябва да са от един и същ тип");
             }

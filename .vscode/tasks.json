@@ -2,46 +2,88 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Run Rust tests",
+      "label": "cargo: check (LSP)",
       "type": "shell",
       "command": "cargo",
-      "args": ["test"],
-      "group": {
-        "kind": "test",
-        "isDefault": true
-      },
+      "args": ["check", "--manifest-path", "${workspaceFolder}/lsp/Cargo.toml"],
       "problemMatcher": ["$rustc"],
+      "group": {
+        "kind": "build",
+        "isDefault": false
+      },
+      "presentation": {
+        "reveal": "silent",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "cargo: build (LSP)",
+      "type": "shell",
+      "command": "cargo",
+      "args": ["build", "--manifest-path", "${workspaceFolder}/lsp/Cargo.toml"],
+      "problemMatcher": ["$rustc"],
+      "group": {
+        "kind": "build",
+        "isDefault": false
+      }
+    },
+    {
+      "label": "cargo: test (LSP)",
+      "type": "shell",
+      "command": "cargo",
+      "args": ["test", "--manifest-path", "${workspaceFolder}/lsp/Cargo.toml"],
+      "problemMatcher": ["$rustc"],
+      "group": "test"
+    },
+    {
+      "label": "cargo: check (Rust Core)",
+      "type": "shell",
+      "command": "cargo",
+      "args": ["check", "--manifest-path", "${workspaceFolder}/rust_core/Cargo.toml"],
+      "problemMatcher": ["$rustc"],
+      "group": {
+        "kind": "build",
+        "isDefault": false
+      }
+    },
+    {
+      "label": "cargo: build (Rust Core)",
+      "type": "shell",
+      "command": "cargo",
+      "args": ["build", "--manifest-path", "${workspaceFolder}/rust_core/Cargo.toml"],
+      "problemMatcher": ["$rustc"],
+      "group": {
+        "kind": "build",
+        "isDefault": false
+      }
+    },
+    {
+      "label": "rustup: add rust-analyzer",
+      "type": "shell",
+      "command": "rustup",
+      "args": [
+        "component",
+        "add",
+        "rust-analyzer",
+        "--toolchain",
+        "stable-x86_64-unknown-linux-gnu"
+      ],
+      "problemMatcher": [],
       "presentation": {
         "reveal": "always",
         "panel": "dedicated"
       }
     },
     {
-      "label": "Run Python tests",
+      "label": "rustup: update toolchain",
       "type": "shell",
-      "command": "pytest",
-      "group": "test",
-      "problemMatcher": []
-    },
-    {
-      "label": "Cargo build",
-      "type": "shell",
-      "command": "cargo",
-      "args": ["build"],
-      "group": "build",
-      "problemMatcher": ["$rustc"]
-    },
-    {
-      "label": "Cargo clippy",
-      "type": "shell",
-      "command": "cargo",
-      "args": ["clippy"],
-      "group": "build",
-      "problemMatcher": ["$rustc"]
+      "command": "rustup",
+      "args": ["update", "stable"],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
     }
-    // НЯМА task за rustup component add rls - използваме rust-analyzer!
   ]
 }
-
-
-

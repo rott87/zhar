@@ -7,6 +7,7 @@ use crate::handlers::{DocumentHandler, CompletionHandler, HoverHandler, Diagnost
 use crate::symbols::SymbolTable;
 use crate::code_actions::CodeActionsHandler;
 use crate::code_analysis::CodeAnalyzer;
+use std::collections::HashMap;
 use std::sync::Arc;
 use tokio::sync::Mutex;
 use tokio::time::{Duration, Instant};
@@ -24,6 +25,7 @@ pub struct ZharLanguageServer {
     last_parse_time: Arc<Mutex<std::collections::HashMap<String, Instant>>>,
     // Code analyzer за tooling
     code_analyzer: Arc<CodeAnalyzer>,
+    analysis_suggestions: Arc<Mutex<HashMap<String, Vec<String>>>>,
 }
 
 impl ZharLanguageServer {
@@ -39,6 +41,7 @@ impl ZharLanguageServer {
             code_actions: Arc::new(Mutex::new(CodeActionsHandler::new())),
             last_parse_time: Arc::new(Mutex::new(std::collections::HashMap::new())),
             code_analyzer: Arc::new(CodeAnalyzer::new()),
+            analysis_suggestions: Arc::new(Mutex::new(HashMap::new())),
         }
     }
 }
@@ -165,10 +168,12 @@ impl LanguageServer for ZharLanguageServer {
         let uri = params.text_document_position.text_document.uri.to_string();
         let position = params.text_document_position.position;
         
-        // Взимане на текст на документа за контекст
-        let documents = self.documents.lock().await;
-        let document_text = documents.get(&uri).map(|s| s.as_str());
-        drop(documents);
+        // Взимане на текст на документа за контекст (клонираме преди да освободим lock-а)
+        let document_text_owned = {
+            let documents = self.documents.lock().await;
+            documents.get(&uri).cloned()
+        };
+        let document_text = document_text_owned.as_deref();
         
         // Взимане на symbol table за символи
         let symbols = self.symbols.lock().await;
@@ -183,10 +188,12 @@ impl LanguageServer for ZharLanguageServer {
         let uri = params.text_document_position_params.text_document.uri.to_string();
         let position = params.text_document_position_params.position;
         
-        // Взимане на текст на документа
-        let documents = self.documents.lock().await;
-        let document_text = documents.get(&uri).map(|s| s.as_str());
-        drop(documents);
+        // Взимане на текст на документа (клонираме преди да освободим lock-а)
+        let document_text_owned = {
+            let documents = self.documents.lock().await;
+            documents.get(&uri).cloned()
+        };
+        let document_text = document_text_owned.as_deref();
         
         // Взимане на symbol table
         let symbols = self.symbols.lock().await;
@@ -411,8 +418,9 @@ impl ZharLanguageServer {
         let bridge = ParserBridge::new();
         match bridge.parse(text) {
             Ok(result) => {
+                let errors = result.errors.clone();
                 let mut diagnostics = self.diagnostics.lock().await;
-                diagnostics.generate_diagnostics(uri.to_string(), result.errors);
+                diagnostics.generate_diagnostics(uri.to_string(), errors);
                 
                 // Проверка за unknown constructs (0 unknown construct goal)
                 let has_unknown = diagnostics.has_unknown_constructs(uri);
@@ -423,12 +431,15 @@ impl ZharLanguageServer {
                 }
                 
                 drop(diagnostics);
+                self.update_code_analysis(uri, &result, text).await;
             }
             Err(_e) => {
                 // При грешка при парсиране, изчистваме diagnostics
                 let mut diagnostics = self.diagnostics.lock().await;
                 diagnostics.clear_diagnostics(uri);
                 drop(diagnostics);
+                let mut suggestions = self.analysis_suggestions.lock().await;
+                suggestions.remove(uri);
             }
         }
         
@@ -525,6 +536,51 @@ impl ZharLanguageServer {
                 diags,
                 None,
             )
+            .await;
+    }
+
+    async fn update_code_analysis(&self, uri: &str, parse_result: &crate::parser_bridge::ParseResult, text: &str) {
+        let metrics = self.code_analyzer.analyze(parse_result, text);
+        let suggestions = self.code_analyzer.generate_suggestions(&metrics);
+
+        let mut suggestions_map = self.analysis_suggestions.lock().await;
+        let should_notify = match suggestions_map.get(uri) {
+            Some(previous) if *previous == suggestions => false,
+            _ => true,
+        };
+
+        if suggestions.is_empty() {
+            suggestions_map.remove(uri);
+        } else {
+            suggestions_map.insert(uri.to_string(), suggestions.clone());
+        }
+        drop(suggestions_map);
+
+        if !should_notify {
+            return;
+        }
+
+        let mut message = format!(
+            "Анализ на {} → функции: {}, променливи: {}, LOC: {}, коментари: {}, сложност: {:.2}",
+            uri,
+            metrics.function_count,
+            metrics.variable_count,
+            metrics.lines_of_code,
+            metrics.comment_count,
+            metrics.average_complexity
+        );
+
+        if suggestions.is_empty() {
+            message.push_str("\nНяма предложения – кодът изглежда добре.");
+        } else {
+            message.push_str("\nПредложения:");
+            for suggestion in &suggestions {
+                message.push_str(&format!("\n• {}", suggestion));
+            }
+        }
+
+        self.client
+            .log_message(MessageType::INFO, message)
             .await;
     }
 }

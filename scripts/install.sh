@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO_URL="${ZHAR_INSTALL_REPO:-https://github.com/vi-team-security-group/zhar.git}"
+REPO_URL="${ZHAR_INSTALL_REPO:-https://git.vi-lab.eu/orion/zhar.git}"
 REF="${ZHAR_INSTALL_REF:-main}"
 PREFIX="${ZHAR_INSTALL_PREFIX:-$HOME/.zhar-cli}"
 VENV_DIR="${ZHAR_VENV_DIR:-$PREFIX/venv}"
