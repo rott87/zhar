@@ -53,10 +53,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /home/Ghost/Z/zhar/core/native/cpp
+CMAKE_SOURCE_DIR = /home/ghost/zhar/core/native/cpp
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /home/Ghost/Z/zhar/core/native/cpp/build_test
+CMAKE_BINARY_DIR = /home/ghost/zhar/core/native/cpp/build_test
 
 # Include any dependencies generated for this target.
 include CMakeFiles/zhar_unit_tests.dir/depend.make
@@ -73,116 +73,200 @@ CMakeFiles/zhar_unit_tests.dir/codegen:
 .PHONY : CMakeFiles/zhar_unit_tests.dir/codegen
 
 CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer.cpp.o: CMakeFiles/zhar_unit_tests.dir/flags.make
-CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer.cpp.o: /home/Ghost/Z/zhar/core/native/cpp/tests/unit/test_lexer.cpp
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer.cpp.o: /home/ghost/zhar/core/native/cpp/tests/unit/test_lexer.cpp
 CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer.cpp.o: CMakeFiles/zhar_unit_tests.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/Ghost/Z/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer.cpp.o"
-	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer.cpp.o -MF CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer.cpp.o.d -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer.cpp.o -c /home/Ghost/Z/zhar/core/native/cpp/tests/unit/test_lexer.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer.cpp.o -MF CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer.cpp.o.d -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer.cpp.o -c /home/ghost/zhar/core/native/cpp/tests/unit/test_lexer.cpp
 
 CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer.cpp.i"
-	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/Ghost/Z/zhar/core/native/cpp/tests/unit/test_lexer.cpp > CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer.cpp.i
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/ghost/zhar/core/native/cpp/tests/unit/test_lexer.cpp > CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer.cpp.i
 
 CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer.cpp.s"
-	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/Ghost/Z/zhar/core/native/cpp/tests/unit/test_lexer.cpp -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer.cpp.s
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/ghost/zhar/core/native/cpp/tests/unit/test_lexer.cpp -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer.cpp.s
 
 CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer_unicode.cpp.o: CMakeFiles/zhar_unit_tests.dir/flags.make
-CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer_unicode.cpp.o: /home/Ghost/Z/zhar/core/native/cpp/tests/unit/test_lexer_unicode.cpp
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer_unicode.cpp.o: /home/ghost/zhar/core/native/cpp/tests/unit/test_lexer_unicode.cpp
 CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer_unicode.cpp.o: CMakeFiles/zhar_unit_tests.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/Ghost/Z/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer_unicode.cpp.o"
-	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer_unicode.cpp.o -MF CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer_unicode.cpp.o.d -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer_unicode.cpp.o -c /home/Ghost/Z/zhar/core/native/cpp/tests/unit/test_lexer_unicode.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer_unicode.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer_unicode.cpp.o -MF CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer_unicode.cpp.o.d -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer_unicode.cpp.o -c /home/ghost/zhar/core/native/cpp/tests/unit/test_lexer_unicode.cpp
 
 CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer_unicode.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer_unicode.cpp.i"
-	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/Ghost/Z/zhar/core/native/cpp/tests/unit/test_lexer_unicode.cpp > CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer_unicode.cpp.i
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/ghost/zhar/core/native/cpp/tests/unit/test_lexer_unicode.cpp > CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer_unicode.cpp.i
 
 CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer_unicode.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer_unicode.cpp.s"
-	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/Ghost/Z/zhar/core/native/cpp/tests/unit/test_lexer_unicode.cpp -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer_unicode.cpp.s
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/ghost/zhar/core/native/cpp/tests/unit/test_lexer_unicode.cpp -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer_unicode.cpp.s
 
 CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parser.cpp.o: CMakeFiles/zhar_unit_tests.dir/flags.make
-CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parser.cpp.o: /home/Ghost/Z/zhar/core/native/cpp/tests/unit/test_parser.cpp
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parser.cpp.o: /home/ghost/zhar/core/native/cpp/tests/unit/test_parser.cpp
 CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parser.cpp.o: CMakeFiles/zhar_unit_tests.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/Ghost/Z/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parser.cpp.o"
-	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parser.cpp.o -MF CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parser.cpp.o.d -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parser.cpp.o -c /home/Ghost/Z/zhar/core/native/cpp/tests/unit/test_parser.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parser.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parser.cpp.o -MF CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parser.cpp.o.d -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parser.cpp.o -c /home/ghost/zhar/core/native/cpp/tests/unit/test_parser.cpp
 
 CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parser.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parser.cpp.i"
-	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/Ghost/Z/zhar/core/native/cpp/tests/unit/test_parser.cpp > CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parser.cpp.i
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/ghost/zhar/core/native/cpp/tests/unit/test_parser.cpp > CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parser.cpp.i
 
 CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parser.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parser.cpp.s"
-	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/Ghost/Z/zhar/core/native/cpp/tests/unit/test_parser.cpp -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parser.cpp.s
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/ghost/zhar/core/native/cpp/tests/unit/test_parser.cpp -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parser.cpp.s
 
 CMakeFiles/zhar_unit_tests.dir/tests/unit/test_typechecker.cpp.o: CMakeFiles/zhar_unit_tests.dir/flags.make
-CMakeFiles/zhar_unit_tests.dir/tests/unit/test_typechecker.cpp.o: /home/Ghost/Z/zhar/core/native/cpp/tests/unit/test_typechecker.cpp
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_typechecker.cpp.o: /home/ghost/zhar/core/native/cpp/tests/unit/test_typechecker.cpp
 CMakeFiles/zhar_unit_tests.dir/tests/unit/test_typechecker.cpp.o: CMakeFiles/zhar_unit_tests.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/Ghost/Z/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/zhar_unit_tests.dir/tests/unit/test_typechecker.cpp.o"
-	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_unit_tests.dir/tests/unit/test_typechecker.cpp.o -MF CMakeFiles/zhar_unit_tests.dir/tests/unit/test_typechecker.cpp.o.d -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_typechecker.cpp.o -c /home/Ghost/Z/zhar/core/native/cpp/tests/unit/test_typechecker.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/zhar_unit_tests.dir/tests/unit/test_typechecker.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_unit_tests.dir/tests/unit/test_typechecker.cpp.o -MF CMakeFiles/zhar_unit_tests.dir/tests/unit/test_typechecker.cpp.o.d -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_typechecker.cpp.o -c /home/ghost/zhar/core/native/cpp/tests/unit/test_typechecker.cpp
 
 CMakeFiles/zhar_unit_tests.dir/tests/unit/test_typechecker.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/zhar_unit_tests.dir/tests/unit/test_typechecker.cpp.i"
-	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/Ghost/Z/zhar/core/native/cpp/tests/unit/test_typechecker.cpp > CMakeFiles/zhar_unit_tests.dir/tests/unit/test_typechecker.cpp.i
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/ghost/zhar/core/native/cpp/tests/unit/test_typechecker.cpp > CMakeFiles/zhar_unit_tests.dir/tests/unit/test_typechecker.cpp.i
 
 CMakeFiles/zhar_unit_tests.dir/tests/unit/test_typechecker.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zhar_unit_tests.dir/tests/unit/test_typechecker.cpp.s"
-	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/Ghost/Z/zhar/core/native/cpp/tests/unit/test_typechecker.cpp -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_typechecker.cpp.s
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/ghost/zhar/core/native/cpp/tests/unit/test_typechecker.cpp -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_typechecker.cpp.s
 
 CMakeFiles/zhar_unit_tests.dir/tests/unit/test_vm.cpp.o: CMakeFiles/zhar_unit_tests.dir/flags.make
-CMakeFiles/zhar_unit_tests.dir/tests/unit/test_vm.cpp.o: /home/Ghost/Z/zhar/core/native/cpp/tests/unit/test_vm.cpp
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_vm.cpp.o: /home/ghost/zhar/core/native/cpp/tests/unit/test_vm.cpp
 CMakeFiles/zhar_unit_tests.dir/tests/unit/test_vm.cpp.o: CMakeFiles/zhar_unit_tests.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/Ghost/Z/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building CXX object CMakeFiles/zhar_unit_tests.dir/tests/unit/test_vm.cpp.o"
-	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_unit_tests.dir/tests/unit/test_vm.cpp.o -MF CMakeFiles/zhar_unit_tests.dir/tests/unit/test_vm.cpp.o.d -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_vm.cpp.o -c /home/Ghost/Z/zhar/core/native/cpp/tests/unit/test_vm.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building CXX object CMakeFiles/zhar_unit_tests.dir/tests/unit/test_vm.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_unit_tests.dir/tests/unit/test_vm.cpp.o -MF CMakeFiles/zhar_unit_tests.dir/tests/unit/test_vm.cpp.o.d -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_vm.cpp.o -c /home/ghost/zhar/core/native/cpp/tests/unit/test_vm.cpp
 
 CMakeFiles/zhar_unit_tests.dir/tests/unit/test_vm.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/zhar_unit_tests.dir/tests/unit/test_vm.cpp.i"
-	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/Ghost/Z/zhar/core/native/cpp/tests/unit/test_vm.cpp > CMakeFiles/zhar_unit_tests.dir/tests/unit/test_vm.cpp.i
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/ghost/zhar/core/native/cpp/tests/unit/test_vm.cpp > CMakeFiles/zhar_unit_tests.dir/tests/unit/test_vm.cpp.i
 
 CMakeFiles/zhar_unit_tests.dir/tests/unit/test_vm.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zhar_unit_tests.dir/tests/unit/test_vm.cpp.s"
-	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/Ghost/Z/zhar/core/native/cpp/tests/unit/test_vm.cpp -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_vm.cpp.s
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/ghost/zhar/core/native/cpp/tests/unit/test_vm.cpp -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_vm.cpp.s
 
 CMakeFiles/zhar_unit_tests.dir/tests/unit/test_zir.cpp.o: CMakeFiles/zhar_unit_tests.dir/flags.make
-CMakeFiles/zhar_unit_tests.dir/tests/unit/test_zir.cpp.o: /home/Ghost/Z/zhar/core/native/cpp/tests/unit/test_zir.cpp
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_zir.cpp.o: /home/ghost/zhar/core/native/cpp/tests/unit/test_zir.cpp
 CMakeFiles/zhar_unit_tests.dir/tests/unit/test_zir.cpp.o: CMakeFiles/zhar_unit_tests.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/Ghost/Z/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building CXX object CMakeFiles/zhar_unit_tests.dir/tests/unit/test_zir.cpp.o"
-	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_unit_tests.dir/tests/unit/test_zir.cpp.o -MF CMakeFiles/zhar_unit_tests.dir/tests/unit/test_zir.cpp.o.d -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_zir.cpp.o -c /home/Ghost/Z/zhar/core/native/cpp/tests/unit/test_zir.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building CXX object CMakeFiles/zhar_unit_tests.dir/tests/unit/test_zir.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_unit_tests.dir/tests/unit/test_zir.cpp.o -MF CMakeFiles/zhar_unit_tests.dir/tests/unit/test_zir.cpp.o.d -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_zir.cpp.o -c /home/ghost/zhar/core/native/cpp/tests/unit/test_zir.cpp
 
 CMakeFiles/zhar_unit_tests.dir/tests/unit/test_zir.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/zhar_unit_tests.dir/tests/unit/test_zir.cpp.i"
-	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/Ghost/Z/zhar/core/native/cpp/tests/unit/test_zir.cpp > CMakeFiles/zhar_unit_tests.dir/tests/unit/test_zir.cpp.i
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/ghost/zhar/core/native/cpp/tests/unit/test_zir.cpp > CMakeFiles/zhar_unit_tests.dir/tests/unit/test_zir.cpp.i
 
 CMakeFiles/zhar_unit_tests.dir/tests/unit/test_zir.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zhar_unit_tests.dir/tests/unit/test_zir.cpp.s"
-	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/Ghost/Z/zhar/core/native/cpp/tests/unit/test_zir.cpp -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_zir.cpp.s
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/ghost/zhar/core/native/cpp/tests/unit/test_zir.cpp -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_zir.cpp.s
+
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_c_abi_vm.cpp.o: CMakeFiles/zhar_unit_tests.dir/flags.make
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_c_abi_vm.cpp.o: /home/ghost/zhar/core/native/cpp/tests/unit/test_c_abi_vm.cpp
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_c_abi_vm.cpp.o: CMakeFiles/zhar_unit_tests.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object CMakeFiles/zhar_unit_tests.dir/tests/unit/test_c_abi_vm.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_unit_tests.dir/tests/unit/test_c_abi_vm.cpp.o -MF CMakeFiles/zhar_unit_tests.dir/tests/unit/test_c_abi_vm.cpp.o.d -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_c_abi_vm.cpp.o -c /home/ghost/zhar/core/native/cpp/tests/unit/test_c_abi_vm.cpp
+
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_c_abi_vm.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/zhar_unit_tests.dir/tests/unit/test_c_abi_vm.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/ghost/zhar/core/native/cpp/tests/unit/test_c_abi_vm.cpp > CMakeFiles/zhar_unit_tests.dir/tests/unit/test_c_abi_vm.cpp.i
+
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_c_abi_vm.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zhar_unit_tests.dir/tests/unit/test_c_abi_vm.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/ghost/zhar/core/native/cpp/tests/unit/test_c_abi_vm.cpp -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_c_abi_vm.cpp.s
+
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_arena.cpp.o: CMakeFiles/zhar_unit_tests.dir/flags.make
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_arena.cpp.o: /home/ghost/zhar/core/native/cpp/tests/unit/test_memory_arena.cpp
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_arena.cpp.o: CMakeFiles/zhar_unit_tests.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building CXX object CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_arena.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_arena.cpp.o -MF CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_arena.cpp.o.d -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_arena.cpp.o -c /home/ghost/zhar/core/native/cpp/tests/unit/test_memory_arena.cpp
+
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_arena.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_arena.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/ghost/zhar/core/native/cpp/tests/unit/test_memory_arena.cpp > CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_arena.cpp.i
+
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_arena.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_arena.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/ghost/zhar/core/native/cpp/tests/unit/test_memory_arena.cpp -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_arena.cpp.s
+
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_ref_counted.cpp.o: CMakeFiles/zhar_unit_tests.dir/flags.make
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_ref_counted.cpp.o: /home/ghost/zhar/core/native/cpp/tests/unit/test_memory_ref_counted.cpp
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_ref_counted.cpp.o: CMakeFiles/zhar_unit_tests.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Building CXX object CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_ref_counted.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_ref_counted.cpp.o -MF CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_ref_counted.cpp.o.d -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_ref_counted.cpp.o -c /home/ghost/zhar/core/native/cpp/tests/unit/test_memory_ref_counted.cpp
+
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_ref_counted.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_ref_counted.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/ghost/zhar/core/native/cpp/tests/unit/test_memory_ref_counted.cpp > CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_ref_counted.cpp.i
+
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_ref_counted.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_ref_counted.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/ghost/zhar/core/native/cpp/tests/unit/test_memory_ref_counted.cpp -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_ref_counted.cpp.s
+
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_safety_wrappers.cpp.o: CMakeFiles/zhar_unit_tests.dir/flags.make
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_safety_wrappers.cpp.o: /home/ghost/zhar/core/native/cpp/tests/unit/test_memory_safety_wrappers.cpp
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_safety_wrappers.cpp.o: CMakeFiles/zhar_unit_tests.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Building CXX object CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_safety_wrappers.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_safety_wrappers.cpp.o -MF CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_safety_wrappers.cpp.o.d -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_safety_wrappers.cpp.o -c /home/ghost/zhar/core/native/cpp/tests/unit/test_memory_safety_wrappers.cpp
+
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_safety_wrappers.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_safety_wrappers.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/ghost/zhar/core/native/cpp/tests/unit/test_memory_safety_wrappers.cpp > CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_safety_wrappers.cpp.i
+
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_safety_wrappers.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_safety_wrappers.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/ghost/zhar/core/native/cpp/tests/unit/test_memory_safety_wrappers.cpp -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_safety_wrappers.cpp.s
+
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_thread_pool.cpp.o: CMakeFiles/zhar_unit_tests.dir/flags.make
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_thread_pool.cpp.o: /home/ghost/zhar/core/native/cpp/tests/unit/test_parallel_thread_pool.cpp
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_thread_pool.cpp.o: CMakeFiles/zhar_unit_tests.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Building CXX object CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_thread_pool.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_thread_pool.cpp.o -MF CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_thread_pool.cpp.o.d -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_thread_pool.cpp.o -c /home/ghost/zhar/core/native/cpp/tests/unit/test_parallel_thread_pool.cpp
+
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_thread_pool.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_thread_pool.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/ghost/zhar/core/native/cpp/tests/unit/test_parallel_thread_pool.cpp > CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_thread_pool.cpp.i
+
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_thread_pool.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_thread_pool.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/ghost/zhar/core/native/cpp/tests/unit/test_parallel_thread_pool.cpp -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_thread_pool.cpp.s
+
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_channel.cpp.o: CMakeFiles/zhar_unit_tests.dir/flags.make
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_channel.cpp.o: /home/ghost/zhar/core/native/cpp/tests/unit/test_parallel_channel.cpp
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_channel.cpp.o: CMakeFiles/zhar_unit_tests.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Building CXX object CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_channel.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_channel.cpp.o -MF CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_channel.cpp.o.d -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_channel.cpp.o -c /home/ghost/zhar/core/native/cpp/tests/unit/test_parallel_channel.cpp
+
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_channel.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_channel.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/ghost/zhar/core/native/cpp/tests/unit/test_parallel_channel.cpp > CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_channel.cpp.i
+
+CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_channel.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_channel.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/ghost/zhar/core/native/cpp/tests/unit/test_parallel_channel.cpp -o CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_channel.cpp.s
 
 CMakeFiles/zhar_unit_tests.dir/tests/test_vectors.cpp.o: CMakeFiles/zhar_unit_tests.dir/flags.make
-CMakeFiles/zhar_unit_tests.dir/tests/test_vectors.cpp.o: /home/Ghost/Z/zhar/core/native/cpp/tests/test_vectors.cpp
+CMakeFiles/zhar_unit_tests.dir/tests/test_vectors.cpp.o: /home/ghost/zhar/core/native/cpp/tests/test_vectors.cpp
 CMakeFiles/zhar_unit_tests.dir/tests/test_vectors.cpp.o: CMakeFiles/zhar_unit_tests.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/Ghost/Z/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object CMakeFiles/zhar_unit_tests.dir/tests/test_vectors.cpp.o"
-	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_unit_tests.dir/tests/test_vectors.cpp.o -MF CMakeFiles/zhar_unit_tests.dir/tests/test_vectors.cpp.o.d -o CMakeFiles/zhar_unit_tests.dir/tests/test_vectors.cpp.o -c /home/Ghost/Z/zhar/core/native/cpp/tests/test_vectors.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Building CXX object CMakeFiles/zhar_unit_tests.dir/tests/test_vectors.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_unit_tests.dir/tests/test_vectors.cpp.o -MF CMakeFiles/zhar_unit_tests.dir/tests/test_vectors.cpp.o.d -o CMakeFiles/zhar_unit_tests.dir/tests/test_vectors.cpp.o -c /home/ghost/zhar/core/native/cpp/tests/test_vectors.cpp
 
 CMakeFiles/zhar_unit_tests.dir/tests/test_vectors.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/zhar_unit_tests.dir/tests/test_vectors.cpp.i"
-	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/Ghost/Z/zhar/core/native/cpp/tests/test_vectors.cpp > CMakeFiles/zhar_unit_tests.dir/tests/test_vectors.cpp.i
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/ghost/zhar/core/native/cpp/tests/test_vectors.cpp > CMakeFiles/zhar_unit_tests.dir/tests/test_vectors.cpp.i
 
 CMakeFiles/zhar_unit_tests.dir/tests/test_vectors.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zhar_unit_tests.dir/tests/test_vectors.cpp.s"
-	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/Ghost/Z/zhar/core/native/cpp/tests/test_vectors.cpp -o CMakeFiles/zhar_unit_tests.dir/tests/test_vectors.cpp.s
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/ghost/zhar/core/native/cpp/tests/test_vectors.cpp -o CMakeFiles/zhar_unit_tests.dir/tests/test_vectors.cpp.s
 
 CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.o: CMakeFiles/zhar_unit_tests.dir/flags.make
-CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.o: /home/Ghost/Z/zhar/core/native/cpp/tests/test_version.cpp
+CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.o: /home/ghost/zhar/core/native/cpp/tests/test_version.cpp
 CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.o: CMakeFiles/zhar_unit_tests.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/Ghost/Z/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building CXX object CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.o"
-	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.o -MF CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.o.d -o CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.o -c /home/Ghost/Z/zhar/core/native/cpp/tests/test_version.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Building CXX object CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.o -MF CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.o.d -o CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.o -c /home/ghost/zhar/core/native/cpp/tests/test_version.cpp
 
 CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.i"
-	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/Ghost/Z/zhar/core/native/cpp/tests/test_version.cpp > CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.i
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/ghost/zhar/core/native/cpp/tests/test_version.cpp > CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.i
 
 CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.s"
-	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/Ghost/Z/zhar/core/native/cpp/tests/test_version.cpp -o CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.s
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/ghost/zhar/core/native/cpp/tests/test_version.cpp -o CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.s
 
 # Object files for target zhar_unit_tests
 zhar_unit_tests_OBJECTS = \
@@ -192,6 +276,12 @@ zhar_unit_tests_OBJECTS = \
 "CMakeFiles/zhar_unit_tests.dir/tests/unit/test_typechecker.cpp.o" \
 "CMakeFiles/zhar_unit_tests.dir/tests/unit/test_vm.cpp.o" \
 "CMakeFiles/zhar_unit_tests.dir/tests/unit/test_zir.cpp.o" \
+"CMakeFiles/zhar_unit_tests.dir/tests/unit/test_c_abi_vm.cpp.o" \
+"CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_arena.cpp.o" \
+"CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_ref_counted.cpp.o" \
+"CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_safety_wrappers.cpp.o" \
+"CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_thread_pool.cpp.o" \
+"CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_channel.cpp.o" \
 "CMakeFiles/zhar_unit_tests.dir/tests/test_vectors.cpp.o" \
 "CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.o"
 
@@ -204,11 +294,17 @@ zhar_unit_tests: CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parser.cpp.o
 zhar_unit_tests: CMakeFiles/zhar_unit_tests.dir/tests/unit/test_typechecker.cpp.o
 zhar_unit_tests: CMakeFiles/zhar_unit_tests.dir/tests/unit/test_vm.cpp.o
 zhar_unit_tests: CMakeFiles/zhar_unit_tests.dir/tests/unit/test_zir.cpp.o
+zhar_unit_tests: CMakeFiles/zhar_unit_tests.dir/tests/unit/test_c_abi_vm.cpp.o
+zhar_unit_tests: CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_arena.cpp.o
+zhar_unit_tests: CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_ref_counted.cpp.o
+zhar_unit_tests: CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_safety_wrappers.cpp.o
+zhar_unit_tests: CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_thread_pool.cpp.o
+zhar_unit_tests: CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_channel.cpp.o
 zhar_unit_tests: CMakeFiles/zhar_unit_tests.dir/tests/test_vectors.cpp.o
 zhar_unit_tests: CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.o
 zhar_unit_tests: CMakeFiles/zhar_unit_tests.dir/build.make
 zhar_unit_tests: CMakeFiles/zhar_unit_tests.dir/compiler_depend.ts
-zhar_unit_tests: libzhar_cpp_core.so.2.2.2
+zhar_unit_tests: libzhar_cpp_core.so.2.2.24
 zhar_unit_tests: lib/libgtest.a
 zhar_unit_tests: lib/libgtest_main.a
 zhar_unit_tests: /usr/lib/gcc/x86_64-redhat-linux/15/libgomp.so
@@ -217,7 +313,7 @@ zhar_unit_tests: /usr/lib64/libicuuc.so
 zhar_unit_tests: /usr/lib64/libicui18n.so
 zhar_unit_tests: lib/libgtest.a
 zhar_unit_tests: CMakeFiles/zhar_unit_tests.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/Ghost/Z/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Linking CXX executable zhar_unit_tests"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_15) "Linking CXX executable zhar_unit_tests"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/zhar_unit_tests.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.
@@ -229,6 +325,6 @@ CMakeFiles/zhar_unit_tests.dir/clean:
 .PHONY : CMakeFiles/zhar_unit_tests.dir/clean
 
 CMakeFiles/zhar_unit_tests.dir/depend:
-	cd /home/Ghost/Z/zhar/core/native/cpp/build_test && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/Ghost/Z/zhar/core/native/cpp /home/Ghost/Z/zhar/core/native/cpp /home/Ghost/Z/zhar/core/native/cpp/build_test /home/Ghost/Z/zhar/core/native/cpp/build_test /home/Ghost/Z/zhar/core/native/cpp/build_test/CMakeFiles/zhar_unit_tests.dir/DependInfo.cmake "--color=$(COLOR)"
+	cd /home/ghost/zhar/core/native/cpp/build_test && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/ghost/zhar/core/native/cpp /home/ghost/zhar/core/native/cpp /home/ghost/zhar/core/native/cpp/build_test /home/ghost/zhar/core/native/cpp/build_test /home/ghost/zhar/core/native/cpp/build_test/CMakeFiles/zhar_unit_tests.dir/DependInfo.cmake "--color=$(COLOR)"
 .PHONY : CMakeFiles/zhar_unit_tests.dir/depend
 

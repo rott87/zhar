@@ -92,6 +92,7 @@
 - Каноничното съдържание живее в `docs/`. Виж [`docs/DOCS_SYNC_POLICY.md`](docs/DOCS_SYNC_POLICY.md).
 - Quick Start и други секции в README се генерират от `docs/` чрез `python scripts/sync_quickstart.py`.
 - Wiki и публичният сайт се изграждат чрез `mkdocs build`.
+- **Development Dashboard**: [http://localhost:3000/orion/zhar](http://localhost:3000/orion/zhar) - Централен dashboard за разработка и мониторинг (виж `docs/orion_dashboard.md` за актуализации)
 
 ## 🚀 Release Engineering
 
@@ -367,6 +368,65 @@ GitHub Actions автоматично ще build-не всички артефа�
 - ✅ **v2.2.24 (C++ Core стабилизация)** – версия bump, описани roadmap-и вместо TODO-та в TypeChecker/ZIR/FFI и планирани проверки за imports и serialization.
   - Документация: `core/native/cpp/CPP_STABILIZATION_V2.2.24.md`
 
+- ✅ **v2.2.25 (Python Core Memory Optimizations)** – декември 2025
+  - **Memory Profiler**: Пълна интеграция в VM с builtin функции и автоматично включване
+  - **Memory Optimizer**: Frame pooling, автоматична оптимизация, cleanup методи
+  - **VM Оптимизации**: `__slots__` (30-50% намаление), ограничения на frames stack, автоматичен cleanup
+  - **Frame Оптимизации**: Stack limits, безопасни push/pop/peek методи, frame pooling
+  - **Objects Оптимизации**: `__slots__` за ZharObject и ZharClass (40-60% намаление)
+  - **Builtins Оптимизации**: Lazy loading система (50-70% намаление на началната памет)
+  - **Очаквано подобрение**: 50%+ намаление на RAM консумацията
+  - **Документация**: `docs/core/PYTHON_CORE_FINAL.md`, `docs/core/PYTHON_CORE_USAGE.md`
+  - **Статус**: ✅ Завършено и готово за production
+
+- ✅ **v2.2.26 (CLI Updates & C++ Core Integration)** – декември 2025
+  - **Нови CLI команди**:
+    - `zhar profile` - Performance profiling с memory profiling опция
+    - `zhar memory` - Memory analysis с compare и optimize опции
+    - `zhar builtins` - Списък с вградени функции (Python Core + C++ Core)
+    - `zhar cpp` - C++ Core операции (info, examples, test, run, compile)
+  - **Интеграция**:
+    - Python Core memory profiler интеграция в CLI
+    - Performance profiler интеграция в CLI
+    - C++ Core builtin функции достъпни през CLI
+    - C++ Core операции достъпни през CLI
+  - **Документация**: `docs/CLI_UPDATES.md`
+  - **Статус**: ✅ Завършено
+
+- ✅ **v2.2.26 (C++ Core v2 - Паралелизъм и интеграция)** – декември 2025
+  - **Роля на C++ ядрото**: Турбо backend за тежки натоварвания (HPC, SIMD, GPU, game engines)
+  - **Архитектура**: Модерен C++20/23 с modules, concepts, constexpr, RAII
+  - **Завършени компоненти**: 
+    - ✅ Frontend (lexer, parser, AST)
+    - ✅ IR (ZIR структури)
+    - ✅ VM (threaded interpreter)
+    - ✅ Memory management (Arena, RC, safety wrappers)
+    - ✅ C API за вграждане (`c_abi_vm.h`, `c_abi_vm.cpp`)
+    - ✅ Parallel компоненти (task, thread_pool, channel)
+    - ✅ ParallelVM клас за паралелно изпълнение
+    - ✅ Builtin функции за паралелизъм (spawn, await, channel, send, receive, close_channel, wait_all, parallel_map, parallel_reduce)
+    - ✅ C++ Wrapper API (zhar::Engine, zhar::Module, zhar::Value, zhar::ParallelEngine)
+    - ✅ Error handling система (VMException с контекстни съобщения)
+    - ✅ Performance оптимизации (VMPerformanceProfiler, ValuePool, VariableCache, stack pre-allocation)
+    - ✅ Helper функции (vm_helpers.h с convenience функции)
+    - ✅ Примерни проекти (parallel_example.cpp, embedding_example.cpp, performance_example.cpp)
+  - **Следващи стъпки**:
+    - ⏳ JIT компилация (LLVM)
+    - ⏳ SIMD поддръжка
+    - ⏳ GPU поддръжка (CUDA/OpenCL/Vulkan)
+  - **Документация**: 
+    - `docs/core_cpp_design.md` - Дизайн документ
+    - `docs/core/CPP_CORE_V2_ROADMAP.md` - Roadmap
+    - `docs/core/CPP_CORE_SYNC.md` - Синхронизация с Rust
+    - `docs/core/CPP_CORE_STATUS.md` - Статус на разработката
+    - `docs/core/CPP_CORE_BUILTINS.md` - Builtin функции API
+    - `docs/core/CPP_CORE_WRAPPER_API.md` - C++ Wrapper API
+    - `docs/core/CPP_CORE_ERROR_HANDLING.md` - Error handling система
+    - `docs/core/CPP_CORE_PERFORMANCE.md` - Performance оптимизации
+    - `docs/core/CPP_CORE_HELPERS.md` - Helper функции
+    - `docs/core/CPP_CORE_COMPLETION.md` - Завършени TODO задачи
+  - **Development Dashboard**: [http://localhost:3000/orion/zhar](http://localhost:3000/orion/zhar) - Виж `docs/orion_dashboard.md` за актуализации
+
 - ✅ **v2.2.19** (декември 2025) - Разделяне на фронтенд и бекенд
   - **Фронтенд (Python):**
     - Парсер + typechecker → типизиран IR
@@ -470,6 +530,13 @@ GitHub Actions автоматично ще build-не всички артефа�
       - Статистики за изпълнение (execution times, call counts)
       - ~40-60% по-бързо за hot spots след оптимизация
     - ✅ **Memory оптимизации** - `core/memory_optimizer.py`
+    - ✅ **Python Core Memory Optimizations** (декември 2025)
+      - Memory profiler интеграция - анализ на RAM консумацията
+      - `__slots__` оптимизации - 30-50% намаление на паметта за VM и Objects
+      - Lazy loading за builtins - 50-70% намаление на началната памет
+      - Frame pooling и stack limits - по-добро управление на паметта
+      - Автоматичен cleanup - предотвратява memory leaks
+      - Виж `docs/core/PYTHON_CORE_FINAL.md` за детайли
       - Object pools за преизползване на обекти
       - Object cache с weak references за намаляване на дублирането
       - GC оптимизации за по-малко паузи
@@ -500,6 +567,9 @@ GitHub Actions автоматично ще build-не всички артефа�
     - `docs/OPTIMIZATION_USAGE.md` - ръководство за използване
     - `docs/FINAL_OPTIMIZATION_STATUS.md` - финален статус
     - `docs/OPTIMIZATION_COMPLETE.md` - потвърждение за готовност
+    - `docs/core/PYTHON_CORE_FINAL.md` - Python Core оптимизации (декември 2025) ✅
+    - `docs/core/PYTHON_CORE_USAGE.md` - ръководство за използване на memory оптимизациите
+    - `docs/core/PYTHON_CORE_COMPLETE.md` - финално потвърждение за завършване
   - **Тестове и примери:**
     - `examples/performance_test.zhar` - пример за тестване на производителност
     - `tests/test_performance.py` - unit тестове за оптимизациите

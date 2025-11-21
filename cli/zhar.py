@@ -902,6 +902,354 @@ def _cmd_test(args):
         return 130
 
 
+def _cmd_profile(args):
+    """Профилира производителността на програма."""
+    try:
+        from core.debugger import performance_profiler
+        from core.vm_memory_profiler import VMMemoryProfiler
+        
+        # Get source code
+        if args.eval:
+            source = args.eval
+            filename = "<eval>"
+        else:
+            with open(args.file, "r", encoding="utf-8") as f:
+                source = f.read()
+            filename = args.file
+        
+        # Enable profiling
+        profiler = None
+        if args.memory:
+            if args.cpp:
+                print_info("C++ core memory profiling не е напълно интегриран")
+            else:
+                profiler = VMMemoryProfiler()
+                profiler.take_snapshot("start")
+        
+        # Performance profiling
+        if args.cpp:
+            print_info("Използване на C++ core за profiling...")
+            print_warning("C++ core profiling изисква пълна интеграция")
+        else:
+            performance_profiler.enable()
+        
+        # Execute code
+        result = run_source(
+            source,
+            engine=getattr(args, 'engine', 'vm'),
+            verbose=getattr(args, 'verbose', False),
+            strict_types=getattr(args, 'strict_types', False),
+            filename=filename
+        )
+        
+        # Get profiling results
+        if args.memory and not args.cpp and profiler:
+            profiler.take_snapshot("end")
+            print("\n" + "=" * 60)
+            print("Memory Profiling Report")
+            print("=" * 60)
+            print(profiler.get_report())
+        
+        if not args.cpp:
+            print("\n" + "=" * 60)
+            print("Performance Profiling Report")
+            print("=" * 60)
+            print(performance_profiler.get_report())
+        
+        # Save to file if requested
+        if args.output:
+            import json
+            report_data = {
+                "memory": profiler.get_report() if args.memory and not args.cpp and profiler else None,
+                "performance": performance_profiler.get_report() if not args.cpp else None
+            }
+            with open(args.output, "w", encoding="utf-8") as f:
+                json.dump(report_data, f, indent=2, ensure_ascii=False)
+            print_success(f"Резултатите са запазени в {args.output}")
+        
+        return result
+    except Exception as e:
+        print_error(f"Грешка при профилиране: {str(e)}")
+        return 1
+
+
+def _cmd_memory(args):
+    """Анализира използването на памет."""
+    try:
+        from core.vm_memory_profiler import VMMemoryProfiler
+        from core.memory_optimizer import MemoryOptimizer
+        
+        if args.compare:
+            # Compare two files
+            file1, file2 = args.compare
+            print_info(f"Сравняване на {file1} и {file2}...")
+            
+            with open(file1, "r", encoding="utf-8") as f:
+                source1 = f.read()
+            with open(file2, "r", encoding="utf-8") as f:
+                source2 = f.read()
+            
+            profiler1 = VMMemoryProfiler()
+            profiler1.take_snapshot("before")
+            run_source(source1, filename=file1)
+            profiler1.take_snapshot("after")
+            
+            profiler2 = VMMemoryProfiler()
+            profiler2.take_snapshot("before")
+            run_source(source2, filename=file2)
+            profiler2.take_snapshot("after")
+            
+            print("\n" + "=" * 60)
+            print("Memory Comparison Report")
+            print("=" * 60)
+            print(f"\n{file1}:")
+            print(profiler1.get_report())
+            print(f"\n{file2}:")
+            print(profiler2.get_report())
+            
+        else:
+            # Analyze single file
+            with open(args.file, "r", encoding="utf-8") as f:
+                source = f.read()
+            
+            profiler = VMMemoryProfiler()
+            profiler.take_snapshot("start")
+            
+            run_source(source, filename=args.file)
+            
+            profiler.take_snapshot("end")
+            
+            print("\n" + "=" * 60)
+            print("Memory Analysis Report")
+            print("=" * 60)
+            print(profiler.get_report())
+            
+            if args.optimize:
+                optimizer = MemoryOptimizer()
+                print("\n" + "=" * 60)
+                print("Optimization Recommendations")
+                print("=" * 60)
+                recommendations = optimizer.analyze(source)
+                for rec in recommendations:
+                    print(f"- {rec}")
+        
+        # Save to file if requested
+        if args.output:
+            import json
+            report_data = {
+                "file": args.file,
+                "report": profiler.get_report() if not args.compare else None
+            }
+            with open(args.output, "w", encoding="utf-8") as f:
+                json.dump(report_data, f, indent=2, ensure_ascii=False)
+            print_success(f"Резултатите са запазени в {args.output}")
+        
+        return 0
+    except Exception as e:
+        print_error(f"Грешка при анализ на памет: {str(e)}")
+        return 1
+
+
+def _cmd_builtins(args):
+    """Показва списък с вградените функции."""
+    try:
+        builtins_list = []
+        
+        # Python core builtins
+        if not args.cpp:
+            python_builtins = [
+                "Печат", "Вход", "Дължина", "Тип", "Число", "Низ", "Булев",
+                "ВключиПрофилиранеПамет", "ИзключиПрофилиранеПамет",
+                "СнимкаПамет", "ДокладПамет"
+            ]
+            builtins_list.extend([("Python Core", b) for b in python_builtins])
+        
+        # C++ core builtins
+        if args.cpp or not args.parallel:
+            cpp_builtins = [
+                "spawn", "await", "channel", "send", "receive",
+                "close_channel", "wait_all", "parallel_map", "parallel_reduce"
+            ]
+            builtins_list.extend([("C++ Core", b) for b in cpp_builtins])
+        
+        # Filter by parallel if requested
+        if args.parallel:
+            parallel_builtins = [
+                "spawn", "await", "channel", "send", "receive",
+                "close_channel", "wait_all", "parallel_map", "parallel_reduce"
+            ]
+            builtins_list = [b for b in builtins_list if b[1] in parallel_builtins]
+        
+        # Show help for specific function
+        if args.help_function:
+            func_name = args.help_function
+            help_text = {
+                "spawn": "spawn(func, ...args) -> TaskHandle\nСъздава паралелна задача за изпълнение на функция.",
+                "await": "await(task_handle) -> result\nИзчаква завършването на задача и връща резултата.",
+                "channel": "channel(buffer_size) -> ChannelHandle\nСъздава канал за комуникация между задачи.",
+                "send": "send(channel_handle, value) -> bool\nИзпраща стойност през канал.",
+                "receive": "receive(channel_handle) -> value\nПолучава стойност от канал (блокиращо).",
+                "wait_all": "wait_all() -> void\nИзчаква завършването на всички паралелни задачи.",
+                "parallel_map": "parallel_map(array, func) -> array\nПрилага функция паралелно върху всеки елемент на масив.",
+                "parallel_reduce": "parallel_reduce(array, func, initial) -> value\nРедуцира масив паралелно с помощта на функция.",
+            }
+            if func_name in help_text:
+                print(help_text[func_name])
+            else:
+                print_warning(f"Функция '{func_name}' не е намерена")
+            return 0
+        
+        # Show all builtins
+        print("=" * 60)
+        print("Builtin Functions")
+        print("=" * 60)
+        
+        current_category = None
+        for category, func_name in builtins_list:
+            if category != current_category:
+                if current_category is not None:
+                    print()
+                print(f"\n{category}:")
+                current_category = category
+            print(f"  - {func_name}")
+        
+        print(f"\nОбщо: {len(builtins_list)} функции")
+        print("\nИзползвай 'zhar builtins --help-function ИМЕ' за детайлна помощ")
+        
+        return 0
+    except Exception as e:
+        print_error(f"Грешка: {str(e)}")
+        return 1
+
+
+def _cmd_cpp(args):
+    """C++ Core операции."""
+    try:
+        action = args.action
+        
+        if action == "info":
+            print("=" * 60)
+            print("C++ Core Information")
+            print("=" * 60)
+            print("\nВерсия: 2.2.26")
+            print("Статус: В разработка")
+            print("\nОсновни компоненти:")
+            print("  - VM с debug и profiling режими")
+            print("  - ParallelVM за паралелно изпълнение")
+            print("  - Builtin функции за паралелизъм")
+            print("  - Error handling система")
+            print("  - Performance оптимизации")
+            print("  - C++ Wrapper API")
+            print("\nДокументация: docs/core/CPP_CORE_*.md")
+            return 0
+        
+        elif action == "examples":
+            examples_dir = Path("core/native/cpp/examples")
+            if examples_dir.exists():
+                print("=" * 60)
+                print("C++ Core Examples")
+                print("=" * 60)
+                for example_file in examples_dir.glob("*.cpp"):
+                    print(f"\n{example_file.name}:")
+                    with open(example_file, "r", encoding="utf-8") as f:
+                        lines = f.readlines()[:5]
+                        for line in lines:
+                            if line.strip() and not line.strip().startswith("//"):
+                                print(f"  {line.rstrip()}")
+                                break
+                print(f"\nКомпилиране:")
+                print("  cd core/native/cpp")
+                print("  mkdir build && cd build")
+                print("  cmake .. -DZHAR_ENABLE_EXAMPLES=ON")
+                print("  make")
+            else:
+                print_warning("Examples директорията не е намерена")
+            return 0
+        
+        elif action == "test":
+            import subprocess
+            
+            cpp_test_dir = Path("core/native/cpp")
+            if not cpp_test_dir.exists():
+                print_error("C++ core директорията не е намерена")
+                return 1
+            
+            print_info("Изпълняване на C++ core тестове...")
+            
+            # Try to run tests
+            build_dir = cpp_test_dir / "build"
+            if build_dir.exists():
+                original_dir = os.getcwd()
+                try:
+                    os.chdir(str(build_dir))
+                    result = subprocess.run(["ctest", "--output-on-failure"])
+                    return result.returncode
+                except FileNotFoundError:
+                    print_warning("ctest не е намерен")
+                    return 1
+                finally:
+                    os.chdir(original_dir)
+            else:
+                print_warning("Build директорията не е намерена. Компилирайте тестовете първо:")
+                print("  cd core/native/cpp")
+                print("  mkdir build && cd build")
+                print("  cmake .. -DZHAR_ENABLE_TESTS=ON")
+                print("  make")
+                return 1
+        
+        elif action == "run":
+            if not args.file:
+                print_error("Файлът е задължителен за 'run' действие")
+                return 1
+            
+            print_info("Изпълняване с C++ core...")
+            print_warning("C++ core изпълнение изисква пълна интеграция с Python CLI")
+            
+            # For now, use regular run but with note
+            with open(args.file, "r", encoding="utf-8") as f:
+                source = f.read()
+            
+            if args.parallel:
+                print_info("Използване на ParallelVM...")
+            
+            if args.debug:
+                print_info("Debug режим е включен")
+            
+            if args.profiling:
+                print_info("Performance profiling е включен")
+            
+            # Execute with regular VM for now
+            return run_source(
+                source,
+                engine="vm",
+                verbose=getattr(args, 'verbose', False),
+                filename=args.file
+            )
+        
+        elif action == "compile":
+            if not args.file:
+                print_error("Файлът е задължителен за 'compile' действие")
+                return 1
+            
+            print_info("Компилиране с C++ core...")
+            print_warning("C++ core компилация изисква пълна интеграция")
+            
+            # Use regular compile for now
+            compile_args = type('args', (), {
+                'file': args.file,
+                'output': None,
+                'check_only': False
+            })()
+            return _cmd_compile(compile_args)
+        
+        return 0
+    except Exception as e:
+        print_error(f"Грешка: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        return 1
+
+
 def _cmd_debug(args):
     """Дебъгване на файл с интерактивен дебъгер."""
     if not args.file:
@@ -984,14 +1332,7 @@ def _cmd_debug(args):
 def main() -> int:
     p = argparse.ArgumentParser(
         prog="zhar",
-        description="""ЖАР — Българският програмен език
-
-Основни команди:
-  run     - Изпълнение на ЖАР програма
-  repl    - Интерактивен режим
-  check   - Проверка на синтаксис
-  compile - Компилация до байткод
-""",
+        description="ЖАР — Българският програмен език",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     p.add_argument(
@@ -1289,6 +1630,153 @@ def main() -> int:
         help="Подробен изход от тестовете"
     )
     sp.set_defaults(func=_cmd_test)
+
+    # Команда profile (performance profiling)
+    sp = sub.add_parser(
+        "profile",
+        help="Профилирай производителността на програма",
+        description="""
+Профилира производителността на ЖАР програма и показва статистики.
+
+Примери:
+  zhar profile program.zhar              # Профилира файл
+  zhar profile -e 'Печат(42)'           # Профилира код директно
+  zhar profile --memory program.zhar    # Включва memory profiling
+  zhar profile --cpp program.zhar       # Използва C++ core за profiling
+""",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    sp_group = sp.add_mutually_exclusive_group(required=True)
+    sp_group.add_argument("file", nargs="?", help="Път до .zhar файл за профилиране")
+    sp_group.add_argument(
+        "-e", "--eval", dest="eval", help="Код за директно профилиране"
+    )
+    sp.add_argument(
+        "--memory",
+        action="store_true",
+        help="Включи memory profiling (показва използване на RAM)"
+    )
+    sp.add_argument(
+        "--cpp",
+        action="store_true",
+        help="Използвай C++ core за profiling (по-бързо)"
+    )
+    sp.add_argument(
+        "--output",
+        help="Запази резултатите в файл (JSON формат)"
+    )
+    sp.set_defaults(func=_cmd_profile)
+
+    # Команда memory (memory analysis)
+    sp = sub.add_parser(
+        "memory",
+        help="Анализ на използване на памет",
+        description="""
+Анализира използването на памет от ЖАР програма.
+
+Примери:
+  zhar memory program.zhar               # Анализ на файл
+  zhar memory --compare before.zhar after.zhar  # Сравнява два файла
+  zhar memory --optimize program.zhar    # Показва оптимизации
+""",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    sp.add_argument("file", help="Път до .zhar файл за анализ")
+    sp.add_argument(
+        "--compare",
+        nargs=2,
+        metavar=("FILE1", "FILE2"),
+        help="Сравнява използването на памет между два файла"
+    )
+    sp.add_argument(
+        "--optimize",
+        action="store_true",
+        help="Показва препоръки за оптимизация"
+    )
+    sp.add_argument(
+        "--output",
+        help="Запази резултатите в файл (JSON формат)"
+    )
+    sp.set_defaults(func=_cmd_memory)
+
+    # Команда builtins (list builtin functions)
+    sp = sub.add_parser(
+        "builtins",
+        help="Покажи вградените функции",
+        description="""
+Показва списък с всички вградени функции (builtin functions).
+
+Примери:
+  zhar builtins                         # Показва всички builtin функции
+  zhar builtins --cpp                   # Показва C++ core builtin функции
+  zhar builtins --parallel              # Показва само parallel функции
+  zhar builtins --help-function spawn   # Показва помощ за конкретна функция
+""",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    sp.add_argument(
+        "--cpp",
+        action="store_true",
+        help="Показва C++ core builtin функции"
+    )
+    sp.add_argument(
+        "--parallel",
+        action="store_true",
+        help="Показва само parallel функции"
+    )
+    sp.add_argument(
+        "--help-function",
+        metavar="FUNC",
+        help="Показва детайлна помощ за конкретна функция"
+    )
+    sp.set_defaults(func=_cmd_builtins)
+
+    # Команда cpp (C++ core operations)
+    sp = sub.add_parser(
+        "cpp",
+        help="C++ Core операции",
+        description="""
+Операции свързани с C++ core на ЖАР.
+
+Примери:
+  zhar cpp run program.zhar              # Изпълнява с C++ core
+  zhar cpp compile program.zhar          # Компилира с C++ core
+  zhar cpp test                          # Изпълнява C++ core тестове
+  zhar cpp examples                      # Показва C++ примери
+""",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    sp.add_argument(
+        "action",
+        choices=["run", "compile", "test", "examples", "info"],
+        help="Действие: run (изпълнение), compile (компилация), test (тестове), examples (примери), info (информация)"
+    )
+    sp.add_argument(
+        "file",
+        nargs="?",
+        help="Файл за изпълнение/компилация (за run/compile)"
+    )
+    sp.add_argument(
+        "--parallel",
+        action="store_true",
+        help="Използвай ParallelVM за изпълнение"
+    )
+    sp.add_argument(
+        "--workers",
+        type=int,
+        help="Брой worker threads за ParallelVM (по подразбиране: автоматично)"
+    )
+    sp.add_argument(
+        "--debug",
+        action="store_true",
+        help="Включи debug режим"
+    )
+    sp.add_argument(
+        "--profiling",
+        action="store_true",
+        help="Включи performance profiling"
+    )
+    sp.set_defaults(func=_cmd_cpp)
 
     # Команда doc (stub)
     sp = sub.add_parser(

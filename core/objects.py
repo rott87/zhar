@@ -4,6 +4,8 @@ from typing import Any, Callable, Dict, Optional
 
 class ZharObject:
     """Базов клас за всички обекти в ЖАР"""
+    
+    __slots__ = ("class_name", "attributes", "methods")
 
     def __init__(self, class_name: str = "Обект", **attributes):
         self.class_name = class_name
@@ -42,6 +44,8 @@ class ZharObject:
 
 class ZharClass:
     """Клас за дефиниране на нови типове обекти в ЖАР"""
+    
+    __slots__ = ("name", "constructor", "class_methods", "class_attributes")
 
     def __init__(self, name: str, constructor: Optional[Callable] = None):
         self.name = name

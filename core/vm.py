@@ -64,13 +64,18 @@ class Frame:
         "locals",
         "source_file",
         "stack",
+        "_max_stack_size",
     )
+    
+    # Максимален размер на stack (за предотвратяване на неограничен растеж)
+    MAX_STACK_SIZE = 10000
 
     def __init__(
         self,
         code: Code,
         vm_globals: dict[str, Any],
         vm_locals: dict[str, Any] | None = None,
+        max_stack_size: int | None = None,
     ):
         self.code = code
         self.ip = 0
@@ -79,6 +84,27 @@ class Frame:
         self.locals = vm_locals if vm_locals is not None else {}
         self.source_file = getattr(code, "filename", "<unknown>")
         self.current_line = 1
+        self._max_stack_size = max_stack_size if max_stack_size is not None else Frame.MAX_STACK_SIZE
+    
+    def push(self, value: Any) -> None:
+        """Добавя стойност към stack с проверка за размер."""
+        if len(self.stack) >= self._max_stack_size:
+            raise RuntimeError(
+                f"Stack overflow: достигнат максимален размер от {self._max_stack_size} елемента"
+            )
+        self.stack.append(value)
+    
+    def pop(self) -> Any:
+        """Премахва и връща последния елемент от stack."""
+        if not self.stack:
+            raise RuntimeError("Stack underflow: опит за изваждане от празен stack")
+        return self.stack.pop()
+    
+    def peek(self, offset: int = 0) -> Any:
+        """Връща елемент от stack без да го премахва."""
+        if offset >= len(self.stack):
+            raise IndexError(f"Stack index out of range: {offset}")
+        return self.stack[-(offset + 1)]
 
     def get_location(self) -> ZharSourceLocation:
         """Връща текущата позиция в кода."""
@@ -158,6 +184,29 @@ def create_name_error(name: str, available_names: list[str] | None = None) -> Zh
 
 
 class VM:
+    __slots__ = (
+        "frames",
+        "observability",
+        "iterators",
+        "loop_stack",
+        "debug_mode",
+        "optimization_enabled",
+        "profiling_enabled",
+        "profile_data",
+        "trace_enabled",
+        "trace_instructions",
+        "use_optimized_vm",
+        "_optimized_vm",
+        "_profiled_vm",
+        "rust_enabled",
+        "rust_vm",
+        "builtins",
+        "_bridge_config",
+        "_bridge_timeout",
+        "_memory_profiler",
+        "_memory_profiling_enabled",
+    )
+    
     def __init__(self):
         self.frames: list[Frame] = []
         # Initialize std loader integration
@@ -217,7 +266,22 @@ class VM:
                 vm_logger.warning("⚠️ Грешка при инициализиране на Rust VM: %s", e)
                 self.rust_enabled = False
 
-        self.builtins = {
+        # Проверяваме дали да използваме lazy builtins
+        import os
+        use_lazy_builtins = os.environ.get("ZHAR_LAZY_BUILTINS", "1").lower() in ("1", "true", "yes")
+        
+        if use_lazy_builtins:
+            try:
+                from .vm_builtins_lazy import LazyBuiltinsDict
+                self.builtins = LazyBuiltinsDict(self)
+                vm_logger.debug("✅ Lazy builtins активирани")
+            except ImportError:
+                vm_logger.debug("ℹ️ Lazy builtins не са налични - използва се стандартния подход")
+                use_lazy_builtins = False
+        
+        if not use_lazy_builtins:
+            # Стандартен подход - зареждаме всички builtins веднага
+            self.builtins = {
             "sin": math.sin,
             "cos": math.cos,
             "tan": math.tan,
@@ -347,14 +411,15 @@ class VM:
         )
 
         # помощна константа за градуси→радиани
-        self.builtins.setdefault("_DEG", 3.141592653589793 / 180.0)
-        # формат на време
-        self.builtins.setdefault(
-            "ФорматирайДата",
-            lambda ms: __import__("time").strftime(
-                "%Y-%m-%d %H:%M:%S", __import__("time").localtime(float(ms) / 1000.0)
-            ),
-        )
+        if not use_lazy_builtins:
+            self.builtins.setdefault("_DEG", 3.141592653589793 / 180.0)
+            # формат на време
+            self.builtins.setdefault(
+                "ФорматирайДата",
+                lambda ms: __import__("time").strftime(
+                    "%Y-%m-%d %H:%M:%S", __import__("time").localtime(float(ms) / 1000.0)
+                ),
+            )
 
         # ---- Файлова система (sandbox) ----
         def _fs_root() -> str:
@@ -656,17 +721,27 @@ class VM:
             )
 
         # ---- Профилиране и оптимизации (1.8) ----
-        self.builtins.update(
-            {
-                "ВключиОптимизации": self.enable_optimization,
-                "ИзключиОптимизации": self.disable_optimization,
-                "ВключиПрофилиране": self.enable_profiling,
-                "ИзключиПрофилиране": self.disable_profiling,
-                "ПрофилиращДоклад": self.get_profile_report,
-                "СтатистикиКеш": self.get_cache_stats,
-                "ИзчистиКешове": self.clear_caches,
-            }
-        )
+        # Тези функции се добавят и при lazy builtins
+        if use_lazy_builtins:
+            # При lazy builtins тези функции вече са добавени в _initialize_lazy
+            pass
+        else:
+            self.builtins.update(
+                {
+                    "ВключиОптимизации": self.enable_optimization,
+                    "ИзключиОптимизации": self.disable_optimization,
+                    "ВключиПрофилиране": self.enable_profiling,
+                    "ИзключиПрофилиране": self.disable_profiling,
+                    "ПрофилиращДоклад": self.get_profile_report,
+                    "СтатистикиКеш": self.get_cache_stats,
+                    "ИзчистиКешове": self.clear_caches,
+                    # Memory profiling функции
+                    "ВключиПрофилиранеПамет": self.enable_memory_profiling,
+                    "ИзключиПрофилиранеПамет": self.disable_memory_profiling,
+                    "СнимкаПамет": self.take_memory_snapshot,
+                    "ДокладПамет": self.get_memory_report,
+                }
+            )
 
         # ---- Unified Bridge API (Sprint 4) ----
         self.builtins.update(
@@ -679,6 +754,38 @@ class VM:
         # ---- Bridge configuration attributes ----
         self._bridge_config = {}
         self._bridge_timeout = {}
+        
+        # ---- Memory Profiler интеграция ----
+        self._memory_profiling_enabled = False
+        try:
+            from .vm_memory_profiler import get_memory_profiler
+            self._memory_profiler = get_memory_profiler()
+            # Проверяваме environment variable за автоматично включване
+            import os
+            if os.environ.get("ZHAR_MEMORY_PROFILING", "").lower() in ("1", "true", "yes"):
+                self.enable_memory_profiling()
+        except ImportError:
+            self._memory_profiler = None
+            vm_logger.debug("ℹ️ Memory profiler не е наличен")
+        
+        # ---- Memory Optimizer интеграция ----
+        self._memory_optimizer = None
+        self._frame_pool = None
+        try:
+            from .memory_optimizer import get_memory_optimizer
+            self._memory_optimizer = get_memory_optimizer()
+            # Създаваме pool за frames
+            def create_frame():
+                from .bytecode import Code
+                code = Code([], [], name="pooled")
+                return Frame(code, self.builtins)
+            self._frame_pool = self._memory_optimizer.create_pool("frames", create_frame, initial_size=10, max_size=100)
+            vm_logger.debug("✅ Memory optimizer интегриран")
+        except ImportError:
+            vm_logger.debug("ℹ️ Memory optimizer не е наличен")
+        
+        # Максимален брой frames (за предотвратяване на неограничен растеж)
+        self._max_frames = 1000
 
         # ---- Мост към NumPy (ако е наличен) + разширени мат. примитиви ----
         _np = None
@@ -1167,11 +1274,11 @@ class VM:
                         if i < len(args):
                             lcls[name] = args[i]
                     nfr = Frame(fn.code, fn.globals, lcls)
-                    self.frames.append(nfr)
+                    self._push_frame(nfr)
                     try:
                         retval = self._exec_frame(nfr)
                     finally:
-                        self.frames.pop()
+                        self._pop_frame()
                     fr.stack.append(retval)
                 elif callable(fn):
                     try:
@@ -1588,3 +1695,85 @@ class VM:
     def clear_caches(self):
         """Изчиства всички кешове."""
         instruction_cache.clear()
+    
+    def enable_memory_profiling(self) -> None:
+        """Включва memory profiling."""
+        if self._memory_profiler is not None:
+            self._memory_profiler.start_tracking()
+            self._memory_profiling_enabled = True
+            # Взимаме начален snapshot
+            self._memory_profiler.take_snapshot(self)
+            vm_logger.info("✅ Memory profiling включен")
+        else:
+            vm_logger.warning("⚠️ Memory profiler не е наличен")
+    
+    def disable_memory_profiling(self) -> None:
+        """Изключва memory profiling."""
+        if self._memory_profiler is not None and self._memory_profiling_enabled:
+            self._memory_profiler.stop_tracking()
+            self._memory_profiling_enabled = False
+            vm_logger.info("Memory profiling изключен")
+    
+    def take_memory_snapshot(self) -> Any:
+        """Взима snapshot на текущото състояние на паметта."""
+        if self._memory_profiler is not None:
+            return self._memory_profiler.take_snapshot(self)
+        return None
+    
+    def get_memory_report(self) -> str:
+        """Връща доклад за паметта."""
+        if self._memory_profiler is not None:
+            return self._memory_profiler.get_report()
+        return "Memory profiler не е наличен"
+    
+    def _push_frame(self, frame: Frame) -> None:
+        """Добавя frame към stack с проверка за размер."""
+        if len(self.frames) >= self._max_frames:
+            raise RuntimeError(
+                f"Frame stack overflow: достигнат максимален размер от {self._max_frames} frames"
+            )
+        self.frames.append(frame)
+    
+    def _pop_frame(self) -> Frame:
+        """Премахва и връща последния frame от stack."""
+        if not self.frames:
+            raise RuntimeError("Frame stack underflow: опит за изваждане от празен stack")
+        frame = self.frames.pop()
+        # Автоматичен cleanup на iterators и loop_stack при излизане от frame
+        self._cleanup_frame_resources(frame)
+        return frame
+    
+    def _cleanup_frame_resources(self, frame: Frame) -> None:
+        """Почиства ресурси свързани с frame."""
+        # Почистваме iterators свързани с този frame
+        self.iterators = [it for it in self.iterators if hasattr(it, '__iter__')]
+        # Почистваме loop_stack (ще се почисти автоматично при излизане от цикли)
+        # Но ако има останали записи, ги почистваме
+        if len(self.loop_stack) > len(self.frames):
+            self.loop_stack = self.loop_stack[:len(self.frames)]
+    
+    def cleanup_memory(self) -> dict[str, Any]:
+        """Почиства паметта и връща статистики."""
+        stats = {}
+        
+        # Почистваме iterators
+        before_iterators = len(self.iterators)
+        self.iterators = []
+        stats['iterators_cleaned'] = before_iterators
+        
+        # Почистваме loop_stack
+        before_loops = len(self.loop_stack)
+        self.loop_stack = []
+        stats['loops_cleaned'] = before_loops
+        
+        # Използваме memory optimizer ако е наличен
+        if self._memory_optimizer is not None:
+            optimizer_stats = self._memory_optimizer.optimize_memory()
+            stats['optimizer'] = optimizer_stats
+        
+        # Force garbage collection
+        import gc
+        collected = gc.collect()
+        stats['gc_collected'] = collected
+        
+        return stats

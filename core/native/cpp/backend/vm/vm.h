@@ -69,6 +69,18 @@ public:
     bool is_running() const { return running; }
     void halt() { running = false; }
     
+    // Debug mode
+    void set_debug_mode(bool enabled) { debug_mode_ = enabled; }
+    bool is_debug_mode() const { return debug_mode_; }
+    
+    // Result extraction (for C API)
+    Value get_result() const;  // Get top of stack (result value)
+    bool has_result() const { return !stack.empty(); }
+    
+    // Performance profiling (optional)
+    void enable_profiling(bool enabled) { profiling_enabled_ = enabled; }
+    bool is_profiling_enabled() const { return profiling_enabled_; }
+    
 private:
     std::vector<Value> stack;
     std::unordered_map<std::string, Value> globals;
@@ -77,6 +89,8 @@ private:
     const ir::ZirProgram* current_program;
     size_t ip;  // Instruction pointer
     bool running;
+    bool debug_mode_;  // Debug mode with additional checks
+    bool profiling_enabled_;  // Performance profiling enabled
     
     // Threaded dispatch (labels for computed goto)
     void* dispatch_table[256];  // Up to 256 opcodes
@@ -96,6 +110,9 @@ private:
     void handle_jump_if_false(uint32_t offset);
     void handle_call(uint32_t arg_count);
     void handle_return();
+    
+    // Builtin functions support
+    bool call_builtin(const std::string& name, uint32_t arg_count);
     
     // Helper
     void init_dispatch_table();

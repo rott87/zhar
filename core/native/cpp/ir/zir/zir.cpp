@@ -45,12 +45,14 @@ uint32_t Chunk::add_constant_number(double value) {
 
 uint32_t Chunk::add_constant_string(const std::string& value) {
     strings.push_back(value);
-    return static_cast<uint32_t>(strings.size() - 1);
+    // Return index offset by numbers size
+    return static_cast<uint32_t>(numbers.size() + strings.size() - 1);
 }
 
 uint32_t Chunk::add_constant_boolean(bool value) {
     booleans.push_back(value);
-    return static_cast<uint32_t>(booleans.size() - 1);
+    // Return index offset by numbers + strings size
+    return static_cast<uint32_t>(numbers.size() + strings.size() + booleans.size() - 1);
 }
 
 uint32_t Chunk::add_name(const std::string& name) {

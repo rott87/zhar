@@ -1,4 +1,4 @@
-# Install script for directory: /home/Ghost/Z/zhar/core/native/cpp
+# Install script for directory: /home/ghost/zhar/core/native/cpp
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
@@ -44,12 +44,12 @@ endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("/home/Ghost/Z/zhar/core/native/cpp/build_test/_deps/fmt-build/cmake_install.cmake")
+  include("/home/ghost/zhar/core/native/cpp/build_test/_deps/fmt-build/cmake_install.cmake")
 endif()
 
 if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT)
   foreach(file
-      "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/libzhar_cpp_core.so.2.2.2"
+      "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/libzhar_cpp_core.so.2.2.24"
       "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/libzhar_cpp_core.so.2"
       )
     if(EXISTS "${file}" AND
@@ -60,11 +60,11 @@ if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT
     endif()
   endforeach()
   file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib" TYPE SHARED_LIBRARY FILES
-    "/home/Ghost/Z/zhar/core/native/cpp/build_test/libzhar_cpp_core.so.2.2.2"
-    "/home/Ghost/Z/zhar/core/native/cpp/build_test/libzhar_cpp_core.so.2"
+    "/home/ghost/zhar/core/native/cpp/build_test/libzhar_cpp_core.so.2.2.24"
+    "/home/ghost/zhar/core/native/cpp/build_test/libzhar_cpp_core.so.2"
     )
   foreach(file
-      "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/libzhar_cpp_core.so.2.2.2"
+      "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/libzhar_cpp_core.so.2.2.24"
       "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/libzhar_cpp_core.so.2"
       )
     if(EXISTS "${file}" AND
@@ -77,25 +77,25 @@ if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT
 endif()
 
 if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT)
-  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib" TYPE SHARED_LIBRARY FILES "/home/Ghost/Z/zhar/core/native/cpp/build_test/libzhar_cpp_core.so")
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib" TYPE SHARED_LIBRARY FILES "/home/ghost/zhar/core/native/cpp/build_test/libzhar_cpp_core.so")
 endif()
 
 if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT)
   file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/include" TYPE FILE FILES
-    "/home/Ghost/Z/zhar/core/native/cpp/zhar_cpp_core.h"
-    "/home/Ghost/Z/zhar/core/native/cpp/unicode_utils.h"
+    "/home/ghost/zhar/core/native/cpp/zhar_cpp_core.h"
+    "/home/ghost/zhar/core/native/cpp/unicode_utils.h"
     )
 endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("/home/Ghost/Z/zhar/core/native/cpp/build_test/_deps/googletest-build/cmake_install.cmake")
+  include("/home/ghost/zhar/core/native/cpp/build_test/_deps/googletest-build/cmake_install.cmake")
 endif()
 
 string(REPLACE ";" "\n" CMAKE_INSTALL_MANIFEST_CONTENT
        "${CMAKE_INSTALL_MANIFEST_FILES}")
 if(CMAKE_INSTALL_LOCAL_ONLY)
-  file(WRITE "/home/Ghost/Z/zhar/core/native/cpp/build_test/install_local_manifest.txt"
+  file(WRITE "/home/ghost/zhar/core/native/cpp/build_test/install_local_manifest.txt"
      "${CMAKE_INSTALL_MANIFEST_CONTENT}")
 endif()
 if(CMAKE_INSTALL_COMPONENT)
@@ -111,6 +111,6 @@ else()
 endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
-  file(WRITE "/home/Ghost/Z/zhar/core/native/cpp/build_test/${CMAKE_INSTALL_MANIFEST}"
+  file(WRITE "/home/ghost/zhar/core/native/cpp/build_test/${CMAKE_INSTALL_MANIFEST}"
      "${CMAKE_INSTALL_MANIFEST_CONTENT}")
 endif()

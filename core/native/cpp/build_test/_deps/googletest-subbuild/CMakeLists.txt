@@ -28,8 +28,8 @@ set_property(GLOBAL PROPERTY _CMAKE_FindGit_GIT_EXECUTABLE_VERSION
 include(ExternalProject)
 ExternalProject_Add(googletest-populate
                      "UPDATE_DISCONNECTED" "False" "GIT_REPOSITORY" "https://github.com/google/googletest.git" "EXTERNALPROJECT_INTERNAL_ARGUMENT_SEPARATOR" "GIT_TAG" "v1.14.0"
-                    SOURCE_DIR          "/home/Ghost/Z/zhar/core/native/cpp/build_test/_deps/googletest-src"
-                    BINARY_DIR          "/home/Ghost/Z/zhar/core/native/cpp/build_test/_deps/googletest-build"
+                    SOURCE_DIR          "/home/ghost/zhar/core/native/cpp/build_test/_deps/googletest-src"
+                    BINARY_DIR          "/home/ghost/zhar/core/native/cpp/build_test/_deps/googletest-build"
                     CONFIGURE_COMMAND   ""
                     BUILD_COMMAND       ""
                     INSTALL_COMMAND     ""

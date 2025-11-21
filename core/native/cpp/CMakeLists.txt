@@ -21,11 +21,13 @@ endif()
 # Build options
 option(ZHAR_ENABLE_OPENMP "Enable OpenMP parallelization" ON)
 option(ZHAR_ENABLE_TESTS "Build GoogleTest tests" ON)
+option(ZHAR_ENABLE_EXAMPLES "Build example programs" ON)
+option(ZHAR_ENABLE_BENCHMARKS "Enable performance benchmarks" OFF)
 option(ZHAR_ENABLE_SANITIZERS "Enable AddressSanitizer/UndefinedBehaviorSanitizer/ThreadSanitizer" OFF)
 option(ZHAR_ENABLE_FUZZING "Enable libFuzzer fuzzing targets" OFF)
-option(ZHAR_ENABLE_BENCHMARKS "Enable Google Benchmark" OFF)
 option(ZHAR_ENABLE_PROPERTY_TESTS "Enable property-based tests (RapidCheck)" OFF)
 option(ZHAR_V3 "Build v3 compiler (experimental)" OFF)
+option(ZHAR_ENABLE_PROFILING "Enable performance profiling support" ON)
 
 # Unicode support options
 option(ZHAR_USE_ICU "Use ICU4C for Unicode normalization (recommended)" ON)
@@ -139,7 +141,16 @@ set(ZHAR_CORE_SOURCES
     frontend/ast/node.cpp
     frontend/parser/parser.cpp
     ir/zir/zir.cpp
+    ir/zir/zir_generator.cpp
     backend/vm/vm.cpp
+    backend/vm/vm_parallel.cpp
+    backend/vm/vm_builtins.cpp
+    backend/vm/vm_perf.cpp
+    ffi/c_abi_vm.cpp
+    ffi/cpp_wrapper.cpp
+    memory/arena.cpp
+    memory/safety_wrappers.cpp
+    parallel/thread_pool.cpp
 )
 
 # Create shared library libzhar_cpp_core
@@ -156,6 +167,8 @@ target_include_directories(zhar_cpp_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/ir/zir
     ${CMAKE_CURRENT_SOURCE_DIR}/backend
     ${CMAKE_CURRENT_SOURCE_DIR}/backend/vm
+    ${CMAKE_CURRENT_SOURCE_DIR}/memory
+    ${CMAKE_CURRENT_SOURCE_DIR}/parallel
 )
 
 # Set library properties
@@ -319,6 +332,11 @@ install(FILES
     unicode_utils.h
     DESTINATION include
 )
+
+# Examples
+if(ZHAR_ENABLE_EXAMPLES)
+    add_subdirectory(examples)
+endif()
 
 # v3 Compiler (experimental)
 if(ZHAR_V3)
@@ -530,8 +548,16 @@ if(ZHAR_ENABLE_TESTS)
         tests/unit/test_typechecker.cpp
         tests/unit/test_vm.cpp
         tests/unit/test_zir.cpp
+        tests/unit/test_c_abi_vm.cpp
+        tests/unit/test_memory_arena.cpp
+        tests/unit/test_memory_ref_counted.cpp
+        tests/unit/test_memory_safety_wrappers.cpp
+        tests/unit/test_parallel_thread_pool.cpp
+        tests/unit/test_parallel_channel.cpp
         tests/test_vectors.cpp
         tests/test_version.cpp
+        tests/test_builtins.cpp
+        tests/integration/test_builtin_integration.cpp
     )
     
     target_include_directories(zhar_unit_tests

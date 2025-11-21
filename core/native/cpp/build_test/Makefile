@@ -57,10 +57,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /home/Ghost/Z/zhar/core/native/cpp
+CMAKE_SOURCE_DIR = /home/ghost/zhar/core/native/cpp
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /home/Ghost/Z/zhar/core/native/cpp/build_test
+CMAKE_BINARY_DIR = /home/ghost/zhar/core/native/cpp/build_test
 
 #=============================================================================
 # Targets provided globally by CMake.
@@ -142,9 +142,9 @@ install/strip/fast: preinstall/fast
 
 # The main all target
 all: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/Ghost/Z/zhar/core/native/cpp/build_test/CMakeFiles /home/Ghost/Z/zhar/core/native/cpp/build_test//CMakeFiles/progress.marks
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/ghost/zhar/core/native/cpp/build_test/CMakeFiles /home/ghost/zhar/core/native/cpp/build_test//CMakeFiles/progress.marks
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 all
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/Ghost/Z/zhar/core/native/cpp/build_test/CMakeFiles 0
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/ghost/zhar/core/native/cpp/build_test/CMakeFiles 0
 .PHONY : all
 
 # The main clean target
@@ -262,6 +262,270 @@ gtest_main/fast:
 	$(MAKE) $(MAKESILENT) -f _deps/googletest-build/googletest/CMakeFiles/gtest_main.dir/build.make _deps/googletest-build/googletest/CMakeFiles/gtest_main.dir/build
 .PHONY : gtest_main/fast
 
+backend/vm/vm.o: backend/vm/vm.cpp.o
+.PHONY : backend/vm/vm.o
+
+# target to build an object file
+backend/vm/vm.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/backend/vm/vm.cpp.o
+.PHONY : backend/vm/vm.cpp.o
+
+backend/vm/vm.i: backend/vm/vm.cpp.i
+.PHONY : backend/vm/vm.i
+
+# target to preprocess a source file
+backend/vm/vm.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/backend/vm/vm.cpp.i
+.PHONY : backend/vm/vm.cpp.i
+
+backend/vm/vm.s: backend/vm/vm.cpp.s
+.PHONY : backend/vm/vm.s
+
+# target to generate assembly for a file
+backend/vm/vm.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/backend/vm/vm.cpp.s
+.PHONY : backend/vm/vm.cpp.s
+
+ffi/c_abi_vm.o: ffi/c_abi_vm.cpp.o
+.PHONY : ffi/c_abi_vm.o
+
+# target to build an object file
+ffi/c_abi_vm.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/ffi/c_abi_vm.cpp.o
+.PHONY : ffi/c_abi_vm.cpp.o
+
+ffi/c_abi_vm.i: ffi/c_abi_vm.cpp.i
+.PHONY : ffi/c_abi_vm.i
+
+# target to preprocess a source file
+ffi/c_abi_vm.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/ffi/c_abi_vm.cpp.i
+.PHONY : ffi/c_abi_vm.cpp.i
+
+ffi/c_abi_vm.s: ffi/c_abi_vm.cpp.s
+.PHONY : ffi/c_abi_vm.s
+
+# target to generate assembly for a file
+ffi/c_abi_vm.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/ffi/c_abi_vm.cpp.s
+.PHONY : ffi/c_abi_vm.cpp.s
+
+frontend/ast/node.o: frontend/ast/node.cpp.o
+.PHONY : frontend/ast/node.o
+
+# target to build an object file
+frontend/ast/node.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/frontend/ast/node.cpp.o
+.PHONY : frontend/ast/node.cpp.o
+
+frontend/ast/node.i: frontend/ast/node.cpp.i
+.PHONY : frontend/ast/node.i
+
+# target to preprocess a source file
+frontend/ast/node.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/frontend/ast/node.cpp.i
+.PHONY : frontend/ast/node.cpp.i
+
+frontend/ast/node.s: frontend/ast/node.cpp.s
+.PHONY : frontend/ast/node.s
+
+# target to generate assembly for a file
+frontend/ast/node.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/frontend/ast/node.cpp.s
+.PHONY : frontend/ast/node.cpp.s
+
+frontend/lexer/lexer.o: frontend/lexer/lexer.cpp.o
+.PHONY : frontend/lexer/lexer.o
+
+# target to build an object file
+frontend/lexer/lexer.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/frontend/lexer/lexer.cpp.o
+.PHONY : frontend/lexer/lexer.cpp.o
+
+frontend/lexer/lexer.i: frontend/lexer/lexer.cpp.i
+.PHONY : frontend/lexer/lexer.i
+
+# target to preprocess a source file
+frontend/lexer/lexer.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/frontend/lexer/lexer.cpp.i
+.PHONY : frontend/lexer/lexer.cpp.i
+
+frontend/lexer/lexer.s: frontend/lexer/lexer.cpp.s
+.PHONY : frontend/lexer/lexer.s
+
+# target to generate assembly for a file
+frontend/lexer/lexer.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/frontend/lexer/lexer.cpp.s
+.PHONY : frontend/lexer/lexer.cpp.s
+
+frontend/parser/parser.o: frontend/parser/parser.cpp.o
+.PHONY : frontend/parser/parser.o
+
+# target to build an object file
+frontend/parser/parser.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/frontend/parser/parser.cpp.o
+.PHONY : frontend/parser/parser.cpp.o
+
+frontend/parser/parser.i: frontend/parser/parser.cpp.i
+.PHONY : frontend/parser/parser.i
+
+# target to preprocess a source file
+frontend/parser/parser.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/frontend/parser/parser.cpp.i
+.PHONY : frontend/parser/parser.cpp.i
+
+frontend/parser/parser.s: frontend/parser/parser.cpp.s
+.PHONY : frontend/parser/parser.s
+
+# target to generate assembly for a file
+frontend/parser/parser.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/frontend/parser/parser.cpp.s
+.PHONY : frontend/parser/parser.cpp.s
+
+ir/zir/zir.o: ir/zir/zir.cpp.o
+.PHONY : ir/zir/zir.o
+
+# target to build an object file
+ir/zir/zir.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/ir/zir/zir.cpp.o
+.PHONY : ir/zir/zir.cpp.o
+
+ir/zir/zir.i: ir/zir/zir.cpp.i
+.PHONY : ir/zir/zir.i
+
+# target to preprocess a source file
+ir/zir/zir.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/ir/zir/zir.cpp.i
+.PHONY : ir/zir/zir.cpp.i
+
+ir/zir/zir.s: ir/zir/zir.cpp.s
+.PHONY : ir/zir/zir.s
+
+# target to generate assembly for a file
+ir/zir/zir.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/ir/zir/zir.cpp.s
+.PHONY : ir/zir/zir.cpp.s
+
+ir/zir/zir_generator.o: ir/zir/zir_generator.cpp.o
+.PHONY : ir/zir/zir_generator.o
+
+# target to build an object file
+ir/zir/zir_generator.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/ir/zir/zir_generator.cpp.o
+.PHONY : ir/zir/zir_generator.cpp.o
+
+ir/zir/zir_generator.i: ir/zir/zir_generator.cpp.i
+.PHONY : ir/zir/zir_generator.i
+
+# target to preprocess a source file
+ir/zir/zir_generator.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/ir/zir/zir_generator.cpp.i
+.PHONY : ir/zir/zir_generator.cpp.i
+
+ir/zir/zir_generator.s: ir/zir/zir_generator.cpp.s
+.PHONY : ir/zir/zir_generator.s
+
+# target to generate assembly for a file
+ir/zir/zir_generator.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/ir/zir/zir_generator.cpp.s
+.PHONY : ir/zir/zir_generator.cpp.s
+
+memory/arena.o: memory/arena.cpp.o
+.PHONY : memory/arena.o
+
+# target to build an object file
+memory/arena.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/memory/arena.cpp.o
+.PHONY : memory/arena.cpp.o
+
+memory/arena.i: memory/arena.cpp.i
+.PHONY : memory/arena.i
+
+# target to preprocess a source file
+memory/arena.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/memory/arena.cpp.i
+.PHONY : memory/arena.cpp.i
+
+memory/arena.s: memory/arena.cpp.s
+.PHONY : memory/arena.s
+
+# target to generate assembly for a file
+memory/arena.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/memory/arena.cpp.s
+.PHONY : memory/arena.cpp.s
+
+memory/safety_wrappers.o: memory/safety_wrappers.cpp.o
+.PHONY : memory/safety_wrappers.o
+
+# target to build an object file
+memory/safety_wrappers.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/memory/safety_wrappers.cpp.o
+.PHONY : memory/safety_wrappers.cpp.o
+
+memory/safety_wrappers.i: memory/safety_wrappers.cpp.i
+.PHONY : memory/safety_wrappers.i
+
+# target to preprocess a source file
+memory/safety_wrappers.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/memory/safety_wrappers.cpp.i
+.PHONY : memory/safety_wrappers.cpp.i
+
+memory/safety_wrappers.s: memory/safety_wrappers.cpp.s
+.PHONY : memory/safety_wrappers.s
+
+# target to generate assembly for a file
+memory/safety_wrappers.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/memory/safety_wrappers.cpp.s
+.PHONY : memory/safety_wrappers.cpp.s
+
+parallel/thread_pool.o: parallel/thread_pool.cpp.o
+.PHONY : parallel/thread_pool.o
+
+# target to build an object file
+parallel/thread_pool.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/parallel/thread_pool.cpp.o
+.PHONY : parallel/thread_pool.cpp.o
+
+parallel/thread_pool.i: parallel/thread_pool.cpp.i
+.PHONY : parallel/thread_pool.i
+
+# target to preprocess a source file
+parallel/thread_pool.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/parallel/thread_pool.cpp.i
+.PHONY : parallel/thread_pool.cpp.i
+
+parallel/thread_pool.s: parallel/thread_pool.cpp.s
+.PHONY : parallel/thread_pool.s
+
+# target to generate assembly for a file
+parallel/thread_pool.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/parallel/thread_pool.cpp.s
+.PHONY : parallel/thread_pool.cpp.s
+
+semantics/typecheck/typechecker.o: semantics/typecheck/typechecker.cpp.o
+.PHONY : semantics/typecheck/typechecker.o
+
+# target to build an object file
+semantics/typecheck/typechecker.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/semantics/typecheck/typechecker.cpp.o
+.PHONY : semantics/typecheck/typechecker.cpp.o
+
+semantics/typecheck/typechecker.i: semantics/typecheck/typechecker.cpp.i
+.PHONY : semantics/typecheck/typechecker.i
+
+# target to preprocess a source file
+semantics/typecheck/typechecker.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/semantics/typecheck/typechecker.cpp.i
+.PHONY : semantics/typecheck/typechecker.cpp.i
+
+semantics/typecheck/typechecker.s: semantics/typecheck/typechecker.cpp.s
+.PHONY : semantics/typecheck/typechecker.s
+
+# target to generate assembly for a file
+semantics/typecheck/typechecker.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/semantics/typecheck/typechecker.cpp.s
+.PHONY : semantics/typecheck/typechecker.cpp.s
+
 tests/test_vectors.o: tests/test_vectors.cpp.o
 .PHONY : tests/test_vectors.o
 
@@ -310,6 +574,30 @@ tests/test_version.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_unit_tests.dir/build.make CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.s
 .PHONY : tests/test_version.cpp.s
 
+tests/unit/test_c_abi_vm.o: tests/unit/test_c_abi_vm.cpp.o
+.PHONY : tests/unit/test_c_abi_vm.o
+
+# target to build an object file
+tests/unit/test_c_abi_vm.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_unit_tests.dir/build.make CMakeFiles/zhar_unit_tests.dir/tests/unit/test_c_abi_vm.cpp.o
+.PHONY : tests/unit/test_c_abi_vm.cpp.o
+
+tests/unit/test_c_abi_vm.i: tests/unit/test_c_abi_vm.cpp.i
+.PHONY : tests/unit/test_c_abi_vm.i
+
+# target to preprocess a source file
+tests/unit/test_c_abi_vm.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_unit_tests.dir/build.make CMakeFiles/zhar_unit_tests.dir/tests/unit/test_c_abi_vm.cpp.i
+.PHONY : tests/unit/test_c_abi_vm.cpp.i
+
+tests/unit/test_c_abi_vm.s: tests/unit/test_c_abi_vm.cpp.s
+.PHONY : tests/unit/test_c_abi_vm.s
+
+# target to generate assembly for a file
+tests/unit/test_c_abi_vm.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_unit_tests.dir/build.make CMakeFiles/zhar_unit_tests.dir/tests/unit/test_c_abi_vm.cpp.s
+.PHONY : tests/unit/test_c_abi_vm.cpp.s
+
 tests/unit/test_lexer.o: tests/unit/test_lexer.cpp.o
 .PHONY : tests/unit/test_lexer.o
 
@@ -357,6 +645,126 @@ tests/unit/test_lexer_unicode.s: tests/unit/test_lexer_unicode.cpp.s
 tests/unit/test_lexer_unicode.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_unit_tests.dir/build.make CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer_unicode.cpp.s
 .PHONY : tests/unit/test_lexer_unicode.cpp.s
+
+tests/unit/test_memory_arena.o: tests/unit/test_memory_arena.cpp.o
+.PHONY : tests/unit/test_memory_arena.o
+
+# target to build an object file
+tests/unit/test_memory_arena.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_unit_tests.dir/build.make CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_arena.cpp.o
+.PHONY : tests/unit/test_memory_arena.cpp.o
+
+tests/unit/test_memory_arena.i: tests/unit/test_memory_arena.cpp.i
+.PHONY : tests/unit/test_memory_arena.i
+
+# target to preprocess a source file
+tests/unit/test_memory_arena.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_unit_tests.dir/build.make CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_arena.cpp.i
+.PHONY : tests/unit/test_memory_arena.cpp.i
+
+tests/unit/test_memory_arena.s: tests/unit/test_memory_arena.cpp.s
+.PHONY : tests/unit/test_memory_arena.s
+
+# target to generate assembly for a file
+tests/unit/test_memory_arena.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_unit_tests.dir/build.make CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_arena.cpp.s
+.PHONY : tests/unit/test_memory_arena.cpp.s
+
+tests/unit/test_memory_ref_counted.o: tests/unit/test_memory_ref_counted.cpp.o
+.PHONY : tests/unit/test_memory_ref_counted.o
+
+# target to build an object file
+tests/unit/test_memory_ref_counted.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_unit_tests.dir/build.make CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_ref_counted.cpp.o
+.PHONY : tests/unit/test_memory_ref_counted.cpp.o
+
+tests/unit/test_memory_ref_counted.i: tests/unit/test_memory_ref_counted.cpp.i
+.PHONY : tests/unit/test_memory_ref_counted.i
+
+# target to preprocess a source file
+tests/unit/test_memory_ref_counted.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_unit_tests.dir/build.make CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_ref_counted.cpp.i
+.PHONY : tests/unit/test_memory_ref_counted.cpp.i
+
+tests/unit/test_memory_ref_counted.s: tests/unit/test_memory_ref_counted.cpp.s
+.PHONY : tests/unit/test_memory_ref_counted.s
+
+# target to generate assembly for a file
+tests/unit/test_memory_ref_counted.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_unit_tests.dir/build.make CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_ref_counted.cpp.s
+.PHONY : tests/unit/test_memory_ref_counted.cpp.s
+
+tests/unit/test_memory_safety_wrappers.o: tests/unit/test_memory_safety_wrappers.cpp.o
+.PHONY : tests/unit/test_memory_safety_wrappers.o
+
+# target to build an object file
+tests/unit/test_memory_safety_wrappers.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_unit_tests.dir/build.make CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_safety_wrappers.cpp.o
+.PHONY : tests/unit/test_memory_safety_wrappers.cpp.o
+
+tests/unit/test_memory_safety_wrappers.i: tests/unit/test_memory_safety_wrappers.cpp.i
+.PHONY : tests/unit/test_memory_safety_wrappers.i
+
+# target to preprocess a source file
+tests/unit/test_memory_safety_wrappers.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_unit_tests.dir/build.make CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_safety_wrappers.cpp.i
+.PHONY : tests/unit/test_memory_safety_wrappers.cpp.i
+
+tests/unit/test_memory_safety_wrappers.s: tests/unit/test_memory_safety_wrappers.cpp.s
+.PHONY : tests/unit/test_memory_safety_wrappers.s
+
+# target to generate assembly for a file
+tests/unit/test_memory_safety_wrappers.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_unit_tests.dir/build.make CMakeFiles/zhar_unit_tests.dir/tests/unit/test_memory_safety_wrappers.cpp.s
+.PHONY : tests/unit/test_memory_safety_wrappers.cpp.s
+
+tests/unit/test_parallel_channel.o: tests/unit/test_parallel_channel.cpp.o
+.PHONY : tests/unit/test_parallel_channel.o
+
+# target to build an object file
+tests/unit/test_parallel_channel.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_unit_tests.dir/build.make CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_channel.cpp.o
+.PHONY : tests/unit/test_parallel_channel.cpp.o
+
+tests/unit/test_parallel_channel.i: tests/unit/test_parallel_channel.cpp.i
+.PHONY : tests/unit/test_parallel_channel.i
+
+# target to preprocess a source file
+tests/unit/test_parallel_channel.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_unit_tests.dir/build.make CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_channel.cpp.i
+.PHONY : tests/unit/test_parallel_channel.cpp.i
+
+tests/unit/test_parallel_channel.s: tests/unit/test_parallel_channel.cpp.s
+.PHONY : tests/unit/test_parallel_channel.s
+
+# target to generate assembly for a file
+tests/unit/test_parallel_channel.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_unit_tests.dir/build.make CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_channel.cpp.s
+.PHONY : tests/unit/test_parallel_channel.cpp.s
+
+tests/unit/test_parallel_thread_pool.o: tests/unit/test_parallel_thread_pool.cpp.o
+.PHONY : tests/unit/test_parallel_thread_pool.o
+
+# target to build an object file
+tests/unit/test_parallel_thread_pool.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_unit_tests.dir/build.make CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_thread_pool.cpp.o
+.PHONY : tests/unit/test_parallel_thread_pool.cpp.o
+
+tests/unit/test_parallel_thread_pool.i: tests/unit/test_parallel_thread_pool.cpp.i
+.PHONY : tests/unit/test_parallel_thread_pool.i
+
+# target to preprocess a source file
+tests/unit/test_parallel_thread_pool.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_unit_tests.dir/build.make CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_thread_pool.cpp.i
+.PHONY : tests/unit/test_parallel_thread_pool.cpp.i
+
+tests/unit/test_parallel_thread_pool.s: tests/unit/test_parallel_thread_pool.cpp.s
+.PHONY : tests/unit/test_parallel_thread_pool.s
+
+# target to generate assembly for a file
+tests/unit/test_parallel_thread_pool.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_unit_tests.dir/build.make CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_thread_pool.cpp.s
+.PHONY : tests/unit/test_parallel_thread_pool.cpp.s
 
 tests/unit/test_parser.o: tests/unit/test_parser.cpp.o
 .PHONY : tests/unit/test_parser.o
@@ -522,18 +930,69 @@ help:
 	@echo "... gtest_main"
 	@echo "... zhar_cpp_core"
 	@echo "... zhar_unit_tests"
+	@echo "... backend/vm/vm.o"
+	@echo "... backend/vm/vm.i"
+	@echo "... backend/vm/vm.s"
+	@echo "... ffi/c_abi_vm.o"
+	@echo "... ffi/c_abi_vm.i"
+	@echo "... ffi/c_abi_vm.s"
+	@echo "... frontend/ast/node.o"
+	@echo "... frontend/ast/node.i"
+	@echo "... frontend/ast/node.s"
+	@echo "... frontend/lexer/lexer.o"
+	@echo "... frontend/lexer/lexer.i"
+	@echo "... frontend/lexer/lexer.s"
+	@echo "... frontend/parser/parser.o"
+	@echo "... frontend/parser/parser.i"
+	@echo "... frontend/parser/parser.s"
+	@echo "... ir/zir/zir.o"
+	@echo "... ir/zir/zir.i"
+	@echo "... ir/zir/zir.s"
+	@echo "... ir/zir/zir_generator.o"
+	@echo "... ir/zir/zir_generator.i"
+	@echo "... ir/zir/zir_generator.s"
+	@echo "... memory/arena.o"
+	@echo "... memory/arena.i"
+	@echo "... memory/arena.s"
+	@echo "... memory/safety_wrappers.o"
+	@echo "... memory/safety_wrappers.i"
+	@echo "... memory/safety_wrappers.s"
+	@echo "... parallel/thread_pool.o"
+	@echo "... parallel/thread_pool.i"
+	@echo "... parallel/thread_pool.s"
+	@echo "... semantics/typecheck/typechecker.o"
+	@echo "... semantics/typecheck/typechecker.i"
+	@echo "... semantics/typecheck/typechecker.s"
 	@echo "... tests/test_vectors.o"
 	@echo "... tests/test_vectors.i"
 	@echo "... tests/test_vectors.s"
 	@echo "... tests/test_version.o"
 	@echo "... tests/test_version.i"
 	@echo "... tests/test_version.s"
+	@echo "... tests/unit/test_c_abi_vm.o"
+	@echo "... tests/unit/test_c_abi_vm.i"
+	@echo "... tests/unit/test_c_abi_vm.s"
 	@echo "... tests/unit/test_lexer.o"
 	@echo "... tests/unit/test_lexer.i"
 	@echo "... tests/unit/test_lexer.s"
 	@echo "... tests/unit/test_lexer_unicode.o"
 	@echo "... tests/unit/test_lexer_unicode.i"
 	@echo "... tests/unit/test_lexer_unicode.s"
+	@echo "... tests/unit/test_memory_arena.o"
+	@echo "... tests/unit/test_memory_arena.i"
+	@echo "... tests/unit/test_memory_arena.s"
+	@echo "... tests/unit/test_memory_ref_counted.o"
+	@echo "... tests/unit/test_memory_ref_counted.i"
+	@echo "... tests/unit/test_memory_ref_counted.s"
+	@echo "... tests/unit/test_memory_safety_wrappers.o"
+	@echo "... tests/unit/test_memory_safety_wrappers.i"
+	@echo "... tests/unit/test_memory_safety_wrappers.s"
+	@echo "... tests/unit/test_parallel_channel.o"
+	@echo "... tests/unit/test_parallel_channel.i"
+	@echo "... tests/unit/test_parallel_channel.s"
+	@echo "... tests/unit/test_parallel_thread_pool.o"
+	@echo "... tests/unit/test_parallel_thread_pool.i"
+	@echo "... tests/unit/test_parallel_thread_pool.s"
 	@echo "... tests/unit/test_parser.o"
 	@echo "... tests/unit/test_parser.i"
 	@echo "... tests/unit/test_parser.s"

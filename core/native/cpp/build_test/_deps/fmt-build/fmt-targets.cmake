@@ -51,7 +51,7 @@ add_library(fmt::fmt STATIC IMPORTED)
 
 set_target_properties(fmt::fmt PROPERTIES
   INTERFACE_COMPILE_FEATURES "cxx_std_11"
-  INTERFACE_INCLUDE_DIRECTORIES "/home/Ghost/Z/zhar/core/native/cpp/build_test/_deps/fmt-src/include"
+  INTERFACE_INCLUDE_DIRECTORIES "/home/ghost/zhar/core/native/cpp/build_test/_deps/fmt-src/include"
 )
 
 # Create imported target fmt::fmt-header-only
@@ -60,14 +60,14 @@ add_library(fmt::fmt-header-only INTERFACE IMPORTED)
 set_target_properties(fmt::fmt-header-only PROPERTIES
   INTERFACE_COMPILE_DEFINITIONS "FMT_HEADER_ONLY=1"
   INTERFACE_COMPILE_FEATURES "cxx_std_11"
-  INTERFACE_INCLUDE_DIRECTORIES "/home/Ghost/Z/zhar/core/native/cpp/build_test/_deps/fmt-src/include"
+  INTERFACE_INCLUDE_DIRECTORIES "/home/ghost/zhar/core/native/cpp/build_test/_deps/fmt-src/include"
 )
 
 # Import target "fmt::fmt" for configuration "Release"
 set_property(TARGET fmt::fmt APPEND PROPERTY IMPORTED_CONFIGURATIONS RELEASE)
 set_target_properties(fmt::fmt PROPERTIES
   IMPORTED_LINK_INTERFACE_LANGUAGES_RELEASE "CXX"
-  IMPORTED_LOCATION_RELEASE "/home/Ghost/Z/zhar/core/native/cpp/build_test/_deps/fmt-build/libfmt.a"
+  IMPORTED_LOCATION_RELEASE "/home/ghost/zhar/core/native/cpp/build_test/_deps/fmt-build/libfmt.a"
   )
 
 # This file does not depend on other imported targets which have
