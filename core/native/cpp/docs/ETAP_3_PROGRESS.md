@@ -149,3 +149,5 @@ target_include_directories(zhar_cpp_core PUBLIC
 - **Safety wrappers**: Zero overhead в release (inline), проверки само в debug
 
 
+
+

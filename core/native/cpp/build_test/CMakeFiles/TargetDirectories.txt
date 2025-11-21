@@ -1,5 +1,6 @@
 /home/ghost/zhar/core/native/cpp/build_test/CMakeFiles/zhar_cpp_core.dir
 /home/ghost/zhar/core/native/cpp/build_test/CMakeFiles/zhar_unit_tests.dir
+/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles/zhar_golden_tests.dir
 /home/ghost/zhar/core/native/cpp/build_test/CMakeFiles/test.dir
 /home/ghost/zhar/core/native/cpp/build_test/CMakeFiles/edit_cache.dir
 /home/ghost/zhar/core/native/cpp/build_test/CMakeFiles/rebuild_cache.dir
@@ -15,6 +16,16 @@
 /home/ghost/zhar/core/native/cpp/build_test/_deps/fmt-build/CMakeFiles/install.dir
 /home/ghost/zhar/core/native/cpp/build_test/_deps/fmt-build/CMakeFiles/install/local.dir
 /home/ghost/zhar/core/native/cpp/build_test/_deps/fmt-build/CMakeFiles/install/strip.dir
+/home/ghost/zhar/core/native/cpp/build_test/examples/CMakeFiles/parallel_example.dir
+/home/ghost/zhar/core/native/cpp/build_test/examples/CMakeFiles/embedding_example.dir
+/home/ghost/zhar/core/native/cpp/build_test/examples/CMakeFiles/performance_example.dir
+/home/ghost/zhar/core/native/cpp/build_test/examples/CMakeFiles/test.dir
+/home/ghost/zhar/core/native/cpp/build_test/examples/CMakeFiles/edit_cache.dir
+/home/ghost/zhar/core/native/cpp/build_test/examples/CMakeFiles/rebuild_cache.dir
+/home/ghost/zhar/core/native/cpp/build_test/examples/CMakeFiles/list_install_components.dir
+/home/ghost/zhar/core/native/cpp/build_test/examples/CMakeFiles/install.dir
+/home/ghost/zhar/core/native/cpp/build_test/examples/CMakeFiles/install/local.dir
+/home/ghost/zhar/core/native/cpp/build_test/examples/CMakeFiles/install/strip.dir
 /home/ghost/zhar/core/native/cpp/build_test/_deps/googletest-build/CMakeFiles/test.dir
 /home/ghost/zhar/core/native/cpp/build_test/_deps/googletest-build/CMakeFiles/edit_cache.dir
 /home/ghost/zhar/core/native/cpp/build_test/_deps/googletest-build/CMakeFiles/rebuild_cache.dir

@@ -64,6 +64,23 @@ int zhar_v3_zir_execute(ZharV3ZirProgramHandle program);
 // Version
 const char* zhar_v3_version(void);
 
+// Frontend API (C wrapper for C++ frontend functions)
+// Opaque handle for AST Program
+typedef struct ZharV3ASTProgram* ZharV3ASTProgramHandle;
+
+// Frontend result structure
+typedef struct {
+    int success;  // 1 = success, 0 = error
+    ZharV3ASTProgramHandle ast_program;  // Valid if success == 1
+    ZharV3Error error;                    // Valid if success == 0
+} ZharV3FrontendResult;
+
+// Parse source code to AST (C wrapper)
+ZharV3FrontendResult zhar_v3_parse(const char* source);
+
+// Destroy AST program handle
+void zhar_v3_ast_program_destroy(ZharV3ASTProgramHandle program);
+
 #ifdef __cplusplus
 }
 #endif

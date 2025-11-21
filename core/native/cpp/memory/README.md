@@ -180,3 +180,5 @@ Handle<VMHandle> handle(create_vm()); // Type-safe handle
 - Safety wrappers включват runtime проверки (може да се деактивират в release)
 
 
+
+

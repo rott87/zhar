@@ -114,6 +114,18 @@ impl GrammarError {
         }
     }
     
+    /// Create unterminated comment error
+    #[inline]
+    pub fn unterminated_comment(span: Span) -> Self {
+        Self {
+            message: "Unterminated block comment".to_string(),
+            message_bg: "Незавършен блоков коментар".to_string(),
+            span,
+            error_type: ErrorType::UnterminatedString,
+            suggestion: Some("Add closing *)".to_string()),
+        }
+    }
+    
     /// Create unexpected token error
     #[inline]
     pub fn unexpected_token(expected: &str, found: &str, span: Span) -> Self {

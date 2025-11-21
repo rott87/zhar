@@ -8,11 +8,11 @@
 #ifndef ZHAR_V3_FRONTEND_API_H
 #define ZHAR_V3_FRONTEND_API_H
 
-#include "../../../frontend/lexer/token.h"
-#include "../../../frontend/parser/parser.h"
-#include "../../../frontend/ast/node.h"
-#include "../../../diagnostics/error.h"
-#include "../compiler.h"  // For expected/unexpected
+#include "../../frontend/lexer/token.h"
+#include "../../frontend/parser/parser.h"
+#include "../../frontend/ast/node.h"
+#include "../../diagnostics/error.h"
+#include "compiler.h"  // For expected/unexpected
 #include <string>
 #include <vector>
 #include <memory>

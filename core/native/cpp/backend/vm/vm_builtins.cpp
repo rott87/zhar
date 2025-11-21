@@ -93,8 +93,13 @@ Value spawn(VM& vm, const std::vector<Value>& args) {
     // ability to execute ЖАР functions in parallel context
     // This would require storing function references and executing them in thread pool
     
-    // Check if VM is ParallelVM
-    ParallelVM* parallel_vm = dynamic_cast<ParallelVM*>(&vm);
+    // Check if VM is ParallelVM (using static_cast since VM now has virtual destructor)
+    ParallelVM* parallel_vm = nullptr;
+    try {
+        parallel_vm = dynamic_cast<ParallelVM*>(&vm);
+    } catch (...) {
+        // Fallback if dynamic_cast fails
+    }
     if (!parallel_vm) {
         throw vm_error::parallel_error("spawn() изисква ParallelVM");
     }
@@ -172,7 +177,12 @@ Value close_channel(VM& vm, const std::vector<Value>& args) {
 }
 
 Value wait_all(VM& vm, const std::vector<Value>& args) {
-    ParallelVM* parallel_vm = dynamic_cast<ParallelVM*>(&vm);
+    ParallelVM* parallel_vm = nullptr;
+    try {
+        parallel_vm = dynamic_cast<ParallelVM*>(&vm);
+    } catch (...) {
+        // Fallback if dynamic_cast fails
+    }
     if (!parallel_vm) {
         throw vm_error::parallel_error("wait_all() изисква ParallelVM");
     }

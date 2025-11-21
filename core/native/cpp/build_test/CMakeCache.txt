@@ -460,14 +460,20 @@ OpenMP_pthread_LIBRARY:FILEPATH=/usr/lib64/libpthread.a
 //The directory containing a CMake configuration file for PCRE2.
 PCRE2_DIR:PATH=PCRE2_DIR-NOTFOUND
 
-//Enable Google Benchmark
+//Enable performance benchmarks
 ZHAR_ENABLE_BENCHMARKS:BOOL=OFF
+
+//Build example programs
+ZHAR_ENABLE_EXAMPLES:BOOL=ON
 
 //Enable libFuzzer fuzzing targets
 ZHAR_ENABLE_FUZZING:BOOL=OFF
 
 //Enable OpenMP parallelization
 ZHAR_ENABLE_OPENMP:BOOL=ON
+
+//Enable performance profiling support
+ZHAR_ENABLE_PROFILING:BOOL=ON
 
 //Enable property-based tests (RapidCheck)
 ZHAR_ENABLE_PROPERTY_TESTS:BOOL=OFF
@@ -688,7 +694,7 @@ CMAKE_MODULE_LINKER_FLAGS_RELWITHDEBINFO-ADVANCED:INTERNAL=1
 //ADVANCED property for variable: CMAKE_NM
 CMAKE_NM-ADVANCED:INTERNAL=1
 //number of local generators
-CMAKE_NUMBER_OF_MAKEFILES:INTERNAL=5
+CMAKE_NUMBER_OF_MAKEFILES:INTERNAL=6
 //ADVANCED property for variable: CMAKE_OBJCOPY
 CMAKE_OBJCOPY-ADVANCED:INTERNAL=1
 //ADVANCED property for variable: CMAKE_OBJDUMP

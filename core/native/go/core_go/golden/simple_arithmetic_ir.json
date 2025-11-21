@@ -1,0 +1,1 @@
+{"Name":"arithmetic","Functions":[{"Name":"main","Arity":0,"Locals":0,"Instructions":[{"Opcode":28,"Arg1":0,"Arg2":0,"Line":0},{"Opcode":28,"Arg1":1,"Arg2":0,"Line":0},{"Opcode":0,"Arg1":0,"Arg2":0,"Line":0},{"Opcode":36,"Arg1":0,"Arg2":0,"Line":0}],"Constants":[{"Type":1,"Value":10},{"Type":1,"Value":20}],"LineStart":0,"LineEnd":0}],"Globals":[],"Constants":[],"Metadata":{}}

@@ -4,7 +4,6 @@
 
 #include "../include/zhar/v3/frontend_api.h"
 #include "../../frontend/lexer/token.h"
-#include "../../frontend/lexer/lexer.h"
 #include "../../frontend/parser/parser.h"
 
 namespace zhar {
@@ -12,6 +11,8 @@ namespace v3 {
 
 FrontendResult<std::vector<frontend::Token>> lex(const std::string& source) {
     try {
+        // Lexer is defined in token.h (header) and implemented in lexer.cpp
+        // lexer.cpp is already included in the build, so we can use Lexer directly
         frontend::Lexer lexer(source);
         auto tokens = lexer.tokenize();
         

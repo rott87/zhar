@@ -9,8 +9,8 @@
 #define ZHAR_V3_ZIR_BRIDGE_H
 
 #include "../include/zhar/v3/frontend_api.h"
-#include "../../../ir/zir/zir.h"
-#include "../../../diagnostics/error.h"
+#include "../../ir/zir/zir.h"
+#include "../../diagnostics/error.h"
 #include <memory>
 
 // Export symbols

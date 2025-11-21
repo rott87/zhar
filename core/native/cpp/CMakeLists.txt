@@ -351,7 +351,6 @@ if(ZHAR_V3)
         ir/zir/zir.cpp
         backend/vm/vm.cpp
         ffi/c_abi_v3.cpp
-        ffi/c_abi_frontend.cpp
         frontend/ast/node.cpp
         frontend/lexer/lexer.cpp
         frontend/parser/parser.cpp
@@ -558,6 +557,7 @@ if(ZHAR_ENABLE_TESTS)
         tests/test_version.cpp
         tests/test_builtins.cpp
         tests/integration/test_builtin_integration.cpp
+        tests/golden_tests.cpp
     )
     
     target_include_directories(zhar_unit_tests
@@ -605,6 +605,48 @@ if(ZHAR_ENABLE_TESTS)
     
     # Add tests to CTest
     add_test(NAME UnitTests COMMAND zhar_unit_tests)
+    
+    # Golden tests executable (uses only frontend, no VM dependencies)
+    add_executable(zhar_golden_tests
+        tests/golden_tests.cpp
+        frontend/lexer/lexer.cpp
+        frontend/parser/parser.cpp
+        frontend/ast/node.cpp
+        diagnostics/error.cpp
+        unicode_utils.cpp
+    )
+    
+    target_include_directories(zhar_golden_tests
+        PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}
+        ${CMAKE_CURRENT_SOURCE_DIR}/..
+        ${CMAKE_CURRENT_SOURCE_DIR}/frontend
+        ${CMAKE_CURRENT_SOURCE_DIR}/frontend/lexer
+        ${CMAKE_CURRENT_SOURCE_DIR}/frontend/parser
+        ${CMAKE_CURRENT_SOURCE_DIR}/frontend/ast
+        ${CMAKE_CURRENT_SOURCE_DIR}/diagnostics
+    )
+    
+    target_link_libraries(zhar_golden_tests
+        PRIVATE
+        GTest::gtest
+        GTest::gtest_main
+    )
+    
+    # Link ICU libraries if available
+    if(ZHAR_USE_ICU AND ICU_FOUND)
+        if(TARGET ICU::uc AND TARGET ICU::i18n)
+            target_link_libraries(zhar_golden_tests PRIVATE ICU::uc ICU::i18n)
+        elseif(ICU_LIBRARIES)
+            target_link_libraries(zhar_golden_tests PRIVATE ${ICU_LIBRARIES})
+            target_include_directories(zhar_golden_tests PRIVATE ${ICU_INCLUDE_DIRS})
+        endif()
+    endif()
+    
+    # C++20 features
+    target_compile_features(zhar_golden_tests PUBLIC cxx_std_20)
+    
+    add_test(NAME GoldenTests COMMAND zhar_golden_tests)
     
     # Property-based tests (RapidCheck)
     if(ZHAR_ENABLE_PROPERTY_TESTS)

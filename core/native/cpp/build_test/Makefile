@@ -198,6 +198,19 @@ zhar_unit_tests/fast:
 .PHONY : zhar_unit_tests/fast
 
 #=============================================================================
+# Target rules for targets named zhar_golden_tests
+
+# Build rule for target.
+zhar_golden_tests: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 zhar_golden_tests
+.PHONY : zhar_golden_tests
+
+# fast build rule for target.
+zhar_golden_tests/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_golden_tests.dir/build.make CMakeFiles/zhar_golden_tests.dir/build
+.PHONY : zhar_golden_tests/fast
+
+#=============================================================================
 # Target rules for targets named fmt
 
 # Build rule for target.
@@ -209,6 +222,45 @@ fmt: cmake_check_build_system
 fmt/fast:
 	$(MAKE) $(MAKESILENT) -f _deps/fmt-build/CMakeFiles/fmt.dir/build.make _deps/fmt-build/CMakeFiles/fmt.dir/build
 .PHONY : fmt/fast
+
+#=============================================================================
+# Target rules for targets named parallel_example
+
+# Build rule for target.
+parallel_example: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 parallel_example
+.PHONY : parallel_example
+
+# fast build rule for target.
+parallel_example/fast:
+	$(MAKE) $(MAKESILENT) -f examples/CMakeFiles/parallel_example.dir/build.make examples/CMakeFiles/parallel_example.dir/build
+.PHONY : parallel_example/fast
+
+#=============================================================================
+# Target rules for targets named embedding_example
+
+# Build rule for target.
+embedding_example: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 embedding_example
+.PHONY : embedding_example
+
+# fast build rule for target.
+embedding_example/fast:
+	$(MAKE) $(MAKESILENT) -f examples/CMakeFiles/embedding_example.dir/build.make examples/CMakeFiles/embedding_example.dir/build
+.PHONY : embedding_example/fast
+
+#=============================================================================
+# Target rules for targets named performance_example
+
+# Build rule for target.
+performance_example: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 performance_example
+.PHONY : performance_example
+
+# fast build rule for target.
+performance_example/fast:
+	$(MAKE) $(MAKESILENT) -f examples/CMakeFiles/performance_example.dir/build.make examples/CMakeFiles/performance_example.dir/build
+.PHONY : performance_example/fast
 
 #=============================================================================
 # Target rules for targets named gmock
@@ -286,6 +338,102 @@ backend/vm/vm.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/backend/vm/vm.cpp.s
 .PHONY : backend/vm/vm.cpp.s
 
+backend/vm/vm_builtins.o: backend/vm/vm_builtins.cpp.o
+.PHONY : backend/vm/vm_builtins.o
+
+# target to build an object file
+backend/vm/vm_builtins.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_builtins.cpp.o
+.PHONY : backend/vm/vm_builtins.cpp.o
+
+backend/vm/vm_builtins.i: backend/vm/vm_builtins.cpp.i
+.PHONY : backend/vm/vm_builtins.i
+
+# target to preprocess a source file
+backend/vm/vm_builtins.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_builtins.cpp.i
+.PHONY : backend/vm/vm_builtins.cpp.i
+
+backend/vm/vm_builtins.s: backend/vm/vm_builtins.cpp.s
+.PHONY : backend/vm/vm_builtins.s
+
+# target to generate assembly for a file
+backend/vm/vm_builtins.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_builtins.cpp.s
+.PHONY : backend/vm/vm_builtins.cpp.s
+
+backend/vm/vm_parallel.o: backend/vm/vm_parallel.cpp.o
+.PHONY : backend/vm/vm_parallel.o
+
+# target to build an object file
+backend/vm/vm_parallel.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_parallel.cpp.o
+.PHONY : backend/vm/vm_parallel.cpp.o
+
+backend/vm/vm_parallel.i: backend/vm/vm_parallel.cpp.i
+.PHONY : backend/vm/vm_parallel.i
+
+# target to preprocess a source file
+backend/vm/vm_parallel.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_parallel.cpp.i
+.PHONY : backend/vm/vm_parallel.cpp.i
+
+backend/vm/vm_parallel.s: backend/vm/vm_parallel.cpp.s
+.PHONY : backend/vm/vm_parallel.s
+
+# target to generate assembly for a file
+backend/vm/vm_parallel.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_parallel.cpp.s
+.PHONY : backend/vm/vm_parallel.cpp.s
+
+backend/vm/vm_perf.o: backend/vm/vm_perf.cpp.o
+.PHONY : backend/vm/vm_perf.o
+
+# target to build an object file
+backend/vm/vm_perf.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_perf.cpp.o
+.PHONY : backend/vm/vm_perf.cpp.o
+
+backend/vm/vm_perf.i: backend/vm/vm_perf.cpp.i
+.PHONY : backend/vm/vm_perf.i
+
+# target to preprocess a source file
+backend/vm/vm_perf.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_perf.cpp.i
+.PHONY : backend/vm/vm_perf.cpp.i
+
+backend/vm/vm_perf.s: backend/vm/vm_perf.cpp.s
+.PHONY : backend/vm/vm_perf.s
+
+# target to generate assembly for a file
+backend/vm/vm_perf.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_perf.cpp.s
+.PHONY : backend/vm/vm_perf.cpp.s
+
+diagnostics/error.o: diagnostics/error.cpp.o
+.PHONY : diagnostics/error.o
+
+# target to build an object file
+diagnostics/error.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_golden_tests.dir/build.make CMakeFiles/zhar_golden_tests.dir/diagnostics/error.cpp.o
+.PHONY : diagnostics/error.cpp.o
+
+diagnostics/error.i: diagnostics/error.cpp.i
+.PHONY : diagnostics/error.i
+
+# target to preprocess a source file
+diagnostics/error.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_golden_tests.dir/build.make CMakeFiles/zhar_golden_tests.dir/diagnostics/error.cpp.i
+.PHONY : diagnostics/error.cpp.i
+
+diagnostics/error.s: diagnostics/error.cpp.s
+.PHONY : diagnostics/error.s
+
+# target to generate assembly for a file
+diagnostics/error.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_golden_tests.dir/build.make CMakeFiles/zhar_golden_tests.dir/diagnostics/error.cpp.s
+.PHONY : diagnostics/error.cpp.s
+
 ffi/c_abi_vm.o: ffi/c_abi_vm.cpp.o
 .PHONY : ffi/c_abi_vm.o
 
@@ -310,12 +458,37 @@ ffi/c_abi_vm.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/ffi/c_abi_vm.cpp.s
 .PHONY : ffi/c_abi_vm.cpp.s
 
+ffi/cpp_wrapper.o: ffi/cpp_wrapper.cpp.o
+.PHONY : ffi/cpp_wrapper.o
+
+# target to build an object file
+ffi/cpp_wrapper.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/ffi/cpp_wrapper.cpp.o
+.PHONY : ffi/cpp_wrapper.cpp.o
+
+ffi/cpp_wrapper.i: ffi/cpp_wrapper.cpp.i
+.PHONY : ffi/cpp_wrapper.i
+
+# target to preprocess a source file
+ffi/cpp_wrapper.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/ffi/cpp_wrapper.cpp.i
+.PHONY : ffi/cpp_wrapper.cpp.i
+
+ffi/cpp_wrapper.s: ffi/cpp_wrapper.cpp.s
+.PHONY : ffi/cpp_wrapper.s
+
+# target to generate assembly for a file
+ffi/cpp_wrapper.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/ffi/cpp_wrapper.cpp.s
+.PHONY : ffi/cpp_wrapper.cpp.s
+
 frontend/ast/node.o: frontend/ast/node.cpp.o
 .PHONY : frontend/ast/node.o
 
 # target to build an object file
 frontend/ast/node.cpp.o:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/frontend/ast/node.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_golden_tests.dir/build.make CMakeFiles/zhar_golden_tests.dir/frontend/ast/node.cpp.o
 .PHONY : frontend/ast/node.cpp.o
 
 frontend/ast/node.i: frontend/ast/node.cpp.i
@@ -324,6 +497,7 @@ frontend/ast/node.i: frontend/ast/node.cpp.i
 # target to preprocess a source file
 frontend/ast/node.cpp.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/frontend/ast/node.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_golden_tests.dir/build.make CMakeFiles/zhar_golden_tests.dir/frontend/ast/node.cpp.i
 .PHONY : frontend/ast/node.cpp.i
 
 frontend/ast/node.s: frontend/ast/node.cpp.s
@@ -332,6 +506,7 @@ frontend/ast/node.s: frontend/ast/node.cpp.s
 # target to generate assembly for a file
 frontend/ast/node.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/frontend/ast/node.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_golden_tests.dir/build.make CMakeFiles/zhar_golden_tests.dir/frontend/ast/node.cpp.s
 .PHONY : frontend/ast/node.cpp.s
 
 frontend/lexer/lexer.o: frontend/lexer/lexer.cpp.o
@@ -340,6 +515,7 @@ frontend/lexer/lexer.o: frontend/lexer/lexer.cpp.o
 # target to build an object file
 frontend/lexer/lexer.cpp.o:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/frontend/lexer/lexer.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_golden_tests.dir/build.make CMakeFiles/zhar_golden_tests.dir/frontend/lexer/lexer.cpp.o
 .PHONY : frontend/lexer/lexer.cpp.o
 
 frontend/lexer/lexer.i: frontend/lexer/lexer.cpp.i
@@ -348,6 +524,7 @@ frontend/lexer/lexer.i: frontend/lexer/lexer.cpp.i
 # target to preprocess a source file
 frontend/lexer/lexer.cpp.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/frontend/lexer/lexer.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_golden_tests.dir/build.make CMakeFiles/zhar_golden_tests.dir/frontend/lexer/lexer.cpp.i
 .PHONY : frontend/lexer/lexer.cpp.i
 
 frontend/lexer/lexer.s: frontend/lexer/lexer.cpp.s
@@ -356,6 +533,7 @@ frontend/lexer/lexer.s: frontend/lexer/lexer.cpp.s
 # target to generate assembly for a file
 frontend/lexer/lexer.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/frontend/lexer/lexer.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_golden_tests.dir/build.make CMakeFiles/zhar_golden_tests.dir/frontend/lexer/lexer.cpp.s
 .PHONY : frontend/lexer/lexer.cpp.s
 
 frontend/parser/parser.o: frontend/parser/parser.cpp.o
@@ -364,6 +542,7 @@ frontend/parser/parser.o: frontend/parser/parser.cpp.o
 # target to build an object file
 frontend/parser/parser.cpp.o:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/frontend/parser/parser.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_golden_tests.dir/build.make CMakeFiles/zhar_golden_tests.dir/frontend/parser/parser.cpp.o
 .PHONY : frontend/parser/parser.cpp.o
 
 frontend/parser/parser.i: frontend/parser/parser.cpp.i
@@ -372,6 +551,7 @@ frontend/parser/parser.i: frontend/parser/parser.cpp.i
 # target to preprocess a source file
 frontend/parser/parser.cpp.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/frontend/parser/parser.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_golden_tests.dir/build.make CMakeFiles/zhar_golden_tests.dir/frontend/parser/parser.cpp.i
 .PHONY : frontend/parser/parser.cpp.i
 
 frontend/parser/parser.s: frontend/parser/parser.cpp.s
@@ -380,6 +560,7 @@ frontend/parser/parser.s: frontend/parser/parser.cpp.s
 # target to generate assembly for a file
 frontend/parser/parser.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/frontend/parser/parser.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_golden_tests.dir/build.make CMakeFiles/zhar_golden_tests.dir/frontend/parser/parser.cpp.s
 .PHONY : frontend/parser/parser.cpp.s
 
 ir/zir/zir.o: ir/zir/zir.cpp.o
@@ -525,6 +706,81 @@ semantics/typecheck/typechecker.s: semantics/typecheck/typechecker.cpp.s
 semantics/typecheck/typechecker.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/semantics/typecheck/typechecker.cpp.s
 .PHONY : semantics/typecheck/typechecker.cpp.s
+
+tests/golden_tests.o: tests/golden_tests.cpp.o
+.PHONY : tests/golden_tests.o
+
+# target to build an object file
+tests/golden_tests.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_unit_tests.dir/build.make CMakeFiles/zhar_unit_tests.dir/tests/golden_tests.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_golden_tests.dir/build.make CMakeFiles/zhar_golden_tests.dir/tests/golden_tests.cpp.o
+.PHONY : tests/golden_tests.cpp.o
+
+tests/golden_tests.i: tests/golden_tests.cpp.i
+.PHONY : tests/golden_tests.i
+
+# target to preprocess a source file
+tests/golden_tests.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_unit_tests.dir/build.make CMakeFiles/zhar_unit_tests.dir/tests/golden_tests.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_golden_tests.dir/build.make CMakeFiles/zhar_golden_tests.dir/tests/golden_tests.cpp.i
+.PHONY : tests/golden_tests.cpp.i
+
+tests/golden_tests.s: tests/golden_tests.cpp.s
+.PHONY : tests/golden_tests.s
+
+# target to generate assembly for a file
+tests/golden_tests.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_unit_tests.dir/build.make CMakeFiles/zhar_unit_tests.dir/tests/golden_tests.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_golden_tests.dir/build.make CMakeFiles/zhar_golden_tests.dir/tests/golden_tests.cpp.s
+.PHONY : tests/golden_tests.cpp.s
+
+tests/integration/test_builtin_integration.o: tests/integration/test_builtin_integration.cpp.o
+.PHONY : tests/integration/test_builtin_integration.o
+
+# target to build an object file
+tests/integration/test_builtin_integration.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_unit_tests.dir/build.make CMakeFiles/zhar_unit_tests.dir/tests/integration/test_builtin_integration.cpp.o
+.PHONY : tests/integration/test_builtin_integration.cpp.o
+
+tests/integration/test_builtin_integration.i: tests/integration/test_builtin_integration.cpp.i
+.PHONY : tests/integration/test_builtin_integration.i
+
+# target to preprocess a source file
+tests/integration/test_builtin_integration.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_unit_tests.dir/build.make CMakeFiles/zhar_unit_tests.dir/tests/integration/test_builtin_integration.cpp.i
+.PHONY : tests/integration/test_builtin_integration.cpp.i
+
+tests/integration/test_builtin_integration.s: tests/integration/test_builtin_integration.cpp.s
+.PHONY : tests/integration/test_builtin_integration.s
+
+# target to generate assembly for a file
+tests/integration/test_builtin_integration.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_unit_tests.dir/build.make CMakeFiles/zhar_unit_tests.dir/tests/integration/test_builtin_integration.cpp.s
+.PHONY : tests/integration/test_builtin_integration.cpp.s
+
+tests/test_builtins.o: tests/test_builtins.cpp.o
+.PHONY : tests/test_builtins.o
+
+# target to build an object file
+tests/test_builtins.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_unit_tests.dir/build.make CMakeFiles/zhar_unit_tests.dir/tests/test_builtins.cpp.o
+.PHONY : tests/test_builtins.cpp.o
+
+tests/test_builtins.i: tests/test_builtins.cpp.i
+.PHONY : tests/test_builtins.i
+
+# target to preprocess a source file
+tests/test_builtins.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_unit_tests.dir/build.make CMakeFiles/zhar_unit_tests.dir/tests/test_builtins.cpp.i
+.PHONY : tests/test_builtins.cpp.i
+
+tests/test_builtins.s: tests/test_builtins.cpp.s
+.PHONY : tests/test_builtins.s
+
+# target to generate assembly for a file
+tests/test_builtins.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_unit_tests.dir/build.make CMakeFiles/zhar_unit_tests.dir/tests/test_builtins.cpp.s
+.PHONY : tests/test_builtins.cpp.s
 
 tests/test_vectors.o: tests/test_vectors.cpp.o
 .PHONY : tests/test_vectors.o
@@ -868,6 +1124,7 @@ unicode_utils.o: unicode_utils.cpp.o
 # target to build an object file
 unicode_utils.cpp.o:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/unicode_utils.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_golden_tests.dir/build.make CMakeFiles/zhar_golden_tests.dir/unicode_utils.cpp.o
 .PHONY : unicode_utils.cpp.o
 
 unicode_utils.i: unicode_utils.cpp.i
@@ -876,6 +1133,7 @@ unicode_utils.i: unicode_utils.cpp.i
 # target to preprocess a source file
 unicode_utils.cpp.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/unicode_utils.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_golden_tests.dir/build.make CMakeFiles/zhar_golden_tests.dir/unicode_utils.cpp.i
 .PHONY : unicode_utils.cpp.i
 
 unicode_utils.s: unicode_utils.cpp.s
@@ -884,6 +1142,7 @@ unicode_utils.s: unicode_utils.cpp.s
 # target to generate assembly for a file
 unicode_utils.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_cpp_core.dir/build.make CMakeFiles/zhar_cpp_core.dir/unicode_utils.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zhar_golden_tests.dir/build.make CMakeFiles/zhar_golden_tests.dir/unicode_utils.cpp.s
 .PHONY : unicode_utils.cpp.s
 
 zhar_cpp_core.o: zhar_cpp_core.cpp.o
@@ -923,19 +1182,38 @@ help:
 	@echo "... list_install_components"
 	@echo "... rebuild_cache"
 	@echo "... test"
+	@echo "... embedding_example"
 	@echo "... fmt"
 	@echo "... gmock"
 	@echo "... gmock_main"
 	@echo "... gtest"
 	@echo "... gtest_main"
+	@echo "... parallel_example"
+	@echo "... performance_example"
 	@echo "... zhar_cpp_core"
+	@echo "... zhar_golden_tests"
 	@echo "... zhar_unit_tests"
 	@echo "... backend/vm/vm.o"
 	@echo "... backend/vm/vm.i"
 	@echo "... backend/vm/vm.s"
+	@echo "... backend/vm/vm_builtins.o"
+	@echo "... backend/vm/vm_builtins.i"
+	@echo "... backend/vm/vm_builtins.s"
+	@echo "... backend/vm/vm_parallel.o"
+	@echo "... backend/vm/vm_parallel.i"
+	@echo "... backend/vm/vm_parallel.s"
+	@echo "... backend/vm/vm_perf.o"
+	@echo "... backend/vm/vm_perf.i"
+	@echo "... backend/vm/vm_perf.s"
+	@echo "... diagnostics/error.o"
+	@echo "... diagnostics/error.i"
+	@echo "... diagnostics/error.s"
 	@echo "... ffi/c_abi_vm.o"
 	@echo "... ffi/c_abi_vm.i"
 	@echo "... ffi/c_abi_vm.s"
+	@echo "... ffi/cpp_wrapper.o"
+	@echo "... ffi/cpp_wrapper.i"
+	@echo "... ffi/cpp_wrapper.s"
 	@echo "... frontend/ast/node.o"
 	@echo "... frontend/ast/node.i"
 	@echo "... frontend/ast/node.s"
@@ -963,6 +1241,15 @@ help:
 	@echo "... semantics/typecheck/typechecker.o"
 	@echo "... semantics/typecheck/typechecker.i"
 	@echo "... semantics/typecheck/typechecker.s"
+	@echo "... tests/golden_tests.o"
+	@echo "... tests/golden_tests.i"
+	@echo "... tests/golden_tests.s"
+	@echo "... tests/integration/test_builtin_integration.o"
+	@echo "... tests/integration/test_builtin_integration.i"
+	@echo "... tests/integration/test_builtin_integration.s"
+	@echo "... tests/test_builtins.o"
+	@echo "... tests/test_builtins.i"
+	@echo "... tests/test_builtins.s"
 	@echo "... tests/test_vectors.o"
 	@echo "... tests/test_vectors.i"
 	@echo "... tests/test_vectors.s"

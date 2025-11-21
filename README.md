@@ -1139,7 +1139,7 @@ GitHub Actions автоматично ще build-не всички артефа�
 
 ```bash
 # Клониране
-git clone https://git.vi-lab.eu/orion/zhar.git
+git clone <repository-url>
 cd zhar
 
 # Python среда

@@ -4,6 +4,7 @@
 
 #include "c_abi_v3.h"
 #include "../v3/include/zhar/v3/compiler.h"
+#include "../v3/include/zhar/v3/frontend_api.h"
 #include "../ir/zir/serialization.h"
 #include "../backend/vm/vm.h"
 #include <memory>
@@ -157,6 +158,66 @@ int zhar_v3_zir_execute(ZharV3ZirProgramHandle program) {
 
 const char* zhar_v3_version(void) {
     return "3.0.0";
+}
+
+// Frontend API C wrappers
+struct ZharV3ASTProgram {
+    std::unique_ptr<zhar::frontend::ast::Program> program;
+};
+
+ZharV3FrontendResult zhar_v3_parse(const char* source) {
+    ZharV3FrontendResult result = {};
+    
+    if (!source) {
+        result.success = 0;
+        result.error.code = static_cast<uint32_t>(zhar::ErrorCode::UNKNOWN_ERROR);
+        result.error.message = "Source is null";
+        return result;
+    }
+    
+    try {
+        auto parse_result = zhar::v3::parse(std::string(source));
+        
+        if (parse_result.has_value()) {
+            result.success = 1;
+            auto* ast_handle = new ZharV3ASTProgram();
+            ast_handle->program = std::move(parse_result.value());
+            result.ast_program = ast_handle;
+        } else {
+            result.success = 0;
+            auto error = parse_result.error();
+            result.error.code = static_cast<uint32_t>(error.code);
+            result.error.start_line = error.range.start_line;
+            result.error.start_col = error.range.start_col;
+            result.error.end_line = error.range.end_line;
+            result.error.end_col = error.range.end_col;
+            // Note: message pointer will be invalid after return, but for now this works
+            // In production, would need to allocate and manage message storage
+            static thread_local std::string error_msg;
+            error_msg = error.message;
+            result.error.message = error_msg.c_str();
+            result.error.note_count = 0;
+            result.error.note_messages = nullptr;
+        }
+    } catch (const std::exception& e) {
+        result.success = 0;
+        result.error.code = static_cast<uint32_t>(zhar::ErrorCode::UNKNOWN_ERROR);
+        static thread_local std::string error_msg;
+        error_msg = std::string("Exception: ") + e.what();
+        result.error.message = error_msg.c_str();
+    } catch (...) {
+        result.success = 0;
+        result.error.code = static_cast<uint32_t>(zhar::ErrorCode::UNKNOWN_ERROR);
+        result.error.message = "Unknown exception";
+    }
+    
+    return result;
+}
+
+void zhar_v3_ast_program_destroy(ZharV3ASTProgramHandle program) {
+    if (program) {
+        delete program;
+    }
 }
 
 } // extern "C"

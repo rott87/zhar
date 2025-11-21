@@ -24,6 +24,8 @@ pub enum TokenKind {
     // Keywords
     If,
     Else,
+    ElseIf,
+    Then,
     While,
     For,
     In,
@@ -39,6 +41,7 @@ pub enum TokenKind {
     Minus,
     Multiply,
     Divide,
+    Modulo,
     Equals,
     NotEquals,
     LessThan,
@@ -176,6 +179,20 @@ impl<'a> Tokenizer<'a> {
                 }
                 TokenKind::Divide
             }
+            '%' => TokenKind::Modulo,
+            '#' => {
+                // Comment до края на реда
+                self.skip_comment();
+                return self.next_token();
+            }
+            '(' => {
+                // Проверяваме за (* коментар *)
+                if self.peek() == '*' {
+                    self.skip_block_comment()?;
+                    return self.next_token();
+                }
+                TokenKind::LeftParen
+            }
             '=' => {
                 if self.peek() == '=' {
                     self.advance();
@@ -208,7 +225,6 @@ impl<'a> Tokenizer<'a> {
                     TokenKind::GreaterThan
                 }
             }
-            '(' => TokenKind::LeftParen,
             ')' => TokenKind::RightParen,
             '{' => TokenKind::LeftBrace,
             '}' => TokenKind::RightBrace,
@@ -243,9 +259,9 @@ impl<'a> Tokenizer<'a> {
     /// Поддържа NFC нормализация и фразови ключови думи.
     #[inline]
     fn identifier_or_keyword(&mut self) -> Result<Token, GrammarError> {
-        let start_pos = self.position - 1;
+        let start_pos = self.position;
         let start_line = self.line;
-        let start_col = self.column - 1;
+        let start_col = self.column;
         
         // Четем идентификатор използвайки Unicode функции
         // Не разчитаме на is_alphanumeric() - използваме is_unicode_identifier_continue()
@@ -268,13 +284,17 @@ impl<'a> Tokenizer<'a> {
             match normalized_value.as_str() {
                 "ако" => TokenKind::If,
                 "иначе" => TokenKind::Else,
+                "иначе_ако" => TokenKind::ElseIf,
+                "тогава" => TokenKind::Then,
                 "докато" => TokenKind::While,
                 "за" => TokenKind::For,
                 "в" => TokenKind::In,
                 "функция" => TokenKind::Func,
                 "връщай" => TokenKind::Return,
+                "дай" => TokenKind::Return,  // Синоним на връщай
                 "край" => TokenKind::End,
                 "нека" => TokenKind::Let,
+                "променлива" => TokenKind::Let,  // Синоним на нека
                 "константа" => TokenKind::Const,
                 "печат" => TokenKind::Print,
                 _ => TokenKind::Identifier,
@@ -360,12 +380,39 @@ impl<'a> Tokenizer<'a> {
         }
     }
     
-    /// Skip comment
+    /// Skip comment (до края на реда)
     #[inline]
     fn skip_comment(&mut self) {
         while self.peek() != '\n' && !self.is_at_end() {
             self.advance();
         }
+    }
+    
+    /// Skip block comment (* ... *)
+    #[inline]
+    fn skip_block_comment(&mut self) -> Result<(), GrammarError> {
+        // Вече сме на (*, трябва да консумираме * и да търсим *)
+        self.advance(); // консумираме *
+        
+        while !self.is_at_end() {
+            if self.peek() == '*' {
+                self.advance();
+                if self.peek() == ')' {
+                    self.advance(); // консумираме )
+                    return Ok(());
+                }
+            } else {
+                if self.peek() == '\n' {
+                    self.line += 1;
+                    self.column = 1;
+                }
+                self.advance();
+            }
+        }
+        
+        Err(GrammarError::unterminated_comment(
+            Span::new(self.line, self.column, self.line, self.column),
+        ))
     }
     
     /// Check if at end

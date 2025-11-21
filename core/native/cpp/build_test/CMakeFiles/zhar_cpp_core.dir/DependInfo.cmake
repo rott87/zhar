@@ -9,7 +9,11 @@ set(CMAKE_DEPENDS_LANGUAGES
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
   "/home/ghost/zhar/core/native/cpp/backend/vm/vm.cpp" "CMakeFiles/zhar_cpp_core.dir/backend/vm/vm.cpp.o" "gcc" "CMakeFiles/zhar_cpp_core.dir/backend/vm/vm.cpp.o.d"
+  "/home/ghost/zhar/core/native/cpp/backend/vm/vm_builtins.cpp" "CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_builtins.cpp.o" "gcc" "CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_builtins.cpp.o.d"
+  "/home/ghost/zhar/core/native/cpp/backend/vm/vm_parallel.cpp" "CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_parallel.cpp.o" "gcc" "CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_parallel.cpp.o.d"
+  "/home/ghost/zhar/core/native/cpp/backend/vm/vm_perf.cpp" "CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_perf.cpp.o" "gcc" "CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_perf.cpp.o.d"
   "/home/ghost/zhar/core/native/cpp/ffi/c_abi_vm.cpp" "CMakeFiles/zhar_cpp_core.dir/ffi/c_abi_vm.cpp.o" "gcc" "CMakeFiles/zhar_cpp_core.dir/ffi/c_abi_vm.cpp.o.d"
+  "/home/ghost/zhar/core/native/cpp/ffi/cpp_wrapper.cpp" "CMakeFiles/zhar_cpp_core.dir/ffi/cpp_wrapper.cpp.o" "gcc" "CMakeFiles/zhar_cpp_core.dir/ffi/cpp_wrapper.cpp.o.d"
   "/home/ghost/zhar/core/native/cpp/frontend/ast/node.cpp" "CMakeFiles/zhar_cpp_core.dir/frontend/ast/node.cpp.o" "gcc" "CMakeFiles/zhar_cpp_core.dir/frontend/ast/node.cpp.o.d"
   "/home/ghost/zhar/core/native/cpp/frontend/lexer/lexer.cpp" "CMakeFiles/zhar_cpp_core.dir/frontend/lexer/lexer.cpp.o" "gcc" "CMakeFiles/zhar_cpp_core.dir/frontend/lexer/lexer.cpp.o.d"
   "/home/ghost/zhar/core/native/cpp/frontend/parser/parser.cpp" "CMakeFiles/zhar_cpp_core.dir/frontend/parser/parser.cpp.o" "gcc" "CMakeFiles/zhar_cpp_core.dir/frontend/parser/parser.cpp.o.d"

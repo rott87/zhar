@@ -1,5 +1,11 @@
 file(REMOVE_RECURSE
   "CMakeFiles/zhar_unit_tests.dir/link.d"
+  "CMakeFiles/zhar_unit_tests.dir/tests/golden_tests.cpp.o"
+  "CMakeFiles/zhar_unit_tests.dir/tests/golden_tests.cpp.o.d"
+  "CMakeFiles/zhar_unit_tests.dir/tests/integration/test_builtin_integration.cpp.o"
+  "CMakeFiles/zhar_unit_tests.dir/tests/integration/test_builtin_integration.cpp.o.d"
+  "CMakeFiles/zhar_unit_tests.dir/tests/test_builtins.cpp.o"
+  "CMakeFiles/zhar_unit_tests.dir/tests/test_builtins.cpp.o.d"
   "CMakeFiles/zhar_unit_tests.dir/tests/test_vectors.cpp.o"
   "CMakeFiles/zhar_unit_tests.dir/tests/test_vectors.cpp.o.d"
   "CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.o"

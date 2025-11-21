@@ -8,6 +8,9 @@ set(CMAKE_DEPENDS_LANGUAGES
 
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
+  "/home/ghost/zhar/core/native/cpp/tests/golden_tests.cpp" "CMakeFiles/zhar_unit_tests.dir/tests/golden_tests.cpp.o" "gcc" "CMakeFiles/zhar_unit_tests.dir/tests/golden_tests.cpp.o.d"
+  "/home/ghost/zhar/core/native/cpp/tests/integration/test_builtin_integration.cpp" "CMakeFiles/zhar_unit_tests.dir/tests/integration/test_builtin_integration.cpp.o" "gcc" "CMakeFiles/zhar_unit_tests.dir/tests/integration/test_builtin_integration.cpp.o.d"
+  "/home/ghost/zhar/core/native/cpp/tests/test_builtins.cpp" "CMakeFiles/zhar_unit_tests.dir/tests/test_builtins.cpp.o" "gcc" "CMakeFiles/zhar_unit_tests.dir/tests/test_builtins.cpp.o.d"
   "/home/ghost/zhar/core/native/cpp/tests/test_vectors.cpp" "CMakeFiles/zhar_unit_tests.dir/tests/test_vectors.cpp.o" "gcc" "CMakeFiles/zhar_unit_tests.dir/tests/test_vectors.cpp.o.d"
   "/home/ghost/zhar/core/native/cpp/tests/test_version.cpp" "CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.o" "gcc" "CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.o.d"
   "/home/ghost/zhar/core/native/cpp/tests/unit/test_c_abi_vm.cpp" "CMakeFiles/zhar_unit_tests.dir/tests/unit/test_c_abi_vm.cpp.o" "gcc" "CMakeFiles/zhar_unit_tests.dir/tests/unit/test_c_abi_vm.cpp.o.d"

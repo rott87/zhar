@@ -84,22 +84,33 @@ fi
 
 # Run basic tests
 if [ "$1" == "--test" ] || [ "$2" == "--test" ]; then
-    print_status "Стартиране на базови тестове..."
+    print_status "Стартиране на comprehensive тестове..."
     
-    cd ..
-    if ZHAR_NATIVE=go python3 test_go_backend.py; then
-        print_status "Базовите тестове преминаха успешно!"
+    # Check if pytest is available
+    if command -v pytest &> /dev/null; then
+        export ZHAR_NATIVE=go
+        if pytest test_go_core.py test_go_integration.py -v --tb=short; then
+            print_status "Comprehensive тестовете преминаха успешно!"
+        else
+            print_warning "Някои тестове се провалиха, но библиотеката е компилирана"
+        fi
     else
-        print_warning "Някои тестове се провалиха, но библиотеката е компилирана"
+        # Fallback to old tests if pytest is not available
+        print_warning "pytest не е наличен, използвам стари тестове..."
+        cd ..
+        if ZHAR_NATIVE=go python3 test_go_backend.py 2>/dev/null; then
+            print_status "Базовите тестове преминаха успешно!"
+        else
+            print_warning "Базовите тестове не са налични"
+        fi
+        
+        if cd go && python3 safe_test.py 2>/dev/null; then
+            print_status "Разширените тестове преминаха успешно!"
+        else
+            print_warning "Разширените тестове имат проблеми"
+        fi
+        cd "$SCRIPT_DIR"
     fi
-    
-    # Advanced tests
-    if cd go && python3 safe_test.py; then
-        print_status "Разширените тестове преминаха успешно!"
-    else
-        print_warning "Разширените тестове имат проблеми"
-    fi
-    cd "$SCRIPT_DIR"
 fi
 
 # Performance benchmark

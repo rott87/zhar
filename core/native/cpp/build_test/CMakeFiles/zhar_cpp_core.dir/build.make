@@ -198,10 +198,52 @@ CMakeFiles/zhar_cpp_core.dir/backend/vm/vm.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zhar_cpp_core.dir/backend/vm/vm.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/ghost/zhar/core/native/cpp/backend/vm/vm.cpp -o CMakeFiles/zhar_cpp_core.dir/backend/vm/vm.cpp.s
 
+CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_parallel.cpp.o: CMakeFiles/zhar_cpp_core.dir/flags.make
+CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_parallel.cpp.o: /home/ghost/zhar/core/native/cpp/backend/vm/vm_parallel.cpp
+CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_parallel.cpp.o: CMakeFiles/zhar_cpp_core.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Building CXX object CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_parallel.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_parallel.cpp.o -MF CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_parallel.cpp.o.d -o CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_parallel.cpp.o -c /home/ghost/zhar/core/native/cpp/backend/vm/vm_parallel.cpp
+
+CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_parallel.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_parallel.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/ghost/zhar/core/native/cpp/backend/vm/vm_parallel.cpp > CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_parallel.cpp.i
+
+CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_parallel.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_parallel.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/ghost/zhar/core/native/cpp/backend/vm/vm_parallel.cpp -o CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_parallel.cpp.s
+
+CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_builtins.cpp.o: CMakeFiles/zhar_cpp_core.dir/flags.make
+CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_builtins.cpp.o: /home/ghost/zhar/core/native/cpp/backend/vm/vm_builtins.cpp
+CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_builtins.cpp.o: CMakeFiles/zhar_cpp_core.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Building CXX object CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_builtins.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_builtins.cpp.o -MF CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_builtins.cpp.o.d -o CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_builtins.cpp.o -c /home/ghost/zhar/core/native/cpp/backend/vm/vm_builtins.cpp
+
+CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_builtins.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_builtins.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/ghost/zhar/core/native/cpp/backend/vm/vm_builtins.cpp > CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_builtins.cpp.i
+
+CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_builtins.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_builtins.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/ghost/zhar/core/native/cpp/backend/vm/vm_builtins.cpp -o CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_builtins.cpp.s
+
+CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_perf.cpp.o: CMakeFiles/zhar_cpp_core.dir/flags.make
+CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_perf.cpp.o: /home/ghost/zhar/core/native/cpp/backend/vm/vm_perf.cpp
+CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_perf.cpp.o: CMakeFiles/zhar_cpp_core.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Building CXX object CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_perf.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_perf.cpp.o -MF CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_perf.cpp.o.d -o CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_perf.cpp.o -c /home/ghost/zhar/core/native/cpp/backend/vm/vm_perf.cpp
+
+CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_perf.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_perf.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/ghost/zhar/core/native/cpp/backend/vm/vm_perf.cpp > CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_perf.cpp.i
+
+CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_perf.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_perf.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/ghost/zhar/core/native/cpp/backend/vm/vm_perf.cpp -o CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_perf.cpp.s
+
 CMakeFiles/zhar_cpp_core.dir/ffi/c_abi_vm.cpp.o: CMakeFiles/zhar_cpp_core.dir/flags.make
 CMakeFiles/zhar_cpp_core.dir/ffi/c_abi_vm.cpp.o: /home/ghost/zhar/core/native/cpp/ffi/c_abi_vm.cpp
 CMakeFiles/zhar_cpp_core.dir/ffi/c_abi_vm.cpp.o: CMakeFiles/zhar_cpp_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Building CXX object CMakeFiles/zhar_cpp_core.dir/ffi/c_abi_vm.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Building CXX object CMakeFiles/zhar_cpp_core.dir/ffi/c_abi_vm.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_cpp_core.dir/ffi/c_abi_vm.cpp.o -MF CMakeFiles/zhar_cpp_core.dir/ffi/c_abi_vm.cpp.o.d -o CMakeFiles/zhar_cpp_core.dir/ffi/c_abi_vm.cpp.o -c /home/ghost/zhar/core/native/cpp/ffi/c_abi_vm.cpp
 
 CMakeFiles/zhar_cpp_core.dir/ffi/c_abi_vm.cpp.i: cmake_force
@@ -212,10 +254,24 @@ CMakeFiles/zhar_cpp_core.dir/ffi/c_abi_vm.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zhar_cpp_core.dir/ffi/c_abi_vm.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/ghost/zhar/core/native/cpp/ffi/c_abi_vm.cpp -o CMakeFiles/zhar_cpp_core.dir/ffi/c_abi_vm.cpp.s
 
+CMakeFiles/zhar_cpp_core.dir/ffi/cpp_wrapper.cpp.o: CMakeFiles/zhar_cpp_core.dir/flags.make
+CMakeFiles/zhar_cpp_core.dir/ffi/cpp_wrapper.cpp.o: /home/ghost/zhar/core/native/cpp/ffi/cpp_wrapper.cpp
+CMakeFiles/zhar_cpp_core.dir/ffi/cpp_wrapper.cpp.o: CMakeFiles/zhar_cpp_core.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Building CXX object CMakeFiles/zhar_cpp_core.dir/ffi/cpp_wrapper.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_cpp_core.dir/ffi/cpp_wrapper.cpp.o -MF CMakeFiles/zhar_cpp_core.dir/ffi/cpp_wrapper.cpp.o.d -o CMakeFiles/zhar_cpp_core.dir/ffi/cpp_wrapper.cpp.o -c /home/ghost/zhar/core/native/cpp/ffi/cpp_wrapper.cpp
+
+CMakeFiles/zhar_cpp_core.dir/ffi/cpp_wrapper.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/zhar_cpp_core.dir/ffi/cpp_wrapper.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/ghost/zhar/core/native/cpp/ffi/cpp_wrapper.cpp > CMakeFiles/zhar_cpp_core.dir/ffi/cpp_wrapper.cpp.i
+
+CMakeFiles/zhar_cpp_core.dir/ffi/cpp_wrapper.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zhar_cpp_core.dir/ffi/cpp_wrapper.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/ghost/zhar/core/native/cpp/ffi/cpp_wrapper.cpp -o CMakeFiles/zhar_cpp_core.dir/ffi/cpp_wrapper.cpp.s
+
 CMakeFiles/zhar_cpp_core.dir/memory/arena.cpp.o: CMakeFiles/zhar_cpp_core.dir/flags.make
 CMakeFiles/zhar_cpp_core.dir/memory/arena.cpp.o: /home/ghost/zhar/core/native/cpp/memory/arena.cpp
 CMakeFiles/zhar_cpp_core.dir/memory/arena.cpp.o: CMakeFiles/zhar_cpp_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Building CXX object CMakeFiles/zhar_cpp_core.dir/memory/arena.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_15) "Building CXX object CMakeFiles/zhar_cpp_core.dir/memory/arena.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_cpp_core.dir/memory/arena.cpp.o -MF CMakeFiles/zhar_cpp_core.dir/memory/arena.cpp.o.d -o CMakeFiles/zhar_cpp_core.dir/memory/arena.cpp.o -c /home/ghost/zhar/core/native/cpp/memory/arena.cpp
 
 CMakeFiles/zhar_cpp_core.dir/memory/arena.cpp.i: cmake_force
@@ -229,7 +285,7 @@ CMakeFiles/zhar_cpp_core.dir/memory/arena.cpp.s: cmake_force
 CMakeFiles/zhar_cpp_core.dir/memory/safety_wrappers.cpp.o: CMakeFiles/zhar_cpp_core.dir/flags.make
 CMakeFiles/zhar_cpp_core.dir/memory/safety_wrappers.cpp.o: /home/ghost/zhar/core/native/cpp/memory/safety_wrappers.cpp
 CMakeFiles/zhar_cpp_core.dir/memory/safety_wrappers.cpp.o: CMakeFiles/zhar_cpp_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Building CXX object CMakeFiles/zhar_cpp_core.dir/memory/safety_wrappers.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_16) "Building CXX object CMakeFiles/zhar_cpp_core.dir/memory/safety_wrappers.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_cpp_core.dir/memory/safety_wrappers.cpp.o -MF CMakeFiles/zhar_cpp_core.dir/memory/safety_wrappers.cpp.o.d -o CMakeFiles/zhar_cpp_core.dir/memory/safety_wrappers.cpp.o -c /home/ghost/zhar/core/native/cpp/memory/safety_wrappers.cpp
 
 CMakeFiles/zhar_cpp_core.dir/memory/safety_wrappers.cpp.i: cmake_force
@@ -243,7 +299,7 @@ CMakeFiles/zhar_cpp_core.dir/memory/safety_wrappers.cpp.s: cmake_force
 CMakeFiles/zhar_cpp_core.dir/parallel/thread_pool.cpp.o: CMakeFiles/zhar_cpp_core.dir/flags.make
 CMakeFiles/zhar_cpp_core.dir/parallel/thread_pool.cpp.o: /home/ghost/zhar/core/native/cpp/parallel/thread_pool.cpp
 CMakeFiles/zhar_cpp_core.dir/parallel/thread_pool.cpp.o: CMakeFiles/zhar_cpp_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Building CXX object CMakeFiles/zhar_cpp_core.dir/parallel/thread_pool.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_17) "Building CXX object CMakeFiles/zhar_cpp_core.dir/parallel/thread_pool.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_cpp_core.dir/parallel/thread_pool.cpp.o -MF CMakeFiles/zhar_cpp_core.dir/parallel/thread_pool.cpp.o.d -o CMakeFiles/zhar_cpp_core.dir/parallel/thread_pool.cpp.o -c /home/ghost/zhar/core/native/cpp/parallel/thread_pool.cpp
 
 CMakeFiles/zhar_cpp_core.dir/parallel/thread_pool.cpp.i: cmake_force
@@ -265,7 +321,11 @@ zhar_cpp_core_OBJECTS = \
 "CMakeFiles/zhar_cpp_core.dir/ir/zir/zir.cpp.o" \
 "CMakeFiles/zhar_cpp_core.dir/ir/zir/zir_generator.cpp.o" \
 "CMakeFiles/zhar_cpp_core.dir/backend/vm/vm.cpp.o" \
+"CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_parallel.cpp.o" \
+"CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_builtins.cpp.o" \
+"CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_perf.cpp.o" \
 "CMakeFiles/zhar_cpp_core.dir/ffi/c_abi_vm.cpp.o" \
+"CMakeFiles/zhar_cpp_core.dir/ffi/cpp_wrapper.cpp.o" \
 "CMakeFiles/zhar_cpp_core.dir/memory/arena.cpp.o" \
 "CMakeFiles/zhar_cpp_core.dir/memory/safety_wrappers.cpp.o" \
 "CMakeFiles/zhar_cpp_core.dir/parallel/thread_pool.cpp.o"
@@ -282,7 +342,11 @@ libzhar_cpp_core.so.2.2.24: CMakeFiles/zhar_cpp_core.dir/frontend/parser/parser.
 libzhar_cpp_core.so.2.2.24: CMakeFiles/zhar_cpp_core.dir/ir/zir/zir.cpp.o
 libzhar_cpp_core.so.2.2.24: CMakeFiles/zhar_cpp_core.dir/ir/zir/zir_generator.cpp.o
 libzhar_cpp_core.so.2.2.24: CMakeFiles/zhar_cpp_core.dir/backend/vm/vm.cpp.o
+libzhar_cpp_core.so.2.2.24: CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_parallel.cpp.o
+libzhar_cpp_core.so.2.2.24: CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_builtins.cpp.o
+libzhar_cpp_core.so.2.2.24: CMakeFiles/zhar_cpp_core.dir/backend/vm/vm_perf.cpp.o
 libzhar_cpp_core.so.2.2.24: CMakeFiles/zhar_cpp_core.dir/ffi/c_abi_vm.cpp.o
+libzhar_cpp_core.so.2.2.24: CMakeFiles/zhar_cpp_core.dir/ffi/cpp_wrapper.cpp.o
 libzhar_cpp_core.so.2.2.24: CMakeFiles/zhar_cpp_core.dir/memory/arena.cpp.o
 libzhar_cpp_core.so.2.2.24: CMakeFiles/zhar_cpp_core.dir/memory/safety_wrappers.cpp.o
 libzhar_cpp_core.so.2.2.24: CMakeFiles/zhar_cpp_core.dir/parallel/thread_pool.cpp.o
@@ -293,7 +357,7 @@ libzhar_cpp_core.so.2.2.24: /usr/lib64/libicui18n.so
 libzhar_cpp_core.so.2.2.24: /usr/lib/gcc/x86_64-redhat-linux/15/libgomp.so
 libzhar_cpp_core.so.2.2.24: /usr/lib64/libpthread.a
 libzhar_cpp_core.so.2.2.24: CMakeFiles/zhar_cpp_core.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Linking CXX shared library libzhar_cpp_core.so"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_18) "Linking CXX shared library libzhar_cpp_core.so"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/zhar_cpp_core.dir/link.txt --verbose=$(VERBOSE)
 	$(CMAKE_COMMAND) -E cmake_symlink_library libzhar_cpp_core.so.2.2.24 libzhar_cpp_core.so.2 libzhar_cpp_core.so
 

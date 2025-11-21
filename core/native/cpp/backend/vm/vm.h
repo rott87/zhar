@@ -51,7 +51,7 @@ struct Value {
 class ZHAR_EXPORT VM {
 public:
     VM();
-    ~VM();
+    virtual ~VM();  // Virtual деструктор за dynamic_cast поддръжка
     
     // Execute ZIR program
     void execute(const ir::ZirProgram& program);

@@ -163,3 +163,5 @@ Handle<VMHandle> handle(create_vm()); // Type-safe
 - Safety wrappers навсякъде за по-безопасен код
 
 
+
+

@@ -268,6 +268,48 @@ CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/ghost/zhar/core/native/cpp/tests/test_version.cpp -o CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.s
 
+CMakeFiles/zhar_unit_tests.dir/tests/test_builtins.cpp.o: CMakeFiles/zhar_unit_tests.dir/flags.make
+CMakeFiles/zhar_unit_tests.dir/tests/test_builtins.cpp.o: /home/ghost/zhar/core/native/cpp/tests/test_builtins.cpp
+CMakeFiles/zhar_unit_tests.dir/tests/test_builtins.cpp.o: CMakeFiles/zhar_unit_tests.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_15) "Building CXX object CMakeFiles/zhar_unit_tests.dir/tests/test_builtins.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_unit_tests.dir/tests/test_builtins.cpp.o -MF CMakeFiles/zhar_unit_tests.dir/tests/test_builtins.cpp.o.d -o CMakeFiles/zhar_unit_tests.dir/tests/test_builtins.cpp.o -c /home/ghost/zhar/core/native/cpp/tests/test_builtins.cpp
+
+CMakeFiles/zhar_unit_tests.dir/tests/test_builtins.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/zhar_unit_tests.dir/tests/test_builtins.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/ghost/zhar/core/native/cpp/tests/test_builtins.cpp > CMakeFiles/zhar_unit_tests.dir/tests/test_builtins.cpp.i
+
+CMakeFiles/zhar_unit_tests.dir/tests/test_builtins.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zhar_unit_tests.dir/tests/test_builtins.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/ghost/zhar/core/native/cpp/tests/test_builtins.cpp -o CMakeFiles/zhar_unit_tests.dir/tests/test_builtins.cpp.s
+
+CMakeFiles/zhar_unit_tests.dir/tests/integration/test_builtin_integration.cpp.o: CMakeFiles/zhar_unit_tests.dir/flags.make
+CMakeFiles/zhar_unit_tests.dir/tests/integration/test_builtin_integration.cpp.o: /home/ghost/zhar/core/native/cpp/tests/integration/test_builtin_integration.cpp
+CMakeFiles/zhar_unit_tests.dir/tests/integration/test_builtin_integration.cpp.o: CMakeFiles/zhar_unit_tests.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_16) "Building CXX object CMakeFiles/zhar_unit_tests.dir/tests/integration/test_builtin_integration.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_unit_tests.dir/tests/integration/test_builtin_integration.cpp.o -MF CMakeFiles/zhar_unit_tests.dir/tests/integration/test_builtin_integration.cpp.o.d -o CMakeFiles/zhar_unit_tests.dir/tests/integration/test_builtin_integration.cpp.o -c /home/ghost/zhar/core/native/cpp/tests/integration/test_builtin_integration.cpp
+
+CMakeFiles/zhar_unit_tests.dir/tests/integration/test_builtin_integration.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/zhar_unit_tests.dir/tests/integration/test_builtin_integration.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/ghost/zhar/core/native/cpp/tests/integration/test_builtin_integration.cpp > CMakeFiles/zhar_unit_tests.dir/tests/integration/test_builtin_integration.cpp.i
+
+CMakeFiles/zhar_unit_tests.dir/tests/integration/test_builtin_integration.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zhar_unit_tests.dir/tests/integration/test_builtin_integration.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/ghost/zhar/core/native/cpp/tests/integration/test_builtin_integration.cpp -o CMakeFiles/zhar_unit_tests.dir/tests/integration/test_builtin_integration.cpp.s
+
+CMakeFiles/zhar_unit_tests.dir/tests/golden_tests.cpp.o: CMakeFiles/zhar_unit_tests.dir/flags.make
+CMakeFiles/zhar_unit_tests.dir/tests/golden_tests.cpp.o: /home/ghost/zhar/core/native/cpp/tests/golden_tests.cpp
+CMakeFiles/zhar_unit_tests.dir/tests/golden_tests.cpp.o: CMakeFiles/zhar_unit_tests.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_17) "Building CXX object CMakeFiles/zhar_unit_tests.dir/tests/golden_tests.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zhar_unit_tests.dir/tests/golden_tests.cpp.o -MF CMakeFiles/zhar_unit_tests.dir/tests/golden_tests.cpp.o.d -o CMakeFiles/zhar_unit_tests.dir/tests/golden_tests.cpp.o -c /home/ghost/zhar/core/native/cpp/tests/golden_tests.cpp
+
+CMakeFiles/zhar_unit_tests.dir/tests/golden_tests.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/zhar_unit_tests.dir/tests/golden_tests.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/ghost/zhar/core/native/cpp/tests/golden_tests.cpp > CMakeFiles/zhar_unit_tests.dir/tests/golden_tests.cpp.i
+
+CMakeFiles/zhar_unit_tests.dir/tests/golden_tests.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zhar_unit_tests.dir/tests/golden_tests.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/ghost/zhar/core/native/cpp/tests/golden_tests.cpp -o CMakeFiles/zhar_unit_tests.dir/tests/golden_tests.cpp.s
+
 # Object files for target zhar_unit_tests
 zhar_unit_tests_OBJECTS = \
 "CMakeFiles/zhar_unit_tests.dir/tests/unit/test_lexer.cpp.o" \
@@ -283,7 +325,10 @@ zhar_unit_tests_OBJECTS = \
 "CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_thread_pool.cpp.o" \
 "CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_channel.cpp.o" \
 "CMakeFiles/zhar_unit_tests.dir/tests/test_vectors.cpp.o" \
-"CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.o"
+"CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.o" \
+"CMakeFiles/zhar_unit_tests.dir/tests/test_builtins.cpp.o" \
+"CMakeFiles/zhar_unit_tests.dir/tests/integration/test_builtin_integration.cpp.o" \
+"CMakeFiles/zhar_unit_tests.dir/tests/golden_tests.cpp.o"
 
 # External object files for target zhar_unit_tests
 zhar_unit_tests_EXTERNAL_OBJECTS =
@@ -302,6 +347,9 @@ zhar_unit_tests: CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_thread_
 zhar_unit_tests: CMakeFiles/zhar_unit_tests.dir/tests/unit/test_parallel_channel.cpp.o
 zhar_unit_tests: CMakeFiles/zhar_unit_tests.dir/tests/test_vectors.cpp.o
 zhar_unit_tests: CMakeFiles/zhar_unit_tests.dir/tests/test_version.cpp.o
+zhar_unit_tests: CMakeFiles/zhar_unit_tests.dir/tests/test_builtins.cpp.o
+zhar_unit_tests: CMakeFiles/zhar_unit_tests.dir/tests/integration/test_builtin_integration.cpp.o
+zhar_unit_tests: CMakeFiles/zhar_unit_tests.dir/tests/golden_tests.cpp.o
 zhar_unit_tests: CMakeFiles/zhar_unit_tests.dir/build.make
 zhar_unit_tests: CMakeFiles/zhar_unit_tests.dir/compiler_depend.ts
 zhar_unit_tests: libzhar_cpp_core.so.2.2.24
@@ -313,7 +361,7 @@ zhar_unit_tests: /usr/lib64/libicuuc.so
 zhar_unit_tests: /usr/lib64/libicui18n.so
 zhar_unit_tests: lib/libgtest.a
 zhar_unit_tests: CMakeFiles/zhar_unit_tests.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_15) "Linking CXX executable zhar_unit_tests"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/ghost/zhar/core/native/cpp/build_test/CMakeFiles --progress-num=$(CMAKE_PROGRESS_18) "Linking CXX executable zhar_unit_tests"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/zhar_unit_tests.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.
