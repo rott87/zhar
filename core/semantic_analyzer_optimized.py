@@ -24,6 +24,7 @@ from .syntax.ast import (
 )
 from .syntax.error_handler import ErrorHandler, ParseErrorCode, Span
 from .semantic_analyzer import SemanticResult, SemanticError, SymbolTable, TypeEnvironment
+from .diagnostics import Diagnostic, DiagnosticCategory, DiagnosticSeverity
 
 
 class SymbolKind(Enum):
@@ -102,7 +103,8 @@ class OptimizedSemanticAnalyzer:
         self.error_handler = error_handler
         self.current_scope: Optional[Scope] = None
         self.scope_stack: List[Scope] = []
-        self.errors: List[SemanticError] = []
+        self.diagnostics: List[Diagnostic] = []  # Основен формат
+        self.errors: List[SemanticError] = []  # За обратна съвместимост
         self.warnings: List[str] = []
         self.type_env: TypeEnvironment = TypeEnvironment()
         
@@ -123,6 +125,7 @@ class OptimizedSemanticAnalyzer:
         Returns:
             SemanticResult с резултатите от анализа
         """
+        self.diagnostics.clear()
         self.errors.clear()
         self.warnings.clear()
         self.type_env = TypeEnvironment()
@@ -151,9 +154,10 @@ class OptimizedSemanticAnalyzer:
         # Събираме символите за обратна съвместимост
         symbols_dict = self._collect_symbols()
         
-        # Връщаме SemanticResult
+        # Връщаме SemanticResult с diagnostics като основен формат
         return SemanticResult(
-            errors=self.errors.copy(),
+            diagnostics=self.diagnostics.copy(),
+            errors=self.errors.copy(),  # За обратна съвместимост
             symbol_table=symbol_table,
             type_env=self.type_env,
             warnings=self.warnings.copy(),
@@ -564,12 +568,26 @@ class OptimizedSemanticAnalyzer:
         return symbols
     
     def _add_error(self, message: str, span: Optional[Span] = None) -> None:
-        """Добавя грешка.
+        """Добавя грешка като Diagnostic обект.
         
         Args:
             message: Съобщение за грешката
             span: Позиция на грешката
         """
+        # Създаваме Diagnostic обект (основен формат)
+        diagnostic = Diagnostic(
+            message=message,
+            category=DiagnosticCategory.SEMANTIC,
+            severity=DiagnosticSeverity.ERROR,
+            line=span.start_line if span else None,
+            column=span.start_col if span else None,
+            end_line=span.end_line if span else None,
+            end_column=span.end_col if span else None,
+            code="SEMANTIC_ERROR"
+        )
+        self.diagnostics.append(diagnostic)
+        
+        # Създаваме SemanticError за обратна съвместимост
         error = SemanticError(
             message=message,
             line=span.start_line if span else None,

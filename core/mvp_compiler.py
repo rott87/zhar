@@ -14,6 +14,7 @@ from .syntax.ast import Program
 from .semantic_analyzer import SemanticAnalyzer, SemanticResult
 from .semantic import get_semantic_errors, has_semantic_errors, get_semantic_error_messages
 from .syntax.error_handler import ErrorHandler
+from .diagnostics import Diagnostic, convert_to_diagnostics
 from .compiler import compile_to_vm
 from .bytecode import Code
 
@@ -39,8 +40,8 @@ def compile_mvp_0_1(
     
     # Проверка за грешки при парсиране
     if parser.error_handler and parser.error_handler.has_errors():
-        errors = parser.error_handler.get_errors()
-        error_messages = [str(e) for e in errors]
+        diagnostics = parser.error_handler.get_diagnostics()
+        error_messages = [d.format() for d in diagnostics if d.severity.value == "error"]
         raise SyntaxError(f"Парсиране грешки:\n" + "\n".join(error_messages))
     
     # Semantic анализ
@@ -49,15 +50,12 @@ def compile_mvp_0_1(
         analyzer = SemanticAnalyzer(error_handler=parser.error_handler)
         semantic_result = analyzer.analyze(program)
         
-        # Проверка за semantic грешки (използвай helper за обратна съвместимост)
-        if has_semantic_errors(semantic_result):
-            errors = get_semantic_errors(semantic_result)
-            if isinstance(semantic_result, SemanticResult):
-                error_messages = semantic_result.format_errors()
-            else:
-                # Fallback за стария dict формат
-                error_messages = "\n".join(str(e) for e in errors)
-            raise SyntaxError(f"Semantic грешки:\n{error_messages}")
+        # Проверка за semantic грешки (използвай diagnostics)
+        if semantic_result.has_errors():
+            # Използваме diagnostics като основен формат
+            diagnostics = semantic_result.diagnostics
+            error_messages = [d.format() for d in diagnostics]
+            raise SyntaxError(f"Semantic грешки:\n" + "\n".join(error_messages))
     
     # Компилация до байткод
     # Конвертираме Program AST към tuple-AST за compile_to_vm

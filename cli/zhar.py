@@ -110,17 +110,25 @@ def run_source(src, engine="vm", verbose=False, strict_types=True, filename=None
             is_strict = _is_strict_from_env()
 
         # Семантика + типове (v3)
-        sem_errs = semantic_check(prog)
+        from core.diagnostics import Diagnostic, DiagnosticSeverity, convert_to_diagnostics
+        
+        sem_diagnostics = semantic_check(prog)
         typ_errs = typecheck_v3(prog, strict_mode=is_strict, file_path=filename)
+        
+        # Конвертираме типовите грешки към Diagnostic
+        typ_diagnostics = convert_to_diagnostics(typ_errs)
 
-        # Форматиране на типови грешки
+        # Форматиране на типови грешки (за обратна съвместимост)
         if typ_errs:
             formatted_errors = format_typecheck_errors(typ_errs)
             print_warning(formatted_errors)
 
-        # Обединени грешки за проверка
-        all_errs = list(sem_errs) + [e for e in typ_errs if e.error_type != "TYPE_WARNING"]
-        if all_errs and is_strict:
+        # Обединени диагностики за проверка (филтрираме само ERROR severity)
+        all_diagnostics = sem_diagnostics + [d for d in typ_diagnostics if d.severity == DiagnosticSeverity.ERROR]
+        if all_diagnostics and is_strict:
+            # Показваме диагностиките
+            for diag in all_diagnostics:
+                print_error(diag.format())
             return 2
 
         if verbose:
@@ -574,18 +582,25 @@ def _cmd_check(args):
                 from core.semantic import semantic_check
                 from core.typecheck_v3 import typecheck_v3, format_typecheck_errors
                 
-                sem_errs = semantic_check(prog)
+                from core.diagnostics import Diagnostic, DiagnosticSeverity, convert_to_diagnostics
+                
+                sem_diagnostics = semantic_check(prog)
                 typ_errs = typecheck_v3(prog, strict_mode=True, file_path=str(args.file))
                 
-                # Форматиране на типови грешки
+                # Конвертираме типовите грешки към Diagnostic
+                typ_diagnostics = convert_to_diagnostics(typ_errs)
+                
+                # Форматиране на типови грешки (за обратна съвместимост)
                 if typ_errs:
                     formatted_errors = format_typecheck_errors(typ_errs)
                     print_warning(formatted_errors)
                 
-                # Обединени грешки за проверка
-                all_errs = list(sem_errs) + [e for e in typ_errs if e.error_type != "TYPE_WARNING"]
-                if all_errs:
-                    print_error(f"Открити {len(all_errs)} грешки в strict режим")
+                # Обединени диагностики за проверка (филтрираме само ERROR severity)
+                all_diagnostics = sem_diagnostics + [d for d in typ_diagnostics if d.severity == DiagnosticSeverity.ERROR]
+                if all_diagnostics:
+                    print_error(f"Открити {len(all_diagnostics)} грешки в strict режим:")
+                    for diag in all_diagnostics:
+                        print_error(diag.format())
                     return 2
             
             print_success(f"✓ Файлът '{args.file}' е синтактично коректен.")

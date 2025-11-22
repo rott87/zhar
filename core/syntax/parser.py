@@ -1301,7 +1301,44 @@ class Parser:
 
 
 def parse(src: str) -> Program:
+    """Парсира изходен код и връща AST Program.
+    
+    За да получите диагностиките, използвайте parse_with_diagnostics().
+    
+    Args:
+        src: Изходният код
+        
+    Returns:
+        AST Program обект
+        
+    Raises:
+        LexError: При лексикални грешки
+        ParseError: При синтактични грешки (ако use_error_handler=False)
+    """
     try:
         return Parser(src).parse()
     except (LexError, ParseError) as e:
         raise
+
+
+def parse_with_diagnostics(src: str) -> tuple[Program, List]:
+    """Парсира изходен код и връща AST Program и диагностиките.
+    
+    Args:
+        src: Изходният код
+        
+    Returns:
+        Tuple от (Program, List[Diagnostic])
+        
+    Raises:
+        LexError: При лексикални грешки (ако use_error_handler=False)
+    """
+    from ..diagnostics import Diagnostic
+    
+    parser = Parser(src, use_error_handler=True)
+    program = parser.parse()
+    
+    # Взимаме диагностиките от error handler
+    diagnostics = parser.error_handler.get_diagnostics() if parser.error_handler else []
+    
+    return program, diagnostics

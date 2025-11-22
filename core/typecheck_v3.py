@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import List
 
 from .syntax.ast import Assign, AttributeAccess, Call, Expr, ExprStmt, Name, Number, Program, String
 from .type_utils import (
@@ -21,6 +22,8 @@ from .type_utils import (
 )
 from .type_unification import TypeUnifier, parse_generic_type, format_type, GenericType
 from .type_system import get_type_system, TypeSystem
+from .diagnostics import Diagnostic, DiagnosticCategory, DiagnosticSeverity, convert_to_diagnostics
+from .function_type_inference import infer_function_types, FunctionTypeInferencer
 
 
 @dataclass
@@ -189,6 +192,22 @@ def typecheck_v3(prog: Program, strict_mode: bool = False, file_path: str | None
     
     errors: list[TypecheckError] = []
     unifier = TypeUnifier()  # Унификатор за типове
+    
+    # Инференцираме типове на функции с новата логика
+    function_signatures, function_diagnostics = infer_function_types(
+        prog, strict_mode=strict_mode, file_path=file_path, use_bulgarian=use_bulgarian
+    )
+    
+    # Конвертираме function diagnostics към TypecheckError за обратна съвместимост
+    for diag in function_diagnostics:
+        errors.append(TypecheckError(
+            message=diag.message,
+            file_path=diag.file_path,
+            line=diag.line,
+            column=diag.column,
+            error_type=diag.code or "TYPE_ERROR",
+            suggestion=diag.suggestion
+        ))
 
     def check_expr(e: Expr, context: str = ""):
         """Проверява израз за типови грешки."""
@@ -328,6 +347,22 @@ def typecheck_v3(prog: Program, strict_mode: bool = False, file_path: str | None
             check_expr(st.expr, context)
 
     return errors
+
+
+def typecheck_v3_diagnostics(prog: Program, strict_mode: bool = False, file_path: str | None = None, use_bulgarian: bool = True) -> List[Diagnostic]:
+    """Типова проверка v3 която връща Diagnostic обекти.
+    
+    Args:
+        prog: AST програма за проверка
+        strict_mode: Строг режим за проверка
+        file_path: Път до файла (за грешки)
+        use_bulgarian: Използвай български имена на типове и съобщения
+    
+    Returns:
+        Списък от Diagnostic обекти
+    """
+    errors = typecheck_v3(prog, strict_mode=strict_mode, file_path=file_path, use_bulgarian=use_bulgarian)
+    return convert_to_diagnostics(errors)
 
 
 def format_typecheck_errors(errors: list[TypecheckError]) -> str:

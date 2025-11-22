@@ -11,6 +11,7 @@ from typing import List, Union, Dict, Any, Optional
 from .semantic_analyzer import SemanticResult, SemanticError, SemanticAnalyzer
 from .syntax.ast import Program
 from .syntax.error_handler import ErrorHandler
+from .diagnostics import Diagnostic, convert_to_diagnostics
 
 
 def get_semantic_errors(result_or_list: Union[SemanticResult, Dict[str, Any], List[Any]]) -> List[Any]:
@@ -97,11 +98,11 @@ def has_semantic_errors(result_or_list: Union[SemanticResult, Dict[str, Any], Li
         return len(result_or_list) > 0 if isinstance(result_or_list, list) else bool(result_or_list)
 
 
-def semantic_check(program: Program, error_handler: Optional[ErrorHandler] = None, source: Optional[str] = None) -> List[Any]:
-    """Извършва semantic анализ на програма и връща списък от грешки.
+def semantic_check(program: Program, error_handler: Optional[ErrorHandler] = None, source: Optional[str] = None) -> List[Diagnostic]:
+    """Извършва semantic анализ на програма и връща списък от диагностики.
     
     Това е основната функция за semantic проверка, използвана от CLI.
-    Тя обвива SemanticAnalyzer и предоставя прост интерфейс за получаване на грешки.
+    Тя обвива SemanticAnalyzer и предоставя прост интерфейс за получаване на диагностики.
     
     Args:
         program: AST Program обект за анализ
@@ -109,14 +110,14 @@ def semantic_check(program: Program, error_handler: Optional[ErrorHandler] = Non
         source: Изходен код (използва се за ErrorHandler, ако error_handler е None)
         
     Returns:
-        Списък от semantic грешки (SemanticError обекти или низове)
+        Списък от диагностики (Diagnostic обекти)
         
     Examples:
         >>> from core.syntax.parser import Parser
         >>> parser = Parser("нека x = 10")
         >>> prog = parser.parse()
-        >>> errors = semantic_check(prog)
-        >>> if errors:
+        >>> diagnostics = semantic_check(prog)
+        >>> if diagnostics:
         ...     print("Има semantic грешки!")
     """
     if error_handler is None:
@@ -127,5 +128,5 @@ def semantic_check(program: Program, error_handler: Optional[ErrorHandler] = Non
     analyzer = SemanticAnalyzer(error_handler=error_handler)
     result = analyzer.analyze(program)
     
-    # Връщаме списъка от грешки
-    return get_semantic_errors(result)
+    # Връщаме списъка от диагностики (основен формат)
+    return result.diagnostics.copy()

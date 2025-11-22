@@ -321,6 +321,26 @@ class ErrorHandler:
         """Връща всички предупреждения."""
         return self.warnings.copy()
     
+    def get_diagnostics(self) -> List:
+        """Връща списък от Diagnostic обекти.
+        
+        Returns:
+            Списък от Diagnostic обекти (импортира се динамично за да избегнем circular imports)
+        """
+        from ..diagnostics import Diagnostic, DiagnosticCategory, DiagnosticSeverity, from_parse_error
+        
+        diagnostics = []
+        # Конвертираме грешките
+        for error in self.errors:
+            diagnostics.append(from_parse_error(error))
+        # Конвертираме предупрежденията
+        for warning in self.warnings:
+            diag = from_parse_error(warning)
+            diag.severity = DiagnosticSeverity.WARNING
+            diagnostics.append(diag)
+        
+        return diagnostics
+    
     def format_errors(self) -> str:
         """Форматира всички грешки за показване."""
         if not self.errors:

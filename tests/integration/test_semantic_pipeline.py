@@ -58,7 +58,13 @@ class TestSemanticPipeline(unittest.TestCase):
         self.assertIsInstance(semantic_result, SemanticResult, 
                             "Semantic analyzer трябва да връща SemanticResult")
         
-        # Проверка: errors е празен списък
+        # Проверка: diagnostics е празен списък (основен формат)
+        self.assertIsInstance(semantic_result.diagnostics, list,
+                            "diagnostics трябва да е списък")
+        self.assertEqual(len(semantic_result.diagnostics), 0,
+                        f"diagnostics трябва да е празен списък, но има {len(semantic_result.diagnostics)} диагностики")
+        
+        # Проверка: errors е празен списък (за обратна съвместимост)
         errors = get_semantic_errors(semantic_result)
         self.assertIsInstance(errors, list, 
                             "errors трябва да е списък")
@@ -96,7 +102,8 @@ class TestSemanticPipeline(unittest.TestCase):
         
         # Проверка на структурата
         self.assertIsInstance(result, SemanticResult)
-        self.assertIsInstance(result.errors, list)
+        self.assertIsInstance(result.diagnostics, list)  # Основен формат
+        self.assertIsInstance(result.errors, list)  # За обратна съвместимост
         self.assertIsNotNone(result.symbol_table)
         self.assertIsNotNone(result.type_env)
         self.assertIsInstance(result.warnings, list)

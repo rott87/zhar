@@ -21,6 +21,7 @@ from .syntax.ast import (
     TypeAnnotation
 )
 from .syntax.error_handler import ErrorHandler, ParseErrorCode, Span
+from .diagnostics import Diagnostic, DiagnosticCategory, DiagnosticSeverity
 
 
 @dataclass
@@ -170,16 +171,18 @@ class SemanticResult:
     което прави кода по-типобезопасен и лесен за разширяване.
     
     Атрибути:
-        errors: Списък от semantic грешки
+        diagnostics: Списък от диагностики (Diagnostic обекти) - основен формат
+        errors: Списък от semantic грешки (SemanticError) - за обратна съвместимост
         symbol_table: Symbol table с всички символи
         type_env: Type environment с типова информация
         warnings: Списък от предупреждения (за обратна съвместимост)
         symbols: Списък от символи като dict (за обратна съвместимост)
         scope_count: Брой обхвати (за обратна съвместимост)
     """
-    errors: List[SemanticError]
-    symbol_table: SymbolTable
-    type_env: TypeEnvironment
+    diagnostics: List[Diagnostic] = field(default_factory=list)
+    errors: List[SemanticError] = field(default_factory=list)  # За обратна съвместимост
+    symbol_table: Optional[SymbolTable] = None
+    type_env: Optional[TypeEnvironment] = None
     warnings: List[str] = field(default_factory=list)
     symbols: List[Dict[str, Any]] = field(default_factory=list)
     scope_count: int = 0
@@ -190,7 +193,7 @@ class SemanticResult:
         Returns:
             True ако има грешки, False иначе
         """
-        return len(self.errors) > 0
+        return len(self.diagnostics) > 0 or len(self.errors) > 0
     
     def get_error_messages(self) -> List[str]:
         """Връща списък от съобщения за грешки.
@@ -198,7 +201,10 @@ class SemanticResult:
         Returns:
             Списък от съобщения за грешки (за обратна съвместимост)
         """
-        return [e.message for e in self.errors]
+        # Първо от diagnostics, после от errors за обратна съвместимост
+        messages = [d.message for d in self.diagnostics]
+        messages.extend([e.message for e in self.errors])
+        return messages
     
     def format_errors(self) -> str:
         """Форматира всички грешки за изход.
@@ -206,7 +212,10 @@ class SemanticResult:
         Returns:
             Форматиран низ с всички грешки
         """
-        return "\n".join(e.format() for e in self.errors)
+        # Първо форматираме diagnostics, после errors за обратна съвместимост
+        formatted = [d.format() for d in self.diagnostics]
+        formatted.extend([e.format() for e in self.errors])
+        return "\n".join(formatted)
 
 
 class SymbolKind(Enum):
@@ -267,7 +276,8 @@ class SemanticAnalyzer:
         self.error_handler = error_handler
         self.current_scope: Optional[Scope] = None
         self.scope_stack: List[Scope] = []
-        self.errors: List[SemanticError] = []
+        self.diagnostics: List[Diagnostic] = []  # Основен списък от диагностики
+        self.errors: List[SemanticError] = []  # За обратна съвместимост
         self.warnings: List[str] = []
         self.type_env: TypeEnvironment = TypeEnvironment()
     
@@ -280,6 +290,7 @@ class SemanticAnalyzer:
         Returns:
             SemanticResult с резултатите от анализа
         """
+        self.diagnostics.clear()
         self.errors.clear()
         self.warnings.clear()
         self.type_env = TypeEnvironment()
@@ -299,9 +310,10 @@ class SemanticAnalyzer:
         # Събираме символите за обратна съвместимост
         symbols_dict = self._collect_symbols()
         
-        # Връщаме SemanticResult
+        # Връщаме SemanticResult с diagnostics като основен формат
         return SemanticResult(
-            errors=self.errors.copy(),
+            diagnostics=self.diagnostics.copy(),
+            errors=self.errors.copy(),  # За обратна съвместимост
             symbol_table=symbol_table,
             type_env=self.type_env,
             warnings=self.warnings.copy(),
@@ -654,12 +666,26 @@ class SemanticAnalyzer:
         return symbols
     
     def _add_error(self, message: str, span: Optional[Span] = None) -> None:
-        """Добавя грешка.
+        """Добавя грешка като Diagnostic обект.
         
         Args:
             message: Съобщение за грешката
             span: Позиция на грешката
         """
+        # Създаваме Diagnostic обект (основен формат)
+        diagnostic = Diagnostic(
+            message=message,
+            category=DiagnosticCategory.SEMANTIC,
+            severity=DiagnosticSeverity.ERROR,
+            line=span.start_line if span else None,
+            column=span.start_col if span else None,
+            end_line=span.end_line if span else None,
+            end_column=span.end_col if span else None,
+            code="SEMANTIC_ERROR"
+        )
+        self.diagnostics.append(diagnostic)
+        
+        # Създаваме SemanticError за обратна съвместимост
         error = SemanticError(
             message=message,
             line=span.start_line if span else None,
@@ -667,6 +693,7 @@ class SemanticAnalyzer:
             error_type="SEMANTIC_ERROR"
         )
         self.errors.append(error)
+        
         if self.error_handler and span:
             self.error_handler.add_error(
                 ParseErrorCode.INVALID_EXPRESSION,

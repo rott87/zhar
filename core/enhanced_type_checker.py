@@ -15,6 +15,7 @@ from .syntax.ast import Assign, Call, Expr, ExprStmt, Name, Program
 from .typecheck_v3 import TypecheckError, _infer_type
 from .type_system import TypeSystem, get_type_system, TypeDefinition
 from .type_unification import TypeUnifier, Type, GenericType, format_type
+from .diagnostics import Diagnostic, DiagnosticCategory, DiagnosticSeverity, convert_to_diagnostics
 
 # Глобална настройка за строг режим на типизация
 # За release/3.0 използваме lenient режим (False)
@@ -75,6 +76,19 @@ class EnhancedTypeChecker:
             self._check_stmt(stmt, file_path)
         
         return self.errors
+    
+    def check_program_diagnostics(self, prog: Program, file_path: Optional[str] = None) -> List[Diagnostic]:
+        """Проверява програмата за типови грешки и връща Diagnostic обекти.
+        
+        Args:
+            prog: AST програма
+            file_path: Път до файла (за грешки)
+            
+        Returns:
+            Списък от Diagnostic обекти
+        """
+        errors = self.check_program(prog, file_path)
+        return convert_to_diagnostics(errors)
     
     def _check_stmt(self, stmt, file_path: Optional[str] = None):
         """Проверява statement за типови грешки."""
