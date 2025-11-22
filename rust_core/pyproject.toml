@@ -34,8 +34,8 @@ features = ["python-bindings"]
 release = true
 # Strip symbols за по-малък размер
 strip = true
-# Universal wheels (Python 3.10+)
-compatibility = "linux"
+# Bindings type - extension module (not standalone)
+module-name = "zhar_core"
 
 # Python bindings without GIL in hot sections
 [tool.maturin.sdist]

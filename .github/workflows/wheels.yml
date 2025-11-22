@@ -1,4 +1,4 @@
-name: Build Wheels (Legacy)
+name: Build Wheels
 
 on:
   push:
@@ -6,10 +6,11 @@ on:
       - 'v*'
   workflow_dispatch:
     inputs:
-      version:
-        description: 'Version to build'
+      upload_to_pypi:
+        description: 'Upload to PyPI after build'
         required: false
-        default: '2.2.16'
+        default: 'false'
+        type: boolean
 
 jobs:
   build-wheels:
@@ -19,71 +20,86 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Linux x64
+          # Linux x64 (native)
           - os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
             arch: x64
             python-version: "3.10"
+            cross-compile: false
           - os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
             arch: x64
             python-version: "3.11"
+            cross-compile: false
           - os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
             arch: x64
             python-version: "3.12"
-          # Linux arm64
+            cross-compile: false
+          # Linux arm64 (cross-compile)
           - os: ubuntu-latest
             target: aarch64-unknown-linux-gnu
             arch: arm64
             python-version: "3.10"
+            cross-compile: true
           - os: ubuntu-latest
             target: aarch64-unknown-linux-gnu
             arch: arm64
             python-version: "3.11"
+            cross-compile: true
           - os: ubuntu-latest
             target: aarch64-unknown-linux-gnu
             arch: arm64
             python-version: "3.12"
-          # Windows x64
+            cross-compile: true
+          # Windows x64 (native)
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             arch: x64
             python-version: "3.10"
+            cross-compile: false
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             arch: x64
             python-version: "3.11"
+            cross-compile: false
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             arch: x64
             python-version: "3.12"
-          # macOS x64 (Intel)
-          - os: macos-latest
-            target: x86_64-apple-darwin
-            arch: x64
-            python-version: "3.10"
-          - os: macos-latest
-            target: x86_64-apple-darwin
-            arch: x64
-            python-version: "3.11"
-          - os: macos-latest
-            target: x86_64-apple-darwin
-            arch: x64
-            python-version: "3.12"
-          # macOS arm64 (Apple Silicon)
+            cross-compile: false
+          # macOS arm64 (Apple Silicon) - native on arm64 runners
           - os: macos-latest
             target: aarch64-apple-darwin
             arch: arm64
             python-version: "3.10"
+            cross-compile: false
           - os: macos-latest
             target: aarch64-apple-darwin
             arch: arm64
             python-version: "3.11"
+            cross-compile: false
           - os: macos-latest
             target: aarch64-apple-darwin
             arch: arm64
             python-version: "3.12"
+            cross-compile: false
+          # macOS x64 (Intel) - cross-compile from arm64 runners
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            arch: x64
+            python-version: "3.10"
+            cross-compile: true
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            arch: x64
+            python-version: "3.11"
+            cross-compile: true
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            arch: x64
+            python-version: "3.12"
+            cross-compile: true
 
     steps:
       - uses: actions/checkout@v4
@@ -100,31 +116,36 @@ jobs:
 
       - name: Install maturin
         run: |
-          pip install maturin[patchelf]
+          pip install maturin[patchelf]>=1.0,<2.0
 
       - name: Install cross-compilation dependencies (Linux arm64)
-        if: matrix.target == 'aarch64-unknown-linux-gnu'
+        if: matrix.cross-compile && matrix.os == 'ubuntu-latest'
         run: |
           sudo apt-get update
-          sudo apt-get install -y gcc-aarch64-linux-gnu
+          sudo apt-get install -y gcc-aarch64-linux-gnu libc6-dev-arm64-cross
+
+      - name: Setup cross-compilation environment
+        if: matrix.cross-compile && matrix.os == 'ubuntu-latest'
+        run: |
+          echo "CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc" >> $GITHUB_ENV
+          echo "CC_aarch64_unknown_linux_gnu=aarch64-linux-gnu-gcc" >> $GITHUB_ENV
+          echo "CXX_aarch64_unknown_linux_gnu=aarch64-linux-gnu-g++" >> $GITHUB_ENV
+          echo "AR_aarch64_unknown_linux_gnu=aarch64-linux-gnu-ar" >> $GITHUB_ENV
 
       - name: Build wheel
-        env:
-          # Cross-compilation за Linux arm64
-          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
+        working-directory: rust_core
         run: |
-          cd rust_core
           maturin build --release \
             --features python-bindings \
             --target ${{ matrix.target }} \
-            --out dist \
-            --profile release
+            --out dist
 
-      - name: Upload wheel
+      - name: Upload wheel artifact
         uses: actions/upload-artifact@v4
         with:
           name: wheel-${{ matrix.os }}-${{ matrix.arch }}-py${{ matrix.python-version }}
           path: rust_core/dist/*.whl
+          retention-days: 30
 
   build-sdist:
     name: Build source distribution
@@ -139,28 +160,39 @@ jobs:
 
       - name: Install maturin
         run: |
-          pip install maturin
+          pip install maturin>=1.0,<2.0
 
       - name: Build sdist
+        working-directory: rust_core
         run: |
-          cd rust_core
           maturin sdist --out dist
 
-      - name: Upload sdist
+      - name: Upload sdist artifact
         uses: actions/upload-artifact@v4
         with:
           name: sdist
           path: rust_core/dist/*.tar.gz
+          retention-days: 30
 
   upload-pypi:
     name: Upload to PyPI
     needs: [build-wheels, build-sdist]
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: |
+      (startsWith(github.ref, 'refs/tags/v') || github.event.inputs.upload_to_pypi == 'true') &&
+      github.event_name != 'pull_request'
     steps:
       - uses: actions/download-artifact@v4
         with:
           path: dist
+          pattern: wheel-*
+          merge-multiple: true
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: sdist
+          merge-multiple: true
 
       - name: Install Python
         uses: actions/setup-python@v5
@@ -171,10 +203,19 @@ jobs:
         run: |
           pip install twine
 
+      - name: Check artifacts
+        run: |
+          echo "Artifacts found:"
+          find dist -type f -name "*.whl" -o -name "*.tar.gz" | sort
+
       - name: Upload to PyPI
         env:
           TWINE_USERNAME: __token__
           TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
         run: |
+          if [ -z "$TWINE_PASSWORD" ]; then
+            echo "Warning: PYPI_API_TOKEN secret not set. Skipping PyPI upload."
+            exit 0
+          fi
           twine upload dist/**/*.whl dist/**/*.tar.gz
 
