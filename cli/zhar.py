@@ -70,7 +70,9 @@ def _is_strict_from_env() -> bool:
     return val in ("strict", "on", "1", "true")
 
 
-def run_source(src, engine="vm", verbose=False, strict_types=True, filename=None):
+def run_source(src, engine="vm", verbose=False, strict_types=True, filename=None,
+               sandbox_config=None, safe_vm=False, no_step_limit=False,
+               vm_trace=False, vm_checks="default", unsafe_vm=False):
     try:
         if verbose:
             print_info("Стартиране на анализ...")
@@ -211,8 +213,44 @@ def run_source(src, engine="vm", verbose=False, strict_types=True, filename=None
             
             if verbose:
                 print_info("Стартиране на виртуалната машина...")
-            vm = VM()
-            result = vm.run(bytecode)
+                vm = VM()
+                
+                # Прилагане на safe VM конфигурация
+                if safe_vm:
+                    try:
+                        from core.vm.safe_config import SafeVMConfig
+                        safe_config = SafeVMConfig.safe_mode()
+                        safe_config.vm_trace = vm_trace
+                        safe_config.vm_checks = vm_checks
+                        safe_config.apply_to_vm(vm)
+                    except ImportError:
+                        # Fallback към старата логика
+                        vm.step_limit = int(1e6)
+                        vm.vm_trace = vm_trace
+                        vm.vm_checks = vm_checks
+                elif unsafe_vm:
+                    # Unsafe режим: деактивира всички проверки (за тестове/legacy код)
+                    vm.step_limit = None
+                    vm.max_memory_bytes = None
+                    vm.vm_checks = "default"
+                    vm.vm_trace = vm_trace
+                else:
+                    # Default режим: използва конфигурацията от VM.__init__()
+                    # Но все пак прилагаме CLI опциите
+                    if sandbox_config:
+                        vm.sandbox_config = sandbox_config
+                        if vm.ffi:
+                            vm.ffi.sandbox_config = sandbox_config
+                    
+                    # Деактивиране на step limit ако е поискано
+                    if no_step_limit:
+                        vm.step_limit = None
+                    
+                    # Прилагане на VM debug режими
+                    vm.vm_trace = vm_trace
+                    vm.vm_checks = vm_checks
+                
+                result = vm.run(bytecode)
 
         if verbose:
             print_success("Изпълнението завърши успешно.")
@@ -384,6 +422,20 @@ def _cmd_assistant(args):
 
 
 def _cmd_run(args):
+    # Подготвяне на sandbox конфигурация
+    sandbox_config = None
+    if getattr(args, 'sandbox', False):
+        from core.vm.ffi import SandboxConfig
+        sandbox_config = SandboxConfig.sandbox_mode()
+    elif getattr(args, 'no_fs', False) or getattr(args, 'no_net', False):
+        from core.vm.ffi import SandboxConfig
+        sandbox_config = SandboxConfig(
+            no_fs=getattr(args, 'no_fs', False),
+            no_net=getattr(args, 'no_net', False),
+            no_subprocess=True,
+            no_system=True,
+        )
+    
     # Централизираме изпълнението през run_source(), за да важат семантичните/типовите проверки за двата пътя
     strict = bool(getattr(args, "strict_types", False))
     if args.eval is not None:
@@ -392,7 +444,13 @@ def _cmd_run(args):
             engine=args.engine,
             verbose=getattr(args, "verbose", False),
             strict_types=strict,
-            filename="<eval>"
+            filename="<eval>",
+            sandbox_config=sandbox_config,
+                safe_vm=getattr(args, 'safe_vm', False),
+                no_step_limit=getattr(args, 'no_step_limit', False),
+                vm_trace=getattr(args, 'vm_trace', False),
+                vm_checks=getattr(args, 'vm_checks', 'default'),
+                unsafe_vm=getattr(args, 'unsafe_vm', False)
         )
     if args.file:
         file_path = os.path.abspath(args.file)
@@ -404,7 +462,13 @@ def _cmd_run(args):
                 engine=args.engine,
                 verbose=getattr(args, "verbose", False),
                 strict_types=strict,
-                filename=file_path
+                filename=file_path,
+                sandbox_config=sandbox_config,
+                safe_vm=getattr(args, 'safe_vm', False),
+                no_step_limit=getattr(args, 'no_step_limit', False),
+                vm_trace=getattr(args, 'vm_trace', False),
+                vm_checks=getattr(args, 'vm_checks', 'default'),
+                unsafe_vm=getattr(args, 'unsafe_vm', False)
             )
         except FileNotFoundError:
             print(_("File not found: %s") % file_path)
@@ -1404,6 +1468,32 @@ def main() -> int:
     sp_group.add_argument("file", nargs="?", help="Път до .zhar файл за изпълнение")
     sp_group.add_argument(
         "-e", "--eval", dest="eval", help="Код за директно изпълнение"
+    )
+    # Sandbox опции
+    sp.add_argument(
+        "--no-fs",
+        action="store_true",
+        help="Забрана за файлов достъп (sandbox режим)"
+    )
+    sp.add_argument(
+        "--no-net",
+        action="store_true",
+        help="Забрана за мрежови операции (sandbox режим)"
+    )
+    sp.add_argument(
+        "--sandbox",
+        action="store_true",
+        help="Пълен sandbox режим (всички забрани + ограничени ресурси)"
+    )
+    sp.add_argument(
+        "--safe-vm",
+        action="store_true",
+        help="Safe VM режим с по-строги лимити (по-малък step limit)"
+    )
+    sp.add_argument(
+        "--no-step-limit",
+        action="store_true",
+        help="Деактивира step limit (за доверен код/тестове)"
     )
     sp.set_defaults(func=_cmd_run)
 

@@ -14,6 +14,12 @@ from .profiler import VMProfiler
 from .imports import VMImports
 from .rust_backend import RustBackend
 
+# VM Invariants модул
+try:
+    from . import invariants
+except ImportError:
+    invariants = None
+
 # Импортирай VM от рефакторирания файл
 try:
     from ..vm_refactored import VM, Function
@@ -29,5 +35,6 @@ __all__ = [
     "RustBackend",
     "VM",
     "Function",
+    "invariants",
 ]
 

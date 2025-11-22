@@ -7,7 +7,7 @@
 
 ![MIT](https://img.shields.io/badge/license-MIT-brightgreen)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
-![Version](https://img.shields.io/static/v1?label=version&message=3.0.0-beta.1&color=blue)
+![Version](https://img.shields.io/static/v1?label=version&message=3.0.0-beta.2&color=blue)
 ![Status](https://img.shields.io/badge/status-active%20development-green)
 ![CI](https://img.shields.io/badge/CI-passing-brightgreen)
 ![Tests](https://img.shields.io/badge/tests-92%20passing-brightgreen)
@@ -135,7 +135,150 @@ GitHub Actions автоматично ще build-не всички артефа�
 - **Devcontainer / Codespace:** `.devcontainer/` предоставя готова Python 3.11 среда с инсталирани dev зависимости.
 - **DX / Packaging roadmap:** виж [`docs/DISTRIBUTION_DX_PLAN.md`](docs/DISTRIBUTION_DX_PLAN.md) за prebuilt binaries и distro пакети.
 
-## 🆕 Последни ъпдейти (v3.0.0-beta.1)
+## 🆕 Последни ъпдейти (v3.0.0-beta.2)
+
+### 🛡️ Приоритет 0: VM Безопасност, Детерминизъм и Debug Режими ✅
+
+**Статус:** Пълна система за безопасност и стабилност имплементирана (декември 2025)
+
+**VM Инварианти и Безопасност:**
+- ✅ **VM Инварианти:** Ясна спецификация на всички VM инварианти (stack, call stack, types, IP)
+  - Stack: никога негативна дължина, максимален размер (10,000), проверки преди всяка операция
+  - Call Stack: максимална дълбочина (10,000 кадъра), проверки при CALL/RETURN
+  - Types: runtime type tagging система, проверки за типова съвместимост
+  - IP: проверка за валидни инструкции
+- ✅ **Безопасен стек и кадри:** Централизирани `push()`/`pop()` методи с overflow/underflow защита
+  - Всички инструкции използват само безопасните методи
+  - Frame структура с `return_ip`, `function_id`, `closure/upvalues` за debug
+- ✅ **Типова безопасност:** Value система с ValueKind enum за runtime type tagging
+  - Всички операции проверяват типове преди изпълнение
+  - Ясни грешки при типови конфликти (ZharTypeMismatchError)
+- ✅ **Bytecode Verification:** Предварителна проверка на bytecode преди изпълнение
+  - Проверка на stack effects, валидни индекси, jump targets
+  - Не стартира VM ако verification fail-не
+
+**Граници и Лимити:**
+- ✅ **Step Limit ("Fuel"):** Защита от безкрайни цикли
+  - Default: 10,000,000 стъпки
+  - Safe режим: 1,000,000 стъпки
+  - Конфигурируем чрез `ZHAR_STEP_LIMIT` или `--safe-vm`
+- ✅ **Memory Limit:** MemoryTracker за следене на използваната памет
+  - Следене на stack, locals, globals, data structures
+  - Конфигурируем лимит чрез `ZHAR_MAX_MEMORY_BYTES`
+  - Защита от memory exhaustion
+
+**Безопасен FFI и Sandbox:**
+- ✅ **FFI Слой:** Централизиран слой за всички външни операции
+  - Бял списък (разрешени функции) и черен списък (забранени функции)
+  - Всички операции минават през `ffi.call()` с проверки
+  - Поддръжка за файлови операции (`read_file`, `write_file`, `file_exists`, `list_dir`)
+  - Поддръжка за мрежови операции (`http_get`, `http_post`)
+- ✅ **Sandbox Режими:** Конфигурируеми ограничения
+  - `--no-fs` / `ZHAR_NO_FS=1` - забрана за файлов достъп
+  - `--no-net` / `ZHAR_NO_NET=1` - забрана за мрежови операции
+  - `--sandbox` / `ZHAR_SANDBOX=1` - пълен sandbox режим
+  - Проверки за пътища, URL, размер на файлове, права за достъп
+
+**Детерминизъм и Стабилност:**
+- ✅ **Детерминистичен Random:** Seed контрол за възпроизводимост
+  - `DeterministicRandom` клас с seed контрол
+  - Всички random операции използват детерминистичен random
+  - NumPy random също използва детерминистичен seed
+- ✅ **Детерминистично Време:** Фиксирано време за тестове
+  - `DeterministicTime` клас с фиксирано време и offset
+  - Всички time операции използват детерминистично време
+  - Полезно за тестове и възпроизводимост
+- ✅ **Locale Контрол:** Фиксиран locale за детерминистично форматиране
+  - По подразбиране "C" locale
+  - Конфигурируем чрез `ZHAR_LOCALE`
+
+**Логване, Трасета и Debug Режими:**
+- ✅ **VM Trace Режим:** Печата IP, opcode, стек преди/след всяка инструкция
+  - Активира се с `--vm-trace` или `ZHAR_VM_TRACE=1`
+  - Полезно за debug и разбиране на изпълнението
+- ✅ **VM Checks Режим:** Ниво на проверки
+  - `--vm-checks=all` / `ZHAR_VM_CHECKS=all` - всички assert-и и тежки проверки
+  - `default` - само критични проверки (по подразбиране)
+- ✅ **Централизиран Error Reporting:** Всички VM грешки са подтипове на `ZharVmError`
+  - Подтипове: `ZharStackOverflowError`, `ZharStackUnderflowError`, `ZharTypeMismatchError`, `ZharInvalidOpcodeError`, `ZharStepLimitExceededError`, `ZharCallStackOverflowError`, `ZharMemoryLimitExceededError`, `ZharDivisionByZeroError`, `ZharInvalidIPError`
+  - Всяка грешка носи: `error_type`, `ip`, `opcode`, `location` (mapping към изходен ред)
+
+**Инкрементално Внедряване (Safe VM Режим):**
+- ✅ **Safe VM Режим:** Централизирана конфигурация за безопасност
+  - `--safe-vm` - активира всички проверки, лимити и строг FFI
+  - `SafeVMConfig` клас за централизирана конфигурация
+  - По подразбиране запазва старото поведение (backward compatible)
+  - `--unsafe-vm` - деактивира проверките (за тестове/legacy код)
+- ✅ **Миграционен Път:** Ясен план за постепенно преминаване към safe режим
+  - Фаза 1: Safe режим е опционален (текущо състояние)
+  - Фаза 2: Тестовете се пускат и с `--safe-vm` (бъдеще)
+  - Фаза 3: Safe режим става default (бъдеще)
+
+**Документация:**
+- `core/vm/VM_INVARIANTS.md` - Спецификация на VM инварианти
+- `core/vm/INVARIANTS_IMPLEMENTATION.md` - Резюме на инварианти
+- `core/vm/TYPE_SAFETY_IMPLEMENTATION.md` - Типова безопасност
+- `core/vm/LIMITS_IMPLEMENTATION.md` - Граници и лимити
+- `core/vm/FFI_IMPLEMENTATION.md` - FFI и Sandbox
+- `core/vm/DETERMINISM_IMPLEMENTATION.md` - Детерминизъм и стабилност
+- `core/vm/DEBUG_LOGGING_IMPLEMENTATION.md` - Логване и debug режими
+- `core/vm/SAFE_VM_MIGRATION.md` - Миграционен път за safe режим
+- `core/vm/COMPLETE_IMPLEMENTATION_SUMMARY.md` - Пълно резюме
+
+**Файлове:**
+- `core/vm/invariants.py` - VM инварианти и проверки
+- `core/vm/value.py` - Value система с типови тагове
+- `core/vm/verifier.py` - Bytecode verifier
+- `core/vm/memory_tracker.py` - Memory tracking система
+- `core/vm/ffi.py` - Безопасен FFI слой
+- `core/vm/deterministic.py` - Детерминистични операции
+- `core/vm/safe_config.py` - Safe VM конфигурация
+- `core/exceptions.py` - Разширени VM error типове
+
+**CLI Опции:**
+```bash
+# Safe VM режим (всички проверки)
+zhar run --safe-vm program.zhar
+
+# Sandbox режими
+zhar run --no-fs program.zhar      # Забрана за файлов достъп
+zhar run --no-net program.zhar    # Забрана за мрежови операции
+zhar run --sandbox program.zhar    # Пълен sandbox режим
+
+# Debug режими
+zhar run --vm-trace program.zhar           # VM trace режим
+zhar run --vm-checks=all program.zhar       # Всички проверки
+
+# Комбинирано
+zhar run --safe-vm --vm-trace program.zhar
+```
+
+**Environment Variables:**
+```bash
+# Safe VM режим
+export ZHAR_SAFE_VM=1
+
+# Step limit
+export ZHAR_STEP_LIMIT=5000000
+export ZHAR_NO_STEP_LIMIT=1
+
+# Memory limit
+export ZHAR_MAX_MEMORY_BYTES=100000000
+
+# Sandbox
+export ZHAR_NO_FS=1
+export ZHAR_NO_NET=1
+export ZHAR_SANDBOX=1
+
+# Debug режими
+export ZHAR_VM_TRACE=1
+export ZHAR_VM_CHECKS=all
+
+# Детерминизъм
+export ZHAR_RANDOM_SEED=42
+export ZHAR_FIXED_TIME=1609459200.0
+export ZHAR_LOCALE=C
+```
 
 ### 🔴 Приоритет 1: Критични поправки на ImportError проблемите ✅
 

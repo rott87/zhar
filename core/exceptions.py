@@ -233,6 +233,103 @@ class ZharSecurityError(ZharException):
         super().__init__(message, error_code="S0001", **kwargs)
 
 
+class ZharVmError(ZharException):
+    """Грешка в VM (Virtual Machine) - stack overflow/underflow, frame errors, etc."""
+
+    def __init__(
+        self,
+        message: str = "",
+        error_type: str = "VMError",
+        ip: Optional[int] = None,
+        opcode: Optional[str] = None,
+        **kwargs
+    ):
+        super().__init__(message, error_code="E0013", **kwargs)
+        self.error_type = error_type  # StackOverflow, TypeMismatch, InvalidOpcode, etc.
+        self.ip = ip  # Instruction pointer
+        self.opcode = opcode  # Opcode на инструкцията
+        if ip is not None:
+            self.context["ip"] = ip
+        if opcode is not None:
+            self.context["opcode"] = opcode
+
+
+# Подтипове на ZharVmError за различни VM грешки
+class ZharStackOverflowError(ZharVmError):
+    """Stack overflow грешка"""
+    def __init__(self, message: str = "Stack overflow", **kwargs):
+        super().__init__(message, error_type="StackOverflow", **kwargs)
+
+
+class ZharStackUnderflowError(ZharVmError):
+    """Stack underflow грешка"""
+    def __init__(self, message: str = "Stack underflow", **kwargs):
+        super().__init__(message, error_type="StackUnderflow", **kwargs)
+
+
+class ZharTypeMismatchError(ZharVmError):
+    """Type mismatch грешка"""
+    def __init__(self, message: str = "Type mismatch", expected: Optional[str] = None, got: Optional[str] = None, **kwargs):
+        if expected and got:
+            message = f"{message}: очаквано {expected}, получено {got}"
+        super().__init__(message, error_type="TypeMismatch", **kwargs)
+        self.expected_type = expected
+        self.got_type = got
+
+
+class ZharInvalidOpcodeError(ZharVmError):
+    """Invalid opcode грешка"""
+    def __init__(self, message: str = "Invalid opcode", opcode: Optional[str] = None, **kwargs):
+        if opcode:
+            message = f"{message}: {opcode}"
+        super().__init__(message, error_type="InvalidOpcode", opcode=opcode, **kwargs)
+
+
+class ZharStepLimitExceededError(ZharVmError):
+    """Step limit exceeded грешка"""
+    def __init__(self, message: str = "Step limit exceeded", steps: Optional[int] = None, limit: Optional[int] = None, **kwargs):
+        if steps is not None and limit is not None:
+            message = f"{message}: изпълнени {steps} стъпки, лимит {limit}"
+        super().__init__(message, error_type="StepLimitExceeded", **kwargs)
+        self.steps = steps
+        self.limit = limit
+
+
+class ZharCallStackOverflowError(ZharVmError):
+    """Call stack overflow грешка"""
+    def __init__(self, message: str = "Call stack overflow", depth: Optional[int] = None, limit: Optional[int] = None, **kwargs):
+        if depth is not None and limit is not None:
+            message = f"{message}: дълбочина {depth}, лимит {limit}"
+        super().__init__(message, error_type="CallStackOverflow", **kwargs)
+        self.depth = depth
+        self.limit = limit
+
+
+class ZharMemoryLimitExceededError(ZharVmError):
+    """Memory limit exceeded грешка"""
+    def __init__(self, message: str = "Memory limit exceeded", used: Optional[int] = None, limit: Optional[int] = None, **kwargs):
+        if used is not None and limit is not None:
+            message = f"{message}: използвано {used} байта, лимит {limit}"
+        super().__init__(message, error_type="MemoryLimitExceeded", **kwargs)
+        self.used_bytes = used
+        self.limit_bytes = limit
+
+
+class ZharDivisionByZeroError(ZharVmError):
+    """Division by zero грешка"""
+    def __init__(self, message: str = "Division by zero", **kwargs):
+        super().__init__(message, error_type="DivisionByZero", **kwargs)
+
+
+class ZharInvalidIPError(ZharVmError):
+    """Invalid instruction pointer грешка"""
+    def __init__(self, message: str = "Invalid instruction pointer", ip: Optional[int] = None, code_length: Optional[int] = None, **kwargs):
+        if ip is not None and code_length is not None:
+            message = f"{message}: IP={ip}, дължина на кода={code_length}"
+        super().__init__(message, error_type="InvalidIP", ip=ip, **kwargs)
+        self.code_length = code_length
+
+
 # Factory функции за лесно създаване на грешки
 def create_syntax_error(
     message: str, line: int = 0, column: int = 0, file: str = "<unknown>"
