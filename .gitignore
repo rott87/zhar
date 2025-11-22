@@ -64,3 +64,4 @@ Thumbs.db
 # Комитваме ги за удобство, но не са задължителни
 # locales/**/*.mo
 build*/
+rust_core/benchmarks/profiles/perf_real_world.data
