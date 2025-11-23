@@ -5,38 +5,38 @@
 # ВНИМАНИЕ: без вложени списъци в аргументите, заради quick-лексера.
 # =========================================
 
-Печат("== Python stdlib демо v1.0 ==")
+печат("== Python stdlib демо v1.0 ==")
 
 # 1) math
-корен = PythonВикай("math.sqrt", [9])
-Печат("math.sqrt(9) => ")
-Печат(корен)
+нека корен = PythonВикай("math.sqrt", [9])
+печат("math.sqrt(9) => ")
+печат(корен)
 
 # 2) json
 PythonЗареди("json")
-обект = PythonВикай("json.loads", ["{\"a\":1,\"b\":2}"])
-Печат("json.loads => ")
-Печат(обект)
+нека обект_данни = PythonВикай("json.loads", ["{\"a\":1,\"b\":2}"])
+печат("json.loads => ")
+печат(обект_данни)
 
 # 3) datetime (вложена атрибутна верига)
-време = PythonВикай("datetime.datetime.utcnow", [])
-Печат("datetime.utcnow() => ")
-Печат(време)
+нека време = PythonВикай("datetime.datetime.utcnow", [])
+печат("datetime.utcnow() => ")
+печат(време)
 
 # 4) random
-число = PythonВикай("random.randint", [1, 6])
-Печат("random.randint(1,6) => ")
-Печат(число)
+нека число = PythonВикай("random.randint", [1, 6])
+печат("random.randint(1,6) => ")
+печат(число)
 
 # 5) os.path (изрично зареждане на os)
 PythonЗареди("os")
-път = PythonВикай("os.path.join", ["a", "b"])
-Печат("os.path.join('a','b') => ")
-Печат(път)
+нека път = PythonВикай("os.path.join", ["a", "b"])
+печат("os.path.join('a','b') => ")
+печат(път)
 
 # 6) Инстансен метод (recv#method) - подобно на Ruby #:
-главни = PythonВикай("str#upper", ["zhar"])
-Печат("'zhar'.upper() => ")
-Печат(главни)
+нека главни = PythonВикай("str#upper", ["zhar"])
+печат("'zhar'.upper() => ")
+печат(главни)
 
-Печат("Готово. Python stdlib работи OK.")
+печат("Готово. Python stdlib работи OK.")

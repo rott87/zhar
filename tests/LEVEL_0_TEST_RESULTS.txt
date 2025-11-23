@@ -1,0 +1,310 @@
+LEVEL 0 - CRITICAL TESTS RESULTS
+================================================================================
+Generated at: 2025-11-23 09:09:12
+
+❌ FAILED: Golden Files (Python)
+  Path: tests/golden/test_golden_files.py
+  Passed: 0, Failed: 0, Skipped: 0
+  Output:
+/zir_v3_bytecode.py                    220    220   0.00%   8-337
+core/zir_v3_generator.py                   237    237   0.00%   8-381
+-----------------------------------------------------------------------
+TOTAL                                    15895  14473   8.95%
+Coverage HTML written to dir htmlcov
+Coverage XML written to file coverage.xml
+FAIL Required test coverage of 85% not reached. Total coverage: 8.95%
+============================= 151 passed in 5.50s ==============================
+
+
+❌ FAILED: Golden Files (Go)
+  Path: tests/golden/test_golden_files_go.py
+  Passed: 0, Failed: 0, Skipped: 0
+  Output:
+/zir_v3_bytecode.py                    220    220   0.00%   8-337
+core/zir_v3_generator.py                   237    237   0.00%   8-381
+-----------------------------------------------------------------------
+TOTAL                                    15734  14355   8.76%
+Coverage HTML written to dir htmlcov
+Coverage XML written to file coverage.xml
+FAIL Required test coverage of 85% not reached. Total coverage: 8.76%
+======================== 51 passed, 50 skipped in 5.71s ========================
+
+
+❌ FAILED: Golden Performance
+  Path: tests/golden/test_golden_performance.py
+  Passed: 0, Failed: 0, Skipped: 0
+  Output:
+/zir_v3_bytecode.py                    220    220   0.00%   8-337
+core/zir_v3_generator.py                   237    237   0.00%   8-381
+-----------------------------------------------------------------------
+TOTAL                                    15734  14244   9.47%
+Coverage HTML written to dir htmlcov
+Coverage XML written to file coverage.xml
+FAIL Required test coverage of 85% not reached. Total coverage: 9.47%
+============================== 16 passed in 5.84s ==============================
+
+
+❌ FAILED: EBNF Coverage
+  Path: tests/golden/ebnf_coverage.py
+  Passed: 0, Failed: 0, Skipped: 0
+  Output:
+', "нека списък = []: Непознат символ при 14: '['"]
+assert 0 > 0
+FAILED tests/golden/ebnf_coverage.py::TestEBNFCoverage::test_production_individual[dict_literal-test_cases24] - AssertionError: Production 'dict_literal' has no passing tests. Errors: ['нека речник = {"ключ": "стойност"}: \'Parser\' object has no attribute \'has_errors\'', "нека речник = {}: 'Parser' object has no attribute 'has_errors'"]
+assert 0 > 0
+============================== 26 failed in 5.28s ==============================
+
+
+❌ FAILED: V3 Acceptance Suite
+  Path: tests/golden/v3_acceptance_suite.py
+  Passed: 0, Failed: 0, Skipped: 0
+  Output:
+rk.html
+=========================== short test summary info ============================
+ERROR tests/golden/v3_acceptance_suite.py - pytest.PytestUnknownMarkWarning: Unknown pytest.mark.acceptance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+=============================== 1 error in 0.29s ===============================
+
+
+❌ FAILED: VM Basic
+  Path: tests/test_vm.py
+  Passed: 0, Failed: 0, Skipped: 0
+  Output:
+rror: Command '['/usr/bin/python', '-m', 'cli.zhar', 'run', '/home/ghost/zhar/examples/hello.zhar']' returned non-zero exit status 1.
+============================== 1 failed in 6.92s ===============================
+/home/ghost/.local/lib/python3.14/site-packages/coverage/control.py:950: CoverageWarning: No data was collected. (no-data-collected); see https://coverage.readthedocs.io/en/7.12.0/messages.html#warning-no-data-collected
+  self._warn("No data was collected.", slug="no-data-collected")
+
+
+❌ FAILED: VM Memory
+  Path: tests/test_vm_memory.py
+  Passed: 9, Failed: 0, Skipped: 0
+  Output:
+growth - TypeError: Code.__init__() missing 1 required positional argument: 'instrs'
+FAILED tests/test_vm_memory.py::TestVMMemoryOptimizations::test_slots_usage - AssertionError: assert False
+ +  where False = hasattr(<class 'core.vm.frame.Frame'>, '__slots__')
+FAILED tests/test_vm_memory.py::TestVMMemoryOptimizations::test_memory_pooling - TypeError: Code.__init__() missing 1 required positional argument: 'instrs'
+========================= 3 failed, 9 passed in 10.99s =========================
+
+
+❌ FAILED: VM Memory Advanced
+  Path: tests/test_vm_memory_advanced.py
+  Passed: 7, Failed: 0, Skipped: 0
+  Output:
+mean: 'enable_profiling'?
+FAILED tests/test_vm_memory_advanced.py::TestMemoryOptimizerIntegration::test_memory_optimizer_in_vm - AssertionError: assert False
+ +  where False = hasattr(<core.vm_refactored.VM object at 0x7fab5e36eeb0>, '_memory_optimizer')
+FAILED tests/test_vm_memory_advanced.py::TestMemoryOptimizerIntegration::test_cleanup_memory_method - AttributeError: 'VM' object has no attribute 'cleanup_memory'
+========================= 16 failed, 7 passed in 7.91s =========================
+
+
+❌ FAILED: VM Tracing
+  Path: tests/test_vm_tracing.py
+  Passed: 4, Failed: 0, Skipped: 0
+  Output:
+t reached. Total coverage: 10.01%
+=========================== short test summary info ============================
+FAILED tests/test_vm_tracing.py::TestVMTracing::test_vm_instruction_count_attribute - AssertionError: False is not true : VM няма trace_instructions атрибут
+FAILED tests/test_vm_tracing.py::TestVMTracing::test_vm_trace_output_structure - AttributeError: 'VM' object has no attribute 'trace_instructions'
+========================= 2 failed, 4 passed in 5.68s ==========================
+
+
+❌ FAILED: VM Performance
+  Path: tests/performance/test_vm_performance.py
+  Passed: 0, Failed: 0, Skipped: 0
+  Output:
+ce.py::TestCriticalPaths::test_parser_hot_path
+ERROR tests/performance/test_vm_performance.py::TestCriticalPaths::test_ffi_hot_path
+ERROR tests/performance/test_vm_performance.py::TestPerformanceRegression::test_vm_regression
+ERROR tests/performance/test_vm_performance.py::TestPerformanceRegression::test_parser_regression
+ERROR tests/performance/test_vm_performance.py::TestPerformanceRegression::test_ffi_regression
+============================== 9 errors in 5.44s ===============================
+
+
+❌ FAILED: Quickstart
+  Path: tests/test_quickstart.py
+  Passed: 0, Failed: 0, Skipped: 0
+  Output:
+/zir_v3_bytecode.py                    220    220   0.00%   8-337
+core/zir_v3_generator.py                   237    237   0.00%   8-381
+-----------------------------------------------------------------------
+TOTAL                                    15734  14498   7.86%
+Coverage HTML written to dir htmlcov
+Coverage XML written to file coverage.xml
+FAIL Required test coverage of 85% not reached. Total coverage: 7.86%
+============================== 4 skipped in 5.05s ==============================
+
+
+❌ FAILED: Modules Basic
+  Path: tests/test_modules_basic.py
+  Passed: 0, Failed: 0, Skipped: 0
+  Output:
+/zir_v3_bytecode.py                    220    220   0.00%   8-337
+core/zir_v3_generator.py                   237    237   0.00%   8-381
+-----------------------------------------------------------------------
+TOTAL                                    15734  14331   8.92%
+Coverage HTML written to dir htmlcov
+Coverage XML written to file coverage.xml
+FAIL Required test coverage of 85% not reached. Total coverage: 8.92%
+======================== 14 passed, 1 skipped in 5.65s =========================
+
+
+❌ FAILED: Performance Basic
+  Path: tests/test_performance_basic.py
+  Passed: 0, Failed: 0, Skipped: 0
+  Output:
+core/zir_v3_generator.py': Couldn't use data file '/home/ghost/zhar/.coverage': no such table: tracer (couldnt-parse); see https://coverage.readthedocs.io/en/7.12.0/messages.html#warning-couldnt-parse
+  coverage._warn(msg, slug="couldnt-parse")
+/home/ghost/.local/lib/python3.14/site-packages/pytest_cov/plugin.py:363: CovReportWarning: Failed to generate report: Couldn't use data file '/home/ghost/zhar/.coverage': no such table: line_bits
+
+  warnings.warn(CovReportWarning(message), stacklevel=1)
+
+
+❌ FAILED: Mathematics Simple
+  Path: tests/test_mathematics_simple.py
+  Passed: 0, Failed: 0, Skipped: 0
+  Output:
+core/zir_v3_generator.py': Couldn't use data file '/home/ghost/zhar/.coverage': no such table: tracer (couldnt-parse); see https://coverage.readthedocs.io/en/7.12.0/messages.html#warning-couldnt-parse
+  coverage._warn(msg, slug="couldnt-parse")
+/home/ghost/.local/lib/python3.14/site-packages/pytest_cov/plugin.py:363: CovReportWarning: Failed to generate report: Couldn't use data file '/home/ghost/zhar/.coverage': no such table: line_bits
+
+  warnings.warn(CovReportWarning(message), stacklevel=1)
+
+
+❌ FAILED: Algebra Simple
+  Path: tests/test_algebra_simple.py
+  Passed: 0, Failed: 0, Skipped: 0
+  Output:
+ritten to dir htmlcov
+Coverage XML written to file coverage.xml
+FAIL Required test coverage of 85% not reached. Total coverage: 0.00%
+============================== 5 passed in 7.53s ===============================
+/home/ghost/.local/lib/python3.14/site-packages/coverage/control.py:950: CoverageWarning: No data was collected. (no-data-collected); see https://coverage.readthedocs.io/en/7.12.0/messages.html#warning-no-data-collected
+  self._warn("No data was collected.", slug="no-data-collected")
+
+
+❌ FAILED: Edge Cases Simple
+  Path: tests/test_1_9_edge_cases_simple.py
+  Passed: 0, Failed: 0, Skipped: 0
+  Output:
+sertionError: 'УСПЕХ' not found in 'ГРЕШКА: Неизвестно име: __binop__* @ 3:36'
+FAILED tests/test_1_9_edge_cases_simple.py::TestZhar19EdgeCases::test_loops - AssertionError: 'УСПЕХ' not found in "ГРЕШКА: 'While' object has no attribute 'condition'"
+FAILED tests/test_1_9_edge_cases_simple.py::TestZhar19EdgeCases::test_string_operations - AssertionError: 'УСПЕХ' not found in 'ГРЕШКА: Неизвестно име: __binop__+ @ 4:32'
+============================== 5 failed in 7.92s ===============================
+
+
+❌ FAILED: Type Inference Function
+  Path: tests/type_inference/test_function_inference.py
+  Passed: 0, Failed: 0, Skipped: 0
+  Output:
+core/zir_v3_generator.py': Couldn't use data file '/home/ghost/zhar/.coverage': no such table: tracer (couldnt-parse); see https://coverage.readthedocs.io/en/7.12.0/messages.html#warning-couldnt-parse
+  coverage._warn(msg, slug="couldnt-parse")
+/home/ghost/.local/lib/python3.14/site-packages/pytest_cov/plugin.py:363: CovReportWarning: Failed to generate report: Couldn't use data file '/home/ghost/zhar/.coverage': no such table: line_bits
+
+  warnings.warn(CovReportWarning(message), stacklevel=1)
+
+
+❌ FAILED: Type Inference Errors
+  Path: tests/type_inference/test_type_inference_errors.py
+  Passed: 0, Failed: 0, Skipped: 0
+  Output:
+; see https://coverage.readthedocs.io/en/7.12.0/messages.html#warning-couldnt-parse
+  coverage._warn(msg, slug="couldnt-parse")
+/home/ghost/.local/lib/python3.14/site-packages/coverage/report_core.py:113: CoverageWarning: Couldn't parse '/home/ghost/zhar/core/zir_v3_generator.py': Couldn't use data file '/home/ghost/zhar/.coverage': no such table: tracer (couldnt-parse); see https://coverage.readthedocs.io/en/7.12.0/messages.html#warning-couldnt-parse
+  coverage._warn(msg, slug="couldnt-parse")
+
+
+❌ FAILED: IR Function Registration
+  Path: tests/ir/test_ir_function_registration.py
+  Passed: 0, Failed: 0, Skipped: 0
+  Output:
+ar/core/zir_v3_generator.py': Couldn't use data file '/home/ghost/zhar/.coverage': no such table: tracer (couldnt-parse); see https://coverage.readthedocs.io/en/7.12.0/messages.html#warning-couldnt-parse
+  coverage._warn(msg, slug="couldnt-parse")
+/home/ghost/.local/lib/python3.14/site-packages/pytest_cov/plugin.py:363: CovReportWarning: Failed to generate report: Couldn't use data file '/home/ghost/zhar/.coverage': no such table: tracer
+
+  warnings.warn(CovReportWarning(message), stacklevel=1)
+
+
+❌ FAILED: Execution Modes
+  Path: tests/test_execution_modes.py
+  Passed: 0, Failed: 0, Skipped: 0
+  Output:
+ritten to dir htmlcov
+Coverage XML written to file coverage.xml
+FAIL Required test coverage of 85% not reached. Total coverage: 0.00%
+============================== 8 passed in 6.46s ===============================
+/home/ghost/.local/lib/python3.14/site-packages/coverage/control.py:950: CoverageWarning: No data was collected. (no-data-collected); see https://coverage.readthedocs.io/en/7.12.0/messages.html#warning-no-data-collected
+  self._warn("No data was collected.", slug="no-data-collected")
+
+
+❌ FAILED: LSP Unknown Construct
+  Path: tests/lsp/test_unknown_construct_validation.py
+  Passed: 0, Failed: 0, Skipped: 0
+  Output:
+not-none for more information.
+FAILED tests/lsp/test_unknown_construct_validation.py::test_real_examples - pytest.PytestReturnNotNoneWarning: Test functions should return None, but tests/lsp/test_unknown_construct_validation.py::test_real_examples returned <class 'tuple'>.
+Did you mean to use `assert` instead of `return`?
+See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+============================== 2 failed in 7.14s ===============================
+
+
+❌ FAILED: LSP Integration
+  Path: tests/lsp/test_lsp_integration.py
+  Passed: 1, Failed: 0, Skipped: 0
+  Output:
+l#return-not-none for more information.
+FAILED tests/lsp/test_lsp_integration.py::test_diagnostics_validation - pytest.PytestReturnNotNoneWarning: Test functions should return None, but tests/lsp/test_lsp_integration.py::test_diagnostics_validation returned <class 'bool'>.
+Did you mean to use `assert` instead of `return`?
+See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+========================= 2 failed, 1 passed in 5.78s ==========================
+
+
+❌ FAILED: Lexer
+  Path: tests/syntax/tokens/test_lexer.py
+  Passed: 11, Failed: 0, Skipped: 0
+  Output:
+mmary info ============================
+FAILED tests/syntax/tokens/test_lexer.py::test_cyrillic_identifier - AssertionError: assert Tok(kind='PRINT', value='Печат', line=1, col=1) == Tok(kind='IDENT', value='Печат', line=1, col=1)
+  
+  Matching attributes:
+  ['value', 'line', 'col']
+  Differing attributes:
+  ['kind']
+  
+  Drill down into differing attribute kind:
+    kind: 'PRINT' != 'IDENT'
+    - IDENT
+    + PRINT
+========================= 1 failed, 11 passed in 5.64s =========================
+
+
+❌ FAILED: Parser
+  Path: tests/syntax/tokens/test_parser.py
+  Passed: 5, Failed: 0, Skipped: 0
+  Output:
+; see https://coverage.readthedocs.io/en/7.12.0/messages.html#warning-couldnt-parse
+  coverage._warn(msg, slug="couldnt-parse")
+/home/ghost/.local/lib/python3.14/site-packages/coverage/report_core.py:113: CoverageWarning: Couldn't parse '/home/ghost/zhar/core/zir_v3_generator.py': Couldn't use data file '/home/ghost/zhar/.coverage': no such table: tracer (couldnt-parse); see https://coverage.readthedocs.io/en/7.12.0/messages.html#warning-couldnt-parse
+  coverage._warn(msg, slug="couldnt-parse")
+
+
+❌ FAILED: Semantic Check
+  Path: tests/semantic/test_semantic_check.py
+  Passed: 0, Failed: 0, Skipped: 0
+  Output:
+zir_v3_bytecode.py                    220    220   0.00%   8-337
+core/zir_v3_generator.py                   237    237   0.00%   8-381
+-----------------------------------------------------------------------
+TOTAL                                    15734  14151  10.06%
+Coverage HTML written to dir htmlcov
+Coverage XML written to file coverage.xml
+FAIL Required test coverage of 85% not reached. Total coverage: 10.06%
+============================== 6 passed in 5.88s ===============================
+
+
+
+================================================================================
+Total: 25 tests
+Passed: 37
+Failed: 0
+Skipped: 0

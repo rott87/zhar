@@ -357,16 +357,22 @@ class Interpreter:
         print(*values)
 
     def visit_if(self, node: If):
-        if self.visit(node.condition):
-            for stmt in node.then_body:
+        # Поддръжка и за condition и за cond атрибути
+        cond = getattr(node, 'cond', None) or getattr(node, 'condition', None)
+        if self.visit(cond):
+            then_body = getattr(node, 'then_body', None) or getattr(node, 'body', None) or []
+            for stmt in then_body:
                 self.visit(stmt)
-        elif node.else_body:
+        elif getattr(node, 'else_body', None):
             for stmt in node.else_body:
                 self.visit(stmt)
 
     def visit_while(self, node: While):
-        while self.visit(node.condition):
-            for stmt in node.body:
+        # Поддръжка и за condition и за cond атрибути
+        cond = getattr(node, 'cond', None) or getattr(node, 'condition', None)
+        while self.visit(cond):
+            body = getattr(node, 'body', None) or []
+            for stmt in body:
                 self.visit(stmt)
 
     def visit_assign(self, node):
@@ -377,9 +383,55 @@ class Interpreter:
         return value
 
     def visit_call(self, node):
+        # Проверяваме дали е binop оператор
+        from .syntax.ast import Name
+        if isinstance(node.func, Name) and node.func.id.startswith("__binop__"):
+            # Извличаме оператора
+            op = node.func.id[9:]  # Премахваме "__binop__" префикса
+            if len(node.args) != 2:
+                raise TypeError(f"Binop оператор '{op}' изисква 2 аргумента")
+            
+            left = self.visit(node.args[0])
+            right = self.visit(node.args[1])
+            
+            # Изпълняваме операцията
+            if op == "+":
+                return left + right
+            elif op == "-":
+                return left - right
+            elif op == "*":
+                return left * right
+            elif op == "/":
+                return left / right
+            elif op == "%":
+                return left % right
+            elif op == "==":
+                return left == right
+            elif op == "!=":
+                return left != right
+            elif op == "<":
+                return left < right
+            elif op == "<=":
+                return left <= right
+            elif op == ">":
+                return left > right
+            elif op == ">=":
+                return left >= right
+            elif op == "и":
+                return left and right
+            elif op == "или":
+                return left or right
+            else:
+                raise NameError(f"Неподдържан binop оператор: {op}")
+        
         # Получаваме функцията/класа
         if isinstance(node.func, str):
             func = self.variables.get(node.func)
+        elif isinstance(node.func, Name):
+            func_name = node.func.id
+            func = self.variables.get(func_name)
+            if func is None:
+                raise NameError(f"Неизвестно име: {func_name} @ {node.line}:{node.col}")
         else:
             func = self.visit(node.func)
 

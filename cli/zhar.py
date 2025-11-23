@@ -73,6 +73,7 @@ def _is_strict_from_env() -> bool:
 def run_source(src, engine="vm", verbose=False, strict_types=True, filename=None,
                sandbox_config=None, safe_vm=False, no_step_limit=False,
                vm_trace=False, vm_checks="default", unsafe_vm=False):
+    result = None  # Initialize result
     try:
         if verbose:
             print_info("Стартиране на анализ...")
@@ -255,7 +256,7 @@ def run_source(src, engine="vm", verbose=False, strict_types=True, filename=None
         if verbose:
             print_success("Изпълнението завърши успешно.")
 
-        return result
+        return result if result is not None else 0
     except (SyntaxError, ValueError, TypeError, RuntimeError, ImportError) as e:
         print_error(str(e))
         if verbose:

@@ -1,36 +1,36 @@
 # =========================================
 # PHP stdlib демо - v1.0
-# - Функции: function / namespace\function
-# - Статични методи: Class::method
+# - Функции: функция / namespace\функция
+# - Статични методи: клас::method
 # - Без вложени списъци в аргументи
 # =========================================
 
-Печат("== PHP stdlib демо v1.0 ==")
+печат("== PHP stdlib демо v1.0 ==")
 
 # функции
 главни = PHPВикай("strtoupper", ["zhar"])
-Печат("strtoupper('zhar') => ")
-Печат(главни)
+печат("strtoupper('zhar') => ")
+печат(главни)
 
 хеш = PHPВикай("hash", ["sha256", "ЖАР"])
-Печат("hash('sha256','ЖАР') => ")
-Печат(хеш)
+печат("hash('sha256','ЖАР') => ")
+печат(хеш)
 
 b64 = PHPВикай("base64_encode", ["zhar"])
-Печат("base64_encode('zhar') => ")
-Печат(b64)
+печат("base64_encode('zhar') => ")
+печат(b64)
 
 dt  = PHPВикай("date", ["Y-m-d"])
-Печат("date('Y-m-d') => ")
-Печат(dt)
+печат("date('Y-m-d') => ")
+печат(dt)
 
-json = PHPВикай("json_decode", ["{\"a\":1,\"b\":2}", true])
-Печат("json_decode => ")
-Печат(json)
+json = PHPВикай("json_decode", ["{\"a\":1,\"b\":2}", истина])
+печат("json_decode => ")
+печат(json)
 
 # статичен метод (пример): DateTime::createFromFormat
 dt2 = PHPВикай("DateTime::createFromFormat", ["Y-m-d", "2025-10-25"])
-Печат("DateTime::createFromFormat => ")
-Печат(dt2)
+печат("DateTime::createFromFormat => ")
+печат(dt2)
 
-Печат("Готово. PHP stdlib работи.")
+печат("Готово. PHP stdlib работи.")

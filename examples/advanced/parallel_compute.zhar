@@ -1,9 +1,9 @@
 // Пример за паралелни изчисления без GIL
 
 // CPU-intensive функция
-функция изчисли_сума(start, end) {
+функция изчисли_сума(start, край) {
     нека sum = 0
-    за i в Диапазон(start, end) {
+    за i в Диапазон(start, край) {
         sum += i * i
     }
     връщай sum
@@ -18,8 +18,8 @@
 нека tasks = []
 за i в Диапазон(num_threads) {
     нека start = i * chunk_size + 1
-    нека end = ако i == num_threads - 1 тогава total иначе (i + 1) * chunk_size
-    tasks.добави(паралелно изчисли_сума(start, end))
+    нека край = ако i == num_threads - 1 тогава total иначе (i + 1) * chunk_size
+    tasks.добави(паралелно изчисли_сума(start, край))
 }
 
 // Изчакване на всички задачи

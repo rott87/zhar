@@ -1,74 +1,74 @@
 // test_bridge_unified.zhar - Тест за новия unified bridge синтаксис
 
 // Тестваме новия Извикай синтаксис
-Печат("=== Тестване на unified bridge синтаксис ===")
+печат("=== Тестване на unified bridge синтаксис ===")
 
 // Python bridge тестове
 ако ИмаPython()
-    Печат("Python bridge наличен - тестваме...")
+    печат("Python bridge наличен - тестваме...")
 
     // Математически функции
     корен = Извикай("python::math.sqrt", 16)
-    Печат("sqrt(16) =", корен)
+    печат("sqrt(16) =", корен)
 
     // String операции
     текст = Извикай("python::str.upper", "hello world")
-    Печат("str.upper('hello world') =", текст)
+    печат("str.upper('hello world') =", текст)
 
     // JSON операции
     json_данни = Извикай("python::json.dumps", {"name": "ЖАР", "version": "0.3.0"})
-    Печат("json.dumps =", json_данни)
+    печат("json.dumps =", json_данни)
 
     обратно = Извикай("python::json.loads", json_данни)
-    Печат("json.loads =", обратно)
+    печат("json.loads =", обратно)
 
     // DateTime операции
     сега = Извикай("python::datetime.datetime.now")
-    Печат("datetime.now() =", сега)
+    печат("datetime.now() =", сега)
 иначе
-    Печат("Python bridge не е наличен")
-end
+    печат("Python bridge не е наличен")
+}
 
 // Ruby bridge тестове
 ако ИмаRuby()
-    Печат("Ruby bridge наличен - тестваме...")
+    печат("Ruby bridge наличен - тестваме...")
 
     // String операции
     текст = Извикай("ruby::String.upcase", "hello")
-    Печат("'hello'.upcase =", текст)
+    печат("'hello'.upcase =", текст)
 
     // Time операции
     време = Извикай("ruby::Time.now")
-    Печат("Time.now =", време)
+    печат("Time.now =", време)
 иначе
-    Печат("Ruby bridge не е наличен")
-end
+    печат("Ruby bridge не е наличен")
+}
 
 // PHP bridge тестове
 ако ИмаPHP()
-    Печат("PHP bridge наличен - тестваме...")
+    печат("PHP bridge наличен - тестваме...")
 
     // String операции
     текст = Извикай("php::strtoupper", "hello")
-    Печат("strtoupper('hello') =", текст)
+    печат("strtoupper('hello') =", текст)
 
     // Hash операции
     хаш = Извикай("php::md5", "test data")
-    Печат("md5('test data') =", хаш)
+    печат("md5('test data') =", хаш)
 иначе
-    Печат("PHP bridge не е наличен")
-end
+    печат("PHP bridge не е наличен")
+}
 
 // Тестваме конфигурация
-Печат("=== Тестване на bridge конфигурация ===")
+печат("=== Тестване на bridge конфигурация ===")
 
 Настрой("python", "timeout", 10)
-Печат("Настроих Python timeout на 10s")
+печат("Настроих Python timeout на 10s")
 
 Настрой("ruby", "timeout", 2)
-Печат("Настроих Ruby timeout на 2s")
+печат("Настроих Ruby timeout на 2s")
 
 Настрой("php", "timeout", 1)
-Печат("Настроих PHP timeout на 1s")
+печат("Настроих PHP timeout на 1s")
 
-Печат("=== Unified bridge тестове завършени ===")
+печат("=== Unified bridge тестове завършени ===")

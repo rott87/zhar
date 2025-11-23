@@ -1,2 +1,2 @@
 # заб.: за този пример позволи и 'statistics' в allow-list
-Печат(PythonВикай("statistics.mean", [[1,2,3,4]]));
+печат(PythonВикай("statistics.mean", [[1,2,3,4]]));

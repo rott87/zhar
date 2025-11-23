@@ -47,7 +47,8 @@ def test_bracket_tokens():
 def test_cyrillic_identifier():
     src = "Печат(123)"
     tokens = list(tokenize(src))
-    assert tokens[0] == Tok("IDENT", "Печат", 1, 1)
+    # "Печат" е ключова дума (PRINT), не идентификатор
+    assert tokens[0] == Tok("PRINT", "Печат", 1, 1)
     assert tokens[1] == Tok("(", "(", 1, 6)
     assert tokens[2] == Tok("NUMBER", "123", 1, 7)
     assert tokens[3] == Tok(")", ")", 1, 10)

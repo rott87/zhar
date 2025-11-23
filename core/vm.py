@@ -305,6 +305,8 @@ class VM:
         "max_stack_size",
         "max_call_depth",
         "_max_frames",
+        "_memory_optimizer",
+        "_frame_pool",
     )
     
     def __init__(self):

@@ -1,2 +1,2 @@
 sqrt(16)
-Печат(PythonВикай("math.sqrt", [16]));
+печат(PythonВикай("math.sqrt", [16]));

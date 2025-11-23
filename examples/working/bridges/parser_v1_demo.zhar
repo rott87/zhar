@@ -1,13 +1,13 @@
 # Демонстрация на вложени структури + мостове
-Печат("== Parser V1 demo ==")
+печат("== Parser V1 demo ==")
 a = [1, 2, [3, 4], {"k": "v", "n": 7}]
-Печат(a)
-Печат( "sum=", 1 + 2 + 3 )
+печат(a)
+печат( "sum=", 1 + 2 + 3 )
 x = {"user": {"name": "Жар", "tags": ["bg","ai","lang"]}, "n": 5}
-Печат(x)
+печат(x)
 
 # Ruby/Python/PHP през новия парсер
-Печат( RubyВикай("Math::sqrt", [9]) )
-Печат( RubyВикай("String#upcase", ["zhar"]) )
-Печат( PythonВикай("math.sqrt", [16]) )
-Печат( PHPВикай("strtoupper", ["alpha"]) )
+печат( RubyВикай("Math::sqrt", [9]) )
+печат( RubyВикай("String#upcase", ["zhar"]) )
+печат( PythonВикай("math.sqrt", [16]) )
+печат( PHPВикай("strtoupper", ["alpha"]) )

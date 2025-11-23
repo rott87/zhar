@@ -160,6 +160,19 @@ class VM:
         self.debug_mode = False
         self.optimization_enabled = True
         
+        # Memory optimizer
+        self._memory_optimizer = None
+        self._frame_pool = None
+        try:
+            from .memory_optimizer import get_memory_optimizer
+            self._memory_optimizer = get_memory_optimizer()
+            vm_logger.debug("✅ Memory optimizer интегриран")
+        except ImportError:
+            vm_logger.debug("ℹ️ Memory optimizer не е наличен")
+        
+        # Tracing
+        self.trace_instructions = 0
+        
         # Initialize подсистеми
         self.rust_backend = RustBackend()
         self.profiler = VMProfiler()
@@ -868,4 +881,33 @@ class VM:
             if bridge_type not in self._bridge_config:
                 self._bridge_config[bridge_type] = {}
             self._bridge_config[bridge_type][setting] = value
+    
+    def cleanup_memory(self) -> dict[str, Any]:
+        """Почиства паметта и връща статистики."""
+        stats = {}
+        
+        # Почистваме iterators
+        before_iterators = len(self.iterators)
+        self.iterators = []
+        stats['iterators_cleaned'] = before_iterators
+        
+        # Почистваме loop_stack
+        before_loops = len(self.loop_stack)
+        self.loop_stack = []
+        stats['loops_cleaned'] = before_loops
+        
+        # Използваме memory optimizer ако е наличен
+        if self._memory_optimizer is not None:
+            try:
+                optimizer_stats = self._memory_optimizer.optimize_memory()
+                stats['optimizer'] = optimizer_stats
+            except Exception:
+                pass
+        
+        # Force garbage collection
+        import gc
+        collected = gc.collect()
+        stats['gc_collected'] = collected
+        
+        return stats
 

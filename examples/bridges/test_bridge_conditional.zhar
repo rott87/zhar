@@ -1,28 +1,28 @@
 // test_bridge_conditional.zhar - Тест с условие
 
-Печат("=== Тестване на unified bridge синтаксис ===")
+печат("=== Тестване на unified bridge синтаксис ===")
 
 // Проверяваме дали Python е наличен
-python_available = ИмаPython()
-Печат("Python наличен:", python_available)
+нека python_available = ИмаPython()
+печат("Python наличен:", python_available)
 
 // Ако е наличен, тестваме
-опитай
-    корен = Извикай("python::math.sqrt", 16)
-    Печат("sqrt(16) =", корен)
+// Забележка: опитай-хвани не е поддържан, използваме условна проверка
+ако python_available {
+    нека корен = Извикай("python::math.sqrt", 16)
+    печат("sqrt(16) =", корен)
 
-    текст = Извикай("python::str.upper", "hello world")
-    Печат("str.upper('hello world') =", текст)
+    нека текст = Извикай("python::str.upper", "hello world")
+    печат("str.upper('hello world') =", текст)
 
-    json_данни = Извикай("python::json.dumps", {"name": "ЖАР"})
-    Печат("json.dumps =", json_данни)
-
-хвани грешка
-    Печат("Грешка при Python bridge:", грешка)
-end
+    нека json_данни = Извикай("python::json.dumps", {"name": "ЖАР"})
+    печат("json.dumps =", json_данни)
+} иначе {
+    печат("Python не е наличен - пропускаме тестовете")
+}
 
 // Тестваме конфигурация
 Настрой("python", "timeout", 10)
-Печат("Настроих Python timeout на 10s")
+печат("Настроих Python timeout на 10s")
 
-Печат("=== Тест завършен ===")
+печат("=== Тест завършен ===")

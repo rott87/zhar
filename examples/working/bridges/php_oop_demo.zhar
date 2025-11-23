@@ -1,23 +1,23 @@
 # =========================================
 # PHP OOP демо - v1.0
-# - Инстансен метод през handle: Class#method
-# - Първият аргумент е handle, получен от PHPСъздай("Class", [...])
+# - Инстансен метод през handle: клас#method
+# - Първият аргумент е handle, получен от PHPСъздай("клас", [...])
 # =========================================
 
-Печат("== PHP OOP демо v1.0 ==")
+печат("== PHP OOP демо v1.0 ==")
 
 # Създай DateTime обект и извикай формат()
 dt = PHPСъздай("DateTime", ["2025-10-25 00:00:00"])
 fmt = PHPВикай("DateTime#format", [dt, "Y-m-d"])
-Печат("DateTime#format => ")
-Печат(fmt)
+печат("DateTime#format => ")
+печат(fmt)
 
 # Пример с SplDoublyLinkedList (само демонстрация без вложени списъци)
 lst = PHPСъздай("SplDoublyLinkedList", [])
 # push() приема един елемент; извикваме два пъти
 PHPВикай("SplDoublyLinkedList#push", [lst, "a"])
 PHPВикай("SplDoublyLinkedList#push", [lst, "b"])
-Печат("Списъкът е обект handle => ")
-Печат(lst)
+печат("Списъкът е обект handle => ")
+печат(lst)
 
-Печат("Готово. PHP OOP работи.")
+печат("Готово. PHP OOP работи.")

@@ -59,7 +59,7 @@ def test_code_actions_validation():
     
     print(f"  ✅ Passed: {passed}")
     print(f"  ❌ Failed: {failed}")
-    return failed == 0
+    assert failed == 0, f"Test failed with {failed} failures"
 
 
 def test_go_to_definition_validation():
@@ -116,7 +116,7 @@ def test_go_to_definition_validation():
     
     print(f"  ✅ Passed: {passed}")
     print(f"  ❌ Failed: {failed}")
-    return failed == 0
+    assert failed == 0, f"Test failed with {failed} failures"
 
 
 def test_diagnostics_validation():
@@ -187,7 +187,7 @@ def test_diagnostics_validation():
     
     print(f"  ✅ Passed: {passed}")
     print(f"  ❌ Failed: {failed}")
-    return failed == 0
+    assert failed == 0, f"Test failed with {failed} failures"
 
 
 def main():
