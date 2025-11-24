@@ -8,7 +8,6 @@
 #include "../backend/vm/vm_parallel.h"
 #include "../backend/vm/vm_perf.h"
 #include "../backend/vm/vm_helpers.h"
-#include "../ffi/cpp_wrapper.h"
 #include <iostream>
 #include <chrono>
 #include <vector>

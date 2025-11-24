@@ -135,6 +135,7 @@ void test_builtin_call_from_code() {
     }
 }
 
+#ifdef ZHAR_STANDALONE_TESTS
 int main() {
     std::cout << "=== ЖАР C++ Core - Builtin Functions Tests ===\n\n";
     
@@ -151,4 +152,5 @@ int main() {
         return 1;
     }
 }
+#endif  // ZHAR_STANDALONE_TESTS
 

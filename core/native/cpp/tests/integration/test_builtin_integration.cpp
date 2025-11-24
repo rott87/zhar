@@ -133,6 +133,7 @@ void test_parallel_vm_builtin_integration() {
     std::cout << "  ✓ ParallelVM builtin integration works\n";
 }
 
+#ifdef ZHAR_STANDALONE_TESTS
 int main() {
     std::cout << "=== ЖАР C++ Core - Builtin Integration Tests ===\n\n";
     
@@ -149,4 +150,5 @@ int main() {
         return 1;
     }
 }
+#endif  // ZHAR_STANDALONE_TESTS
 

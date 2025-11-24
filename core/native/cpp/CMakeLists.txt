@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.15)
 project(ZharCppCore VERSION 2.2.24 LANGUAGES CXX)
 
 # C++ standard - C++20 (може да се промени на 23 ако компилаторът поддържа)
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 

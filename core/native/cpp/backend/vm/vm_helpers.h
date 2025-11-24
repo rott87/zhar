@@ -12,6 +12,7 @@
 #include "vm_utils.h"
 #include "vm_error.h"
 #include "vm_perf.h"
+#include <expected>
 #include <string>
 #include <vector>
 #include <memory>
