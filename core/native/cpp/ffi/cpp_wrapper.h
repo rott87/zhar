@@ -17,8 +17,8 @@
 #include <string>
 #include <vector>
 #include <memory>
-#include <expected>
 #include <optional>
+#include <variant>
 #include <thread>
 #include "../backend/vm/vm.h"
 #include "../backend/vm/vm_parallel.h"
@@ -29,6 +29,40 @@ namespace zhar {
 // Forward declarations
 namespace frontend {
     class Compiler;
+}
+
+// Custom expected type for C++20 compatibility (std::expected is C++23)
+namespace detail {
+    template<typename E>
+    class unexpected {
+        E err;
+    public:
+        unexpected(const E& e) : err(e) {}
+        unexpected(E&& e) : err(std::move(e)) {}
+        const E& error() const { return err; }
+    };
+    
+    template<typename T, typename E>
+    class expected {
+        std::variant<T, E> data;
+    public:
+        expected(T&& t) : data(std::forward<T>(t)) {}
+        expected(const T& t) : data(t) {}
+        expected(const unexpected<E>& u) : data(u.error()) {}
+        expected(unexpected<E>&& u) : data(std::move(u.error())) {}
+        bool has_value() const { return std::holds_alternative<T>(data); }
+        T& value() { return std::get<T>(data); }
+        const T& value() const { return std::get<T>(data); }
+        E& error() { return std::get<E>(data); }
+        const E& error() const { return std::get<E>(data); }
+        T* operator->() { return &std::get<T>(data); }
+        const T* operator->() const { return &std::get<T>(data); }
+        T& operator*() { return std::get<T>(data); }
+        const T& operator*() const { return std::get<T>(data); }
+    };
+    
+    template<typename E>
+    unexpected(E) -> unexpected<E>;
 }
 
 /**
@@ -111,13 +145,13 @@ private:
 class Module {
 public:
     // Compile source code to module
-    static std::expected<Module, std::string> compile(const std::string& source);
+    static detail::expected<Module, std::string> compile(const std::string& source);
     
     // Execute module
-    std::expected<Value, std::string> execute();
+    detail::expected<Value, std::string> execute();
     
     // Execute with custom VM
-    std::expected<Value, std::string> execute_with(backend::VM& vm);
+    detail::expected<Value, std::string> execute_with(backend::VM& vm);
     
     // Get compiled ZIR program
     const ir::ZirProgram& zir_program() const { return zir_program_; }
@@ -155,7 +189,7 @@ public:
      * @param source Source code to execute
      * @return Result value or error message
      */
-    std::expected<Value, std::string> eval(const std::string& source);
+    detail::expected<Value, std::string> eval(const std::string& source);
     
     /**
      * Evaluate ЖАР source code with custom VM
@@ -164,7 +198,7 @@ public:
      * @param vm Custom VM instance
      * @return Result value or error message
      */
-    std::expected<Value, std::string> eval_with(const std::string& source, backend::VM& vm);
+    detail::expected<Value, std::string> eval_with(const std::string& source, backend::VM& vm);
     
     /**
      * Set global variable
@@ -184,7 +218,8 @@ public:
     
 protected:
     std::unique_ptr<backend::VM> vm_;
-    std::unique_ptr<frontend::Compiler> compiler_;
+    // Note: Compiler is not used currently, created on-demand in compile()
+    // std::unique_ptr<frontend::Compiler> compiler_;
 };
 
 /**
@@ -214,7 +249,7 @@ public:
     /**
      * Get thread pool statistics
      */
-    backend::ParallelVM::ThreadPoolStats get_stats() const {
+    backend::ParallelVM::ThreadPoolStats get_stats() {
         return parallel_vm().get_thread_pool_stats();
     }
 };

@@ -42,7 +42,7 @@ backend::Value Value::to_vm_value() const {
 }
 
 // Module implementation
-std::expected<Module, std::string> Module::compile(const std::string& source) {
+detail::expected<Module, std::string> Module::compile(const std::string& source) {
     try {
         // Lex
         frontend::Lexer lexer(source);
@@ -51,9 +51,13 @@ std::expected<Module, std::string> Module::compile(const std::string& source) {
         if (lexer.has_errors()) {
             std::ostringstream oss;
             for (const auto& error : lexer.get_errors()) {
-                oss << error.message << " (line " << error.line << ")\n";
+                oss << error.message;
+                if (error.range.is_valid()) {
+                    oss << " (line " << error.range.start_line << ")";
+                }
+                oss << "\n";
             }
-            return std::unexpected(oss.str());
+            return detail::unexpected(oss.str());
         }
         
         // Parse
@@ -63,9 +67,13 @@ std::expected<Module, std::string> Module::compile(const std::string& source) {
         if (parser.has_errors()) {
             std::ostringstream oss;
             for (const auto& error : parser.get_errors()) {
-                oss << error.message << " (line " << error.line << ")\n";
+                oss << error.message;
+                if (error.range.is_valid()) {
+                    oss << " (line " << error.range.start_line << ")";
+                }
+                oss << "\n";
             }
-            return std::unexpected(oss.str());
+            return detail::unexpected(oss.str());
         }
         
         // Generate ZIR
@@ -74,20 +82,20 @@ std::expected<Module, std::string> Module::compile(const std::string& source) {
         
         return Module(std::move(zir));
     } catch (const std::exception& e) {
-        return std::unexpected(std::string("Compilation error: ") + e.what());
+        return detail::unexpected(std::string("Compilation error: ") + e.what());
     }
 }
 
-std::expected<Value, std::string> Module::execute() {
+detail::expected<Value, std::string> Module::execute() {
     try {
         backend::VM vm;
         return execute_with(vm);
     } catch (const std::exception& e) {
-        return std::unexpected(std::string("Execution error: ") + e.what());
+        return detail::unexpected(std::string("Execution error: ") + e.what());
     }
 }
 
-std::expected<Value, std::string> Module::execute_with(backend::VM& vm) {
+detail::expected<Value, std::string> Module::execute_with(backend::VM& vm) {
     try {
         vm.execute(zir_program_);
         if (vm.has_result()) {
@@ -95,7 +103,7 @@ std::expected<Value, std::string> Module::execute_with(backend::VM& vm) {
         }
         return Value(); // Null result
     } catch (const std::exception& e) {
-        return std::unexpected(std::string("Execution error: ") + e.what());
+        return detail::unexpected(std::string("Execution error: ") + e.what());
     }
 }
 
@@ -113,22 +121,22 @@ Engine::Engine() {
 
 Engine::~Engine() = default;
 
-std::expected<Value, std::string> Engine::eval(const std::string& source) {
+detail::expected<Value, std::string> Engine::eval(const std::string& source) {
     return eval_with(source, *vm_);
 }
 
-std::expected<Value, std::string> Engine::eval_with(const std::string& source, backend::VM& vm) {
+detail::expected<Value, std::string> Engine::eval_with(const std::string& source, backend::VM& vm) {
     try {
         // Compile
         auto module_result = Module::compile(source);
         if (!module_result.has_value()) {
-            return std::unexpected(module_result.error());
+            return detail::unexpected(module_result.error());
         }
         
         // Execute
         return module_result->execute_with(vm);
     } catch (const std::exception& e) {
-        return std::unexpected(std::string("Error: ") + e.what());
+        return detail::unexpected(std::string("Error: ") + e.what());
     }
 }
 

@@ -9,7 +9,7 @@
 #include "../backend/vm/vm_parallel.h"
 #include "../ir/zir/zir.h"
 #include "../ir/zir/zir_generator.h"
-#include "../frontend/lexer/lexer.h"
+#include "../frontend/lexer/token.h"
 #include "../frontend/parser/parser.h"
 #include <iostream>
 #include <cassert>
