@@ -1,0 +1,4 @@
+# file: /home/ghost/zhar/core/compiler_bc.py
+# hypothesis_version: 6.148.2
+
+[2.718281828459045, 3.141592653589793, '!=', '%', '*', '**', '+', '-', '.', '/', '<', '<=', '<module>', '=', '==', '>', '>=', 'AND', 'ASSIGN', 'ATTR', 'ATTR_ASSIGN', 'BINARY_ADD', 'BINARY_DIV', 'BINARY_MOD', 'BINARY_MUL', 'BINARY_POW', 'BINARY_SUB', 'BINARY_SUBSCR', 'BIN_OP', 'BLOCK', 'BREAK', 'BUILD_DICT', 'BUILD_LIST', 'CALL', 'CMP', 'COMPARE_OP', 'CONTINUE', 'DICT', 'FOR', 'FOR_ITER', 'FUNC_DEF', 'GET_ITER', 'IF', 'IMPORT', 'INDEX', 'INDEX_ASSIGN', 'JUMP', 'JUMP_IF_FALSE', 'LIST', 'LOAD_ATTR', 'LOAD_CONST', 'LOAD_NAME', 'MAKE_FUNCTION', 'NOT', 'NUM', 'OR', 'POP_TOP', 'PRINT', 'Print', 'RETURN', 'SLICE', 'SLICE_SUBSCR', 'STORE_ATTR', 'STORE_NAME', 'STORE_SUBSCR', 'STR', 'TERNARY', 'UNARY', 'UNARY_NOT', 'VAR', 'VAR_ANN', 'VAR_REF', 'WHILE', '^', 'e', 'false', 'pi', 'true', 'Печат', 'Печати', 'вярно', 'импортирай', 'истина', 'истинно', 'лъжа', 'невярно', 'покажи']

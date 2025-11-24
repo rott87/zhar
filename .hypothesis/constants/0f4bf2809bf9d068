@@ -1,0 +1,4 @@
+# file: /home/ghost/zhar/core/function_type_inference.py
+# hypothesis_version: 6.148.2
+
+[', ', '?', 'RETURN_TYPE_MISMATCH', '__binop__', 'body', 'col', 'float', 'int', 'line', 'number', 'object', 'str', 'void', 'низ', 'нищо', 'обект', 'реално', 'цяло']

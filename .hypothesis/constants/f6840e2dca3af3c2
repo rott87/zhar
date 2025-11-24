@@ -1,0 +1,4 @@
+# file: /home/ghost/zhar/core/lexer.py
+# hypothesis_version: 6.148.2
+
+[',', '.', 'ID', 'NUM', 'SYM', 'UNKNOWN', 'WS', '[.,]', '\\.']

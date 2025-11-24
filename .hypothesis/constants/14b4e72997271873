@@ -1,0 +1,4 @@
+# file: /home/ghost/zhar/core/vm/rust_backend.py
+# hypothesis_version: 6.148.2
+
+[10000, 'Rust не е наличен', 'error', 'zhar.vm.rust_backend']

@@ -1,0 +1,4 @@
+# file: /home/ghost/zhar/core/backend/compiler.py
+# hypothesis_version: 6.148.2
+
+['dll', 'dylib', 'exe', 'native', 'native_dll', 'native_dylib', 'native_exe', 'native_so', 'so', 'utf-8', 'zhar.backend']

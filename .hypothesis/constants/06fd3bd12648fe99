@@ -1,0 +1,4 @@
+# file: /home/ghost/zhar/core/syntax/error_handler.py
+# hypothesis_version: 6.148.2
+
+['^', 'duplicate_parameter', 'invalid_declaration', 'invalid_expression', 'invalid_operator', 'invalid_statement', 'missing_assignment', 'missing_block_end', 'missing_brace', 'missing_bracket', 'missing_function_end', 'missing_if_end', 'missing_loop_end', 'missing_operand', 'missing_operator', 'missing_parenthesis', 'missing_token', 'unexpected_eof', 'unexpected_token', 'value', '~']

@@ -1,0 +1,4 @@
+# file: /home/ghost/zhar/core/reference_runtime.py
+# hypothesis_version: 6.148.2
+
+['3.0.0', 'E9999', 'INTERNAL_ERROR', 'RUNTIME_ERROR', 'code', 'column', 'core_api', 'core_api_version', 'diagnostics', 'engine', 'engine_name', 'engine_version', 'length', 'line', 'main', 'message', 'message_bg', 'performance', 'reference-runtime', 'result', 'safe', 'success', 'suggestion', 'supports_features', 'version']

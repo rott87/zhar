@@ -43,5 +43,5 @@
   "rust-analyzer.completion.autoimport.enable": true,
   "rust-analyzer.diagnostics.enable": true,
   "rust-analyzer.diagnostics.enableExperimental": true,
-  "cmake.sourceDirectory": "/home/ghost/zhar/build/_deps/fmt-src"
+  "cmake.sourceDirectory": "/home/ghost/zhar/core/native/cpp/build_test/_deps/fmt-src/test/static-export-test"
 }

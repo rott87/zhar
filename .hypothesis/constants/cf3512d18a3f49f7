@@ -1,0 +1,4 @@
+# file: /home/ghost/zhar/core/modules.py
+# hypothesis_version: 6.148.2
+
+['# @', ',', '.', '..', '.zhar', '1.0.0', ':', '_', '__exports__', '__init__.zhar', '__module_info__', 'author', 'compile', 'depends', 'description', 'exports', 'filename', 'import', 'metadata', 'source_lines', 'std', 'utf-8', 'version', '~/.zhar/std']

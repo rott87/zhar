@@ -4,7 +4,7 @@
 
 #include "cpp_wrapper.h"
 #include "../backend/vm/vm_builtins.h"
-#include "../../frontend/lexer/lexer.h"
+#include "../frontend/lexer/token.h"
 #include "../frontend/parser/parser.h"
 #include "../ir/zir/zir_generator.h"
 #include <sstream>

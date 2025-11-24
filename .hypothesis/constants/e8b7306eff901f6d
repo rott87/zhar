@@ -1,0 +1,4 @@
+# file: /home/ghost/zhar/core/backend/targets.py
+# hypothesis_version: 6.148.2
+
+['CompilationTarget', 'native', 'native_dll', 'native_dylib', 'native_exe', 'native_so', 'vm_bytecode']

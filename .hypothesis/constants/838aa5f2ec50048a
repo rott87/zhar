@@ -1,0 +1,4 @@
+# file: /home/ghost/zhar/core/typecheck_v3.py
+# hypothesis_version: 6.148.2
+
+['\n⚠️  Предупреждения:', '/', '/core/', '/std/', 'TYPE_ERROR', 'TYPE_MISMATCH', 'TYPE_WARNING', 'UNDEFINED_FUNCTION', '\\', '_', '__', '__binop__', 'body', 'col', 'core/', 'elements', 'float', 'int', 'line', 'number', 'print', 'std/', 'str', 'string', 'type_annotation', 'Недефинирана функция', 'Несъвместими типове', 'Типова грешка', 'низ', 'печат', 'покажи', 'реално', 'речник<', 'списък', 'списък<', 'цяло', '🚨 Типови грешки:']

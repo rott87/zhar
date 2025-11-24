@@ -1,0 +1,4 @@
+# file: /home/ghost/zhar/core/rust_integration.py
+# hypothesis_version: 6.148.2
+
+[0.0, 1.0, 1000, 10000, 1000000, '2.1.0', 'Instruction caching', 'Python VM (fallback)', '__main__', 'active', 'backend', 'compile_aot', 'development', 'info', 'iterations', 'native', 'none', 'note', 'optimization', 'optimizations', 'python', 'python_fallback', 'python_only', 'python_time', 'rust_available', 'rust_faster', 'rust_optimized', 'rust_status', 'rust_time', 'simd', 'speedup', 'status', 'version', 'Планиран за v2.2.0']

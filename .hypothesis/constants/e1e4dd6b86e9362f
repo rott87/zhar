@@ -1,0 +1,4 @@
+# file: /home/ghost/zhar/core/enhanced_type_checker.py
+# hypothesis_version: 6.148.2
+
+['TYPE_ERROR', 'TYPE_MISMATCH', '_', '__binop__', 'body', 'col', 'id', 'line', 'target', 'type_annotation', 'низ', 'обект', 'реално', 'цяло']

@@ -1,0 +1,4 @@
+# file: /home/ghost/zhar/core/type_system.py
+# hypothesis_version: 6.148.2
+
+[', ', 'Boolean', 'Float', 'Integer', 'K', 'Nothing', 'Number', 'String', 'T', 'V', 'alias', 'collection', 'function', 'generic', 'primitive', 'record', 'void', 'булев', 'множество', 'низ', 'нищо', 'реално', 'речник', 'списък', 'цяло', 'число']

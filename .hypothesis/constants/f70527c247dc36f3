@@ -1,0 +1,4 @@
+# file: /home/ghost/zhar/core/frontend/typed_ir.py
+# hypothesis_version: 6.148.2
+
+['<module>', 'ADD', 'AND', 'BINARY_ADD', 'BINARY_DIV', 'BINARY_MOD', 'BINARY_MUL', 'BINARY_SUB', 'BUILD_DICT', 'BUILD_LIST', 'CALL', 'Code', 'DIV', 'DUP_TOP', 'EQ', 'FOR_ITER', 'GE', 'GET_ITER', 'GT', 'HALT', 'JUMP', 'JUMP_IF_FALSE', 'JUMP_IF_TRUE', 'LE', 'LOAD_CONST', 'LOAD_NAME', 'LOAD_VAR', 'LT', 'MAKE_FUNCTION', 'MOD', 'MUL', 'NE', 'NOT', 'OR', 'POP_TOP', 'PRINT', 'PUSH_BOOLEAN', 'PUSH_NULL', 'PUSH_NUMBER', 'PUSH_STRING', 'RETURN', 'STORE_NAME', 'STORE_VAR', 'SUB', 'UNARY_MINUS', '__FUNCTION__', 'arg', 'constants', 'functions', 'global_types', 'instructions', 'line', 'main_chunk', 'names', 'native', 'op', 'params', 'return_type', 'type']

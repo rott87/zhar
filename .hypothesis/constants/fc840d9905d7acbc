@@ -1,0 +1,4 @@
+# file: /home/ghost/zhar/core/diagnostics.py
+# hypothesis_version: 6.148.2
+
+[':', ': ', 'ParseError', 'SemanticError', 'TypecheckError', 'category', 'code', 'column', 'end_column', 'end_line', 'error', 'file_path', 'hint', 'info', 'ir', 'line', 'message', 'related_info', 'runtime', 'semantic', 'severity', 'suggestion', 'syntax', 'type', 'value', 'warning']

@@ -1,0 +1,4 @@
+# file: /home/ghost/zhar/core/vm/profiler.py
+# hypothesis_version: 6.148.2
+
+['VM трасинг включен', 'VM трасинг изключен', '[TRACE #%04d] %s', 'zhar.vm.profiler']

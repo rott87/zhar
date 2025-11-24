@@ -1,0 +1,4 @@
+# file: /home/ghost/zhar/core/convert.py
+# hypothesis_version: 6.148.2
+
+['AND', 'ASSIGN', 'ATTR', 'ATTR_ASSIGN', 'BIN_OP', 'BLOCK', 'BREAK', 'CALL', 'CONTINUE', 'DICT', 'FOR', 'FUNC_DEF', 'IF', 'IMPORT', 'INDEX', 'INDEX_ASSIGN', 'LIST', 'NOT', 'NUM', 'OR', 'PRINT', 'RETURN', 'SLICE', 'STR', 'TERNARY', 'UNARY', 'VAR_ANN', 'VAR_REF', 'WHILE', '__binop__', '__ternary__', '__unary__', 'and', 'body', 'id', 'name', 'not', 'or', 'params', 'statements', 'type_annotation', 'value', 'и', 'или', 'не']

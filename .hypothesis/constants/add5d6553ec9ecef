@@ -1,0 +1,4 @@
+# file: /home/ghost/zhar/core/exceptions.py
+# hypothesis_version: 6.148.2
+
+[0.0, 100, '<module>', '<unknown>', 'Call stack overflow', 'CallStackOverflow', 'Division by zero', 'DivisionByZero', 'E0001', 'E0013', 'E1001', 'E1002', 'E1003', 'E1004', 'E1005', 'E1006', 'E1007', 'E1008', 'E2001', 'E2002', 'E2003', 'Invalid opcode', 'InvalidIP', 'InvalidOpcode', 'MemoryLimitExceeded', 'S0001', 'Stack overflow', 'Stack underflow', 'StackOverflow', 'StackUnderflow', 'Step limit exceeded', 'StepLimitExceeded', 'Type mismatch', 'TypeMismatch', 'VMError', 'actual_value', 'bounds', 'bridge', 'bridge_type', 'context', 'expected_type', 'file', 'file_path', 'got_type', 'index', 'invalid_value', 'ip', 'key', 'memory', 'missing_key', 'name', 'opcode', 'operation', 'runtime', 'security', 'syntax', 'timeout', 'type', 'value', 'variable_name', 'Възможни решения:', 'Контекст:', 'Неизвестно име']

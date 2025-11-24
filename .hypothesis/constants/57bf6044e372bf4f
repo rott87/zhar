@@ -1,0 +1,4 @@
+# file: /home/ghost/zhar/core/static_type_checker.py
+# hypothesis_version: 6.148.2
+
+['<error>', '<module>', 'CALL', 'CHECK_NONE', 'DUP_TOP', 'LOAD_CONST', 'LOAD_NAME', 'POP_TOP', 'RETURN', 'STORE_NAME', 'TYPE_CHECK']

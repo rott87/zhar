@@ -1,0 +1,4 @@
+# file: /home/ghost/zhar/core/type_utils.py
+# hypothesis_version: 6.148.2
+
+[',', '<', '>', 'None', 'NoneType', '[', ']', 'bool', 'boolean', 'dict', 'float', 'int', 'list', 'number', 'object', 'set', 'str', 'string', 'tuple', 'булев', 'кортеж', 'множество', 'неопределено', 'низ', 'нищо', 'обект', 'реално', 'речник', 'списък', 'цяло']

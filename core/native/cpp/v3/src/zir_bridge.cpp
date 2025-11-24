@@ -29,16 +29,8 @@ expected<ir::ZirProgram, Error> program_to_zir(const frontend::ast::Program& pro
     }
 }
 
-expected<ir::ZirProgram, Error> compile_to_zir(const std::string& source) {
-    // Lex and parse
-    auto parse_result = parse(source);
-    if (!parse_result.has_value()) {
-        return unexpected<Error>(parse_result.error());
-    }
-    
-    // Convert to ZIR
-    return program_to_zir(*parse_result.value());
-}
+// compile_to_zir is already defined inline in compiler.h
+// This implementation is removed to avoid redefinition
 
 } // namespace v3
 } // namespace zhar

@@ -1,0 +1,4 @@
+# file: /home/ghost/zhar/core/vm/invariants.py
+# hypothesis_version: 6.148.2
+
+[10000, ' | ', '*', ', ', '0', '1', 'None', 'POP', 'ZHAR_VM_DEBUG', '__code__', 'bool', 'builtin', 'code', 'current_line', 'dict', 'float', 'function', 'generator', 'int', 'iterator', 'list', 'name', 'source_file', 'str', 'true', 'yes']

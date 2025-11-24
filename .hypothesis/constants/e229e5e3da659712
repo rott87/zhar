@@ -1,0 +1,4 @@
+# file: /home/ghost/zhar/core/frontend/ir_generator.py
+# hypothesis_version: 6.148.2
+
+['!=', '%', '*', '+', '-', '/', '<', '<=', '==', '>', '>=', '__binop__', '__unary__-', 'name', 'type_annotation', 'type_env', 'булев', 'и', 'или', 'не', 'неизвестен', 'низ', 'обект', 'речник', 'списък', 'число']

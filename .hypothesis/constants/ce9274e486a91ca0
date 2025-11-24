@@ -1,0 +1,4 @@
+# file: /home/ghost/zhar/core/phrasal_keywords_generated.py
+# hypothesis_version: 6.148.2
+
+['ID', 'KW_ELIF', 'KW_ENDFUNC', 'KW_ENDIF', 'KW_ENDMODULE', 'KW_ENDWHILE', 'KW_STEP', 'WS', 'ако', 'докато', 'иначе', 'край', 'модул', 'стъпка', 'със', 'функция']

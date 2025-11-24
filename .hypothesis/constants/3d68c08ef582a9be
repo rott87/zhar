@@ -1,0 +1,4 @@
+# file: /home/ghost/zhar/core/optimizer.py
+# hypothesis_version: 6.148.2
+
+[0.0, 100, 1000, '<module>', 'BINARY_', 'BINARY_ADD', 'BINARY_DIV', 'BINARY_MOD', 'BINARY_MUL', 'BINARY_POW', 'BINARY_SUB', 'DUP_TOP', 'JUMP', 'JUMP_IF_FALSE', 'LOAD_', 'LOAD_CONST', 'POP_TOP', 'RETURN', 'STORE_NAME', '_inline_functions', 'constant_folding', 'function_inlining', 'generic_expansion', 'hit_count', 'hit_rate', 'jump_optimization', 'miss_count', 'peephole', 'size']

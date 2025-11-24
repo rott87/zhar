@@ -1,0 +1,4 @@
+# file: /home/ghost/zhar/core/backend/__init__.py
+# hypothesis_version: 6.148.2
+
+['BackendCompiler', 'CompilationTarget', 'TargetPlatform', 'compile_ir_to_native']
