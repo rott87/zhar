@@ -522,6 +522,28 @@ export ZHAR_LOCALE=C
   - **Документация**: `docs/core/PYTHON_CORE_FINAL.md`, `docs/core/PYTHON_CORE_USAGE.md`
   - **Статус**: ✅ Завършено и готово за production
 
+- ✅ **v2.2.27 (Rust Analyzer & LSP поправки)** – ноември 2025
+  - **Rust Analyzer поправки:**
+    - Поправени всички предупреждения в `rust_core/`:
+      - `performance.rs` - unused imports
+      - `no_gil.rs`, `parallel_vm.rs` - unused HashMap
+      - `ownership_analyzer.rs`, `ownership_best_practices.rs` - unused imports
+      - `execution_modes_python.rs` - deprecated PyO3 enum (добавен `eq`, `eq_int`)
+      - `vm_optimized.rs` - dead_code за неизползвани функции
+      - `compact_bytecode.rs` - lifetime elision в `iter()`
+    - Добавена поддръжка за Python 3.14 с `PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1`
+  - **LSP сървър подобрения:**
+    - Поправен Python парсер (`lsp/scripts/parse_for_lsp.py`):
+      - Коригиран `Program.statements` → `Program.body`
+      - Добавено правилно мапване на български ключови думи (нека, функция, връщай, край, печат и др.)
+      - Добавено мапване на пунктуация `(`, `)`, `[`, `]`, `{`, `}`, `,`, `;`, `:`
+      - Добавено мапване на оператори и коментари
+    - Обновен LSP бинарен файл (`releases/lsp/zhar_lsp`)
+  - **VS Code конфигурация:**
+    - `.vscode/settings.json` - добавен `rust-analyzer.cargo.extraEnv` за Python 3.14
+    - `zhar.code-workspace` - конфигурация за ЖАР LSP и rust-analyzer linkedProjects
+  - **Документация:** Вижте `CHANGELOG.md` за пълни детайли
+
 - ✅ **v2.2.26 (CLI Updates & C++ Core Integration)** – декември 2025
   - **Нови CLI команди**:
     - `zhar profile` - Performance profiling с memory profiling опция
@@ -897,7 +919,7 @@ export ZHAR_LOCALE=C
 
 #### 🎯 Приоритет 7: LSP Engine - Интелигентни инструменти
 
-**Статус**: ✅ **ЗАВЪРШЕНО** (декември 2025)
+**Статус**: ✅ **ЗАВЪРШЕНО** (декември 2025, обновено ноември 2025)
 
 **Постижения:**
 - ✅ **Контекстно-осъзнат autocomplete** - анализ на контекста за релевантни предложения
@@ -916,11 +938,17 @@ export ZHAR_LOCALE=C
   - Автоматични suggestions за подобрение на кода
 - ✅ **Find references функционалност** - намиране на всички употреби на символ
 - ✅ **Suggestions в diagnostics** - показване на предложения за поправка
+- ✅ **Python парсер за LSP (v2.2.27)** - поправен `parse_for_lsp.py`
+  - Правилно мапване на български ключови думи
+  - Правилно мапване на пунктуация и оператори
+  - Извличане на символи от AST (функции, променливи, параметри)
 
 **Файлове:**
 - `lsp/src/handlers.rs` - подобрен completion и hover
 - `lsp/src/server.rs` - debouncing и интеграция
 - `lsp/src/code_analysis.rs` - нов модул за анализ
+- `lsp/scripts/parse_for_lsp.py` - Python парсер за LSP (поправен v2.2.27)
+- `releases/lsp/zhar_lsp` - LSP бинарен файл
 - `docs/LSP_IMPROVEMENTS_SUMMARY.md` - документация
 
 #### 🎯 Приоритет 8: Типова система - Точност и безопасност
