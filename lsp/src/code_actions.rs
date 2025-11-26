@@ -44,37 +44,34 @@ impl CodeActionsHandler {
             }
             
             // Генериране на code actions базирани на diagnostic код
-            match diagnostic.code.as_ref() {
-                Some(NumberOrString::String(code)) => {
-                    match code.as_str() {
-                        "PARSE_MISSING_END" | "PARSE_ERROR" => {
-                            // Поправка на липсващ `край` или други parse грешки
-                            if let Some(fix) = self.fix_missing_end(&diagnostic_with_uri, text) {
-                                actions.push(fix);
-                            }
+            if let Some(NumberOrString::String(code)) = diagnostic.code.as_ref() {
+                match code.as_str() {
+                    "PARSE_MISSING_END" | "PARSE_ERROR" => {
+                        // Поправка на липсващ `край` или други parse грешки
+                        if let Some(fix) = self.fix_missing_end(&diagnostic_with_uri, text) {
+                            actions.push(fix);
                         }
-                        "TYPE_MISMATCH" | "TYPE_ERROR" => {
-                            // Поправка на типова грешка
-                            if let Some(fix) = self.fix_type_error(&diagnostic_with_uri, text) {
-                                actions.push(fix);
-                            }
-                        }
-                        "UNDEFINED_VARIABLE" | "RESOLVE_UNDEFINED_NAME" => {
-                            // Поправка на недефинирана променлива
-                            if let Some(fix) = self.fix_undefined_variable(&diagnostic_with_uri, text) {
-                                actions.push(fix);
-                            }
-                        }
-                        "MISSING_PARAMETER" => {
-                            // Добавяне на липсващ параметър
-                            if let Some(fix) = self.fix_missing_parameter(&diagnostic_with_uri, text) {
-                                actions.push(fix);
-                            }
-                        }
-                        _ => {}
                     }
+                    "TYPE_MISMATCH" | "TYPE_ERROR" => {
+                        // Поправка на типова грешка
+                        if let Some(fix) = self.fix_type_error(&diagnostic_with_uri, text) {
+                            actions.push(fix);
+                        }
+                    }
+                    "UNDEFINED_VARIABLE" | "RESOLVE_UNDEFINED_NAME" => {
+                        // Поправка на недефинирана променлива
+                        if let Some(fix) = self.fix_undefined_variable(&diagnostic_with_uri, text) {
+                            actions.push(fix);
+                        }
+                    }
+                    "MISSING_PARAMETER" => {
+                        // Добавяне на липсващ параметър
+                        if let Some(fix) = self.fix_missing_parameter(&diagnostic_with_uri, text) {
+                            actions.push(fix);
+                        }
+                    }
+                    _ => {}
                 }
-                _ => {}
             }
         }
         
@@ -85,7 +82,7 @@ impl CodeActionsHandler {
     /// Поправка на липсващ `край`
     fn fix_missing_end(&self, diagnostic: &Diagnostic, text: &str) -> Option<CodeAction> {
         // Намиране на позицията където трябва да се добави `край`
-        let _range = diagnostic.range.clone();
+        let _range = diagnostic.range;
         
         // Намиране на URI от diagnostic data или от контекста
         // За сега използваме празен URI - в бъдеще трябва да се подава от контекста
@@ -157,7 +154,7 @@ impl CodeActionsHandler {
             })?;
         
         let uri = uri_str.parse().ok()?;
-        let range = diagnostic.range.clone();
+        let range = diagnostic.range;
         
         // Извличане на типа на грешката от съобщението
         let message = diagnostic.message.clone();
@@ -202,7 +199,7 @@ impl CodeActionsHandler {
                     changes.insert(
                         uri,
                         vec![TextEdit {
-                            range: range.clone(),
+                            range,
                             new_text: fix_text,
                         }],
                     );
@@ -233,7 +230,7 @@ impl CodeActionsHandler {
             })?;
         
         let uri = uri_str.parse().ok()?;
-        let range = diagnostic.range.clone();
+        let range = diagnostic.range;
         
         // Извличане на името на променливата от съобщението
         let message = diagnostic.message.clone();
@@ -309,7 +306,7 @@ impl CodeActionsHandler {
             })?;
         
         let uri = uri_str.parse().ok()?;
-        let range = diagnostic.range.clone();
+        let range = diagnostic.range;
         
         // Извличане на името на параметъра от съобщението
         let message = diagnostic.message.clone();

@@ -92,7 +92,6 @@ impl LanguageServer for ZharLanguageServer {
                 ),
                 ..Default::default()
             },
-            ..Default::default()
         })
     }
     
@@ -327,7 +326,7 @@ impl LanguageServer for ZharLanguageServer {
                 .iter()
                 .map(|symbol| SymbolInformation {
                     name: symbol.name.clone(),
-                    kind: symbol.kind.clone().into(),
+                    kind: symbol.kind.into(),
                     location: symbol.definition.clone(),
                     tags: None,
                     container_name: None,
@@ -544,10 +543,10 @@ impl ZharLanguageServer {
         let suggestions = self.code_analyzer.generate_suggestions(&metrics);
 
         let mut suggestions_map = self.analysis_suggestions.lock().await;
-        let should_notify = match suggestions_map.get(uri) {
-            Some(previous) if *previous == suggestions => false,
-            _ => true,
-        };
+        let should_notify = !matches!(
+            suggestions_map.get(uri),
+            Some(previous) if *previous == suggestions
+        );
 
         if suggestions.is_empty() {
             suggestions_map.remove(uri);
