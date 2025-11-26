@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-ZPM (ЖАР Package Manager) CLI v3.
+"""ZPM (ЖАР Package Manager) CLI v3.
 
 Commands:
 - init: Initialize new package
@@ -18,14 +17,9 @@ Commands:
 from __future__ import annotations
 
 import argparse
-import json
-import hashlib
-import base64
-import os
 import sys
-import shutil
 from pathlib import Path
-from typing import Dict, Any, Optional, List
+from typing import Any
 
 try:
     import tomli as tomllib
@@ -34,42 +28,44 @@ try:
 except ImportError:
     TOML_AVAILABLE = False
 
-from .semver import parse_version
-from .semver_validation import validate_version, suggest_version_bump, SemverValidator
-from .signing import SigningSystem, TrustStore, Signature
-from .lockfile import LockFile, LockedPackage
-from .vendor import VendorCache
-from .resolution import DependencyResolver, Dependency, Package
+import contextlib
+
+from .lockfile import LockedPackage, LockFile
 from .registry_client import (
-    RegistryClient, RegistryConfig, RegistryError,
-    PackageNotFoundError, VersionNotFoundError,
+    PackageNotFoundError,
+    RegistryClient,
+    RegistryError,
+    VersionNotFoundError,
     create_registry_client,
 )
 from .security_policies import (
-    SecurityManager, SecurityPolicyConfig, SignaturePolicy,
-    TrustLevel, create_security_manager,
+    SecurityManager,
 )
+from .semver import parse_version
+from .semver_validation import suggest_version_bump, validate_version
+from .signing import SigningSystem, TrustStore
+from .vendor import VendorCache
 
 
 class ZPMv3:
     """ZPM (ЖАР Package Manager) v3 с пълна registry и security поддръжка."""
-    
-    def __init__(self, root: Optional[Path] = None):
+
+    def __init__(self, root: Path | None = None):
         """Initialize ZPM."""
         self.root = root or Path.cwd()
         self.manifest_path = self.root / "zpm.toml"
         self.lock_path = self.root / "zpm.lock"
         self.vendor_path = self.root / ".zpm" / "vendor"
-        
+
         # Initialize subsystems
-        self.signing_system: Optional[SigningSystem] = None
-        self.trust_store: Optional[TrustStore] = None
-        self.registry_client: Optional[RegistryClient] = None
-        self.security_manager: Optional[SecurityManager] = None
-        self.vendor_cache: Optional[VendorCache] = None
-        
+        self.signing_system: SigningSystem | None = None
+        self.trust_store: TrustStore | None = None
+        self.registry_client: RegistryClient | None = None
+        self.security_manager: SecurityManager | None = None
+        self.vendor_cache: VendorCache | None = None
+
         self._init_subsystems()
-    
+
     def _init_subsystems(self) -> None:
         """Initialize subsystems lazily."""
         try:
@@ -78,42 +74,43 @@ class ZPMv3:
         except ImportError:
             # Cryptography not available
             pass
-        
-        try:
+
+        with contextlib.suppress(Exception):
             self.security_manager = SecurityManager(
                 signing_system=self.signing_system
             )
-        except Exception:
-            pass
-    
-    def _load_manifest(self) -> Optional[Dict[str, Any]]:
+
+    def _load_manifest(self) -> dict[str, Any] | None:
         """Load manifest file."""
         if not TOML_AVAILABLE:
-            print("⚠️  tomli/tomli-w не е инсталиран. Install: pip install tomli tomli-w")
+            print(
+                "⚠️  tomli/tomli-w не е инсталиран. "
+                "Install: pip install tomli tomli-w"
+            )
             return None
-        
+
         if not self.manifest_path.exists():
             return None
-        
+
         with open(self.manifest_path, "rb") as f:
             return tomllib.load(f)
-    
-    def _save_manifest(self, manifest: Dict[str, Any]) -> None:
+
+    def _save_manifest(self, manifest: dict[str, Any]) -> None:
         """Save manifest file."""
         if not TOML_AVAILABLE:
             print("⚠️  tomli-w не е инсталиран")
             return
-        
+
         with open(self.manifest_path, "wb") as f:
             tomli_w.dump(manifest, f)
-    
+
     def _get_registry_client(self) -> RegistryClient:
         """Get or create registry client."""
         if self.registry_client is None:
             manifest = self._load_manifest()
             self.registry_client = create_registry_client(manifest)
         return self.registry_client
-    
+
     def _get_vendor_cache(self) -> VendorCache:
         """Get or create vendor cache."""
         if self.vendor_cache is None:
@@ -123,9 +120,9 @@ class ZPMv3:
                 trust_store=self.trust_store,
             )
         return self.vendor_cache
-    
+
     # ==================== Commands ====================
-    
+
     def init(
         self,
         name: str,
@@ -136,20 +133,20 @@ class ZPMv3:
         if not TOML_AVAILABLE:
             print("❌ tomli/tomli-w не е инсталиран")
             return 1
-        
+
         if self.manifest_path.exists():
             print(f"❌ {self.manifest_path} вече съществува")
             return 1
-        
+
         # Validate version
         validation = validate_version(version)
         if not validation.is_valid:
             print(f"❌ Невалидна версия: {'; '.join(validation.errors)}")
             return 1
-        
+
         for warning in validation.warnings:
             print(f"⚠️  {warning}")
-        
+
         manifest = {
             "package": {
                 "name": name,
@@ -186,22 +183,22 @@ class ZPMv3:
                 "audit_logging": True,
             },
         }
-        
+
         self._save_manifest(manifest)
-        
+
         # Create directories
         (self.root / "src").mkdir(exist_ok=True)
         self.vendor_path.mkdir(parents=True, exist_ok=True)
-        
+
         print(f"✅ Инициализиран пакет {name} v{version}")
-        print(f"   📁 Създадени: zpm.toml, src/, .zpm/")
+        print("   📁 Създадени: zpm.toml, src/, .zpm/")
         return 0
-    
+
     def add(
         self,
         package: str,
-        version: Optional[str] = None,
-        source: Optional[str] = None,
+        version: str | None = None,
+        source: str | None = None,
         dev: bool = False,
     ) -> int:
         """Add dependency."""
@@ -209,7 +206,7 @@ class ZPMv3:
         if manifest is None:
             print("❌ zpm.toml не е намерен. Изпълни 'zpm init' първо.")
             return 1
-        
+
         # Determine source
         if source is None:
             # Check local sources first
@@ -218,11 +215,8 @@ class ZPMv3:
                 source = "std"
             else:
                 zharlibs_path = self.root / "zharlibs" / package
-                if zharlibs_path.exists():
-                    source = "zharlibs"
-                else:
-                    source = "registry"
-        
+                source = "zharlibs" if zharlibs_path.exists() else "registry"
+
         # Get version from registry if not specified
         if version is None and source == "registry":
             try:
@@ -235,19 +229,19 @@ class ZPMv3:
                 version = "*"
         elif version is None:
             version = "*"
-        
+
         # Validate version if specified
         if version != "*":
             validation = validate_version(version)
             if not validation.is_valid:
                 print(f"❌ Невалидна версия: {'; '.join(validation.errors)}")
                 return 1
-        
+
         # Add to appropriate section
         dep_key = "dev-dependencies" if dev else "dependencies"
         if dep_key not in manifest:
             manifest[dep_key] = {}
-        
+
         if source in ("std", "zharlibs"):
             manifest[dep_key][package] = {
                 "version": version,
@@ -255,51 +249,51 @@ class ZPMv3:
             }
         else:
             manifest[dep_key][package] = version
-        
+
         self._save_manifest(manifest)
-        
+
         dev_str = " (dev)" if dev else ""
         print(f"✅ Добавена зависимост{dev_str}: {package} {version} от {source}")
         return 0
-    
+
     def remove(self, package: str) -> int:
         """Remove dependency."""
         manifest = self._load_manifest()
         if manifest is None:
             print("❌ zpm.toml не е намерен")
             return 1
-        
+
         removed = False
         for dep_key in ("dependencies", "dev-dependencies", "build-dependencies"):
             if dep_key in manifest and package in manifest[dep_key]:
                 del manifest[dep_key][package]
                 removed = True
                 break
-        
+
         if not removed:
             print(f"❌ Зависимостта '{package}' не е намерена")
             return 1
-        
+
         self._save_manifest(manifest)
         print(f"✅ Премахната зависимост: {package}")
         return 0
-    
-    def install(self, package: Optional[str] = None, version: Optional[str] = None) -> int:
+
+    def install(self, package: str | None = None, version: str | None = None) -> int:
         """Install package from registry."""
         client = self._get_registry_client()
-        
+
         if package:
             # Install specific package
             return self._install_package(client, package, version)
         else:
             # Install all dependencies from manifest
             return self._install_all_dependencies(client)
-    
+
     def _install_package(
         self,
         client: RegistryClient,
         package: str,
-        version: Optional[str],
+        version: str | None,
     ) -> int:
         """Install specific package."""
         try:
@@ -311,9 +305,9 @@ class ZPMv3:
                     print(f"❌ Пакетът '{package}' не е намерен")
                     return 1
                 version = pkg_info.version
-            
+
             print(f"📥 Изтегляне на {package}@{version}...")
-            
+
             # Download package
             dest_path = client.download_package(
                 package,
@@ -321,10 +315,10 @@ class ZPMv3:
                 self.vendor_path,
                 verify_signature=True,
             )
-            
+
             print(f"✅ Инсталиран: {package}@{version}")
             print(f"   📁 Път: {dest_path}")
-            
+
             # Add to manifest
             manifest = self._load_manifest()
             if manifest:
@@ -332,9 +326,9 @@ class ZPMv3:
                     manifest["dependencies"] = {}
                 manifest["dependencies"][package] = version
                 self._save_manifest(manifest)
-            
+
             return 0
-            
+
         except PackageNotFoundError:
             print(f"❌ Пакетът '{package}' не е намерен в registry")
             return 1
@@ -344,24 +338,24 @@ class ZPMv3:
         except RegistryError as e:
             print(f"❌ Грешка при инсталиране: {e}")
             return 1
-    
+
     def _install_all_dependencies(self, client: RegistryClient) -> int:
         """Install all dependencies from manifest."""
         manifest = self._load_manifest()
         if manifest is None:
             print("❌ zpm.toml не е намерен")
             return 1
-        
+
         all_deps = {}
         all_deps.update(manifest.get("dependencies", {}))
         all_deps.update(manifest.get("dev-dependencies", {}))
-        
+
         if not all_deps:
             print("📦 Няма зависимости за инсталиране")
             return 0
-        
+
         print(f"📥 Инсталиране на {len(all_deps)} зависимости...")
-        
+
         failed = []
         for dep_name, dep_spec in all_deps.items():
             if isinstance(dep_spec, dict):
@@ -370,11 +364,11 @@ class ZPMv3:
             else:
                 version = dep_spec
                 source = "registry"
-            
+
             if source != "registry":
                 print(f"⏭️  Пропускане на {dep_name} (source: {source})")
                 continue
-            
+
             try:
                 pkg_info = client.find_matching_version(dep_name, version)
                 if pkg_info:
@@ -390,48 +384,48 @@ class ZPMv3:
             except RegistryError as e:
                 print(f"❌ {dep_name}: {e}")
                 failed.append(dep_name)
-        
+
         if failed:
             print(f"\n⚠️  {len(failed)} пакета не бяха инсталирани")
             return 1
-        
-        print(f"\n✅ Всички зависимости са инсталирани")
+
+        print("\n✅ Всички зависимости са инсталирани")
         return 0
-    
+
     def search(self, query: str) -> int:
         """Search packages in registry."""
         client = self._get_registry_client()
-        
+
         try:
             print(f"🔍 Търсене за '{query}'...")
             results = client.search(query)
-            
+
             if not results:
                 print("📭 Няма намерени резултати")
                 return 0
-            
+
             print(f"\n📦 Намерени {len(results)} пакета:\n")
-            
+
             for pkg in results:
                 name = pkg.get("name", "")
                 version = pkg.get("latest_version", "")
                 description = pkg.get("description", "")[:60]
-                
+
                 print(f"  {name}@{version}")
                 if description:
                     print(f"    {description}")
                 print()
-            
+
             return 0
-            
+
         except RegistryError as e:
             print(f"❌ Грешка при търсене: {e}")
             return 1
-    
-    def info(self, package: str, version: Optional[str] = None) -> int:
+
+    def info(self, package: str, version: str | None = None) -> int:
         """Show package information."""
         client = self._get_registry_client()
-        
+
         try:
             if version:
                 pkg_info = client.get_version_info(package, version)
@@ -440,16 +434,16 @@ class ZPMv3:
                 pkg_data = client.get_package_info(package)
                 latest = pkg_data.get("latest_version", "")
                 pkg_info = client.get_version_info(package, latest) if latest else None
-                
+
                 print(f"\n📦 {package}\n")
                 print(f"  Последна версия: {latest}")
-                
+
                 versions = client.get_package_versions(package)
                 if versions:
                     print(f"  Налични версии: {', '.join(versions[:10])}")
                     if len(versions) > 10:
                         print(f"    ... и още {len(versions) - 10}")
-            
+
             if pkg_info:
                 if pkg_info.description:
                     print(f"  Описание: {pkg_info.description}")
@@ -463,21 +457,21 @@ class ZPMv3:
                 if pkg_info.hash:
                     print(f"  SHA256: {pkg_info.hash[:16]}...")
                 if pkg_info.signature:
-                    print(f"  Подписан: ✅")
-            
+                    print("  Подписан: ✅")
+
             print()
             return 0
-            
+
         except PackageNotFoundError:
             print(f"❌ Пакетът '{package}' не е намерен")
             return 1
         except RegistryError as e:
             print(f"❌ Грешка: {e}")
             return 1
-    
+
     def publish(
         self,
-        source_dir: Optional[Path] = None,
+        source_dir: Path | None = None,
         sign: bool = True,
     ) -> int:
         """Publish package to registry."""
@@ -485,33 +479,33 @@ class ZPMv3:
         if manifest is None:
             print("❌ zpm.toml не е намерен")
             return 1
-        
+
         pkg_info = manifest.get("package", {})
         name = pkg_info.get("name")
         version = pkg_info.get("version")
-        
+
         if not name or not version:
             print("❌ Липсва name или version в zpm.toml")
             return 1
-        
+
         # Validate version
         validation = validate_version(version)
         if not validation.is_valid:
             print(f"❌ Невалидна версия: {'; '.join(validation.errors)}")
             return 1
-        
+
         for warning in validation.warnings:
             print(f"⚠️  {warning}")
-        
+
         source_dir = source_dir or self.root / "src"
         if not source_dir.exists():
             print(f"❌ Source директорията не съществува: {source_dir}")
             return 1
-        
+
         print(f"📤 Публикуване на {name}@{version}...")
-        
+
         client = self._get_registry_client()
-        
+
         try:
             client.publish_package(
                 name=name,
@@ -524,29 +518,29 @@ class ZPMv3:
                 dependencies=manifest.get("dependencies", {}),
                 sign=sign,
             )
-            
+
             print(f"✅ Публикувано успешно: {name}@{version}")
             return 0
-            
+
         except RegistryError as e:
             print(f"❌ Грешка при публикуване: {e}")
             return 1
-    
+
     def lock(self) -> int:
         """Generate lock file."""
         manifest = self._load_manifest()
         if manifest is None:
             print("❌ zpm.toml не е намерен")
             return 1
-        
+
         print("🔒 Генериране на lock файл...")
-        
+
         lock_file = LockFile()
-        
+
         all_deps = {}
         all_deps.update(manifest.get("dependencies", {}))
         all_deps.update(manifest.get("dev-dependencies", {}))
-        
+
         for dep_name, dep_spec in all_deps.items():
             if isinstance(dep_spec, str):
                 version = dep_spec
@@ -554,7 +548,7 @@ class ZPMv3:
             else:
                 version = dep_spec.get("version", "*")
                 source = dep_spec.get("source", "registry")
-            
+
             # Resolve local packages
             if source in ("std", "zharlibs"):
                 path = self.root / source / dep_name
@@ -587,26 +581,26 @@ class ZPMv3:
                         source="registry",
                     )
                     lock_file.packages[dep_name] = locked
-        
+
         lock_file.save(self.lock_path)
-        
+
         print(f"✅ Lock файл генериран: {self.lock_path}")
         print(f"   📦 Заключени {len(lock_file.packages)} пакета")
         return 0
-    
+
     def vendor(self, verify: bool = False) -> int:
         """Vendor dependencies."""
         if not self.lock_path.exists():
             print("❌ zpm.lock не е намерен. Изпълни 'zpm lock' първо.")
             return 1
-        
+
         print("📁 Vendor-ване на зависимости...")
-        
+
         lock_file = LockFile.load(self.lock_path)
         vendor_cache = self._get_vendor_cache()
-        
+
         vendor_cache.vendor_from_lockfile(lock_file, self.root)
-        
+
         if verify:
             print("🔍 Верификация на пакети...")
             if vendor_cache.verify_all_packages():
@@ -614,14 +608,14 @@ class ZPMv3:
             else:
                 print("⚠️  Някои пакети не преминаха верификация")
                 return 1
-        
+
         print(f"✅ Vendor-нати {len(lock_file.packages)} пакета")
         return 0
-    
-    def verify(self, package: Optional[str] = None) -> int:
+
+    def verify(self, package: str | None = None) -> int:
         """Verify package signatures."""
         vendor_cache = self._get_vendor_cache()
-        
+
         if package:
             if vendor_cache.verify_package(package):
                 print(f"✅ {package}: Верифициран")
@@ -629,74 +623,73 @@ class ZPMv3:
             else:
                 print(f"❌ {package}: Верификацията е неуспешна")
                 return 1
+        elif vendor_cache.verify_all_packages():
+            print("✅ Всички пакети са верифицирани")
+            return 0
         else:
-            if vendor_cache.verify_all_packages():
-                print("✅ Всички пакети са верифицирани")
-                return 0
-            else:
-                print("❌ Някои пакети не преминаха верификация")
-                return 1
-    
+            print("❌ Някои пакети не преминаха верификация")
+            return 1
+
     def keys_list(self) -> int:
         """List trusted keys."""
         if not self.trust_store:
             print("❌ Trust store не е наличен")
             return 1
-        
+
         keys = self.trust_store.get_trusted_keys()
-        
+
         if not keys:
             print("📭 Няма доверени ключове")
             return 0
-        
+
         print(f"\n🔑 Доверени ключове ({len(keys)}):\n")
-        
+
         for key_id, key_info in keys.items():
             trusted = "✅" if key_info.get("trusted") else "❌"
             source = key_info.get("source", "unknown")
             print(f"  {trusted} {key_id}")
             print(f"     Source: {source}")
             print()
-        
+
         return 0
-    
+
     def keys_add(self, key_id: str, public_key: str, source: str = "manual") -> int:
         """Add trusted key."""
         if not self.trust_store:
             print("❌ Trust store не е наличен")
             return 1
-        
+
         self.trust_store.add_trusted_key(key_id, public_key, source)
         print(f"✅ Добавен ключ: {key_id}")
         return 0
-    
+
     def keys_remove(self, key_id: str) -> int:
         """Remove trusted key."""
         if not self.trust_store:
             print("❌ Trust store не е наличен")
             return 1
-        
+
         self.trust_store.remove_trusted_key(key_id)
         print(f"✅ Премахнат ключ: {key_id}")
         return 0
-    
+
     def bump(
         self,
-        bump_type: Optional[str] = None,
-        commit_messages: Optional[List[str]] = None,
+        bump_type: str | None = None,
+        commit_messages: list[str] | None = None,
     ) -> int:
         """Suggest or apply version bump."""
         manifest = self._load_manifest()
         if manifest is None:
             print("❌ zpm.toml не е намерен")
             return 1
-        
+
         current_version = manifest.get("package", {}).get("version", "0.0.0")
-        
+
         if bump_type:
             # Apply explicit bump
             current = parse_version(current_version)
-            
+
             if bump_type == "major":
                 new_version = f"{current.major + 1}.0.0"
             elif bump_type == "minor":
@@ -706,10 +699,10 @@ class ZPMv3:
             else:
                 print(f"❌ Невалиден тип: {bump_type}. Използвай: major, minor, patch")
                 return 1
-            
+
             manifest["package"]["version"] = new_version
             self._save_manifest(manifest)
-            
+
             print(f"✅ Версията е обновена: {current_version} → {new_version}")
             return 0
         else:
@@ -718,19 +711,19 @@ class ZPMv3:
                 current_version,
                 commit_messages=commit_messages,
             )
-            
-            print(f"\n📊 Анализ на версия\n")
+
+            print("\n📊 Анализ на версия\n")
             print(f"  Текуща версия: {suggestion.current_version}")
             print(f"  Тип промяна: {suggestion.change_type.value}")
             print(f"  Препоръчана версия: {suggestion.suggested_version}")
-            
+
             if suggestion.breaking_changes:
                 print(f"\n  ⚠️  Breaking changes: {len(suggestion.breaking_changes)}")
             if suggestion.new_features:
                 print(f"  ✨ Нови функции: {len(suggestion.new_features)}")
             if suggestion.bug_fixes:
                 print(f"  🐛 Bug fixes: {len(suggestion.bug_fixes)}")
-            
+
             print()
             return 0
 
@@ -750,15 +743,15 @@ def main():
   zpm bump patch                   # Bump на версията
         """,
     )
-    
+
     subparsers = parser.add_subparsers(dest="command", help="Команда")
-    
+
     # init command
     init_parser = subparsers.add_parser("init", help="Инициализиране на нов пакет")
     init_parser.add_argument("name", help="Име на пакета")
     init_parser.add_argument("--version", "-v", default="1.0.0", help="Версия")
     init_parser.add_argument("--description", "-d", default="", help="Описание")
-    
+
     # add command
     add_parser = subparsers.add_parser("add", help="Добавяне на зависимост")
     add_parser.add_argument("package", help="Име на пакета")
@@ -769,40 +762,40 @@ def main():
         help="Източник",
     )
     add_parser.add_argument("--dev", "-D", action="store_true", help="Dev зависимост")
-    
+
     # remove command
     remove_parser = subparsers.add_parser("remove", help="Премахване на зависимост")
     remove_parser.add_argument("package", help="Име на пакета")
-    
+
     # install command
     install_parser = subparsers.add_parser("install", help="Инсталиране от registry")
     install_parser.add_argument("package", nargs="?", help="Име на пакета (опционално)")
     install_parser.add_argument("--version", "-v", help="Версия")
-    
+
     # search command
     search_parser = subparsers.add_parser("search", help="Търсене на пакети")
     search_parser.add_argument("query", help="Текст за търсене")
-    
+
     # info command
     info_parser = subparsers.add_parser("info", help="Информация за пакет")
     info_parser.add_argument("package", help="Име на пакета")
     info_parser.add_argument("--version", "-v", help="Версия")
-    
+
     # publish command
     publish_parser = subparsers.add_parser("publish", help="Публикуване в registry")
     publish_parser.add_argument("--no-sign", action="store_true", help="Без подпис")
-    
+
     # lock command
     subparsers.add_parser("lock", help="Генериране на lock файл")
-    
+
     # vendor command
     vendor_parser = subparsers.add_parser("vendor", help="Vendor-ване на зависимости")
     vendor_parser.add_argument("--verify", action="store_true", help="Верификация")
-    
+
     # verify command
     verify_parser = subparsers.add_parser("verify", help="Верификация на подписи")
     verify_parser.add_argument("package", nargs="?", help="Име на пакета")
-    
+
     # keys command
     keys_parser = subparsers.add_parser("keys", help="Управление на ключове")
     keys_subparsers = keys_parser.add_subparsers(dest="keys_command")
@@ -812,7 +805,7 @@ def main():
     keys_add.add_argument("public_key", help="Публичен ключ (base64)")
     keys_remove = keys_subparsers.add_parser("remove", help="Премахване на ключ")
     keys_remove.add_argument("key_id", help="ID на ключа")
-    
+
     # bump command
     bump_parser = subparsers.add_parser("bump", help="Bump на версия")
     bump_parser.add_argument(
@@ -821,15 +814,15 @@ def main():
         choices=["major", "minor", "patch"],
         help="Тип на bump",
     )
-    
+
     args = parser.parse_args()
-    
+
     if not args.command:
         parser.print_help()
         return 1
-    
+
     zpm = ZPMv3()
-    
+
     try:
         if args.command == "init":
             return zpm.init(args.name, args.version, args.description)
@@ -863,14 +856,14 @@ def main():
                 return 1
         elif args.command == "bump":
             return zpm.bump(args.type)
-        
+
     except KeyboardInterrupt:
         print("\n⚠️  Прекъснато от потребителя")
         return 130
     except Exception as e:
         print(f"❌ Грешка: {e}")
         return 1
-    
+
     return 0
 
 

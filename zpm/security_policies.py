@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-ZPM Security Policies - политики за сигурност на пакети.
+"""ZPM Security Policies - политики за сигурност на пакети.
 
 Поддържа:
 - Политики за подписи (enforce/warn/none)
@@ -13,17 +12,15 @@ ZPM Security Policies - политики за сигурност на пакет
 from __future__ import annotations
 
 import json
-import hashlib
-import os
-from pathlib import Path
-from typing import Dict, Any, Optional, List, Set, Callable
-from dataclasses import dataclass, field, asdict
+import logging
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import Enum
-import logging
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
-from .signing import Signature, SigningSystem, TrustStore
-
+if TYPE_CHECKING:
+    from .signing import Signature, SigningSystem
 
 # Настройка на logging
 logger = logging.getLogger("zpm.security")
@@ -60,13 +57,13 @@ class AuditLogEntry:
     """Запис в audit log."""
     timestamp: str
     action: str
-    package_name: Optional[str] = None
-    package_version: Optional[str] = None
-    key_id: Optional[str] = None
+    package_name: str | None = None
+    package_version: str | None = None
+    key_id: str | None = None
     result: str = "success"
-    details: Optional[str] = None
-    
-    def to_dict(self) -> Dict[str, Any]:
+    details: str | None = None
+
+    def to_dict(self) -> dict[str, Any]:
         """Конвертиране към dictionary."""
         return {
             "timestamp": self.timestamp,
@@ -77,9 +74,9 @@ class AuditLogEntry:
             "result": self.result,
             "details": self.details,
         }
-    
+
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> AuditLogEntry:
+    def from_dict(cls, data: dict[str, Any]) -> AuditLogEntry:
         """Създаване от dictionary."""
         return cls(
             timestamp=data["timestamp"],
@@ -99,10 +96,10 @@ class QuarantinedPackage:
     version: str
     reason: str
     quarantined_at: str
-    details: Optional[str] = None
-    released_at: Optional[str] = None
-    
-    def to_dict(self) -> Dict[str, Any]:
+    details: str | None = None
+    released_at: str | None = None
+
+    def to_dict(self) -> dict[str, Any]:
         """Конвертиране към dictionary."""
         return {
             "name": self.name,
@@ -112,9 +109,9 @@ class QuarantinedPackage:
             "details": self.details,
             "released_at": self.released_at,
         }
-    
+
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> QuarantinedPackage:
+    def from_dict(cls, data: dict[str, Any]) -> QuarantinedPackage:
         """Създаване от dictionary."""
         return cls(
             name=data["name"],
@@ -134,12 +131,12 @@ class KeyInfo:
     trust_level: str
     added_at: str
     source: str = "manual"
-    owner: Optional[str] = None
-    expires_at: Optional[str] = None
+    owner: str | None = None
+    expires_at: str | None = None
     revoked: bool = False
-    revoked_at: Optional[str] = None
-    
-    def to_dict(self) -> Dict[str, Any]:
+    revoked_at: str | None = None
+
+    def to_dict(self) -> dict[str, Any]:
         """Конвертиране към dictionary."""
         return {
             "key_id": self.key_id,
@@ -152,9 +149,9 @@ class KeyInfo:
             "revoked": self.revoked,
             "revoked_at": self.revoked_at,
         }
-    
+
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> KeyInfo:
+    def from_dict(cls, data: dict[str, Any]) -> KeyInfo:
         """Създаване от dictionary."""
         return cls(
             key_id=data["key_id"],
@@ -167,17 +164,17 @@ class KeyInfo:
             revoked=data.get("revoked", False),
             revoked_at=data.get("revoked_at"),
         )
-    
+
     def is_valid(self) -> bool:
         """Проверка дали ключът е валиден."""
         if self.revoked:
             return False
-        
+
         if self.expires_at:
             expires = datetime.fromisoformat(self.expires_at.rstrip("Z"))
             if datetime.utcnow() > expires:
                 return False
-        
+
         return True
 
 
@@ -189,17 +186,17 @@ class SecurityPolicyConfig:
     allow_untrusted_keys: bool = True
     quarantine_on_failure: bool = False
     audit_logging_enabled: bool = True
-    max_key_age_days: Optional[int] = 365
+    max_key_age_days: int | None = 365
     auto_revoke_expired_keys: bool = True
-    suspicious_patterns: List[str] = field(default_factory=list)
-    
+    suspicious_patterns: list[str] = field(default_factory=list)
+
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> SecurityPolicyConfig:
+    def from_dict(cls, data: dict[str, Any]) -> SecurityPolicyConfig:
         """Създаване от dictionary."""
         sig_policy = data.get("signature_policy", "warn")
         if isinstance(sig_policy, str):
             sig_policy = SignaturePolicy(sig_policy)
-        
+
         return cls(
             signature_policy=sig_policy,
             require_hash_verification=data.get("require_hash_verification", True),
@@ -210,8 +207,8 @@ class SecurityPolicyConfig:
             auto_revoke_expired_keys=data.get("auto_revoke_expired_keys", True),
             suspicious_patterns=data.get("suspicious_patterns", []),
         )
-    
-    def to_dict(self) -> Dict[str, Any]:
+
+    def to_dict(self) -> dict[str, Any]:
         """Конвертиране към dictionary."""
         return {
             "signature_policy": self.signature_policy.value,
@@ -241,56 +238,55 @@ class TrustPolicyViolation(SecurityPolicyError):
 
 
 class SecurityManager:
-    """
-    Мениджър за security политики в ZPM.
-    
+    """Мениджър за security политики в ZPM.
+
     Управлява:
     - Политики за подписи
     - Trust store с разширена функционалност
     - Карантина на пакети
     - Audit logging
     """
-    
+
     def __init__(
         self,
-        config: Optional[SecurityPolicyConfig] = None,
-        security_dir: Optional[Path] = None,
-        signing_system: Optional[SigningSystem] = None,
+        config: SecurityPolicyConfig | None = None,
+        security_dir: Path | None = None,
+        signing_system: SigningSystem | None = None,
     ):
         """Инициализация на security manager."""
         self.config = config or SecurityPolicyConfig()
         self.security_dir = security_dir or Path.home() / ".zpm" / "security"
         self.security_dir.mkdir(parents=True, exist_ok=True)
-        
+
         self.signing_system = signing_system
-        
+
         # Paths
         self.trust_store_path = self.security_dir / "trust_store.json"
         self.quarantine_path = self.security_dir / "quarantine.json"
         self.audit_log_path = self.security_dir / "audit.log"
         self.config_path = self.security_dir / "policy.json"
-        
+
         # Data stores
-        self.trusted_keys: Dict[str, KeyInfo] = {}
-        self.quarantined_packages: Dict[str, QuarantinedPackage] = {}
-        
+        self.trusted_keys: dict[str, KeyInfo] = {}
+        self.quarantined_packages: dict[str, QuarantinedPackage] = {}
+
         # Load existing data
         self._load_trust_store()
         self._load_quarantine()
         self._load_config()
-    
+
     def _load_trust_store(self) -> None:
         """Зареждане на trust store."""
         if self.trust_store_path.exists():
             try:
-                with open(self.trust_store_path, "r") as f:
+                with open(self.trust_store_path) as f:
                     data = json.load(f)
-                
+
                 for key_id, key_data in data.get("keys", {}).items():
                     self.trusted_keys[key_id] = KeyInfo.from_dict(key_data)
-            except (json.JSONDecodeError, IOError) as e:
+            except (OSError, json.JSONDecodeError) as e:
                 logger.warning(f"Грешка при зареждане на trust store: {e}")
-    
+
     def _save_trust_store(self) -> None:
         """Запазване на trust store."""
         data = {
@@ -301,22 +297,23 @@ class SecurityManager:
                 for key_id, key_info in self.trusted_keys.items()
             },
         }
-        
+
         with open(self.trust_store_path, "w") as f:
             json.dump(data, f, indent=2)
-    
+
     def _load_quarantine(self) -> None:
         """Зареждане на quarantine list."""
         if self.quarantine_path.exists():
             try:
-                with open(self.quarantine_path, "r") as f:
+                with open(self.quarantine_path) as f:
                     data = json.load(f)
-                
+
                 for pkg_key, pkg_data in data.get("packages", {}).items():
-                    self.quarantined_packages[pkg_key] = QuarantinedPackage.from_dict(pkg_data)
-            except (json.JSONDecodeError, IOError) as e:
+                    pkg = QuarantinedPackage.from_dict(pkg_data)
+                    self.quarantined_packages[pkg_key] = pkg
+            except (OSError, json.JSONDecodeError) as e:
                 logger.warning(f"Грешка при зареждане на quarantine: {e}")
-    
+
     def _save_quarantine(self) -> None:
         """Запазване на quarantine list."""
         data = {
@@ -327,39 +324,39 @@ class SecurityManager:
                 for pkg_key, pkg_info in self.quarantined_packages.items()
             },
         }
-        
+
         with open(self.quarantine_path, "w") as f:
             json.dump(data, f, indent=2)
-    
+
     def _load_config(self) -> None:
         """Зареждане на config."""
         if self.config_path.exists():
             try:
-                with open(self.config_path, "r") as f:
+                with open(self.config_path) as f:
                     data = json.load(f)
-                
+
                 self.config = SecurityPolicyConfig.from_dict(data)
-            except (json.JSONDecodeError, IOError) as e:
+            except (OSError, json.JSONDecodeError) as e:
                 logger.warning(f"Грешка при зареждане на config: {e}")
-    
+
     def save_config(self) -> None:
         """Запазване на config."""
         with open(self.config_path, "w") as f:
             json.dump(self.config.to_dict(), f, indent=2)
-    
+
     def _log_audit(
         self,
         action: str,
-        package_name: Optional[str] = None,
-        package_version: Optional[str] = None,
-        key_id: Optional[str] = None,
+        package_name: str | None = None,
+        package_version: str | None = None,
+        key_id: str | None = None,
         result: str = "success",
-        details: Optional[str] = None,
+        details: str | None = None,
     ) -> None:
         """Записване в audit log."""
         if not self.config.audit_logging_enabled:
             return
-        
+
         entry = AuditLogEntry(
             timestamp=datetime.utcnow().isoformat() + "Z",
             action=action,
@@ -369,11 +366,11 @@ class SecurityManager:
             result=result,
             details=details,
         )
-        
+
         # Append to file
         with open(self.audit_log_path, "a") as f:
             f.write(json.dumps(entry.to_dict()) + "\n")
-        
+
         # Log to logger
         log_msg = f"[{action}] {result}"
         if package_name:
@@ -382,28 +379,27 @@ class SecurityManager:
                 log_msg += f"@{package_version}"
         if details:
             log_msg += f": {details}"
-        
+
         if result == "success":
             logger.info(log_msg)
         elif result == "warning":
             logger.warning(log_msg)
         else:
             logger.error(log_msg)
-    
+
     # ==================== Trust Store Management ====================
-    
+
     def add_trusted_key(
         self,
         key_id: str,
         public_key: str,
         trust_level: TrustLevel = TrustLevel.FULL,
         source: str = "manual",
-        owner: Optional[str] = None,
-        expires_in_days: Optional[int] = None,
+        owner: str | None = None,
+        expires_in_days: int | None = None,
     ) -> None:
-        """
-        Добавяне на доверен ключ.
-        
+        """Добавяне на доверен ключ.
+
         Args:
             key_id: Идентификатор на ключа
             public_key: Base64-encoded публичен ключ
@@ -416,7 +412,7 @@ class SecurityManager:
         if expires_in_days:
             expires = datetime.utcnow() + timedelta(days=expires_in_days)
             expires_at = expires.isoformat() + "Z"
-        
+
         key_info = KeyInfo(
             key_id=key_id,
             public_key=public_key,
@@ -426,46 +422,44 @@ class SecurityManager:
             owner=owner,
             expires_at=expires_at,
         )
-        
+
         self.trusted_keys[key_id] = key_info
         self._save_trust_store()
-        
+
         self._log_audit(
             action="key_added",
             key_id=key_id,
             details=f"Trust level: {trust_level.value}, Source: {source}",
         )
-    
+
     def remove_trusted_key(self, key_id: str) -> bool:
-        """
-        Премахване на доверен ключ.
-        
+        """Премахване на доверен ключ.
+
         Args:
             key_id: Идентификатор на ключа
-        
+
         Returns:
             True ако ключът е премахнат
         """
         if key_id in self.trusted_keys:
             del self.trusted_keys[key_id]
             self._save_trust_store()
-            
+
             self._log_audit(
                 action="key_removed",
                 key_id=key_id,
             )
             return True
-        
+
         return False
-    
-    def revoke_key(self, key_id: str, reason: Optional[str] = None) -> bool:
-        """
-        Revoke на ключ (маркиране като невалиден).
-        
+
+    def revoke_key(self, key_id: str, reason: str | None = None) -> bool:
+        """Revoke на ключ (маркиране като невалиден).
+
         Args:
             key_id: Идентификатор на ключа
             reason: Причина за revoke
-        
+
         Returns:
             True ако ключът е revoked
         """
@@ -473,23 +467,22 @@ class SecurityManager:
             self.trusted_keys[key_id].revoked = True
             self.trusted_keys[key_id].revoked_at = datetime.utcnow().isoformat() + "Z"
             self._save_trust_store()
-            
+
             self._log_audit(
                 action="key_revoked",
                 key_id=key_id,
                 details=reason,
             )
             return True
-        
+
         return False
-    
+
     def get_key_trust_level(self, public_key: str) -> TrustLevel:
-        """
-        Получаване на trust level за публичен ключ.
-        
+        """Получаване на trust level за публичен ключ.
+
         Args:
             public_key: Base64-encoded публичен ключ
-        
+
         Returns:
             Trust level
         """
@@ -498,58 +491,56 @@ class SecurityManager:
                 if not key_info.is_valid():
                     return TrustLevel.NEVER
                 return TrustLevel(key_info.trust_level)
-        
+
         return TrustLevel.UNKNOWN
-    
+
     def cleanup_expired_keys(self) -> int:
-        """
-        Почистване/revoke на изтекли ключове.
-        
+        """Почистване/revoke на изтекли ключове.
+
         Returns:
             Брой обработени ключове
         """
         if not self.config.auto_revoke_expired_keys:
             return 0
-        
+
         count = 0
         now = datetime.utcnow()
-        
+
         for key_id, key_info in self.trusted_keys.items():
             if key_info.expires_at and not key_info.revoked:
                 expires = datetime.fromisoformat(key_info.expires_at.rstrip("Z"))
                 if now > expires:
                     self.revoke_key(key_id, "Автоматичен revoke - изтекъл")
                     count += 1
-        
+
         return count
-    
+
     # ==================== Signature Verification ====================
-    
+
     def verify_package_signature(
         self,
         package_path: Path,
         signature: Signature,
-        package_name: Optional[str] = None,
-        package_version: Optional[str] = None,
+        package_name: str | None = None,
+        package_version: str | None = None,
     ) -> bool:
-        """
-        Верификация на подпис на пакет според политиката.
-        
+        """Верификация на подпис на пакет според политиката.
+
         Args:
             package_path: Път до пакета
             signature: Обект Signature
             package_name: Име на пакета (за логове)
             package_version: Версия (за логове)
-        
+
         Returns:
             True ако верификацията е успешна
-        
+
         Raises:
             SignaturePolicyViolation: При нарушение на политиката
         """
         if self.config.signature_policy == SignaturePolicy.NONE:
             return True
-        
+
         if not self.signing_system:
             if self.config.signature_policy == SignaturePolicy.ENFORCE:
                 self._log_audit(
@@ -563,10 +554,10 @@ class SecurityManager:
                     "Signing system не е конфигуриран, но политиката изисква подписи"
                 )
             return True
-        
+
         # Проверка на trust level
         trust_level = self.get_key_trust_level(signature.public_key)
-        
+
         if trust_level == TrustLevel.NEVER:
             self._log_audit(
                 action="signature_verify",
@@ -575,13 +566,13 @@ class SecurityManager:
                 result="error",
                 details="Ключът е revoked или маркиран като недоверен",
             )
-            
+
             if self.config.signature_policy == SignaturePolicy.ENFORCE:
                 raise SignaturePolicyViolation(
                     "Пакетът е подписан с недоверен ключ"
                 )
             return False
-        
+
         if trust_level == TrustLevel.UNKNOWN and not self.config.allow_untrusted_keys:
             self._log_audit(
                 action="signature_verify",
@@ -590,13 +581,13 @@ class SecurityManager:
                 result="error",
                 details="Непознат ключ и политиката не позволява такива",
             )
-            
+
             if self.config.signature_policy == SignaturePolicy.ENFORCE:
                 raise SignaturePolicyViolation(
                     "Пакетът е подписан с непознат ключ"
                 )
             return False
-        
+
         # Верификация на самия подпис
         try:
             is_valid = self.signing_system.verify_package(package_path, signature)
@@ -608,11 +599,11 @@ class SecurityManager:
                 result="error",
                 details=str(e),
             )
-            
+
             if self.config.signature_policy == SignaturePolicy.ENFORCE:
                 raise SignaturePolicyViolation(f"Грешка при верификация: {e}")
             return False
-        
+
         if not is_valid:
             self._log_audit(
                 action="signature_verify",
@@ -621,7 +612,7 @@ class SecurityManager:
                 result="error",
                 details="Невалиден подпис",
             )
-            
+
             if self.config.quarantine_on_failure:
                 self.quarantine_package(
                     package_name or "unknown",
@@ -629,13 +620,15 @@ class SecurityManager:
                     QuarantineReason.SIGNATURE_INVALID,
                     "Подписът не може да бъде верифициран",
                 )
-            
+
             if self.config.signature_policy == SignaturePolicy.ENFORCE:
                 raise SignaturePolicyViolation("Невалиден подпис на пакета")
-            
-            print(f"⚠️  Предупреждение: Невалиден подпис за {package_name}@{package_version}")
+
+            print(
+                f"⚠️  Невалиден подпис за {package_name}@{package_version}"
+            )
             return False
-        
+
         self._log_audit(
             action="signature_verify",
             package_name=package_name,
@@ -643,23 +636,22 @@ class SecurityManager:
             result="success",
             details=f"Trust level: {trust_level.value}",
         )
-        
+
         return True
-    
+
     def check_package_allowed(
         self,
         package_name: str,
         package_version: str,
-        signature: Optional[Signature] = None,
+        signature: Signature | None = None,
     ) -> bool:
-        """
-        Проверка дали пакет е позволен според политиките.
-        
+        """Проверка дали пакет е позволен според политиките.
+
         Args:
             package_name: Име на пакета
             package_version: Версия
             signature: Подпис (ако има)
-        
+
         Returns:
             True ако пакетът е позволен
         """
@@ -676,7 +668,7 @@ class SecurityManager:
                     details=f"Пакетът е в карантина: {quarantine_info.reason}",
                 )
                 return False
-        
+
         # Проверка за подпис
         if self.config.signature_policy == SignaturePolicy.ENFORCE:
             if not signature:
@@ -688,21 +680,20 @@ class SecurityManager:
                     details="Липсва подпис, но политиката изисква такъв",
                 )
                 return False
-        
+
         return True
-    
+
     # ==================== Quarantine Management ====================
-    
+
     def quarantine_package(
         self,
         package_name: str,
         package_version: str,
         reason: QuarantineReason,
-        details: Optional[str] = None,
+        details: str | None = None,
     ) -> None:
-        """
-        Поставяне на пакет в карантина.
-        
+        """Поставяне на пакет в карантина.
+
         Args:
             package_name: Име на пакета
             package_version: Версия
@@ -710,7 +701,7 @@ class SecurityManager:
             details: Допълнителни детайли
         """
         pkg_key = f"{package_name}@{package_version}"
-        
+
         quarantine_info = QuarantinedPackage(
             name=package_name,
             version=package_version,
@@ -718,10 +709,10 @@ class SecurityManager:
             quarantined_at=datetime.utcnow().isoformat() + "Z",
             details=details,
         )
-        
+
         self.quarantined_packages[pkg_key] = quarantine_info
         self._save_quarantine()
-        
+
         self._log_audit(
             action="package_quarantined",
             package_name=package_name,
@@ -729,61 +720,58 @@ class SecurityManager:
             result="warning",
             details=f"Причина: {reason.value}. {details or ''}",
         )
-    
+
     def release_from_quarantine(
         self,
         package_name: str,
         package_version: str,
     ) -> bool:
-        """
-        Освобождаване на пакет от карантина.
-        
+        """Освобождаване на пакет от карантина.
+
         Args:
             package_name: Име на пакета
             package_version: Версия
-        
+
         Returns:
             True ако пакетът е освободен
         """
         pkg_key = f"{package_name}@{package_version}"
-        
+
         if pkg_key in self.quarantined_packages:
             self.quarantined_packages[pkg_key].released_at = \
                 datetime.utcnow().isoformat() + "Z"
             self._save_quarantine()
-            
+
             self._log_audit(
                 action="package_released",
                 package_name=package_name,
                 package_version=package_version,
             )
             return True
-        
+
         return False
-    
+
     def is_quarantined(self, package_name: str, package_version: str) -> bool:
-        """
-        Проверка дали пакет е в карантина.
-        
+        """Проверка дали пакет е в карантина.
+
         Args:
             package_name: Име на пакета
             package_version: Версия
-        
+
         Returns:
             True ако е в карантина
         """
         pkg_key = f"{package_name}@{package_version}"
-        
+
         if pkg_key in self.quarantined_packages:
             quarantine_info = self.quarantined_packages[pkg_key]
             return quarantine_info.released_at is None
-        
+
         return False
-    
-    def get_quarantined_packages(self) -> List[QuarantinedPackage]:
-        """
-        Списък на пакети в карантина.
-        
+
+    def get_quarantined_packages(self) -> list[QuarantinedPackage]:
+        """Списък на пакети в карантина.
+
         Returns:
             Списък от QuarantinedPackage
         """
@@ -791,82 +779,80 @@ class SecurityManager:
             pkg for pkg in self.quarantined_packages.values()
             if pkg.released_at is None
         ]
-    
+
     # ==================== Audit Log ====================
-    
+
     def get_audit_log(
         self,
         limit: int = 100,
-        package_name: Optional[str] = None,
-        action: Optional[str] = None,
-    ) -> List[AuditLogEntry]:
-        """
-        Извличане на записи от audit log.
-        
+        package_name: str | None = None,
+        action: str | None = None,
+    ) -> list[AuditLogEntry]:
+        """Извличане на записи от audit log.
+
         Args:
             limit: Максимален брой записи
             package_name: Филтър по име на пакет
             action: Филтър по действие
-        
+
         Returns:
             Списък от AuditLogEntry
         """
         entries = []
-        
+
         if not self.audit_log_path.exists():
             return entries
-        
-        with open(self.audit_log_path, "r") as f:
+
+        with open(self.audit_log_path) as f:
             for line in f:
                 if not line.strip():
                     continue
-                
+
                 try:
                     data = json.loads(line)
                     entry = AuditLogEntry.from_dict(data)
-                    
+
                     # Филтриране
                     if package_name and entry.package_name != package_name:
                         continue
                     if action and entry.action != action:
                         continue
-                    
+
                     entries.append(entry)
                 except json.JSONDecodeError:
                     continue
-        
+
         # Връщане на последните записи
         return entries[-limit:]
-    
+
     def clear_audit_log(self) -> None:
         """Изчистване на audit log."""
         if self.audit_log_path.exists():
             self.audit_log_path.unlink()
-        
+
         self._log_audit(
             action="audit_log_cleared",
             details="Audit log изчистен",
         )
-    
+
     # ==================== Code Analysis ====================
-    
+
     def check_suspicious_patterns(
         self,
         code: str,
-        package_name: Optional[str] = None,
-    ) -> List[str]:
-        """
-        Проверка за съмнителни паттерни в код.
-        
+        package_name: str | None = None,
+    ) -> list[str]:
+        """Проверка за съмнителни паттерни в код.
+
         Args:
             code: Код за проверка
             package_name: Име на пакета
-        
+
         Returns:
             Списък от намерени съмнителни паттерни
         """
         found_patterns = []
-        
+
         # Вградени опасни паттерни
         dangerous_patterns = [
             ("eval", "Използване на eval()"),
@@ -876,15 +862,15 @@ class SecurityManager:
             ("os.system", "Изпълнение на shell команда"),
             ("open(", "Достъп до файлова система"),
         ]
-        
+
         # Добавяне на потребителски паттерни
         for pattern in self.config.suspicious_patterns:
             dangerous_patterns.append((pattern, f"Потребителски паттерн: {pattern}"))
-        
+
         for pattern, description in dangerous_patterns:
             if pattern in code:
                 found_patterns.append(description)
-        
+
         if found_patterns and package_name:
             self._log_audit(
                 action="suspicious_code",
@@ -892,21 +878,20 @@ class SecurityManager:
                 result="warning",
                 details=f"Намерени {len(found_patterns)} съмнителни паттерна",
             )
-        
+
         return found_patterns
 
 
 def create_security_manager(
-    manifest: Optional[Dict[str, Any]] = None,
-    config: Optional[SecurityPolicyConfig] = None,
+    manifest: dict[str, Any] | None = None,
+    config: SecurityPolicyConfig | None = None,
 ) -> SecurityManager:
-    """
-    Създаване на security manager от manifest или config.
-    
+    """Създаване на security manager от manifest или config.
+
     Args:
         manifest: zpm.toml manifest данни
         config: SecurityPolicyConfig обект
-    
+
     Returns:
         Конфигуриран SecurityManager
     """
@@ -914,7 +899,7 @@ def create_security_manager(
         # Извличане на config от manifest
         zpm_config = manifest.get("zpm", {})
         security_config = manifest.get("zpm.security", {})
-        
+
         # Определяне на signature policy
         signatures_enabled = zpm_config.get("signatures_enabled", True)
         if not signatures_enabled:
@@ -923,7 +908,7 @@ def create_security_manager(
             sig_policy = SignaturePolicy.ENFORCE
         else:
             sig_policy = SignaturePolicy.WARN
-        
+
         config = SecurityPolicyConfig(
             signature_policy=sig_policy,
             require_hash_verification=zpm_config.get("hashes_enabled", True),
@@ -931,6 +916,6 @@ def create_security_manager(
             quarantine_on_failure=security_config.get("quarantine_on_failure", False),
             audit_logging_enabled=security_config.get("audit_logging", True),
         )
-    
+
     return SecurityManager(config=config)
 
