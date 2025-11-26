@@ -1,13 +1,16 @@
-# ZPM (ЖАР Package Manager) Specification v1
+# ZPM (ЖАР Package Manager) Specification v2.1
 
 ## Overview
 
 ZPM is the package manager for the ЖАР programming language. It provides:
 - Manifest specification (zpm.toml)
-- Semver versioning
+- Full Semver 2.0.0 versioning with validation
 - Vendor cache with signatures and hashes
-- Commands: init, add, update, lock, vendor
+- Commands: init, add, remove, install, search, info, publish, lock, vendor, verify, keys, bump
 - Integration with std/zharlibs distinction
+- **Central registry client** with mirror/fallback support
+- **Security policies** for signature enforcement
+- **Breaking change detection** for version bumps
 
 ## Manifest Specification
 
@@ -265,4 +268,221 @@ loader = StdLoaderV1()
 - `pytest tests/zpm/test_smoke.py` – гарантира, че `zpm.lock` и vendor cache работят (hash + подпис stub).
 - (Планирано) GitHub Actions `zpm-smoke.yml`: `zpm init`/`zpm add`/`zpm lock`/`zpm vendor` срещу локален registry от `registry/`.
 - Интеграционни примери живеят в `examples/mvp_0.1_basic.zhar` и бъдещ `examples/zpm/` (todo: миграция).
+
+---
+
+## New in v2.1: Central Registry Client
+
+### Registry Client (`zpm/registry_client.py`)
+
+Пълен клиент за комуникация с централен registry:
+
+```python
+from zpm import RegistryClient, RegistryConfig
+
+# Създаване на клиент
+config = RegistryConfig(
+    primary_url="https://registry.zhar.bg",
+    mirrors=["https://mirror.vi-lab.eu/zpm"],
+    fallback_local="file://./registry",
+)
+client = RegistryClient(config)
+
+# Търсене на пакети
+results = client.search("http")
+
+# Информация за пакет
+info = client.get_package_info("my-package")
+versions = client.get_package_versions("my-package")
+
+# Изтегляне на пакет
+dest_path = client.download_package("my-package", "1.0.0", Path("./vendor"))
+
+# Публикуване
+client.publish_package(
+    name="my-package",
+    version="1.0.0",
+    source_dir=Path("./src"),
+    sign=True,
+)
+```
+
+### Features:
+- Автоматично failover между primary, mirrors и fallback
+- Protocol version negotiation (`X-ZPM-Protocol-Version: 1`)
+- Кеширане на metadata (in-memory + disk)
+- Верификация на подписи при изтегляне
+- Tarball формат за пакети
+
+---
+
+## New in v2.1: Security Policies
+
+### Security Manager (`zpm/security_policies.py`)
+
+```python
+from zpm import SecurityManager, SecurityPolicyConfig, SignaturePolicy, TrustLevel
+
+# Конфигурация
+config = SecurityPolicyConfig(
+    signature_policy=SignaturePolicy.ENFORCE,  # ENFORCE, WARN, NONE
+    require_hash_verification=True,
+    allow_untrusted_keys=False,
+    quarantine_on_failure=True,
+    audit_logging_enabled=True,
+)
+
+manager = SecurityManager(config)
+
+# Trust Store управление
+manager.add_trusted_key(
+    key_id="author-key",
+    public_key="base64-encoded-key",
+    trust_level=TrustLevel.FULL,
+    expires_in_days=365,
+)
+
+# Верификация на пакет
+is_valid = manager.verify_package_signature(
+    package_path, signature, "pkg-name", "1.0.0"
+)
+
+# Карантина
+manager.quarantine_package(
+    "suspicious-pkg", "1.0.0",
+    QuarantineReason.SUSPICIOUS_CODE,
+    "Открит eval() в кода"
+)
+
+# Проверка за съмнителен код
+patterns = manager.check_suspicious_patterns(code)
+```
+
+### Signature Policies:
+- `ENFORCE`: Изисква валиден подпис от доверен ключ
+- `WARN`: Предупреждава за липсващ/невалиден подпис
+- `NONE`: Не проверява подписи
+
+### Trust Levels:
+- `ULTIMATE`: Пълно доверие (официален registry)
+- `FULL`: Пълно доверие от потребител
+- `MARGINAL`: Частично доверие
+- `UNKNOWN`: Неизвестен ключ
+- `NEVER`: Никога не се доверявай (revoked)
+
+---
+
+## New in v2.1: Semver Validation
+
+### Full Semver 2.0.0 Validation (`zpm/semver_validation.py`)
+
+```python
+from zpm import validate_version, suggest_version_bump, check_version_compatibility
+
+# Валидация на версия
+result = validate_version("1.2.3-beta.1+build.123")
+if result.is_valid:
+    print(f"Version: {result.version}")
+for warning in result.warnings:
+    print(f"Warning: {warning}")
+for error in result.errors:
+    print(f"Error: {error}")
+
+# Предложение за version bump
+suggestion = suggest_version_bump(
+    "1.0.0",
+    commit_messages=["feat: add new feature", "fix: correct bug"],
+    breaking_changes=["Removed deprecated API"],
+)
+print(f"Suggested: {suggestion.suggested_version}")  # 2.0.0
+
+# Проверка на съвместимост
+compatible = check_version_compatibility("1.5.0", "^1.0.0")  # True
+compatible = check_version_compatibility("2.0.0", "^1.0.0")  # False
+```
+
+### Breaking Change Detection
+
+```python
+from zpm import BreakingChangeDetector
+
+detector = BreakingChangeDetector()
+changes = detector.detect_breaking_changes(old_code, new_code)
+
+for change in changes:
+    print(f"{change.change_type}: {change.description}")
+```
+
+Открива:
+- Премахнати функции/класове/константи
+- Променени сигнатури на функции
+- Поведенчески промени (чрез commit messages)
+
+---
+
+## CLI v3 Commands
+
+```bash
+# Инициализация
+zpm init my-package --version 1.0.0
+
+# Зависимости
+zpm add lodash                    # от registry
+zpm add utils --source std        # от std/
+zpm add mylib --source zharlibs   # от zharlibs/
+zpm remove lodash
+
+# Инсталиране
+zpm install                       # всички от manifest
+zpm install express --version 4.18.0
+
+# Търсене и информация
+zpm search http
+zpm info express
+zpm info express --version 4.17.0
+
+# Публикуване
+zpm publish                       # с подпис
+zpm publish --no-sign             # без подпис
+
+# Lock и Vendor
+zpm lock
+zpm vendor
+zpm vendor --verify
+
+# Верификация
+zpm verify                        # всички
+zpm verify express                # конкретен пакет
+
+# Ключове
+zpm keys list
+zpm keys add my-key "base64-public-key"
+zpm keys remove my-key
+
+# Version bump
+zpm bump                          # анализ и предложение
+zpm bump patch                    # приложи patch bump
+zpm bump minor
+zpm bump major
+```
+
+---
+
+## Module Structure
+
+```
+zpm/
+├── __init__.py           # Public API exports
+├── semver.py             # Semver parsing & ranges
+├── semver_validation.py  # Full validation, breaking change detection
+├── signing.py            # Ed25519 signing
+├── resolution.py         # Dependency resolution
+├── lockfile.py           # Lock file management
+├── vendor.py             # Vendor cache
+├── registry_client.py    # Registry client (NEW)
+├── registry_server.py    # Registry server
+├── security_policies.py  # Security policies (NEW)
+├── cli.py                # CLI v1
+└── cli_v3.py             # CLI v3 (NEW)
+```
 
