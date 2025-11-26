@@ -1493,7 +1493,7 @@ zhar/
 │   └── runtime/            # Runtime система
 ├── rust_core/              # Rust backend (high-performance)
 ├── std/                    # Стандартна библиотека (59 модула)
-├── zpm/                    # Package Manager (ZPM v1)
+├── zpm/                    # Package Manager (ZPM v2.1)
 ├── examples/               # Всички примери за тестване (204+ файла)
 │   ├── golden/             # Golden файлове за регресионно тестване
 │   ├── parser_tests/       # Parser тестове
