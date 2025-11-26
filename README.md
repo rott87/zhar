@@ -893,29 +893,42 @@ export ZHAR_LOCALE=C
 
 #### 🎯 Приоритет 6: Package Manager (ZPM)
 
-**Статус**: 🟡 **В ПРОЦЕС** - Стартиране на централен registry
+**Статус**: ✅ **ЗАВЪРШЕНО** (ноември 2025) - Централен registry реализиран
 
 - ✅ **ZPM спецификация** - manifest, semver, vendor cache
-- ✅ **ZPM команди** - `init`, `add`, `update`, `lock`, `vendor` в `zpm/cli.py`
+- ✅ **ZPM команди v3** - `init`, `add`, `remove`, `install`, `search`, `info`, `publish`, `lock`, `vendor`, `verify`, `keys`, `bump` в `zpm/cli_v3.py`
 - ✅ **Сигнатури/хешове** - ed25519, SHA256 поддръжка
 - ✅ **Интеграция** - със `std/zharlibs` разграничение
 - ✅ **zpm.lock** - Lock file генерация
 - ✅ **Vendor cache** - Локален vendor cache с сигнатури
-- ❌ **Централен registry** - Не е реализиран - нужна е registry инфраструктура
-- ❌ **Политики/подписване** - Не е реализирано - нужни са security политики
-- ❌ **Semver правила** - Частично реализирани - нужна е валидация
-
-**Следващи стъпки:**
-- Създаване на централен ZPM registry (https://registry.zhar.bg)
-- Имплементация на security политики и подписване на пакети
-- Валидация на semver правила в registry
-- Интеграция на registry с ZPM CLI
+- ✅ **Централен registry клиент** - `zpm/registry_client.py` (ноември 2025)
+  - RegistryClient с пълен API
+  - Mirror/fallback механизъм с автоматично failover
+  - Protocol version negotiation (`X-ZPM-Protocol-Version: 1`)
+  - Кеширане на metadata (in-memory + disk)
+  - Tarball download формат
+  - Верификация на hash и подпис при изтегляне
+- ✅ **Security политики** - `zpm/security_policies.py` (ноември 2025)
+  - SignaturePolicy: ENFORCE, WARN, NONE
+  - Trust store с нива: ULTIMATE, FULL, MARGINAL, UNKNOWN, NEVER
+  - Key rotation и expiration
+  - Package quarantine
+  - Audit logging
+  - Suspicious code detection
+- ✅ **Пълна Semver валидация** - `zpm/semver_validation.py` (ноември 2025)
+  - SemverValidator с пълна Semver 2.0.0 поддръжка
+  - BreakingChangeDetector за код анализ
+  - VersionBumpAdvisor за предложения
+  - RangeResolver за conflict resolution
 
 **Файлове:**
-- `zpm/` - Package Manager
-- `zpm/cli.py` - ZPM CLI команди
-- `zpm/registry.py` - Registry имплементация (в процес)
-- `docs/ZPM_SPEC.md` - спецификация
+- `zpm/` - Package Manager v2.1
+- `zpm/cli_v3.py` - ZPM CLI v3 с пълна функционалност
+- `zpm/registry_client.py` - Registry клиент с mirror/fallback
+- `zpm/registry_server.py` - Registry сървър с compatibility endpoint
+- `zpm/security_policies.py` - Security политики и audit logging
+- `zpm/semver_validation.py` - Пълна semver валидация
+- `docs/ZPM_SPEC.md` - Актуализирана спецификация v2.1
 
 #### 🎯 Приоритет 7: LSP Engine - Интелигентни инструменти
 
@@ -1223,24 +1236,31 @@ export ZHAR_LOCALE=C
 - [Golden Tests Complete](GOLDEN_TESTS_COMPLETE.md) - Обобщение на постигнатите цели
 
 #### 3. Първи публичен ZPM registry + ≥10 официални пакета
-**Статус**: 🟡 **В ПРОЦЕС** - Стартиране на централен registry
-- ✅ **ZPM спецификация**: Пълна спецификация в `docs/ZPM_SPEC.md`
-- ✅ **ZPM команди**: `init`, `add`, `update`, `lock`, `vendor` в `zpm/cli.py`
+**Статус**: 🟢 **В ПРОЦЕС** - Registry инфраструктура завършена (ноември 2025)
+- ✅ **ZPM спецификация v2.1**: Пълна спецификация в `docs/ZPM_SPEC.md`
+- ✅ **ZPM команди v3**: `init`, `add`, `remove`, `install`, `search`, `info`, `publish`, `lock`, `vendor`, `verify`, `keys`, `bump` в `zpm/cli_v3.py`
 - ✅ **Сигнатури и хешове**: ed25519, SHA256 поддръжка
 - ✅ **zpm.lock**: Lock file генерация
 - ✅ **Vendor cache**: Локален vendor cache с сигнатури
 - ✅ **Стандартна библиотека**: 59 std модула в `std/`
-- ❌ **Централен registry**: Не е реализиран - нужна е registry инфраструктура
-- ❌ **Политики/подписване**: Не е реализирано - нужни са security политики
-- ❌ **Semver правила**: Частично реализирани - нужна е валидация
-- ❌ **≥10 официални пакета**: Не е достигнато - нужни са официални пакети извън std
+- ✅ **Централен registry клиент**: `zpm/registry_client.py` с mirror/fallback
+  - RegistryClient с пълен API
+  - Protocol version negotiation
+  - Кеширане (in-memory + disk)
+  - Tarball download формат
+- ✅ **Security политики**: `zpm/security_policies.py`
+  - SignaturePolicy (ENFORCE/WARN/NONE)
+  - TrustLevel нива (ULTIMATE/FULL/MARGINAL/UNKNOWN/NEVER)
+  - Package quarantine и audit logging
+- ✅ **Semver валидация**: `zpm/semver_validation.py`
+  - Пълна Semver 2.0.0 поддръжка
+  - Breaking change detection
+  - Version bump advisor
+- ⏳ **≥10 официални пакета**: В процес - нужни са официални пакети извън std
 
 **Следващи стъпки:**
-- Създаване на централен ZPM registry (https://registry.zhar.bg)
-- Имплементация на security политики и подписване на пакети
-- Валидация на semver правила в registry
+- Деплойване на централен ZPM registry (https://registry.zhar.bg)
 - Публикуване на ≥10 официални пакета (std разширения/примерни модули)
-- Интеграция на registry с ZPM CLI
 
 #### 4. Автогенерирана и публикувана BG/EN документация на stdlib
 **Статус**: 🟡 **В ПРОЦЕС** - Генератор завършен, нужна е публикация на публичен сайт
