@@ -59,33 +59,33 @@ class CodeAnalyzer:
         """Бърза синтактична проверка без пълно парсване"""
         issues = []
         lines = code.split('\n')
-        
+
         # Бързи проверки
         parens_diff = code.count('(') - code.count(')')
         braces_diff = code.count('{') - code.count('}')
         brackets_diff = code.count('[') - code.count(']')
-        
+
         if parens_diff != 0:
             issues.append({
                 "type": "syntax",
                 "severity": "error",
                 "message": f"Несъответствие в скобите: {parens_diff} незатворени '('"
             })
-        
+
         if braces_diff != 0:
             issues.append({
                 "type": "syntax",
                 "severity": "error",
                 "message": f"Несъответствие в фигурни скоби: {braces_diff} незатворени '{{'"
             })
-        
+
         if brackets_diff != 0:
             issues.append({
                 "type": "syntax",
                 "severity": "error",
                 "message": f"Несъответствие в квадратни скоби: {brackets_diff} незатворени '['"
             })
-        
+
         return {
             "has_issues": len(issues) > 0,
             "issues": issues,
@@ -101,13 +101,13 @@ class CodeAnalyzer:
             quick: Ако е True, прави само бърза проверка без пълно парсване
         """
         cache_key = self._get_cache_key(code, file_path)
-        
+
         # Проверка на кеша
         if cache_key in self.analysis_cache:
             cached = self.analysis_cache[cache_key]
             if time.time() - cached.get("timestamp", 0) < self.cache_ttl:
                 return cached
-        
+
         # Бърза проверка първо
         quick_check = self._quick_syntax_check(code)
         if quick_check["has_issues"] and quick:
@@ -119,7 +119,7 @@ class CodeAnalyzer:
                 "quick_check": True,
                 "timestamp": time.time()
             }
-        
+
         # Ако има критични синтактични проблеми, не правим пълно парсване
         if quick_check["has_issues"]:
             critical_issues = [i for i in quick_check["issues"] if i["severity"] == "error"]

@@ -9,13 +9,11 @@
 - Real-time мониторинг
 """
 
-import os
 import time
 import hashlib
-from typing import Dict, List, Optional, Set, Callable, Any
+from typing import Dict, List, Optional, Callable, Any
 from pathlib import Path
 from dataclasses import dataclass, field
-from datetime import datetime
 from collections import defaultdict
 import threading
 from functools import lru_cache
@@ -28,7 +26,7 @@ from .errors import ErrorAnalyzer
 @dataclass
 class CodeIssue:
     """Проблем в кода"""
-    
+
     severity: str  # "error", "warning", "info"
     message: str
     location: Optional[str] = None
@@ -41,7 +39,7 @@ class CodeIssue:
 @dataclass
 class FileSnapshot:
     """Снимка на файл"""
-    
+
     path: str
     hash: str
     size: int
@@ -52,51 +50,51 @@ class FileSnapshot:
 
 class FastCodeAnalyzer:
     """Бърз анализатор на код с кеширане"""
-    
+
     def __init__(self):
         self.cache: Dict[str, Dict[str, Any]] = {}
         self.cache_ttl = 60  # 60 секунди TTL
         self.analyzer = CodeAnalyzer()
         self.error_analyzer = ErrorAnalyzer()
-        
+
     @lru_cache(maxsize=1000)
     def quick_parse_check(self, code: str) -> Dict[str, Any]:
         """Бърза проверка за синтактични проблеми"""
         issues = []
-        
+
         # Бързи проверки без пълно парсване
         lines = code.split('\n')
-        
+
         # Проверка за незатворени скоби
         open_parens = code.count('(') - code.count(')')
         open_braces = code.count('{') - code.count('}')
         open_brackets = code.count('[') - code.count(']')
-        
+
         if open_parens != 0:
             issues.append(CodeIssue(
                 severity="error",
                 message=f"Несъответствие в скобите: {open_parens} незатворени '('",
                 category="syntax"
             ))
-        
+
         if open_braces != 0:
             issues.append(CodeIssue(
                 severity="error",
                 message=f"Несъответствие в фигурни скоби: {open_braces} незатворени '{{'",
                 category="syntax"
             ))
-        
+
         if open_brackets != 0:
             issues.append(CodeIssue(
                 severity="error",
                 message=f"Несъответствие в квадратни скоби: {open_brackets} незатворени '['",
                 category="syntax"
             ))
-        
+
         # Проверка за общи проблеми
         for i, line in enumerate(lines, 1):
             stripped = line.strip()
-            
+
             # Празни редове в края на блок
             if stripped and stripped[-1] == ':' and i < len(lines):
                 next_line = lines[i].strip() if i < len(lines) else ""
@@ -108,7 +106,7 @@ class FastCodeAnalyzer:
                             line=i + 1,
                             category="style"
                         ))
-            
+
             # Проверка за двойни оператори
             if '==' in line and '===' in line:
                 issues.append(CodeIssue(
@@ -117,26 +115,26 @@ class FastCodeAnalyzer:
                     line=i,
                     category="style"
                 ))
-        
+
         return {
             "issues": issues,
             "quick_check": True,
             "timestamp": time.time()
         }
-    
+
     def analyze_with_cache(self, code: str, file_path: Optional[str] = None) -> Dict[str, Any]:
         """Анализ с кеширане"""
         cache_key = file_path or hashlib.md5(code.encode()).hexdigest()
-        
+
         # Проверка на кеша
         if cache_key in self.cache:
             cached = self.cache[cache_key]
             if time.time() - cached.get("timestamp", 0) < self.cache_ttl:
                 return cached
-        
+
         # Бърза проверка първо
         quick_result = self.quick_parse_check(code)
-        
+
         # Ако има критични проблеми, не правим пълен анализ
         critical_issues = [i for i in quick_result["issues"] if i.severity == "error"]
         if critical_issues:
@@ -148,7 +146,7 @@ class FastCodeAnalyzer:
             }
             self.cache[cache_key] = result
             return result
-        
+
         # Пълен анализ само ако няма критични проблеми
         try:
             full_analysis = self.analyzer.analyze_code(code, file_path)
@@ -184,14 +182,14 @@ class FastCodeAnalyzer:
                 ],
                 "timestamp": time.time()
             }
-        
+
         self.cache[cache_key] = result
         return result
 
 
 class CodeMonitor:
     """Монитор за автоматично следене на код"""
-    
+
     def __init__(self, watch_dirs: Optional[List[str]] = None):
         self.watch_dirs = watch_dirs or []
         self.snapshots: Dict[str, FileSnapshot] = {}
@@ -202,7 +200,7 @@ class CodeMonitor:
         self.callbacks: List[Callable[[str, List[CodeIssue]], None]] = []
         self.issue_patterns: Dict[str, List[str]] = defaultdict(list)
         self._setup_patterns()
-    
+
     def _setup_patterns(self):
         """Настройва шаблони за откриване на проблеми"""
         # Шаблони за често срещани проблеми
@@ -213,44 +211,44 @@ class CodeMonitor:
             "печат(",  # Може да има проблеми с аргументи
             "вход(",   # Може да има проблеми с вход
         ]
-    
+
     def add_callback(self, callback: Callable[[str, List[CodeIssue]], None]):
         """Добавя callback за открити проблеми"""
         self.callbacks.append(callback)
-    
+
     def watch_file(self, file_path: str) -> FileSnapshot:
         """Започва следене на файл"""
         path = Path(file_path)
         if not path.exists():
             raise FileNotFoundError(f"Файлът не съществува: {file_path}")
-        
+
         stat = path.stat()
         file_hash = self._calculate_hash(path)
-        
+
         snapshot = FileSnapshot(
             path=str(path),
             hash=file_hash,
             size=stat.st_size,
             modified_time=stat.st_mtime
         )
-        
+
         # Бърз анализ
         code = path.read_text(encoding="utf-8")
         analysis = self.fast_analyzer.analyze_with_cache(code, str(path))
         snapshot.issues = analysis.get("issues", [])
         snapshot.last_analyzed = time.time()
-        
+
         self.snapshots[str(path)] = snapshot
         return snapshot
-    
+
     def watch_directory(self, directory: str, pattern: str = "*.zhar"):
         """Започва следене на директория"""
         dir_path = Path(directory)
         if not dir_path.exists():
             raise FileNotFoundError(f"Директорията не съществува: {directory}")
-        
+
         self.watch_dirs.append(directory)
-        
+
         # Анализира всички съществуващи файлове
         for file_path in dir_path.rglob(pattern):
             if file_path.is_file():
@@ -262,27 +260,27 @@ class CodeMonitor:
                         report_error(e, {"file": str(file_path), "operation": "watch_file"})
                     except Exception:
                         pass
-    
+
     def check_file(self, file_path: str) -> List[CodeIssue]:
         """Проверява файл за проблеми"""
         path = Path(file_path)
         if not path.exists():
             return []
-        
+
         # Проверка дали файлът е променен
         stat = path.stat()
         snapshot = self.snapshots.get(str(path))
-        
+
         if snapshot and snapshot.modified_time >= stat.st_mtime:
             # Файлът не е променен, връщаме кешираните проблеми
             return snapshot.issues
-        
+
         # Файлът е променен или не е следен, правим анализ
         try:
             code = path.read_text(encoding="utf-8")
             analysis = self.fast_analyzer.analyze_with_cache(code, str(path))
             issues = analysis.get("issues", [])
-            
+
             # Обновяваме snapshot
             file_hash = self._calculate_hash(path)
             self.snapshots[str(path)] = FileSnapshot(
@@ -293,7 +291,7 @@ class CodeMonitor:
                 issues=issues,
                 last_analyzed=time.time()
             )
-            
+
             # Извикваме callbacks
             if issues:
                 for callback in self.callbacks:
@@ -301,7 +299,7 @@ class CodeMonitor:
                         callback(str(path), issues)
                     except Exception:
                         pass
-            
+
             return issues
         except Exception as e:
             # Логираме грешката
@@ -310,14 +308,14 @@ class CodeMonitor:
             except Exception:
                 pass
             return []
-    
+
     def start_monitoring(self, interval: float = 2.0):
         """Започва автоматично следене"""
         if self.monitoring:
             return
-        
+
         self.monitoring = True
-        
+
         def monitor_loop():
             while self.monitoring:
                 try:
@@ -325,7 +323,7 @@ class CodeMonitor:
                     for file_path in list(self.snapshots.keys()):
                         if Path(file_path).exists():
                             self.check_file(file_path)
-                    
+
                     # Проверяваме директориите
                     for directory in self.watch_dirs:
                         dir_path = Path(directory)
@@ -333,7 +331,7 @@ class CodeMonitor:
                             for file_path in dir_path.rglob("*.zhar"):
                                 if file_path.is_file():
                                     self.check_file(str(file_path))
-                    
+
                     time.sleep(interval)
                 except Exception as e:
                     try:
@@ -341,33 +339,33 @@ class CodeMonitor:
                     except Exception:
                         pass
                     time.sleep(interval)
-        
+
         self.monitor_thread = threading.Thread(target=monitor_loop, daemon=True)
         self.monitor_thread.start()
-    
+
     def stop_monitoring(self):
         """Спира автоматичното следене"""
         self.monitoring = False
         if self.monitor_thread:
             self.monitor_thread.join(timeout=1.0)
-    
+
     def get_issues_summary(self) -> Dict[str, Any]:
         """Връща обобщение на всички проблеми"""
         all_issues = []
         for snapshot in self.snapshots.values():
             all_issues.extend(snapshot.issues)
-        
+
         by_severity = defaultdict(list)
         by_category = defaultdict(list)
-        
+
         for issue in all_issues:
             by_severity[issue.severity].append(issue)
             by_category[issue.category].append(issue)
-        
+
         return {
             "total_issues": len(all_issues),
             "by_severity": {
-                severity: len(issues) 
+                severity: len(issues)
                 for severity, issues in by_severity.items()
             },
             "by_category": {
@@ -380,7 +378,7 @@ class CodeMonitor:
             ]),
             "total_files": len(self.snapshots)
         }
-    
+
     def _calculate_hash(self, path: Path) -> str:
         """Изчислява hash на файл"""
         try:

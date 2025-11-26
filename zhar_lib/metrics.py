@@ -84,17 +84,17 @@ class MetricsCollector:
         self.code_quality_history: List[CodeQualityMetrics] = []
         self.lock = threading.Lock()
         self.start_time = datetime.now()
-        
+
         # Storage configuration
         if storage_dir is None:
             storage_dir = Path(__file__).parent.parent / "data" / "metrics"
         self.storage_dir = Path(storage_dir)
         self.storage_dir.mkdir(parents=True, exist_ok=True)
-        
+
         self.auto_save = auto_save
         self.save_interval = save_interval
         self.last_save_time = datetime.now()
-        
+
         # Load existing metrics if available
         self._load_metrics()
 
@@ -224,24 +224,24 @@ class MetricsCollector:
             },
             "timestamp": datetime.now().isoformat(),
         }
-        
+
         # Auto-save if enabled
         if self.auto_save:
             self._auto_save_check()
-        
+
         return summary
-    
+
     def save_metrics(self) -> Path:
         """Записва метриките на диск"""
         with self.lock:
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            
+
             # Save summary
             summary_file = self.storage_dir / f"metrics_summary_{timestamp}.json"
             summary = self.get_metrics_summary()
             with open(summary_file, 'w', encoding='utf-8') as f:
                 json.dump(summary, f, indent=2, default=str)
-            
+
             # Save detailed history
             history_file = self.storage_dir / f"metrics_history_{timestamp}.json"
             history = {
@@ -303,36 +303,36 @@ class MetricsCollector:
             }
             with open(history_file, 'w', encoding='utf-8') as f:
                 json.dump(history, f, indent=2, default=str)
-            
+
             # Save latest summary (overwrite)
             latest_file = self.storage_dir / "metrics_latest.json"
             with open(latest_file, 'w', encoding='utf-8') as f:
                 json.dump(summary, f, indent=2, default=str)
-            
+
             self.last_save_time = datetime.now()
-            
+
             return summary_file
-    
+
     def _load_metrics(self):
         """Зарежда съхранени метрики от диск"""
         latest_file = self.storage_dir / "metrics_latest.json"
         if not latest_file.exists():
             return
-        
+
         try:
             with open(latest_file, 'r', encoding='utf-8') as f:
                 data = json.load(f)
-            
+
             # Load performance history if available
             history_files = sorted(self.storage_dir.glob("metrics_history_*.json"), reverse=True)
             if history_files:
                 with open(history_files[0], 'r', encoding='utf-8') as f:
                     history = json.load(f)
-                    
+
                     # Restore latency history (last 1000 entries)
                     if "latency_history" in history:
                         self.latency_history.extend(history["latency_history"][-1000:])
-                    
+
                     # Restore error history (last 1000 entries)
                     if "error_history" in history:
                         for e in history["error_history"][-1000:]:
@@ -345,7 +345,7 @@ class MetricsCollector:
                                 "component": e.get("component", "unknown"),
                                 "timestamp": timestamp,
                             })
-                    
+
                     # Restore crash history (last 100 entries)
                     if "crash_history" in history:
                         for c in history["crash_history"][-100:]:
@@ -361,40 +361,40 @@ class MetricsCollector:
         except (json.JSONDecodeError, FileNotFoundError, KeyError) as e:
             # Ignore errors when loading metrics
             pass
-    
+
     def _auto_save_check(self):
         """Проверява дали трябва да се записват метриките автоматично"""
         now = datetime.now()
         elapsed = (now - self.last_save_time).total_seconds()
-        
+
         if elapsed >= self.save_interval:
             self.save_metrics()
-    
+
     def record_performance_snapshot(self):
         """Записва snapshot на performance метриките"""
         with self.lock:
             perf = self.calculate_performance_metrics()
             self.performance_history.append(perf)
-            
+
             # Keep only last 1000 snapshots
             if len(self.performance_history) > 1000:
                 self.performance_history = self.performance_history[-1000:]
-    
+
     def record_stability_snapshot(self):
         """Записва snapshot на stability метриките"""
         with self.lock:
             stability = self.calculate_stability_metrics()
             self.stability_history.append(stability)
-            
+
             # Keep only last 1000 snapshots
             if len(self.stability_history) > 1000:
                 self.stability_history = self.stability_history[-1000:]
-    
+
     def record_code_quality_snapshot(self, metrics: CodeQualityMetrics):
         """Записва snapshot на code quality метриките"""
         with self.lock:
             self.code_quality_history.append(metrics)
-            
+
             # Keep only last 100 snapshots
             if len(self.code_quality_history) > 100:
                 self.code_quality_history = self.code_quality_history[-100:]
