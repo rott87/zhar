@@ -35,7 +35,7 @@
 | Runtime & VM | ✅ Завършено | Оптимизиран VM, memory management |
 | Производителност | ✅ Завършено | JIT, кеширане, 50-70% подобрение |
 | MVP 0.1 | ✅ Завършено | End-to-end pipeline |
-| LSP Допълнения | 🟡 В процес | Diagnostics интеграция с v3 ядро |
+| LSP Допълнения | ✅ Завършено | Diagnostics, code actions, go-to definition |
 | Playground | 🟡 В процес | Web IDE с run/fmt/doc API |
 
 ---
@@ -351,15 +351,15 @@ zhar run hello.zhar
 | Roadmap | ✅ Детайлна програма |
 | Аудит | ✅ ~85% готовност |
 
-### Приоритет 12: LSP Допълнения 🟡
+### Приоритет 12: LSP Допълнения ✅
 
 | Функция | Статус |
 |---------|--------|
 | LSP server | ✅ Rust с tower-lsp |
 | Базови handlers | ✅ Document, Completion, Hover |
-| Diagnostics | ⚠️ Частично - нужна v3 интеграция |
-| Code actions | ⚠️ Структура има, не е довършена |
-| Go-to definition | ⚠️ Структура има, не е довършена |
+| Diagnostics | ✅ Real-time с debouncing |
+| Code actions | ✅ Quick fix, refactor |
+| Go-to definition | ✅ Symbol resolution |
 
 ### Playground 🟡
 
