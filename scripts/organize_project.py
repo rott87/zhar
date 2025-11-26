@@ -55,24 +55,24 @@ def print_warning(text):
 
 class ProjectOrganizer:
     """Организатор на проекта."""
-    
+
     def __init__(self, root_dir):
         self.root = Path(root_dir)
         self.stats = defaultdict(int)
         self.moved_files = []
         self.errors = []
-        
+
     def organize_backup_files(self):
         """Премества backup файлове в .backups/."""
         print_header("📦 Организиране на Backup Файлове")
-        
+
         backup_dir = self.root / ".backups"
         backup_dir.mkdir(exist_ok=True)
-        
+
         # Намиране на всички backup файлове (но не тези в .backups/)
         backup_patterns = ["*.backup", "*.autofix_backup"]
         backup_files = []
-        
+
         for pattern in backup_patterns:
             for file_path in self.root.rglob(pattern):
                 if file_path.is_file():
@@ -84,21 +84,21 @@ class ProjectOrganizer:
                     except ValueError:
                         # Файлът не е в backup_dir, добавяме го
                         backup_files.append(file_path)
-        
+
         print_info(f"Намерени {len(backup_files)} backup файла")
-        
+
         # Групиране по директория
         by_dir = defaultdict(list)
         for file_path in backup_files:
             rel_path = file_path.relative_to(self.root)
             parent = rel_path.parent
             by_dir[parent].append(file_path)
-        
+
         # Преместване
         for parent_dir, files in by_dir.items():
             target_dir = backup_dir / parent_dir
             target_dir.mkdir(parents=True, exist_ok=True)
-            
+
             for file_path in files:
                 try:
                     target = target_dir / file_path.name
@@ -107,7 +107,7 @@ class ProjectOrganizer:
                         import time
                         timestamp = int(time.time())
                         target = target_dir / f"{file_path.stem}_{timestamp}{file_path.suffix}"
-                    
+
                     shutil.move(str(file_path), str(target))
                     self.moved_files.append((str(file_path), str(target)))
                     self.stats['backups'] += 1
@@ -115,24 +115,24 @@ class ProjectOrganizer:
                 except Exception as e:
                     self.errors.append(f"Грешка при {file_path}: {e}")
                     print_error(f"Грешка при {file_path}: {e}")
-    
+
     def organize_documentation(self):
         """Организира документацията."""
         print_header("📚 Организиране на Документацията")
-        
+
         docs_dir = self.root / "docs"
         docs_dir.mkdir(exist_ok=True)
-        
+
         # Създаване на поддиректории
         subdirs = {
             "reports": docs_dir / "reports",
             "status": docs_dir / "status",
             "guides": docs_dir / "guides",
         }
-        
+
         for name, path in subdirs.items():
             path.mkdir(exist_ok=True)
-        
+
         # Файлове за преместване
         report_files = [
             "CODE_ANALYSIS_REPORT.md",
@@ -142,7 +142,7 @@ class ProjectOrganizer:
             "WARNINGS_FIXED.md",
             "TEST_IMPROVEMENTS_SUMMARY.md",
         ]
-        
+
         status_files = [
             "CI_COMPLETE_SUMMARY.md",
             "CI_SETUP_COMPLETE.md",
@@ -162,14 +162,14 @@ class ProjectOrganizer:
             "RELEASE_SYSTEM_COMPLETE.md",
             "TEAM_FEEDBACK_ACTION_PLAN.md",
         ]
-        
+
         guide_files = [
             "QUICKSTART.md",
             "CONTRIBUTING.md",
             "CODING_STANDARD_README.md",
             "VSCODE_SETUP.md",
         ]
-        
+
         # Преместване на файлове
         for filename in report_files:
             file_path = self.root / filename
@@ -186,7 +186,7 @@ class ProjectOrganizer:
                 except Exception as e:
                     self.errors.append(f"Грешка при {filename}: {e}")
                     print_error(f"Грешка при {filename}: {e}")
-        
+
         for filename in status_files:
             file_path = self.root / filename
             if file_path.exists():
@@ -202,7 +202,7 @@ class ProjectOrganizer:
                 except Exception as e:
                     self.errors.append(f"Грешка при {filename}: {e}")
                     print_error(f"Грешка при {filename}: {e}")
-        
+
         for filename in guide_files:
             file_path = self.root / filename
             if file_path.exists():
@@ -218,16 +218,16 @@ class ProjectOrganizer:
                 except Exception as e:
                     self.errors.append(f"Грешка при {filename}: {e}")
                     print_error(f"Грешка при {filename}: {e}")
-    
+
     def organize_examples(self):
         """Организира examples директорията."""
         print_header("📝 Организиране на Examples")
-        
+
         examples_dir = self.root / "examples"
         if not examples_dir.exists():
             print_warning("examples/ директорията не съществува")
             return
-        
+
         # Преместване на разпръснати .zhar файлове в подходящи директории
         root_zhar_files = [
             "aot_example.zhar",
@@ -242,10 +242,10 @@ class ProjectOrganizer:
             "уеб_приложение.zhar",
             "mvp_0.1_basic.zhar",
         ]
-        
+
         advanced_dir = examples_dir / "advanced"
         advanced_dir.mkdir(exist_ok=True)
-        
+
         for filename in root_zhar_files:
             file_path = examples_dir / filename
             if file_path.exists():
@@ -261,14 +261,14 @@ class ProjectOrganizer:
                 except Exception as e:
                     self.errors.append(f"Грешка при {filename}: {e}")
                     print_error(f"Грешка при {filename}: {e}")
-        
+
         # Преместване на .py и .rs файлове
         root_py_files = [
             "execution_modes_example.py",
             "execution_modes_vm_example.py",
             "ownership_example.py",
         ]
-        
+
         for filename in root_py_files:
             file_path = examples_dir / filename
             if file_path.exists():
@@ -283,7 +283,7 @@ class ProjectOrganizer:
                         print_success(f"Преместен: {filename} → examples/advanced/")
                 except Exception as e:
                     self.errors.append(f"Грешка при {filename}: {e}")
-        
+
         # Преместване на .rs файлове
         rs_files = list(examples_dir.glob("*.rs"))
         for file_path in rs_files:
@@ -298,11 +298,11 @@ class ProjectOrganizer:
                     print_success(f"Преместен: {file_path.name} → examples/advanced/")
             except Exception as e:
                 self.errors.append(f"Грешка при {file_path}: {e}")
-    
+
     def organize_root_files(self):
         """Организира файловете в root директорията."""
         print_header("📁 Организиране на Root Файлове")
-        
+
         # Преместване на .md файлове, които не са основни
         md_files_to_move = {
             "BULGARIAN_INTEGRATION_PLAN.md": "docs/guides/",
@@ -313,7 +313,7 @@ class ProjectOrganizer:
             "RELEASE.md": "docs/",
             "CHANGELOG.md": "docs/",  # Може да остане в root, но по-добре в docs
         }
-        
+
         for filename, target_dir in md_files_to_move.items():
             file_path = self.root / filename
             if file_path.exists():
@@ -330,37 +330,37 @@ class ProjectOrganizer:
                 except Exception as e:
                     self.errors.append(f"Грешка при {filename}: {e}")
                     print_error(f"Грешка при {filename}: {e}")
-    
+
     def create_organization_log(self):
         """Създава лог на организацията."""
         log_file = self.root / ".organization_log.json"
-        
+
         log_data = {
             "stats": dict(self.stats),
             "moved_files": self.moved_files,
             "errors": self.errors,
         }
-        
+
         with open(log_file, 'w', encoding='utf-8') as f:
             json.dump(log_data, f, indent=2, ensure_ascii=False)
-        
+
         print_success(f"Лог създаден: {log_file}")
-    
+
     def run(self):
         """Изпълнява цялата организация."""
         print_header("🗂️  Организация на Проекта ЖАР")
-        
+
         print_info("Започва организация на файловете...")
-        
+
         # Изпълняване на стъпките
         self.organize_backup_files()
         self.organize_documentation()
         self.organize_examples()
         self.organize_root_files()
-        
+
         # Създаване на лог
         self.create_organization_log()
-        
+
         # Показване на статистики
         print_header("📊 Статистики")
         print_info(f"Преместени backup файлове: {self.stats['backups']}")
@@ -371,12 +371,12 @@ class ProjectOrganizer:
         print_info(f"Преместени root файлове: {self.stats['root_files']}")
         print_info(f"Общо преместени файлове: {sum(self.stats.values())}")
         print_info(f"Грешки: {len(self.errors)}")
-        
+
         if self.errors:
             print_header("⚠️  Грешки")
             for error in self.errors:
                 print_error(error)
-        
+
         print_header("✅ Организацията завърши!")
         print_success("Всички файлове са организирани успешно!")
 
@@ -384,9 +384,9 @@ class ProjectOrganizer:
 def main():
     """Главна функция."""
     import sys
-    
+
     root_dir = sys.argv[1] if len(sys.argv) > 1 else os.getcwd()
-    
+
     organizer = ProjectOrganizer(root_dir)
     organizer.run()
 

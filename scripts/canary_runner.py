@@ -4,7 +4,6 @@ Canary runner for examples.
 
 Automatically tests examples to detect regressions.
 """
-import json
 import subprocess
 import sys
 import time
@@ -16,12 +15,12 @@ def run_canary_tests():
     examples_dir = Path("examples")
     results = {}
     failures = []
-    
+
     print("🧪 Running canary tests on examples...")
-    
+
     for example_file in sorted(examples_dir.glob("**/*.zhar")):
         print(f"  Testing {example_file}...")
-        
+
         try:
             start = time.perf_counter()
             result = subprocess.run(
@@ -31,7 +30,7 @@ def run_canary_tests():
                 text=True
             )
             end = time.perf_counter()
-            
+
             if result.returncode == 0:
                 results[str(example_file)] = {
                     "status": "success",
@@ -48,7 +47,7 @@ def run_canary_tests():
                 }
                 failures.append(str(example_file))
                 print(f"    ❌ Failed ({end - start:.3f}s)")
-                
+
         except subprocess.TimeoutExpired:
             results[str(example_file)] = {
                 "status": "timeout",
@@ -56,8 +55,8 @@ def run_canary_tests():
                 "stderr": "Timeout after 30s",
             }
             failures.append(str(example_file))
-            print(f"    ⏱️ Timeout")
-            
+            print("    ⏱️ Timeout")
+
         except Exception as e:
             results[str(example_file)] = {
                 "status": "error",
@@ -65,24 +64,24 @@ def run_canary_tests():
             }
             failures.append(str(example_file))
             print(f"    ❌ Error: {e}")
-    
+
     # Summary
     total = len(results)
     successful = sum(1 for r in results.values() if r.get("status") == "success")
     failed = len(failures)
-    
-    print(f"\n📊 Canary Test Summary:")
+
+    print("\n📊 Canary Test Summary:")
     print(f"  Total: {total}")
     print(f"  Successful: {successful}")
     print(f"  Failed: {failed}")
-    
+
     if failures:
-        print(f"\n❌ Failed examples:")
+        print("\n❌ Failed examples:")
         for failure in failures:
             print(f"  - {failure}")
         return 1
     else:
-        print(f"\n✅ All canary tests passed!")
+        print("\n✅ All canary tests passed!")
         return 0
 
 

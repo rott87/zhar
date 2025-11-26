@@ -8,7 +8,6 @@
 """
 
 import json
-import os
 import subprocess
 import sys
 from pathlib import Path
@@ -26,10 +25,10 @@ def find_rust_unwraps() -> List[Tuple[str, int, str]]:
     """Намира всички unwrap() извиквания в Rust кода."""
     issues = []
     rust_dir = Path("rust_core/src")
-    
+
     if not rust_dir.exists():
         return issues
-    
+
     for rust_file in rust_dir.rglob("*.rs"):
         try:
             with open(rust_file, "r", encoding="utf-8") as f:
@@ -41,7 +40,7 @@ def find_rust_unwraps() -> List[Tuple[str, int, str]]:
                         issues.append((str(rust_file), line_num, line.strip()))
         except Exception as e:
             print(f"⚠️  Грешка при четене на {rust_file}: {e}")
-    
+
     return issues
 
 
@@ -49,10 +48,10 @@ def find_rust_unsafe_blocks() -> List[Tuple[str, int, str]]:
     """Намира всички unsafe блокове в Rust кода."""
     issues = []
     rust_dir = Path("rust_core/src")
-    
+
     if not rust_dir.exists():
         return issues
-    
+
     for rust_file in rust_dir.rglob("*.rs"):
         try:
             with open(rust_file, "r", encoding="utf-8") as f:
@@ -80,7 +79,7 @@ def find_rust_unsafe_blocks() -> List[Tuple[str, int, str]]:
                             ))
         except Exception as e:
             print(f"⚠️  Грешка при четене на {rust_file}: {e}")
-    
+
     return issues
 
 
@@ -93,10 +92,10 @@ def run_bandit_scan() -> Tuple[int, Dict]:
             text=True,
             timeout=300,
         )
-        
+
         if result.returncode == 0:
             return 0, {}
-        
+
         try:
             report = json.loads(result.stdout)
             return result.returncode, report
@@ -115,10 +114,10 @@ def audit_cpp_code() -> List[Tuple[str, int, str]]:
     """Аудит на C++ код за потенциално небезопасен код."""
     issues = []
     cpp_dir = Path("core/native/cpp")
-    
+
     if not cpp_dir.exists():
         return issues
-    
+
     dangerous_patterns = [
         ("malloc", "Използване на malloc без проверка"),
         ("free", "Използване на free без проверка"),
@@ -126,7 +125,7 @@ def audit_cpp_code() -> List[Tuple[str, int, str]]:
         ("sprintf", "Използване на sprintf (използвайте snprintf)"),
         ("gets", "Използване на gets (опасно!)"),
     ]
-    
+
     for cpp_file in cpp_dir.rglob("*.cpp"):
         try:
             with open(cpp_file, "r", encoding="utf-8") as f:
@@ -136,7 +135,7 @@ def audit_cpp_code() -> List[Tuple[str, int, str]]:
                             issues.append((str(cpp_file), line_num, f"{pattern}: {message}"))
         except Exception as e:
             print(f"⚠️  Грешка при четене на {cpp_file}: {e}")
-    
+
     return issues
 
 
@@ -152,7 +151,7 @@ def generate_report(
         "summary": {
             "rust_unwraps": len(rust_unwraps),
             "rust_unsafe_blocks": len(rust_unsafe),
-            "bandit_issues": bandit_report.get("metrics", {}).get("_totals", {}).get("SEVERITY.HIGH", 0) + 
+            "bandit_issues": bandit_report.get("metrics", {}).get("_totals", {}).get("SEVERITY.HIGH", 0) +
                            bandit_report.get("metrics", {}).get("_totals", {}).get("SEVERITY.MEDIUM", 0),
             "cpp_issues": len(cpp_issues),
         },
@@ -170,10 +169,10 @@ def generate_report(
             for f, l, i in cpp_issues
         ],
     }
-    
+
     with open(output_file, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2, ensure_ascii=False)
-    
+
     return report
 
 
@@ -182,9 +181,9 @@ def print_summary(report: Dict):
     print(f"\n{BLUE}{'='*60}{RESET}")
     print(f"{BLUE}Security Audit Summary{RESET}")
     print(f"{BLUE}{'='*60}{RESET}\n")
-    
+
     summary = report["summary"]
-    
+
     # Rust unwraps
     unwrap_count = summary["rust_unwraps"]
     if unwrap_count > 0:
@@ -195,7 +194,7 @@ def print_summary(report: Dict):
             print(f"   {YELLOW}⚠️  Препоръка: Прегледайте и заменете критични unwrap() calls{RESET}")
     else:
         print(f"{GREEN}✅ Rust unwrap() calls: 0{RESET}")
-    
+
     # Rust unsafe blocks
     unsafe_count = summary["rust_unsafe_blocks"]
     if unsafe_count > 0:
@@ -206,7 +205,7 @@ def print_summary(report: Dict):
             print(f"   {YELLOW}⚠️  Препоръка: Документирайте unsafe блоковете{RESET}")
     else:
         print(f"{GREEN}✅ Rust unsafe blocks: 0{RESET}")
-    
+
     # Bandit issues
     bandit_issues = summary["bandit_issues"]
     if bandit_issues > 0:
@@ -217,7 +216,7 @@ def print_summary(report: Dict):
             print(f"   {YELLOW}⚠️  Препоръка: Прегледайте security issues{RESET}")
     else:
         print(f"{GREEN}✅ Python security issues: 0{RESET}")
-    
+
     # C++ issues
     cpp_issues = summary["cpp_issues"]
     if cpp_issues > 0:
@@ -225,7 +224,7 @@ def print_summary(report: Dict):
         print(f"   {YELLOW}⚠️  Препоръка: Прегледайте C++ код за небезопасни функции{RESET}")
     else:
         print(f"{GREEN}✅ C++ security issues: 0{RESET}")
-    
+
     print(f"\n{BLUE}{'='*60}{RESET}\n")
 
 
@@ -233,22 +232,22 @@ def main():
     """Главна функция за security audit."""
     print(f"{BLUE}🔒 ЖАР Security Audit{RESET}")
     print(f"{BLUE}{'='*60}{RESET}\n")
-    
+
     # Проверяваме дали сме в правилната директория
     if not Path("rust_core").exists() and not Path("core").exists():
         print(f"{RED}❌ Грешка: Не сте в root директорията на проекта{RESET}")
         sys.exit(1)
-    
+
     # 1. Rust unwrap() audit
     print(f"{BLUE}[1/4] Проверявам Rust unwrap() calls...{RESET}")
     rust_unwraps = find_rust_unwraps()
     print(f"   Намерени: {len(rust_unwraps)} unwrap() calls")
-    
+
     # 2. Rust unsafe blocks audit
     print(f"{BLUE}[2/4] Проверявам Rust unsafe блокове...{RESET}")
     rust_unsafe = find_rust_unsafe_blocks()
     print(f"   Намерени: {len(rust_unsafe)} unsafe блокове")
-    
+
     # 3. Bandit scan
     print(f"{BLUE}[3/4] Изпълнявам Bandit security scan...{RESET}")
     bandit_exit_code, bandit_report = run_bandit_scan()
@@ -256,19 +255,19 @@ def main():
         print(f"   {GREEN}✅ Bandit scan passed{RESET}")
     else:
         print(f"   {YELLOW}⚠️  Bandit scan completed with issues{RESET}")
-    
+
     # 4. C++ audit
     print(f"{BLUE}[4/4] Проверявам C++ код...{RESET}")
     cpp_issues = audit_cpp_code()
     print(f"   Намерени: {len(cpp_issues)} C++ issues")
-    
+
     # Генерираме отчет
     print(f"\n{BLUE}Генерирам security audit отчет...{RESET}")
     report = generate_report(rust_unwraps, rust_unsafe, bandit_report, cpp_issues)
-    
+
     # Принтираме summary
     print_summary(report)
-    
+
     # Определяме exit code
     total_issues = (
         report["summary"]["rust_unwraps"] +
@@ -276,7 +275,7 @@ def main():
         report["summary"]["bandit_issues"] +
         report["summary"]["cpp_issues"]
     )
-    
+
     if total_issues > 100:
         print(f"{RED}❌ Security audit failed: {total_issues} issues found{RESET}")
         sys.exit(1)

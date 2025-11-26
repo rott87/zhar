@@ -6,7 +6,6 @@
 
 import yaml
 import json
-import sys
 from pathlib import Path
 from unicodedata import normalize
 
@@ -31,24 +30,24 @@ def generate_python_keywords(keywords_data: dict) -> str:
     """Генерира Python dictionary с ключови думи."""
     keywords = keywords_data["keywords"]
     lines = ["KEYWORDS = {"]
-    
+
     # Групиране по категории за по-добра организация
     for kw in keywords:
         keyword = normalize_nfc(kw["keyword"])
         token = kw["token"]
         alternatives = kw.get("alternatives", [])
-        
+
         # Основна дума (само ако не е фразова с интервали)
         # Фразовите ключови думи се обработват отделно в phrasal_keywords.py
         phrasal = kw.get("phrasal", [])
         if not phrasal:  # Само ако не е фразова ключова дума с интервали
             lines.append(f'    "{keyword}": "{token}",')
-        
+
         # Алтернативни варианти
         for alt in alternatives:
             alt_normalized = normalize_nfc(alt)
             lines.append(f'    "{alt_normalized}": "{token}",  # алтернатива на {keyword}')
-    
+
     lines.append("}")
     return "\n".join(lines)
 
@@ -66,7 +65,7 @@ def generate_phrasal_keywords(keywords_data: dict) -> str:
         "# Фразови ключови думи с интервали (след NFC нормализация)",
         "PHRASAL_KEYWORDS: List[Tuple[List[str], str]] = [",
     ]
-    
+
     # Генериране на фразови ключови думи
     for kw in keywords:
         phrasal = kw.get("phrasal", [])
@@ -76,7 +75,7 @@ def generate_phrasal_keywords(keywords_data: dict) -> str:
             normalized_words = [normalize_nfc(word) for word in phrasal]
             words_str = ", ".join([f'"{word}"' for word in normalized_words])
             lines.append(f'    ([{words_str}], "{token}"),  # {kw["keyword"]}')
-    
+
     lines.extend([
         "]",
         "",
@@ -133,7 +132,7 @@ def generate_phrasal_keywords(keywords_data: dict) -> str:
         "    ",
         "    return None",
     ])
-    
+
     return "\n".join(lines)
 
 
@@ -151,21 +150,21 @@ def generate_rust_keywords(keywords_data: dict) -> str:
         "        let mut keywords = HashMap::new();",
         "",
     ]
-    
+
     # Генериране на insert statements
     for kw in keywords:
         keyword = normalize_nfc(kw["keyword"])
         token = kw["token"]
         alternatives = kw.get("alternatives", [])
-        
+
         # Основна дума
         lines.append(f'        keywords.insert("{keyword}".to_string(), "{token}".to_string());')
-        
+
         # Алтернативни варианти
         for alt in alternatives:
             alt_normalized = normalize_nfc(alt)
             lines.append(f'        keywords.insert("{alt_normalized}".to_string(), "{token}".to_string());  // алтернатива на {keyword}')
-    
+
     lines.extend([
         "",
         "        Self {",
@@ -176,7 +175,7 @@ def generate_rust_keywords(keywords_data: dict) -> str:
         "    }",
         "}",
     ])
-    
+
     return "\n".join(lines)
 
 
@@ -189,7 +188,7 @@ def generate_cpp_keywords(keywords_data: dict) -> str:
         "",
         "TokenKind Lexer::normalize_keyword(const std::string& value) {",
     ]
-    
+
     # Групиране по токен за по-ефективен код
     token_groups = {}
     for kw in keywords:
@@ -201,7 +200,7 @@ def generate_cpp_keywords(keywords_data: dict) -> str:
         for alt in kw.get("alternatives", []):
             alt_normalized = normalize_nfc(alt)
             token_groups[token].append(alt_normalized)
-    
+
     # Генериране на if statements
     for token, keyword_list in sorted(token_groups.items()):
         if len(keyword_list) == 1:
@@ -209,13 +208,13 @@ def generate_cpp_keywords(keywords_data: dict) -> str:
         else:
             conditions = " || ".join([f'value == "{kw}"' for kw in keyword_list])
             lines.append(f'    if ({conditions}) return TokenKind::{token};')
-    
+
     lines.extend([
         "",
         "    return TokenKind::IDENTIFIER;",
         "}",
     ])
-    
+
     return "\n".join(lines)
 
 
@@ -223,7 +222,7 @@ def generate_keywords_json(keywords_data: dict) -> str:
     """Генерира JSON файл с ключовите думи за справка."""
     keywords = keywords_data["keywords"]
     result = {}
-    
+
     for kw in keywords:
         keyword = normalize_nfc(kw["keyword"])
         token = kw["token"]
@@ -232,7 +231,7 @@ def generate_keywords_json(keywords_data: dict) -> str:
             "category": kw["category"],
             "alternatives": [normalize_nfc(alt) for alt in kw.get("alternatives", [])]
         }
-    
+
     return json.dumps(result, ensure_ascii=False, indent=2)
 
 
@@ -240,7 +239,7 @@ def main():
     """Главна функция за генериране на всички файлове."""
     print("Зареждане на keywords.yaml...")
     keywords_data = load_keywords()
-    
+
     print("Генериране на Python ключови думи...")
     python_code = generate_python_keywords(keywords_data)
     python_output = OUTPUT_DIR / "core" / "keywords_generated.py"
@@ -250,7 +249,7 @@ def main():
         f.write(python_code)
         f.write("\n")
     print(f"✅ Генериран: {python_output}")
-    
+
     print("Генериране на Python фразови ключови думи...")
     phrasal_code = generate_phrasal_keywords(keywords_data)
     phrasal_output = OUTPUT_DIR / "core" / "phrasal_keywords_generated.py"
@@ -258,7 +257,7 @@ def main():
         f.write(phrasal_code)
         f.write("\n")
     print(f"✅ Генериран: {phrasal_output}")
-    
+
     print("Генериране на Rust ключови думи...")
     rust_code = generate_rust_keywords(keywords_data)
     rust_output = OUTPUT_DIR / "rust_core" / "src" / "keywords_generated.rs"
@@ -266,7 +265,7 @@ def main():
         f.write(rust_code)
         f.write("\n")
     print(f"✅ Генериран: {rust_output}")
-    
+
     print("Генериране на C++ ключови думи...")
     cpp_code = generate_cpp_keywords(keywords_data)
     cpp_output = OUTPUT_DIR / "core" / "native" / "cpp" / "keywords_generated.cpp"
@@ -274,7 +273,7 @@ def main():
         f.write(cpp_code)
         f.write("\n")
     print(f"✅ Генериран: {cpp_output}")
-    
+
     print("Генериране на JSON файл...")
     json_data = generate_keywords_json(keywords_data)
     json_output = OUTPUT_DIR / "data" / "keywords.json"
@@ -282,7 +281,7 @@ def main():
         f.write(json_data)
         f.write("\n")
     print(f"✅ Генериран: {json_output}")
-    
+
     print("\n✅ Всички файлове са генерирани успешно!")
     print(f"📝 Източник на истина: {KEYWORDS_YAML}")
     print("💡 За да обновиш лексерите, регенерирай файловете с: python scripts/generate_keywords.py")

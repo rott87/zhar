@@ -6,7 +6,7 @@
 
 import re
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import List, Tuple
 
 # Мапинг от английски към български ключови думи
 KEYWORD_MAPPING = {
@@ -134,7 +134,7 @@ def fix_file(filepath: Path) -> Tuple[bool, List[str]]:
         content = filepath.read_text(encoding='utf-8')
         original_content = content
         changes = []
-        
+
         # Прилагаме фразовите заменки първо
         for pattern, replacement in PHRASAL_REPLACEMENTS:
             if re.search(pattern, content, re.IGNORECASE):
@@ -142,7 +142,7 @@ def fix_file(filepath: Path) -> Tuple[bool, List[str]]:
                 if new_content != content:
                     changes.append(f"  - {pattern} -> {replacement}")
                     content = new_content
-        
+
         # Прилагаме обикновените заменки
         for pattern, replacement in KEYWORD_MAPPING.items():
             if re.search(pattern, content):
@@ -150,12 +150,12 @@ def fix_file(filepath: Path) -> Tuple[bool, List[str]]:
                 if new_content != content:
                     changes.append(f"  - {pattern} -> {replacement}")
                     content = new_content
-        
+
         # Записваме само ако има промени
         if content != original_content:
             filepath.write_text(content, encoding='utf-8')
             return True, changes
-        
+
         return False, []
     except Exception as e:
         return False, [f"ERROR: {e}"]
@@ -164,13 +164,13 @@ def main():
     """Главна функция."""
     project_root = Path(__file__).parent.parent
     examples_dir = project_root / "examples"
-    
+
     if not examples_dir.exists():
         print(f"❌ Директорията {examples_dir} не съществува!")
         return 1
-    
+
     print("🔍 Търсене на .zhar файлове с английски ключови думи...")
-    
+
     # Намиране на всички .zhar файлове
     zhar_files = []
     for root, dirs, files in os.walk(examples_dir):
@@ -178,15 +178,15 @@ def main():
         for file in files:
             if file.endswith('.zhar') and 'backup' not in file.lower():
                 zhar_files.append(Path(root) / file)
-    
+
     print(f"📋 Намерени {len(zhar_files)} .zhar файла\n")
     print("=" * 80)
     print("Поправка на английски ключови думи...")
     print("=" * 80)
-    
+
     fixed_count = 0
     total_changes = 0
-    
+
     for zhar_file in sorted(zhar_files):
         modified, changes = fix_file(zhar_file)
         if modified:
@@ -197,13 +197,13 @@ def main():
             if len(changes) <= 5:
                 for change in changes:
                     print(change)
-    
+
     print("\n" + "=" * 80)
     print("РЕЗУЛТАТИ")
     print("=" * 80)
     print(f"✅ Поправени файлове: {fixed_count}/{len(zhar_files)}")
     print(f"📝 Общо промени: {total_changes}")
-    
+
     return 0
 
 if __name__ == "__main__":

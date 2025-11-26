@@ -8,7 +8,6 @@
 
 import re
 import json
-import os
 from pathlib import Path
 from typing import Dict, List, Optional
 from dataclasses import dataclass, field
@@ -43,13 +42,13 @@ class ModuleDoc:
 
 class DocGenerator:
     """Генератор на документация"""
-    
+
     def __init__(self, project_root: Path, lang: str = "bg"):
         self.project_root = project_root
         self.lang = lang
         self.langpack = self._load_langpack()
         self.modules: Dict[str, ModuleDoc] = {}
-        
+
     def _load_langpack(self) -> Dict:
         """Зарежда langpack за локализация"""
         langpack_path = self.project_root / "langpacks" / f"{self.lang}.json"
@@ -57,28 +56,28 @@ class DocGenerator:
             with open(langpack_path, "r", encoding="utf-8") as f:
                 return json.load(f)
         return {}
-    
+
     def _translate(self, key: str, default: str = None) -> str:
         """Превежда ключ от langpack"""
         if default is None:
             default = key
         return self.langpack.get(key, default)
-    
+
     def extract_rust_docs(self, file_path: Path) -> List[DocItem]:
         """Извлича документация от Rust файл"""
         items = []
-        
+
         if not file_path.exists():
             return items
-        
+
         with open(file_path, "r", encoding="utf-8") as f:
             content = f.read()
             lines = content.split("\n")
-        
+
         current_doc = []
         current_item: Optional[DocItem] = None
         in_doc_comment = False
-        
+
         for i, line in enumerate(lines, 1):
             # Проверка за doc коментар
             if line.strip().startswith("///"):
@@ -97,7 +96,7 @@ class DocGenerator:
                         current_item.description = "\n".join(current_doc)
                     current_doc = []
                     in_doc_comment = False
-                
+
                 # Търсене за функции, типове, константи
                 # Функция: pub fn име(...)
                 fn_match = re.search(r'pub\s+fn\s+(\w+)', line)
@@ -114,7 +113,7 @@ class DocGenerator:
                     if current_doc:
                         item.description = "\n".join(current_doc)
                         current_doc = []
-                
+
                 # Тип: pub struct име / pub enum име
                 struct_match = re.search(r'pub\s+(struct|enum)\s+(\w+)', line)
                 if struct_match:
@@ -130,7 +129,7 @@ class DocGenerator:
                     if current_doc:
                         item.description = "\n".join(current_doc)
                         current_doc = []
-                
+
                 # Константа: pub const име
                 const_match = re.search(r'pub\s+const\s+(\w+)', line)
                 if const_match:
@@ -146,23 +145,23 @@ class DocGenerator:
                     if current_doc:
                         item.description = "\n".join(current_doc)
                         current_doc = []
-        
+
         return items
-    
+
     def extract_zhar_docs(self, file_path: Path) -> List[DocItem]:
         """Извлича документация от ЖАР файл"""
         items = []
-        
+
         if not file_path.exists():
             return items
-        
+
         with open(file_path, "r", encoding="utf-8") as f:
             content = f.read()
             lines = content.split("\n")
-        
+
         current_doc = []
         current_item: Optional[DocItem] = None
-        
+
         for i, line in enumerate(lines, 1):
             # Проверка за doc коментар
             if line.strip().startswith("///"):
@@ -172,7 +171,7 @@ class DocGenerator:
                 if current_doc and current_item:
                     current_item.description = "\n".join(current_doc)
                     current_doc = []
-                
+
                 # Търсене за функции
                 # Функция: функция име(...)
                 fn_match = re.search(r'функция\s+(\w+)', line)
@@ -189,13 +188,13 @@ class DocGenerator:
                     if current_doc:
                         item.description = "\n".join(current_doc)
                         current_doc = []
-        
+
         return items
-    
+
     def scan_module(self, module_path: Path) -> ModuleDoc:
         """Сканира модул и извлича документация"""
         module_name = module_path.stem
-        
+
         # Четене на lib.rs за описание на модула
         lib_rs = module_path / "lib.rs"
         description = ""
@@ -204,41 +203,41 @@ class DocGenerator:
                 for line in f:
                     if line.strip().startswith("//!"):
                         description += line.strip()[3:].strip() + "\n"
-        
+
         module_doc = ModuleDoc(
             name=module_name,
             description=description.strip()
         )
-        
+
         # Сканиране на .rs файлове
         for rs_file in module_path.glob("*.rs"):
             if rs_file.name == "lib.rs":
                 continue
             items = self.extract_rust_docs(rs_file)
             module_doc.items.extend(items)
-        
+
         # Сканиране на .zhar файлове
         for zhar_file in module_path.glob("*.zhar"):
             items = self.extract_zhar_docs(zhar_file)
             module_doc.items.extend(items)
-        
+
         return module_doc
-    
+
     def scan_stdlib(self):
         """Сканира цялата стандартна библиотека"""
         std_path = self.project_root / "std"
-        
+
         if not std_path.exists():
             print(f"{YELLOW}⚠️  std директорията не съществува{RESET}")
             return
-        
+
         # Сканиране на модули
         for module_dir in std_path.iterdir():
             if module_dir.is_dir() and (module_dir / "lib.rs").exists():
                 print(f"Сканирам модул: {module_dir.name}")
                 module_doc = self.scan_module(module_dir)
                 self.modules[module_dir.name] = module_doc
-    
+
     def generate_html(self, output_path: Path):
         """Генерира HTML документация"""
         html = f"""<!DOCTYPE html>
@@ -336,7 +335,7 @@ class DocGenerator:
     <p><em>{self._translate("generated_on", "Генерирано на")} {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}</em></p>
     
 """
-        
+
         # Генериране на съдържание по модули
         for module_name, module_doc in sorted(self.modules.items()):
             html += f"""
@@ -344,29 +343,29 @@ class DocGenerator:
         <h2>{module_name}</h2>
         {f'<p>{module_doc.description}</p>' if module_doc.description else ''}
 """
-            
+
             # Групиране по тип
             functions = [item for item in module_doc.items if item.doc_type == "function"]
             types = [item for item in module_doc.items if item.doc_type == "type"]
             constants = [item for item in module_doc.items if item.doc_type == "constant"]
-            
+
             if functions:
                 html += f"        <h3>{self._translate('functions', 'Функции')}</h3>\n"
                 for item in functions:
                     html += self._generate_item_html(item)
-            
+
             if types:
                 html += f"        <h3>{self._translate('types', 'Типове')}</h3>\n"
                 for item in types:
                     html += self._generate_item_html(item)
-            
+
             if constants:
                 html += f"        <h3>{self._translate('constants', 'Константи')}</h3>\n"
                 for item in constants:
                     html += self._generate_item_html(item)
-            
+
             html += "    </div>\n"
-        
+
         html += f"""
     <div class="footer">
         <p>{self._translate("docs_footer", "ЖАР Standard Library - Автоматично генерирана документация")}</p>
@@ -374,13 +373,13 @@ class DocGenerator:
 </body>
 </html>
 """
-        
+
         output_path.parent.mkdir(parents=True, exist_ok=True)
         with open(output_path, "w", encoding="utf-8") as f:
             f.write(html)
-        
+
         print(f"{GREEN}✅ HTML документацията е генерирана: {output_path}{RESET}")
-    
+
     def _generate_item_html(self, item: DocItem) -> str:
         """Генерира HTML за един елемент"""
         type_labels = {
@@ -388,7 +387,7 @@ class DocGenerator:
             "type": self._translate("type", "Тип"),
             "constant": self._translate("constant", "Константа")
         }
-        
+
         html = f"""
         <div class="item">
             <div class="item-name">
@@ -396,34 +395,34 @@ class DocGenerator:
                 <span class="item-type">{type_labels.get(item.doc_type, item.doc_type)}</span>
             </div>
 """
-        
+
         if item.description:
             html += f'            <div class="item-description">{item.description}</div>\n'
-        
+
         if item.file_path:
             html += f'            <div class="item-meta">📄 {item.file_path}:{item.line_number}</div>\n'
-        
+
         html += "        </div>\n"
-        
+
         return html
 
 def main():
     """Главна функция"""
     import sys
-    
+
     project_root = Path(__file__).parent.parent
     lang = sys.argv[1] if len(sys.argv) > 1 else "bg"
     output_dir = project_root / "docs" / "html"
     output_file = output_dir / "stdlib.html"
-    
+
     print(f"{BOLD}Генериране на документация...{RESET}")
     print(f"Език: {lang}")
     print(f"Изход: {output_file}")
-    
+
     generator = DocGenerator(project_root, lang)
     generator.scan_stdlib()
     generator.generate_html(output_file)
-    
+
     print(f"{GREEN}✅ Готово!{RESET}")
 
 if __name__ == "__main__":
