@@ -50,7 +50,7 @@ def _assert_allowed_module(name: str) -> str:
     """Проверява дали модулът е позволен."""
     if not SAFE_MODE:
         return name.split(".", 1)[0]
-    
+
     mod0 = name.split(".", 1)[0]
     if mod0 in DENY:
         raise RuntimeError(f"PY safe-mode: забранен модул '{mod0}'")
@@ -62,17 +62,17 @@ def _guard_value(v: Any) -> Any:
     """Проверява дали стойността е безопасна за сериализация."""
     if not SAFE_MODE:
         return v
-    
+
     # Блокирай опасни типове (модули, код-обекти, file handles)
     if isinstance(v, (types.ModuleType, types.CodeType)):
         raise RuntimeError("PY safe-mode: забранен тип резултат")
-    
+
     # Проверка за callable опасни функции
     if callable(v) and hasattr(v, "__name__"):
         dangerous_names = {"eval", "exec", "compile", "open", "__import__"}
         if v.__name__ in dangerous_names:
             raise RuntimeError(f"PY safe-mode: опасна функция '{v.__name__}'")
-    
+
     return v
 
 def _resolve_function(dotted: str):
@@ -83,7 +83,7 @@ def _resolve_function(dotted: str):
         if ty != "str":
             raise RuntimeError(f"PY safe-mode: instance calls разрешени само за str#*")
         return ("instance", ty, meth)
-    
+
     parts = dotted.split(".")
     _assert_allowed_module(parts[0])
     obj = importlib.import_module(parts[0])
@@ -94,7 +94,7 @@ def _resolve_function(dotted: str):
 def _call_function(name: str, args: list[Any]) -> Any:
     """Извиква функция с аргументи."""
     target = _resolve_function(name)
-    
+
     if isinstance(target, tuple) and target[0] == "instance":
         # Инстансен метод
         ty, meth = target[1], target[2]
@@ -108,7 +108,7 @@ def _call_function(name: str, args: list[Any]) -> Any:
     else:
         # Обикновена функция
         res = target(*args)
-    
+
     return _guard_value(res)
 
 def _import_module(name: str) -> Any:
@@ -126,7 +126,7 @@ def handle_request(payload: dict) -> dict:
     try:
         method = payload.get("method")
         args = payload.get("args", [])
-        
+
         if method == "call":
             if not args:
                 return {"ok": False, "error": "Липсва име на функция"}
@@ -158,7 +158,7 @@ def main():
         line = line.strip()
         if not line:
             continue
-        
+
         try:
             payload = json.loads(line)
             response = handle_request(payload)

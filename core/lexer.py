@@ -60,7 +60,7 @@ def create_token_regex(config: LexerConfig) -> re.Pattern:
         decimal_pattern = r"[.,]"
     else:
         decimal_pattern = r"\."
-    
+
     # Unicode-осведомен pattern за идентификатори
     # Използваме \\w (което е Unicode-осведомено в Python 3 с re.UNICODE)
     # и добавяме explicit Unicode ranges за кирилица и други Unicode букви
@@ -76,7 +76,7 @@ def create_token_regex(config: LexerConfig) -> re.Pattern:
         r'(?P<OP>[+\-*/%=<>!]=?|&&|\|\|)|'  # Operators
         r'(?P<SYM>[(),;{}])'  # Symbols
     )
-    
+
     return re.compile(pattern, re.UNICODE)
 
 
@@ -106,53 +106,53 @@ def lex(src: str, config: Optional[LexerConfig] = None) -> list[Tok]:
     """
     if config is None:
         config = _DEFAULT_CONFIG
-    
+
     # Нормализирай входния текст до NFC
     if config.normalize_nfc:
         src = normalize_to_nfc(src)
-    
+
     # Създай regex pattern според конфигурацията
     token_re = create_token_regex(config)
-    
+
     out: list[Tok] = []
     i = 0
     tokens_list = []
-    
+
     # Първо токенизирай всички токени
     for m in token_re.finditer(src):
         i = m.end()
         lastgroup = m.lastgroup
-        
+
         # Пропусни whitespace при първоначалното токениране
         # (ще го обработим при проверката за фразови ключови думи)
         if lastgroup == "WS":
             tokens_list.append(("WS", m.group(0), m.start()))
             continue
-        
+
         kind = "SYM" if lastgroup == "SYM" else (lastgroup or "UNKNOWN")
         val = m.group(lastgroup) if lastgroup else m.group(0)
-        
+
         # Нормализирай идентификатори до NFC
         if kind == "ID":
             val = normalize_to_nfc(val)
-        
+
         # Обработка на числа: конвертирай запетая в точка (ако е разрешена)
         if kind == "NUM" and config.allow_comma_decimal and "," in val:
             val = val.replace(",", ".")
-        
+
         tokens_list.append((kind, val, m.start()))
-    
+
     # Обработка на фразови ключови думи с интервали (след NFC нормализация)
     # Проверяваме дали последователни ID токени + интервали формират фразова ключова дума
     j = 0
     while j < len(tokens_list):
         kind, val, pos = tokens_list[j]
-        
+
         # Пропусни whitespace (той се обработва при фразовите ключови думи)
         if kind == "WS":
             j += 1
             continue
-        
+
         # Ако е ID, провери за фразова ключова дума
         if kind == "ID":
             # Първо провери за фразова ключова дума (с интервали)
@@ -175,7 +175,7 @@ def lex(src: str, config: Optional[LexerConfig] = None) -> list[Tok]:
                 out.append(Tok(token_kind, combined_value, pos))
                 j += consumed
                 continue
-            
+
             # Проверка за единична ключова дума (нормализирана до NFC)
             normalized_val = normalize_to_nfc(val)
             if normalized_val in KEYWORDS:
@@ -186,10 +186,10 @@ def lex(src: str, config: Optional[LexerConfig] = None) -> list[Tok]:
         else:
             out.append(Tok(kind, val, pos))
             j += 1
-    
+
     if i < len(src):
         raise SyntaxError(f"Непознат символ при {i}: {src[i]!r}")
-    
+
     return out
 
 
@@ -204,7 +204,7 @@ class Lexer:
         self.config = config or _DEFAULT_CONFIG
         self._tokens = None
         self._errors = []
-        
+
     def tokenize(self) -> list[Tok]:
         """Токенизира изходния код и връща списък с токени."""
         if self._tokens is None:
@@ -215,13 +215,13 @@ class Lexer:
                 # При грешка, все пак връщаме токените до момента на грешката
                 self._tokens = []
         return self._tokens
-    
+
     def has_errors(self) -> bool:
         """Проверява дали има грешки при токенизиране."""
         if self._tokens is None:
             self.tokenize()  # Принудително токенизиране, за да се попълнят грешките
         return len(self._errors) > 0
-    
+
     @property
     def errors(self) -> list[str]:
         """Връща списък с грешки при токенизиране."""

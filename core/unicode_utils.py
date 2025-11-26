@@ -331,7 +331,7 @@ def grapheme_clusters(text: str) -> list[str]:
     """
     if not text:
         return []
-    
+
     # Използвай regex за графемни клъстери
     # Python не има вградена поддръжка, използваме regex с \X pattern
     try:
@@ -416,7 +416,7 @@ def sort_bulgarian(texts: list[str]) -> list[str]:
             except locale.Error:
                 # Fallback: използвай системната локализация
                 pass
-        
+
         # Сортирай използвайки strxfrm за правилна подредба
         return sorted(texts, key=locale.strxfrm)
     except ImportError:

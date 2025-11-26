@@ -194,13 +194,13 @@ def assert_types_match_binary(
     """Проверява че двата операнда имат валидна комбинация от типове."""
     left_tag = get_type_tag(left)
     right_tag = get_type_tag(right)
-    
+
     # Проверяваме дали комбинацията е позволена
     for allowed_left, allowed_right in allowed_combinations:
         if (left_tag == allowed_left or allowed_left == "*") and \
            (right_tag == allowed_right or allowed_right == "*"):
             return
-    
+
     # Ако не сме намерили валидна комбинация
     from ..exceptions import ZharTypeError
     allowed_str = ", ".join([f"({l}, {r})" for l, r in allowed_combinations])
@@ -239,7 +239,7 @@ def assert_valid_opcode(opcode: int, valid_opcodes: set[int] | dict[int, str], c
         valid_set = set(valid_opcodes.keys())
     else:
         valid_set = valid_opcodes
-    
+
     if opcode not in valid_set:
         raise ValueError(
             f"Invalid opcode {opcode}. Валидни opcodes: {sorted(valid_set)}. {context}"

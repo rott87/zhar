@@ -15,7 +15,7 @@ from dataclasses import dataclass
 @dataclass
 class TranspilerConfig:
     """Конфигурация за transpiler."""
-    
+
     target_language: str  # "python", "ruby", "php", "javascript", "java", "csharp"
     preserve_comments: bool = True
     preserve_formatting: bool = False
@@ -25,12 +25,12 @@ class TranspilerConfig:
 
 class CodeTranspiler:
     """Базов клас за преобразуване на код."""
-    
+
     def __init__(self, config: TranspilerConfig):
         self.config = config
         self.type_mapping = self._get_type_mapping()
         self.keyword_mapping = self._get_keyword_mapping()
-    
+
     def _get_type_mapping(self) -> Dict[str, str]:
         """Връща mapping на типове между ЖАР и целевия език."""
         base_mapping = {
@@ -42,7 +42,7 @@ class CodeTranspiler:
             "Речник": "dict",
             "Нищо": "None",
         }
-        
+
         language_specific = {
             "python": {
                 "Низ": "str",
@@ -72,9 +72,9 @@ class CodeTranspiler:
                 "Нищо": "null",
             },
         }
-        
+
         return language_specific.get(self.config.target_language, base_mapping)
-    
+
     def _get_keyword_mapping(self) -> Dict[str, str]:
         """Връща mapping на ключови думи между ЖАР и целевия език."""
         base_mapping = {
@@ -92,7 +92,7 @@ class CodeTranspiler:
             "лъжа": "False",
             "нищо": "None",
         }
-        
+
         language_specific = {
             "python": {
                 "функция": "def",
@@ -140,9 +140,9 @@ class CodeTranspiler:
                 "нищо": "null",
             },
         }
-        
+
         return language_specific.get(self.config.target_language, base_mapping)
-    
+
     def transpile(self, zhar_code: str) -> str:
         """
         Преобразува ЖАР код към целевия език.
@@ -155,19 +155,19 @@ class CodeTranspiler:
         """
         lines = zhar_code.split('\n')
         transpiled_lines = []
-        
+
         for line in lines:
             transpiled_line = self._transpile_line(line)
             transpiled_lines.append(transpiled_line)
-        
+
         return '\n'.join(transpiled_lines)
-    
+
     def _transpile_line(self, line: str) -> str:
         """Преобразува един ред от ЖАР код."""
         # Запазване на коментари
         if line.strip().startswith('#'):
             return line
-        
+
         # Преобразуване на ключови думи
         result = line
         for zhar_keyword, target_keyword in self.keyword_mapping.items():
@@ -175,17 +175,17 @@ class CodeTranspiler:
                 # Заменяй само цели думи
                 pattern = r'\b' + re.escape(zhar_keyword) + r'\b'
                 result = re.sub(pattern, target_keyword, result, flags=re.IGNORECASE)
-        
+
         # Преобразуване на типове
         for zhar_type, target_type in self.type_mapping.items():
             pattern = r'\b' + re.escape(zhar_type) + r'\b'
             result = re.sub(pattern, target_type, result, flags=re.IGNORECASE)
-        
+
         # Преобразуване на string методи
         result = self._transpile_string_methods(result)
-        
+
         return result
-    
+
     def _transpile_string_methods(self, line: str) -> str:
         """Преобразува string методи според целевия език."""
         if self.config.target_language == "python":
@@ -204,7 +204,7 @@ class CodeTranspiler:
             # ЖАР: "текст".горен() -> PHP: strtoupper("текст")
             # Това е по-сложно и изисква парсиране на AST
             pass
-        
+
         return line
 
 
@@ -238,13 +238,13 @@ if __name__ == "__main__":
     иначе:
         връщай "Здравей, Свете"
 """
-    
+
     print("=== ЖАР код ===")
     print(zhar_code)
-    
+
     print("\n=== Python ===")
     print(transpile_to_python(zhar_code))
-    
+
     print("\n=== Ruby ===")
     print(transpile_to_ruby(zhar_code))
 

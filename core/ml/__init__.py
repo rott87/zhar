@@ -63,7 +63,7 @@ class Dense(Layer):
     def forward(self, x: np.ndarray) -> np.ndarray:
         if np is None:
             raise RuntimeError("NumPy не е наличен. Инсталирайте с: pip install numpy")
-        
+
         self.last_input = x
         # Опит за използване на native kernels за ускорение
         try:

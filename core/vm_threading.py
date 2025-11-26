@@ -16,10 +16,10 @@ from contextlib import contextmanager
 
 class ThreadLocalStorage:
     """Thread-local storage за изолирани данни на нишка."""
-    
+
     def __init__(self):
         self._local = threading.local()
-    
+
     def get(self, key: str, default: Any = None) -> Any:
         """Връща стойност от thread-local storage.
         
@@ -33,7 +33,7 @@ class ThreadLocalStorage:
         if not hasattr(self._local, 'storage'):
             self._local.storage = {}
         return self._local.storage.get(key, default)
-    
+
     def set(self, key: str, value: Any) -> None:
         """Задава стойност в thread-local storage.
         
@@ -44,7 +44,7 @@ class ThreadLocalStorage:
         if not hasattr(self._local, 'storage'):
             self._local.storage = {}
         self._local.storage[key] = value
-    
+
     def clear(self) -> None:
         """Изчиства thread-local storage."""
         if hasattr(self._local, 'storage'):
@@ -62,24 +62,24 @@ class ThreadSafeFrame:
     locals: Dict[str, Any] = field(default_factory=dict)
     globals: Dict[str, Any] = field(default_factory=dict)
     _lock: threading.RLock = field(default_factory=threading.RLock)
-    
+
     def push(self, value: Any) -> None:
         """Thread-safe push в стека."""
         with self._lock:
             self.stack.append(value)
-    
+
     def pop(self) -> Optional[Any]:
         """Thread-safe pop от стека."""
         with self._lock:
             if self.stack:
                 return self.stack.pop()
             return None
-    
+
     def get_local(self, name: str) -> Optional[Any]:
         """Thread-safe достъп до локална променлива."""
         with self._lock:
             return self.locals.get(name)
-    
+
     def set_local(self, name: str, value: Any) -> None:
         """Thread-safe задаване на локална променлива."""
         with self._lock:
@@ -88,7 +88,7 @@ class ThreadSafeFrame:
 
 class ThreadSafeVM:
     """Thread-safe VM за паралелно изпълнение."""
-    
+
     def __init__(self):
         """Инициализира thread-safe VM."""
         self._frames: Dict[int, ThreadSafeFrame] = {}
@@ -97,7 +97,7 @@ class ThreadSafeVM:
         self._thread_local = ThreadLocalStorage()
         # Статистика по нишки
         self._thread_stats: Dict[int, Dict[str, int]] = {}
-    
+
     @contextmanager
     def create_frame(self, code: Any, globals_dict: Optional[Dict[str, Any]] = None):
         """Създава нов frame в thread-safe контекст.
@@ -110,20 +110,20 @@ class ThreadSafeVM:
             ThreadSafeFrame
         """
         thread_id = threading.get_ident()
-        
+
         with self._lock:
             self._frame_counter += 1
             frame_id = self._frame_counter
-            
+
             frame = ThreadSafeFrame(
                 frame_id=frame_id,
                 thread_id=thread_id,
                 code=code,
                 globals=globals_dict or {},
             )
-            
+
             self._frames[frame_id] = frame
-            
+
             # Инициализиране на статистика за нишката
             if thread_id not in self._thread_stats:
                 self._thread_stats[thread_id] = {
@@ -131,7 +131,7 @@ class ThreadSafeVM:
                     "frames_created": 0,
                 }
             self._thread_stats[thread_id]["frames_created"] += 1
-        
+
         try:
             yield frame
         finally:
@@ -139,7 +139,7 @@ class ThreadSafeVM:
             with self._lock:
                 if frame_id in self._frames:
                     del self._frames[frame_id]
-    
+
     def get_thread_stats(self, thread_id: Optional[int] = None) -> Dict[str, int]:
         """Връща статистика за нишка.
         
@@ -151,10 +151,10 @@ class ThreadSafeVM:
         """
         if thread_id is None:
             thread_id = threading.get_ident()
-        
+
         with self._lock:
             return self._thread_stats.get(thread_id, {}).copy()
-    
+
     def execute_in_thread(self, code: Any, globals_dict: Optional[Dict[str, Any]] = None) -> Any:
         """Изпълнява код в thread-safe контекст.
         
@@ -177,24 +177,24 @@ class LockFreeStack:
     Забележка: Това е placeholder за lock-free структури.
     В production би използвал atomic операции или lock-free алгоритми.
     """
-    
+
     def __init__(self):
         self._stack: deque = deque()
         # За сега използваме deque, но в бъдеще може да се имплементира lock-free
         self._lock = threading.RLock()  # Временно използваме lock
-    
+
     def push(self, value: Any) -> None:
         """Добавя стойност в стека."""
         with self._lock:
             self._stack.append(value)
-    
+
     def pop(self) -> Optional[Any]:
         """Премахва и връща стойност от стека."""
         with self._lock:
             if self._stack:
                 return self._stack.pop()
             return None
-    
+
     def size(self) -> int:
         """Връща размера на стека."""
         with self._lock:
@@ -203,7 +203,7 @@ class LockFreeStack:
 
 class ConcurrentExecutionManager:
     """Мениджър за паралелно изпълнение на задачи."""
-    
+
     def __init__(self, max_workers: Optional[int] = None):
         """Инициализира мениджър за паралелно изпълнение.
         
@@ -217,7 +217,7 @@ class ConcurrentExecutionManager:
         self._result_queue: deque = deque()
         self._lock = threading.RLock()
         self._shutdown = False
-    
+
     def submit(self, task: Any, *args, **kwargs) -> None:
         """Изпраща задача за изпълнение.
         
@@ -229,7 +229,7 @@ class ConcurrentExecutionManager:
         with self._lock:
             if not self._shutdown:
                 self._task_queue.append((task, args, kwargs))
-    
+
     def get_result(self) -> Optional[Any]:
         """Връща резултат от изпълнена задача.
         
@@ -240,7 +240,7 @@ class ConcurrentExecutionManager:
             if self._result_queue:
                 return self._result_queue.popleft()
         return None
-    
+
     def shutdown(self) -> None:
         """Спира мениджъра."""
         with self._lock:

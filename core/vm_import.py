@@ -32,10 +32,10 @@ def vm_import(vm: VM, module_name: str) -> Dict[str, Any]:
         module_name = module_name[1:-1]
     elif module_name.startswith("'") and module_name.endswith("'"):
         module_name = module_name[1:-1]
-    
+
     # Get std loader
     loader = get_std_loader()
-    
+
     # Load module using std loader (handles std/... paths)
     try:
         module_exports = loader.load_module(module_name)
@@ -53,22 +53,22 @@ def vm_import(vm: VM, module_name: str) -> Dict[str, Any]:
                 )
         else:
             raise
-    
+
     # Add to VM builtins (accessible globally)
     if not hasattr(vm, 'builtins'):
         vm.builtins = {}
-    
+
     # Extract module base name (e.g., "math" from "std/math")
     module_base = module_name.split("/")[-1]
-    
+
     # Add module to VM builtins
     vm.builtins[module_base] = module_exports
-    
+
     # Also add individual exports to builtins
     for key, value in module_exports.items():
         if not key.startswith("_"):  # Only export public symbols
             vm.builtins[key] = value
-    
+
     return module_exports
 
 

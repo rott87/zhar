@@ -19,7 +19,7 @@ from .ir_generator import TypedIRGenerator
 
 class FrontendCompiler:
     """Фронтенд компилатор - парсер + typechecker → типизиран IR."""
-    
+
     def __init__(self, strict_types: bool = True):
         """
         Инициализира фронтенд компилатор.
@@ -29,7 +29,7 @@ class FrontendCompiler:
         """
         self.strict_types = strict_types
         self.type_checker = StaticTypeChecker(strict=strict_types)
-    
+
     def compile(self, source: str, filename: Optional[str] = None) -> tuple[TypedIR, list[TypecheckError]]:
         """
         Компилира ЖАР код до типизиран IR.
@@ -49,22 +49,22 @@ class FrontendCompiler:
                 TypedIR(TypedIRProgram([], {}, [], [])),
                 [TypecheckError(f"Грешка при парсиране: {e}", file_path=filename)],
             )
-        
+
         # 2. Статична типова проверка
         errors = self.type_checker.check_program(ast)
-        
+
         # Ако има грешки и сме в strict режим, спри
         if errors and self.strict_types:
             return (
                 TypedIR(TypedIRProgram([], {}, [], [])),
                 errors,
             )
-        
+
         # 3. Генериране на типизиран IR
         typed_ir = self._generate_typed_ir(ast)
-        
+
         return typed_ir, errors
-    
+
     def _generate_typed_ir(self, ast: Program) -> TypedIR:
         """
         Генерира типизиран IR от AST.

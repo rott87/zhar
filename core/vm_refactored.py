@@ -110,7 +110,7 @@ class VM:
     - VMImports: Импорт система
     - RustBackend: Rust backend интеграция
     """
-    
+
     def __init__(self, sandbox_mode: Optional[str] = None, explicit_capabilities: Optional[List[str]] = None):
         """
         Инициализира VM с sandbox gate.
@@ -126,7 +126,7 @@ class VM:
             инициализирай_sandbox,
             парсирай_режим,
         )
-        
+
         # Парсирай режим
         if sandbox_mode:
             try:
@@ -136,7 +136,7 @@ class VM:
         else:
             # По подразбиране sandbox режим
             mode = ExecutionMode.SANDBOX
-        
+
         # Парсирай capabilities
         caps = None
         if explicit_capabilities:
@@ -146,20 +146,20 @@ class VM:
                     caps.append(Permission(cap_str.lower()))
                 except ValueError:
                     pass
-        
+
         # Инициализирай sandbox (строг gate)
         инициализирай_sandbox(mode, caps)
         self.sandbox_mode = mode
-        
+
         # Execution state
         self.frames: list[Frame] = []
         self.iterators: list = []
         self.loop_stack: list[tuple[int, int]] = []
-        
+
         # Configuration
         self.debug_mode = False
         self.optimization_enabled = True
-        
+
         # Memory optimizer
         self._memory_optimizer = None
         self._frame_pool = None
@@ -169,26 +169,26 @@ class VM:
             vm_logger.debug("✅ Memory optimizer интегриран")
         except ImportError:
             vm_logger.debug("ℹ️ Memory optimizer не е наличен")
-        
+
         # Tracing
         self.trace_instructions = 0
-        
+
         # Initialize подсистеми
         self.rust_backend = RustBackend()
         self.profiler = VMProfiler()
         self.builtins_registry = BuiltinsRegistry(vm=self, rust_backend=self.rust_backend)
         self.imports = VMImports(vm=self)
-        
+
         # Observability
         try:
             from .observability import get_observability
             self.observability = get_observability()
         except ImportError:
             self.observability = None
-        
+
         # Register builtin функции за оптимизации и профилиране
         self._register_vm_builtins()
-    
+
     def _register_vm_builtins(self) -> None:
         """Регистрира VM-специфични builtin функции."""
         self.builtins_registry.update({
@@ -201,36 +201,36 @@ class VM:
             "ИзчистиКешове": self.clear_caches,
             "Настрой": self._configure_bridge,
         })
-        
+
         # Bridge configuration
         self._bridge_config = {}
         self._bridge_timeout = {}
-    
+
     @property
     def builtins(self) -> dict[str, Any]:
         """Връща builtin функции."""
         return self.builtins_registry.get()
-    
+
     @builtins.setter
     def builtins(self, value: dict[str, Any]) -> None:
         """Задава builtin функции (за съвместимост с vm_import)."""
         self.builtins_registry.builtins = value
-    
+
     def get_error_history(self, count: int = 5) -> list[ZharException]:
         """Връща последните грешки (за съвместимост)."""
         _ = count  # Suppress unused argument warning
         return []
-    
+
     @property
     def profiling_enabled(self) -> bool:
         """Проверява дали профилирането е включено."""
         return self.profiler.profiling_enabled
-    
+
     @property
     def trace_enabled(self) -> bool:
         """Проверява дали трасирането е включено."""
         return self.profiler.trace_enabled
-    
+
     def _add_stack_trace(self, error: ZharException) -> None:
         """Добавя stack trace към грешката."""
         for frame in self.frames:
@@ -301,7 +301,7 @@ class VM:
     def run_module(self, code: Code) -> dict[str, Any]:
         """Run module with observability."""
         import time
-        
+
         if hasattr(self, 'observability') and self.observability:
             start = time.perf_counter()
             with self.observability.run_span("module", len(str(code))):
@@ -311,7 +311,7 @@ class VM:
             return result
         else:
             return self._run_module_impl(code)
-    
+
     def _run_module_impl(self, code: Code) -> dict[str, Any]:
         """Internal implementation of run_module."""
         module_globals: dict[str, Any] = dict(self.builtins)
@@ -341,7 +341,7 @@ class VM:
         instrs = fr.code.instrs
         consts = fr.code.consts
         names = fr.code.names
-        
+
         while fr.ip < len(instrs):
             ins = instrs[fr.ip]
             fr.ip += 1
@@ -799,21 +799,21 @@ class VM:
 
             if op == "RETURN":
                 return fr.stack.pop() if fr.stack else None
-            
+
             if op == "BREAK":
                 error = ZharRuntimeError("BREAK statement може да се използва само в цикъл")
                 error.location = fr.get_location()
                 self._add_stack_trace(error)
                 raise error
-            
+
             if op == "CONTINUE":
                 error = ZharRuntimeError("CONTINUE statement може да се използва само в цикъл")
                 error.location = fr.get_location()
                 self._add_stack_trace(error)
                 raise error
-            
+
             raise RuntimeError(f"Неизвестна инструкция: {op}")
-        
+
         return None
 
     # Public API методи
@@ -881,21 +881,21 @@ class VM:
             if bridge_type not in self._bridge_config:
                 self._bridge_config[bridge_type] = {}
             self._bridge_config[bridge_type][setting] = value
-    
+
     def cleanup_memory(self) -> dict[str, Any]:
         """Почиства паметта и връща статистики."""
         stats = {}
-        
+
         # Почистваме iterators
         before_iterators = len(self.iterators)
         self.iterators = []
         stats['iterators_cleaned'] = before_iterators
-        
+
         # Почистваме loop_stack
         before_loops = len(self.loop_stack)
         self.loop_stack = []
         stats['loops_cleaned'] = before_loops
-        
+
         # Използваме memory optimizer ако е наличен
         if self._memory_optimizer is not None:
             try:
@@ -903,11 +903,11 @@ class VM:
                 stats['optimizer'] = optimizer_stats
             except Exception:
                 pass
-        
+
         # Force garbage collection
         import gc
         collected = gc.collect()
         stats['gc_collected'] = collected
-        
+
         return stats
 

@@ -27,7 +27,7 @@ class BuiltinsRegistry:
     - NumPy интеграция
     - ML/MLX модули
     """
-    
+
     def __init__(self, vm: Any = None, rust_backend: Any = None):
         """Инициализира builtin регистъра.
         
@@ -39,7 +39,7 @@ class BuiltinsRegistry:
         self.rust_backend = rust_backend
         self.builtins: dict[str, Any] = {}
         self._register_all()
-    
+
     @staticmethod
     def _range_like(a: Any, b: Any, step: Any = 1) -> list[int]:
         """Range-like функция за Диапазон builtin."""
@@ -59,7 +59,7 @@ class BuiltinsRegistry:
                 out.append(x)
                 x += step
         return out
-    
+
     def _register_all(self) -> None:
         """Регистрира всички builtin функции."""
         self._register_math()
@@ -76,7 +76,7 @@ class BuiltinsRegistry:
         self._register_ml_modules()
         self._register_rust_integration()
         # _register_io е интегриран в _register_basic
-    
+
     def _register_math(self) -> None:
         """Регистрира математически функции."""
         self.builtins.update({
@@ -96,7 +96,7 @@ class BuiltinsRegistry:
             "π": math.pi,
             "ℯ": math.e,
         })
-    
+
     def _register_basic(self) -> None:
         """Регистрира основни функции."""
         def _read(prompt: str = "") -> str:
@@ -111,7 +111,7 @@ class BuiltinsRegistry:
             if prompt:
                 return input(str(prompt))
             return input()
-        
+
         self.builtins.update({
             "Print": print,
             "Печат": print,
@@ -140,7 +140,7 @@ class BuiltinsRegistry:
             "Сега": lambda: int(time.time() * 1000),
             "Спи": lambda ms: time.sleep(float(ms) / 1000.0),
         })
-    
+
     def _register_strings_lists(self) -> None:
         """Регистрира функции за низове и списъци."""
         self.builtins.update({
@@ -199,7 +199,7 @@ class BuiltinsRegistry:
                 "%Y-%m-%d %H:%M:%S", __import__("time").localtime(float(ms) / 1000.0)
             ),
         )
-    
+
     def _register_filesystem(self) -> None:
         """Регистрира файлова система функции."""
         def _fs_root() -> str:
@@ -287,11 +287,11 @@ class BuiltinsRegistry:
             "ПрочетиФайл": _read_text,
             "ЗапишиФайл": _write_text,
         })
-    
+
     def _register_time(self) -> None:
         """Регистрира time функции."""
         import datetime
-        
+
         self.builtins.update({
             "СегаТочно": lambda: int(time.time() * 1000),
             "УниксВреме": lambda: int(time.time()),
@@ -318,11 +318,11 @@ class BuiltinsRegistry:
                 хр.update({"начало": int(time.time() * 1000)}) or хр
             ),
         })
-    
+
     def _register_crypto(self) -> None:
         """Регистрира crypto функции."""
         import hashlib
-        
+
         def _sha256(data):
             if isinstance(data, str):
                 data = data.encode("utf-8")
@@ -350,7 +350,7 @@ class BuiltinsRegistry:
             "Base64Кодирай": _base64_encode,
             "Base64Декодирай": _base64_decode,
         })
-    
+
     def _register_json(self) -> None:
         """Регистрира JSON функции."""
         def _json_parse(text):
@@ -369,7 +369,7 @@ class BuiltinsRegistry:
             "JSONПарсирай": _json_parse,
             "JSONСериализирай": _json_stringify,
         })
-    
+
     def _register_errors(self) -> None:
         """Регистрира error функции."""
         # Import тук за да избегнем circular import
@@ -385,7 +385,7 @@ class BuiltinsRegistry:
             }
             exc.update(kwargs)
             return exc
-        
+
         self.builtins.update({
             "Грешка": lambda msg="": create_zhar_exception("Грешка", str(msg)),
             "ГрешкаТип": lambda msg="", expected="", got="": create_zhar_exception(
@@ -404,7 +404,7 @@ class BuiltinsRegistry:
                 "ГрешкаФайл", str(msg), path=str(path), operation=str(op)
             ),
         })
-    
+
     def _register_kernels(self) -> None:
         """Регистрира kernels функции."""
         try:
@@ -434,7 +434,7 @@ class BuiltinsRegistry:
                     return {"backend": "python", "native_available": False}
 
             self.builtins["KERNELS"] = FallbackKernels()
-    
+
     def _register_numpy(self) -> None:
         """Регистрира NumPy функции."""
         _np = None
@@ -527,7 +527,7 @@ class BuiltinsRegistry:
                     else min(a)
                 ),
             })
-    
+
     def _register_advanced_math(self) -> None:
         """Регистрира разширени математически функции."""
         self.builtins.update({
@@ -570,7 +570,7 @@ class BuiltinsRegistry:
                 )
             ),
         })
-    
+
     def _register_ml_modules(self) -> None:
         """Регистрира ML/MLX модули."""
         try:
@@ -624,7 +624,7 @@ class BuiltinsRegistry:
                 "ML": {"достъпно": False, "причина": "липсват зависимости (numpy)"},
                 "MLX": {"достъпно": False, "причина": "липсва базов ML модул"},
             })
-    
+
     def _register_rust_integration(self) -> None:
         """Регистрира Rust интеграция функции."""
         if self.rust_backend:
@@ -637,15 +637,15 @@ class BuiltinsRegistry:
                 "_rust_info": lambda: {"error": "Rust не е наличен"},
                 "_rust_benchmark": lambda iters=10000: {"error": "Rust не е наличен"},
             })
-    
+
     def get(self) -> dict[str, Any]:
         """Връща речника с builtin функции."""
         return self.builtins
-    
+
     def update(self, updates: dict[str, Any]) -> None:
         """Обновява builtin функции."""
         self.builtins.update(updates)
-    
+
     def setdefault(self, key: str, value: Any) -> None:
         """Задава стойност по подразбиране."""
         self.builtins.setdefault(key, value)

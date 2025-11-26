@@ -21,7 +21,7 @@ from typing import List, Optional, Union
 
 class DiagnosticSeverity(Enum):
     """Сериозност на диагностиката."""
-    
+
     ERROR = "error"
     WARNING = "warning"
     INFO = "info"
@@ -30,7 +30,7 @@ class DiagnosticSeverity(Enum):
 
 class DiagnosticCategory(Enum):
     """Категория на диагностиката."""
-    
+
     SYNTAX = "syntax"           # Синтактични грешки (parser)
     SEMANTIC = "semantic"       # Семантични грешки (semantic analyzer)
     TYPE = "type"               # Типови грешки (type checker)
@@ -58,23 +58,23 @@ class Diagnostic:
         suggestion: Препоръка за поправка (опционално)
         related_info: Свързана информация (опционално)
     """
-    
+
     message: str
     category: DiagnosticCategory
     severity: DiagnosticSeverity = DiagnosticSeverity.ERROR
-    
+
     # Позиционна информация
     file_path: Optional[str] = None
     line: Optional[int] = None
     column: Optional[int] = None
     end_line: Optional[int] = None
     end_column: Optional[int] = None
-    
+
     # Метаданни
     code: Optional[str] = None
     suggestion: Optional[str] = None
     related_info: Optional[str] = None
-    
+
     def format(self) -> str:
         """Форматира диагностиката за изход.
         
@@ -82,36 +82,36 @@ class Diagnostic:
             Форматиран низ с диагностиката
         """
         parts = []
-        
+
         # Позиция
         location = self._format_location()
         if location:
             parts.append(location)
-        
+
         # Серйозност и категория
         severity_str = self.severity.value.upper()
         category_str = self.category.value.upper()
         parts.append(f"{severity_str} ({category_str})")
-        
+
         # Код (ако има)
         if self.code:
             parts.append(f"[{self.code}]")
-        
+
         # Съобщение
         parts.append(self.message)
-        
+
         result = ": ".join(parts)
-        
+
         # Препоръка (ако има)
         if self.suggestion:
             result += f"\n  💡 Препоръка: {self.suggestion}"
-        
+
         # Свързана информация (ако има)
         if self.related_info:
             result += f"\n  ℹ️  {self.related_info}"
-        
+
         return result
-    
+
     def _format_location(self) -> str:
         """Форматира позицията на диагностиката.
         
@@ -119,10 +119,10 @@ class Diagnostic:
             Форматиран низ с позицията
         """
         parts = []
-        
+
         if self.file_path:
             parts.append(self.file_path)
-        
+
         if self.line is not None:
             if self.end_line is not None and self.end_line != self.line:
                 # Диапазон от редове
@@ -139,9 +139,9 @@ class Diagnostic:
             else:
                 # Само ред
                 parts.append(str(self.line))
-        
+
         return ":".join(parts) if parts else ""
-    
+
     def to_dict(self) -> dict:
         """Конвертира диагностиката към dict формат (за JSON сериализация).
         
@@ -161,7 +161,7 @@ class Diagnostic:
             "suggestion": self.suggestion,
             "related_info": self.related_info,
         }
-    
+
     @classmethod
     def from_dict(cls, data: dict) -> Diagnostic:
         """Създава Diagnostic от dict формат.

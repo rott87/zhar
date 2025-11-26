@@ -15,7 +15,7 @@ from .vm_optimized import OptimizedVM
 
 class UnifiedVM:
     """Unified VM който автоматично избира най-добрата имплементация."""
-    
+
     def __init__(self, prefer_optimized: bool = True):
         """Инициализира unified VM.
         
@@ -25,14 +25,14 @@ class UnifiedVM:
         self.standard_vm = StandardVM()
         self.optimized_vm: Optional[OptimizedVM] = None
         self.prefer_optimized = prefer_optimized
-        
+
         # Опит за инициализация на оптимизирания VM
         if prefer_optimized:
             try:
                 self.optimized_vm = OptimizedVM()
             except Exception:
                 self.optimized_vm = None
-    
+
     def run(self, code: Code) -> Any:
         """Изпълнява код с автоматичен избор на VM.
         
@@ -49,10 +49,10 @@ class UnifiedVM:
             except (NotImplementedError, RuntimeError):
                 # Fallback към стандартния VM
                 pass
-        
+
         # Използвай стандартния VM
         return self.standard_vm.run(code)
-    
+
     def get_stats(self) -> dict[str, Any]:
         """Връща статистика за използване на VM.
         
@@ -62,9 +62,9 @@ class UnifiedVM:
         stats = {
             "using_optimized": self.optimized_vm is not None and self.prefer_optimized,
         }
-        
+
         if self.optimized_vm:
             stats["optimized_vm"] = self.optimized_vm.stats.copy()
-        
+
         return stats
 

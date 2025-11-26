@@ -9,10 +9,10 @@ from .error_handler import Span
 @dataclass
 class Node:
     """Базов клас за всички AST nodes."""
-    
+
     line: int
     col: int
-    
+
     def get_span(self) -> Span:
         """Връща span на node-а."""
         # Fallback към line/col
@@ -116,7 +116,7 @@ class AttributeAccess(Expr):
 @dataclass
 class ObjectLiteral(Expr):
     """Object literal: ClassName { field: value, ... }"""
-    
+
     class_name: str
     fields: List[tuple[str, Expr]]  # List of (field_name, value) pairs
 
@@ -192,7 +192,7 @@ class For(Stmt):
 @dataclass
 class TypeAnnotation(Node):
     """Type annotation: цяло, низ, списък<цяло>, и т.н."""
-    
+
     type_name: str  # Име на типа (например "цяло", "низ")
     generic_args: Optional[List["TypeAnnotation"]] = None  # За generic типове (списък<цяло>)
     is_dict: bool = False  # За речник<K, V>

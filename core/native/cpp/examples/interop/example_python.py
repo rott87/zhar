@@ -9,24 +9,24 @@ See bindings/python/README.md for full implementation
 
 try:
     import zhar_core
-    
+
     # Compile and execute
     source = """
     нека x = 10
     нека y = 20
     печат x + y
     """
-    
+
     program = zhar_core.compile(source)
     program.execute()
-    
+
     # Serialize
     binary = program.serialize()
     print(f"Serialized size: {len(binary)} bytes")
-    
+
     # Version
     print(f"Version: {zhar_core.version()}")
-    
+
 except zhar_core.ZharError as e:
     print(f"Error: {e.message} at {e.start_line}:{e.start_col}")
 except Exception as e:

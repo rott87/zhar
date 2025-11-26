@@ -25,17 +25,17 @@ def ast_type_to_system_type(ast_annotation: ASTTypeAnnotation) -> Type:
         Тип от типовата система
     """
     type_name = ast_annotation.type_name
-    
+
     # Проверка за generic типове
     if ast_annotation.is_dict and ast_annotation.key_type and ast_annotation.value_type:
         key_type = ast_type_to_system_type(ast_annotation.key_type)
         value_type = ast_type_to_system_type(ast_annotation.value_type)
         return GenericType("речник", [key_type, value_type])
-    
+
     if ast_annotation.generic_args:
         params = [ast_type_to_system_type(arg) for arg in ast_annotation.generic_args]
         return GenericType(type_name, params)
-    
+
     # Базов тип
     return type_name
 
@@ -76,7 +76,7 @@ def system_type_to_ast_annotation(
                 type_name=system_type.base,
                 generic_args=generic_args
             )
-    
+
     # Базов тип
     return ASTTypeAnnotation(
         line=line,
@@ -105,7 +105,7 @@ def register_record_from_ast(
         field_name: ast_type_to_system_type(field_type)
         for field_name, field_type in fields.items()
     }
-    
+
     return type_system.define_record(name, system_fields)
 
 
@@ -126,7 +126,7 @@ def resolve_type_alias(
     resolved = type_system.resolve_alias(type_name)
     if resolved:
         return resolved
-    
+
     # Проверка за тип дефиниция
     definition = type_system.get_type(type_name)
     if definition:
@@ -134,7 +134,7 @@ def resolve_type_alias(
             return definition.aliased_type
         # За други категории, върни името на типа
         return type_name
-    
+
     return None
 
 
@@ -155,9 +155,9 @@ def validate_type_compatibility(
     """
     if type_system.can_assign(expected, actual):
         return True, None
-    
+
     expected_str = format_type(expected, True)
     actual_str = format_type(actual, True)
-    
+
     return False, f"Типова несъвместимост: очаквах {expected_str}, получих {actual_str}"
 

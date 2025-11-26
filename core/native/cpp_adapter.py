@@ -21,7 +21,7 @@ _CPP_CORE_V3_LIB = None
 try:
     # Try to load through cpp_bridge (legacy)
     from core.bridges import cpp_bridge
-    
+
     if cpp_bridge.is_available():
         _CPP_CORE_V3_AVAILABLE = True
         _CPP_CORE_V3 = cpp_bridge
@@ -33,7 +33,7 @@ if not _CPP_CORE_V3_AVAILABLE:
     try:
         import ctypes
         from pathlib import Path
-        
+
         # Find libzhar_core_v3.so
         base_dir = Path(__file__).parent / "cpp"
         lib_paths = [
@@ -43,29 +43,29 @@ if not _CPP_CORE_V3_AVAILABLE:
             base_dir / "build-Debug" / "libzhar_core_v3.so",
             base_dir / "build" / "libzhar_core_v3.so",
         ]
-        
+
         lib_path = None
         for path in lib_paths:
             if path.exists():
                 lib_path = path
                 break
-        
+
         if lib_path:
             _CPP_CORE_V3_LIB = ctypes.CDLL(str(lib_path))
-            
+
             # Setup v3 C ABI function signatures
             _CPP_CORE_V3_LIB.zhar_v3_compiler_create.restype = ctypes.c_void_p
             _CPP_CORE_V3_LIB.zhar_v3_compiler_create.argtypes = []
-            
+
             _CPP_CORE_V3_LIB.zhar_v3_compiler_destroy.argtypes = [ctypes.c_void_p]
-            
+
             _CPP_CORE_V3_LIB.zhar_v3_compile_to_zir.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
             _CPP_CORE_V3_LIB.zhar_v3_compile_to_zir.restype = ctypes.c_void_p
-            
+
             _CPP_CORE_V3_LIB.zhar_v3_result_destroy.argtypes = [ctypes.c_void_p]
-            
+
             _CPP_CORE_V3_LIB.zhar_v3_result_get.argtypes = [ctypes.c_void_p]
-            
+
             # Define ZharV3Result structure
             class ZharV3ErrorC(ctypes.Structure):
                 _fields_ = [
@@ -78,21 +78,21 @@ if not _CPP_CORE_V3_AVAILABLE:
                     ("note_count", ctypes.c_size_t),
                     ("note_messages", ctypes.POINTER(ctypes.c_char_p)),
                 ]
-            
+
             class ZharV3ResultC(ctypes.Structure):
                 _fields_ = [
                     ("success", ctypes.c_int),
                     ("zir_program", ctypes.c_void_p),
                     ("error", ZharV3ErrorC),
                 ]
-            
+
             _CPP_CORE_V3_LIB.zhar_v3_result_get.restype = ZharV3ResultC
-            
+
             _CPP_CORE_V3_LIB.zhar_v3_zir_execute.argtypes = [ctypes.c_void_p]
             _CPP_CORE_V3_LIB.zhar_v3_zir_execute.restype = ctypes.c_int
-            
+
             _CPP_CORE_V3_LIB.zhar_v3_version.restype = ctypes.c_char_p
-            
+
             # Test if library is working
             try:
                 version = _CPP_CORE_V3_LIB.zhar_v3_version()
@@ -131,33 +131,33 @@ def run_v3(source: str, verbose: bool = False, filename: Optional[str] = None) -
         if verbose:
             print("v3: C++ core не е наличен. Fallback към VM engine.")
         raise RuntimeError("v3 engine не е наличен - използва се fallback към VM")
-    
+
     try:
         if verbose:
             print("v3: Компилиране чрез C++ Core...")
-        
+
         # Използваме v3 C ABI директно
         if _CPP_CORE_V3_LIB:
             # Create compiler
             compiler = _CPP_CORE_V3_LIB.zhar_v3_compiler_create()
             if not compiler:
                 raise RuntimeError("Неуспешно създаване на v3 compiler")
-            
+
             try:
                 # Compile to ZIR
                 source_bytes = source.encode('utf-8')
                 result_handle = _CPP_CORE_V3_LIB.zhar_v3_compile_to_zir(
-                    compiler, 
+                    compiler,
                     source_bytes
                 )
-                
+
                 if not result_handle:
                     raise RuntimeError("Неуспешно компилиране")
-                
+
                 try:
                     # Get result
                     result = _CPP_CORE_V3_LIB.zhar_v3_result_get(result_handle)
-                    
+
                     if result.success == 1:
                         # Execute ZIR
                         if verbose:
@@ -197,7 +197,7 @@ def run_v3(source: str, verbose: bool = False, filename: Optional[str] = None) -
             if verbose:
                 print("v3: Fallback към VM engine (v3 C ABI не е наличен)")
             raise RuntimeError("v3 engine не е напълно готов - използва се fallback към VM")
-        
+
     except RuntimeError:
         # Re-raise RuntimeError (fallback signal)
         raise
@@ -219,25 +219,25 @@ def compile_v3(source: str) -> Optional[object]:
     """
     if not _CPP_CORE_V3_AVAILABLE:
         return None
-    
+
     try:
         if _CPP_CORE_V3_LIB:
             compiler = _CPP_CORE_V3_LIB.zhar_v3_compiler_create()
             if not compiler:
                 return None
-            
+
             try:
                 source_bytes = source.encode('utf-8')
                 result_handle = _CPP_CORE_V3_LIB.zhar_v3_compile_to_zir(
-                    compiler, 
+                    compiler,
                     source_bytes
                 )
-                
+
                 if not result_handle:
                     return None
-                
+
                 result = _CPP_CORE_V3_LIB.zhar_v3_result_get(result_handle)
-                
+
                 if result.success == 1:
                     # Return opaque handle (caller must not destroy, managed by result)
                     return result.zir_program
@@ -264,13 +264,13 @@ def lex_v3(source: str) -> Optional[object]:
     """
     if not _CPP_CORE_V3_AVAILABLE or not _CPP_CORE_V3_LIB:
         return None
-    
+
     try:
         # Use frontend C ABI
         if _CPP_CORE_V3_LIB and hasattr(_CPP_CORE_V3_LIB, 'zhar_lex'):
             source_bytes = source.encode('utf-8')
             result = _CPP_CORE_V3_LIB.zhar_lex(source_bytes)
-            
+
             if result.success == 1:
                 return result.tokens
             else:
@@ -295,19 +295,19 @@ def parse_v3(source: str) -> Optional[object]:
     try:
         from core.lexer import Lexer
         from core.parser import Parser
-        
+
         lexer = Lexer(source)
         tokens = lexer.tokenize()
         if lexer.errors:
             return None
-        
+
         parser = Parser(tokens)
         ast = parser.parse()
-        
+
         # Проверяваме дали има грешки чрез has_errors() ако е налично
         if hasattr(parser, 'has_errors') and parser.has_errors():
             return None
-        
+
         return ast
     except Exception:
         return None

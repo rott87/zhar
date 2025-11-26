@@ -23,13 +23,13 @@ class Value(NamedTuple):
     """VM стойност с тип таг за типова безопасност."""
     kind: ValueKind
     data: Any
-    
+
     def __repr__(self) -> str:
         return f"Value({self.kind.value}, {repr(self.data)})"
-    
+
     def __str__(self) -> str:
         return str(self.data)
-    
+
     @classmethod
     def from_python(cls, value: Any) -> "Value":
         """Конвертира Python стойност към Value."""
@@ -56,15 +56,15 @@ class Value(NamedTuple):
         else:
             # За неизвестни типове, опитваме се да ги третираме като данни
             return cls(ValueKind.NIL, value)
-    
+
     def to_python(self) -> Any:
         """Конвертира Value към Python стойност."""
         return self.data
-    
+
     def is_numeric(self) -> bool:
         """Проверява дали стойността е числова (INT или FLOAT)."""
         return self.kind in (ValueKind.INT, ValueKind.FLOAT)
-    
+
     def is_truthy(self) -> bool:
         """Проверява дали стойността е truthy."""
         if self.kind == ValueKind.NIL:

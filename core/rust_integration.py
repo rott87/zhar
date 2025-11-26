@@ -143,7 +143,7 @@ def compile_aot(
     try:
         # Опитвай се да използваш Rust AOT компилатор
         import zhar_core
-        
+
         if hasattr(zhar_core, 'compile_aot'):
             result = zhar_core.compile_aot(
                 ir_data,
@@ -163,7 +163,7 @@ def compile_aot(
         logger.warning(f"Rust AOT компилация не успее: {e}")
         import traceback
         logger.debug(traceback.format_exc())
-    
+
     # Fallback: връщаме None (не е наличен)
     return None
 

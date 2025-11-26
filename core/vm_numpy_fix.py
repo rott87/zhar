@@ -10,7 +10,7 @@ def safe_numpy_call(func, *args, **kwargs):
         import numpy as np
         if np is None:
             raise RuntimeError("NumPy не е наличен. Инсталирайте с: pip install numpy")
-        
+
         result = func(*args, **kwargs)
         if result is None:
             raise RuntimeError(

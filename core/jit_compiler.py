@@ -18,7 +18,7 @@ from .vm import VM
 
 class JITCompiler:
     """JIT компилатор за често използван код."""
-    
+
     def __init__(self, threshold: int = 10):
         """Инициализира JIT компилатор.
         
@@ -35,7 +35,7 @@ class JITCompiler:
             "jit_cache_misses": 0,
             "total_calls": 0
         }
-    
+
     def should_compile(self, code: Code) -> bool:
         """Проверява дали кодът трябва да се JIT компилира.
         
@@ -48,9 +48,9 @@ class JITCompiler:
         code_hash = self._hash_code(code)
         self.call_counts[code_hash] += 1
         self.stats["total_calls"] += 1
-        
+
         return self.call_counts[code_hash] >= self.threshold
-    
+
     def compile(self, code: Code, vm: VM) -> Optional[Callable]:
         """JIT компилира код.
         
@@ -62,14 +62,14 @@ class JITCompiler:
             Компилирана функция или None
         """
         code_hash = self._hash_code(code)
-        
+
         # Проверяваме кеша
         if code_hash in self.compiled_functions:
             self.stats["jit_cache_hits"] += 1
             return self.compiled_functions[code_hash]
-        
+
         self.stats["jit_cache_misses"] += 1
-        
+
         # JIT компилация - създаваме оптимизирана функция
         try:
             compiled_func = self._create_optimized_function(code, vm)
@@ -79,7 +79,7 @@ class JITCompiler:
         except Exception:
             # Ако JIT компилацията не успее, връщаме None
             return None
-    
+
     def _create_optimized_function(self, code: Code, vm: VM) -> Callable:
         """Създава оптимизирана функция от код.
         
@@ -92,16 +92,16 @@ class JITCompiler:
         """
         # За сега създаваме wrapper функция
         # В бъдеще може да се генерира native код
-        
+
         def optimized_func(*args, **kwargs):
             """Оптимизирана функция."""
             # Използваме оптимизиран VM за изпълнение
             from .vm_optimized import OptimizedVM
             opt_vm = OptimizedVM()
             return opt_vm.run(code, {})
-        
+
         return optimized_func
-    
+
     def _hash_code(self, code: Code) -> str:
         """Хешира код за идентификация.
         
@@ -114,7 +114,7 @@ class JITCompiler:
         # Създаваме уникален хеш от инструкциите
         instr_str = "".join(f"{instr.op}:{instr.arg}" for instr in code.instrs)
         return hashlib.sha256(instr_str.encode('utf-8')).hexdigest()
-    
+
     def get_stats(self) -> Dict[str, Any]:
         """Връща статистики за JIT компилация.
         
@@ -122,7 +122,7 @@ class JITCompiler:
             Статистики
         """
         return self.stats.copy()
-    
+
     def clear_cache(self) -> None:
         """Изчиства JIT кеша."""
         self.jit_cache.clear()
@@ -132,7 +132,7 @@ class JITCompiler:
 
 class HotSpotDetector:
     """Детектор за "hot spots" в кода."""
-    
+
     def __init__(self, threshold: float = 0.1):
         """Инициализира hot spot детектор.
         
@@ -142,7 +142,7 @@ class HotSpotDetector:
         self.threshold = threshold
         self.execution_times: Dict[str, float] = defaultdict(float)
         self.total_time = 0.0
-    
+
     def record_execution(self, code_hash: str, execution_time: float) -> None:
         """Записва време за изпълнение.
         
@@ -152,7 +152,7 @@ class HotSpotDetector:
         """
         self.execution_times[code_hash] += execution_time
         self.total_time += execution_time
-    
+
     def get_hot_spots(self) -> list[Tuple[str, float]]:
         """Връща hot spots в кода.
         
@@ -161,17 +161,17 @@ class HotSpotDetector:
         """
         if self.total_time == 0:
             return []
-        
+
         hot_spots = []
         for code_hash, time_spent in self.execution_times.items():
             percentage = time_spent / self.total_time
             if percentage >= self.threshold:
                 hot_spots.append((code_hash, percentage))
-        
+
         # Сортираме по процент (най-големите първо)
         hot_spots.sort(key=lambda x: x[1], reverse=True)
         return hot_spots
-    
+
     def clear(self) -> None:
         """Изчиства статистиките."""
         self.execution_times.clear()
@@ -180,13 +180,13 @@ class HotSpotDetector:
 
 class AdaptiveOptimizer:
     """Адаптивен оптимизатор базиран на профилиране."""
-    
+
     def __init__(self):
         """Инициализира адаптивен оптимизатор."""
         self.jit_compiler = JITCompiler(threshold=10)
         self.hot_spot_detector = HotSpotDetector(threshold=0.1)
         self.optimization_history: Dict[str, bool] = {}
-    
+
     def optimize_code(self, code: Code, vm: VM) -> Code:
         """Оптимизира код базирано на профилиране.
         
@@ -198,18 +198,18 @@ class AdaptiveOptimizer:
             Оптимизиран код
         """
         code_hash = self.jit_compiler._hash_code(code)
-        
+
         # Проверяваме дали кодът е hot spot
         hot_spots = self.hot_spot_detector.get_hot_spots()
         is_hot_spot = any(hash_val == code_hash for hash_val, _ in hot_spots)
-        
+
         # Ако е hot spot и не е оптимизиран, прилагаме оптимизации
         if is_hot_spot and code_hash not in self.optimization_history:
             # Прилагаме агресивни оптимизации
             optimized_code = self._apply_aggressive_optimizations(code)
             self.optimization_history[code_hash] = True
             return optimized_code
-        
+
         # Стандартни оптимизации
         from .optimizer import BytecodeOptimizer
         optimizer = BytecodeOptimizer()
@@ -221,7 +221,7 @@ class AdaptiveOptimizer:
         if not hasattr(optimizer, '_combine_instructions'):
             optimizer.optimizations_enabled["instruction_combining"] = False
         return optimizer.optimize(code)
-    
+
     def _apply_aggressive_optimizations(self, code: Code) -> Code:
         """Прилага агресивни оптимизации.
         
@@ -234,7 +234,7 @@ class AdaptiveOptimizer:
         # Прилагаме всички налични оптимизации
         from .optimizer import BytecodeOptimizer
         optimizer = BytecodeOptimizer()
-        
+
         # Включваме всички оптимизации
         optimizer.optimizations_enabled = {
             "constant_folding": True,
@@ -246,7 +246,7 @@ class AdaptiveOptimizer:
             "generic_expansion": True,
             "remove_runtime_checks": True,
         }
-        
+
         # Изключваме оптимизации ако методите не са налични
         if not hasattr(optimizer, '_inline_functions'):
             optimizer.optimizations_enabled["function_inlining"] = False
@@ -254,10 +254,10 @@ class AdaptiveOptimizer:
             optimizer.optimizations_enabled["remove_runtime_checks"] = False
         if not hasattr(optimizer, '_combine_instructions'):
             optimizer.optimizations_enabled["instruction_combining"] = False
-        
+
         # Оптимизираме
         return optimizer.optimize(code)
-    
+
     def record_profile(self, code_hash: str, execution_time: float) -> None:
         """Записва профилни данни.
         
@@ -266,7 +266,7 @@ class AdaptiveOptimizer:
             execution_time: Време за изпълнение
         """
         self.hot_spot_detector.record_execution(code_hash, execution_time)
-    
+
     def get_optimization_stats(self) -> Dict[str, Any]:
         """Връща статистики за оптимизациите.
         

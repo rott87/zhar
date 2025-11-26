@@ -63,10 +63,10 @@ def bulgarian_to_internal(bg_type: str) -> str:
         base_type, generic_part = bg_type.split("<", 1)
         base_type = base_type.strip()
         generic_part = generic_part.rstrip(">").strip()
-        
+
         # Мапиране на базовия тип
         internal_base = BULGARIAN_TO_INTERNAL.get(base_type, base_type)
-        
+
         # Обработка на generic аргументи
         if "," in generic_part:
             # Речник<тип, тип>
@@ -81,7 +81,7 @@ def bulgarian_to_internal(bg_type: str) -> str:
             inner_type = generic_part.strip()
             internal_inner = bulgarian_to_internal(inner_type)
             return f"{internal_base}[{internal_inner}]"
-    
+
     # Базов тип без generic аргументи
     return BULGARIAN_TO_INTERNAL.get(bg_type, bg_type)
 
@@ -109,10 +109,10 @@ def internal_to_bulgarian(internal_type: str) -> str:
         base_type, generic_part = internal_type.split("[", 1)
         base_type = base_type.strip()
         generic_part = generic_part.rstrip("]").strip()
-        
+
         # Мапиране на базовия тип
         bg_base = INTERNAL_TO_BULGARIAN.get(base_type, base_type)
-        
+
         # Обработка на generic аргументи
         if "," in generic_part:
             # dict[тип, тип]
@@ -127,7 +127,7 @@ def internal_to_bulgarian(internal_type: str) -> str:
             inner_type = generic_part.strip()
             bg_inner = internal_to_bulgarian(inner_type)
             return f"{bg_base}<{bg_inner}>"
-    
+
     # Базов тип без generic аргументи
     return INTERNAL_TO_BULGARIAN.get(internal_type, internal_type)
 
@@ -145,7 +145,7 @@ def is_valid_bulgarian_type(bg_type: str) -> bool:
     if "<" in bg_type:
         base_type = bg_type.split("<", 1)[0].strip()
         return base_type in VALID_BULGARIAN_TYPES
-    
+
     # Базов тип
     return bg_type in VALID_BULGARIAN_TYPES
 
@@ -162,11 +162,11 @@ def normalize_type_name(type_name: str) -> str:
     # Ако вече е български, върни го
     if type_name in VALID_BULGARIAN_TYPES:
         return type_name
-    
+
     # Ако е вътрешен, конвертирай към български
     if type_name in INTERNAL_TO_BULGARIAN:
         return INTERNAL_TO_BULGARIAN[type_name]
-    
+
     # Обработка на generic типове
     if "<" in type_name or "[" in type_name:
         # Първо конвертирай към вътрешен формат, след това към български
@@ -176,7 +176,7 @@ def normalize_type_name(type_name: str) -> str:
         else:
             # Вече е български формат (списък<цяло>)
             return type_name
-    
+
     # Неизвестен тип - върни го както е
     return type_name
 

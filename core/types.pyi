@@ -12,7 +12,7 @@ VMStack: TypeAlias = List[ZharValue]
 VMLocals: TypeAlias = Dict[str, ZharValue]
 VMGlobals: TypeAlias = Dict[str, ZharValue]
 
-# Bytecode types  
+# Bytecode types
 OpCode: TypeAlias = str
 Argument: TypeAlias = Union[int, str, float, bool, None]
 

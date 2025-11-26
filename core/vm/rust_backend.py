@@ -31,12 +31,12 @@ class RustBackend:
     """
     enabled: bool = False
     vm_instance: Any = None
-    
+
     def __init__(self):
         """Инициализира Rust backend."""
         self.enabled = RUST_ENABLED
         self.vm_instance = None
-        
+
         if self.enabled:
             try:
                 vm_logger.info("🦀 Инициализиране на Rust VM backend...")
@@ -45,17 +45,17 @@ class RustBackend:
             except (ImportError, RuntimeError) as e:
                 vm_logger.warning("⚠️ Грешка при инициализиране на Rust VM: %s", e)
                 self.enabled = False
-    
+
     def is_available(self) -> bool:
         """Проверява дали Rust backend е наличен."""
         return self.enabled and self.vm_instance is not None
-    
+
     def get_status(self) -> dict[str, Any]:
         """Връща статус информация за Rust backend."""
         if not self.enabled:
             return {"error": "Rust не е наличен"}
         return get_optimization_status()
-    
+
     def benchmark(self, iterations: int = 10000) -> dict[str, Any]:
         """Изпълнява benchmark тест."""
         if not self.enabled:

@@ -18,10 +18,10 @@ ZharValue: TypeAlias = int | float | str | bool | list[Any] | dict[str, Any] | N
 ZharCallable: TypeAlias = "Function | BuiltinFunction"
 
 # Protocol for ЖАР objects
-@runtime_checkable  
+@runtime_checkable
 class ZharObject(Protocol):
     """Protocol for objects in the ЖАР runtime."""
-    
+
     def __str__(self) -> str: ...
     def __repr__(self) -> str: ...
 
@@ -29,14 +29,14 @@ class ZharObject(Protocol):
 @runtime_checkable
 class ZharIterable(Protocol):
     """Protocol for iterable objects in ЖАР."""
-    
+
     def __iter__(self) -> ZharIterator: ...
 
 
-@runtime_checkable  
+@runtime_checkable
 class ZharIterator(Protocol):
     """Protocol for iterator objects in ЖАР."""
-    
+
     def __next__(self) -> ZharValue: ...
     def __iter__(self) -> ZharIterator: ...
 
@@ -44,7 +44,7 @@ class ZharIterator(Protocol):
 # Enhanced Frame type with better type safety
 class TypedFrame:
     """Type-safe frame implementation with enhanced annotations."""
-    
+
     def __init__(
         self,
         code: Code,
@@ -56,17 +56,17 @@ class TypedFrame:
         self.locals = vm_locals or {}
         self.stack: list[ZharValue] = []
         self.ip: int = 0
-    
+
     def push(self, value: ZharValue) -> None:
         """Push value onto stack with type safety."""
         self.stack.append(value)
-    
+
     def pop(self) -> ZharValue:
         """Pop value from stack with bounds checking."""
         if not self.stack:
             raise RuntimeError("Cannot pop from empty stack")
         return self.stack.pop()
-    
+
     def peek(self, offset: int = 0) -> ZharValue:
         """Peek at stack value with bounds checking."""
         if len(self.stack) <= offset:
@@ -77,18 +77,18 @@ class TypedFrame:
 # Enhanced instruction type with validation
 class TypedInstruction:
     """Type-safe instruction with validation."""
-    
+
     def __init__(self, op: str, arg: ZharValue = None) -> None:
         if not isinstance(op, str) or not op.strip():
             raise ValueError("Instruction opcode must be a non-empty string")
         self.op = op.strip()
         self.arg = arg
-    
+
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, TypedInstruction):
             return False
         return self.op == other.op and self.arg == other.arg
-    
+
     def __repr__(self) -> str:
         if self.arg is None:
             return f"Instruction({self.op!r})"
@@ -98,17 +98,17 @@ class TypedInstruction:
 # Type-safe VM interface
 class TypeSafeVM(ABC):
     """Abstract base for type-safe VM implementations."""
-    
+
     @abstractmethod
     def run(self, code: Code, globals_dict: dict[str, ZharValue] | None = None) -> ZharValue:
         """Execute code with type safety guarantees."""
         ...
-    
+
     @abstractmethod
     def push_frame(self, frame: TypedFrame) -> None:
         """Push frame onto call stack."""
         ...
-    
+
     @abstractmethod
     def pop_frame(self) -> TypedFrame:
         """Pop frame from call stack."""
@@ -118,7 +118,7 @@ class TypeSafeVM(ABC):
 # Error handling with enhanced type information
 class TypedZharError(Exception):
     """Enhanced ЖАР error with type information."""
-    
+
     def __init__(
         self,
         message: str,
@@ -133,7 +133,7 @@ class TypedZharError(Exception):
         self.expected_type = expected_type
         self.actual_type = actual_type
         self.context = context or {}
-    
+
     def add_context(self, key: str, value: Any) -> None:
         """Add contextual information to error."""
         self.context[key] = value

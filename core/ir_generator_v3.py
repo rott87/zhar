@@ -26,8 +26,8 @@ from .diagnostics import Diagnostic, DiagnosticCategory, DiagnosticSeverity
 
 class IRGeneratorV3:
     """Генератор на IR v3 от AST."""
-    
-    def __init__(self, builder: Optional[IRBuilder] = None, 
+
+    def __init__(self, builder: Optional[IRBuilder] = None,
                  semantic_result: Optional[SemanticResult] = None):
         """
         Инициализира IR генератор.
@@ -42,7 +42,7 @@ class IRGeneratorV3:
         self.diagnostics: List[Diagnostic] = []  # Диагностики от IR генерацията
         self._symbol_table = semantic_result.symbol_table if semantic_result else None
         self._type_env = semantic_result.type_env if semantic_result else None
-    
+
     def generate(self, ast: Program) -> ProgramIR:
         """
         Генерира IR v3 от AST програма.
@@ -55,17 +55,17 @@ class IRGeneratorV3:
         """
         # Изчистваме диагностиките преди нова генерация
         self.diagnostics.clear()
-        
+
         # Създай __main__ функция
         main_func = self.builder.new_function(self._main_function_name)
         self.builder.program.entrypoint = self._main_function_name
-        
+
         # Обходи всички statements в програмата
         for stmt in ast.body:
             self.visit_stmt(stmt)
-        
+
         return self.builder.program
-    
+
     def get_diagnostics(self) -> List[Diagnostic]:
         """Връща списък от диагностики от IR генерацията.
         
@@ -73,8 +73,8 @@ class IRGeneratorV3:
             Списък от Diagnostic обекти
         """
         return self.diagnostics.copy()
-    
-    def _add_diagnostic(self, message: str, line: Optional[int] = None, 
+
+    def _add_diagnostic(self, message: str, line: Optional[int] = None,
                        column: Optional[int] = None, code: Optional[str] = None,
                        suggestion: Optional[str] = None) -> None:
         """Добавя диагностика от IR генерацията.
@@ -96,7 +96,7 @@ class IRGeneratorV3:
             suggestion=suggestion
         )
         self.diagnostics.append(diagnostic)
-    
+
     def visit_stmt(self, stmt: Stmt) -> None:
         """Обхожда statement и генерира IR."""
         if isinstance(stmt, ExprStmt):
@@ -116,24 +116,24 @@ class IRGeneratorV3:
         else:
             # Неподдържан statement тип
             pass
-    
+
     def visit_expr_stmt(self, stmt: ExprStmt) -> None:
         """Обхожда ExprStmt (напр. печат "Здравей")."""
         # Оценяваме израза и игнорираме резултата
         self.visit_expr(stmt.expr)
-    
+
     def visit_assign(self, stmt: Assign) -> None:
         """Обхожда Assign (напр. нека x = 10)."""
         # Оценяваме стойността
         value_op = self.visit_expr(stmt.value)
-        
+
         # Определяме типа
         value_type = self._infer_type(stmt.value)
-        
+
         # Запазваме в глобална променлива (засега)
         global_op = IROperand(kind="global", value=stmt.name, ir_type=value_type)
         self.builder.emit(IROpcode.STORE_GLOBAL, [value_op, global_op])
-    
+
     def visit_function(self, stmt: Function) -> None:
         """Обхожда Function дефиниция.
         
@@ -152,38 +152,38 @@ class IRGeneratorV3:
                 f"Променете името на функцията или премахнете дублиращата дефиниция"
             )
             return  # Пропускаме дублиращата функция
-        
+
         # Определяме типовете на параметрите
         params = []
         for param in stmt.params:
             param_type = self._get_param_type(param)
             params.append((param.name, param_type))
-        
+
         # Определяме return type
         return_type = self._get_return_type(stmt)
-        
+
         # Създаваме функцията
         func = self.builder.new_function(stmt.name, params)
-        
+
         # Задаваме return type
         func.return_type = return_type
-        
+
         # Запазваме старата функция и блок
         old_func = self.builder.current_function
         old_block = self.builder.current_block
-        
+
         # Задаваме новата функция като текуща
         self.builder.current_function = func
         self.builder.current_block = func.entry_block
-        
+
         # Обхождаме тялото
         for body_stmt in stmt.body:
             self.visit_stmt(body_stmt)
-        
+
         # Възстановяваме старата функция
         self.builder.current_function = old_func
         self.builder.current_block = old_block
-        
+
         # Проверка че функцията е регистрирана правилно
         if stmt.name not in self.builder.program.functions:
             self._add_diagnostic(
@@ -192,7 +192,7 @@ class IRGeneratorV3:
                 stmt.col,
                 "FUNCTION_REGISTRATION_ERROR"
             )
-    
+
     def visit_if(self, stmt: If) -> None:
         """Обхожда If statement (ЕПИК 4.1 - засега placeholder)."""
         # TODO: Имплементирай basic blocks за if/else
@@ -202,21 +202,21 @@ class IRGeneratorV3:
         if stmt.else_body:
             for else_stmt in stmt.else_body:
                 self.visit_stmt(else_stmt)
-    
+
     def visit_while(self, stmt: While) -> None:
         """Обхожда While statement (ЕПИК 4.2 - засега placeholder)."""
         # TODO: Имплементирай basic blocks за while
         # За сега просто обхождаме body
         for body_stmt in stmt.body:
             self.visit_stmt(body_stmt)
-    
+
     def visit_for(self, stmt: For) -> None:
         """Обхожда For statement (ЕПИК 4.2 - засега placeholder)."""
         # TODO: Имплементирай basic blocks за for
         # За сега просто обхождаме body
         for body_stmt in stmt.body:
             self.visit_stmt(body_stmt)
-    
+
     def visit_return(self, stmt: Return) -> None:
         """Обхожда Return statement."""
         if stmt.value:
@@ -224,7 +224,7 @@ class IRGeneratorV3:
             self.builder.emit(IROpcode.RETURN, [value_op])
         else:
             self.builder.emit(IROpcode.RETURN, [])
-    
+
     def visit_expr(self, expr: Expr) -> IROperand:
         """Обхожда израз и връща операнд."""
         if isinstance(expr, Number):
@@ -239,7 +239,7 @@ class IRGeneratorV3:
             # Неподдържан израз тип - връщаме временна с ANY тип
             any_type = IRType(IRTypeKind.ANY)
             return self.builder.new_temp(any_type)
-    
+
     def visit_number(self, expr: Number) -> IROperand:
         """Обхожда Number израз."""
         value = expr.value
@@ -250,44 +250,44 @@ class IRGeneratorV3:
             ir_type = IRType(IRTypeKind.FLOAT)
         else:
             ir_type = IRType(IRTypeKind.ANY)
-        
+
         const_op = IROperand(kind="const", value=value, ir_type=ir_type)
         return const_op
-    
+
     def visit_string(self, expr: String) -> IROperand:
         """Обхожда String израз."""
         ir_type = IRType(IRTypeKind.STRING)
         const_op = IROperand(kind="const", value=expr.value, ir_type=ir_type)
         return const_op
-    
+
     def visit_name(self, expr: Name) -> IROperand:
         """Обхожда Name израз (променлива)."""
         # Опитваме се да вземем типа от semantic резултата
         ir_type = IRType(IRTypeKind.ANY)
-        
+
         if self._symbol_table:
             # SymbolTable използва get_symbol метод
             symbol = self._symbol_table.get_symbol(expr.id) if hasattr(self._symbol_table, 'get_symbol') else None
             if symbol and hasattr(symbol, 'type'):
                 # Конвертираме типа от semantic към IRType
                 ir_type = self._semantic_type_to_ir_type(symbol.type)
-        
+
         # Проверяваме дали е параметър на текущата функция
         if self.builder.current_function:
             for param in self.builder.current_function.params:
                 if param.name == expr.id:
                     # Локален параметър
                     return IROperand(kind="param", value=param.index, ir_type=param.ir_type)
-            
+
             # Проверяваме дали е локална променлива
             for local in self.builder.current_function.locals:
                 if local.name == expr.id:
                     return IROperand(kind="local", value=local.index, ir_type=local.ir_type)
-        
+
         # Глобална променлива
         global_op = IROperand(kind="global", value=expr.id, ir_type=ir_type)
         return global_op
-    
+
     def visit_call(self, expr: Call) -> IROperand:
         """Обхожда Call израз (напр. печат "Здравей" или сума(1, 2)).
         
@@ -298,7 +298,7 @@ class IRGeneratorV3:
         for arg_expr in expr.args:
             arg_op = self.visit_expr(arg_expr)
             args.append(arg_op)
-        
+
         # Специален случай: печат е built-in
         if isinstance(expr.func, Name) and expr.func.id == "печат":
             # Генерираме PRINT инструкция
@@ -308,12 +308,12 @@ class IRGeneratorV3:
                 self.builder.emit(IROpcode.PRINT, [])
             # PRINT не връща стойност
             return IROperand(kind="const", value=None, ir_type=IRType(IRTypeKind.VOID))
-        
+
         # Оценяваме функцията
         func_name = None
         if isinstance(expr.func, Name):
             func_name = expr.func.id
-            
+
             # Специален случай: binary операции (__binop__+)
             if func_name.startswith("__binop__"):
                 return self._visit_binary_op(expr, func_name, args)
@@ -325,7 +325,7 @@ class IRGeneratorV3:
             call_args = [func_op] + args
             self.builder.emit(IROpcode.CALL, call_args, result=result_op)
             return result_op
-        
+
         # Проверка дали функцията съществува в program.functions
         if func_name not in self.builder.program.functions:
             self._add_diagnostic(
@@ -342,10 +342,10 @@ class IRGeneratorV3:
             call_args = [func_op] + args
             self.builder.emit(IROpcode.CALL, call_args, result=result_op)
             return result_op
-        
+
         # Функцията съществува - извличаме нейната сигнатура
         func_ir = self.builder.program.functions[func_name]
-        
+
         # Проверка на броя аргументи
         if len(args) != len(func_ir.params):
             self._add_diagnostic(
@@ -355,22 +355,22 @@ class IRGeneratorV3:
                 expr.col if hasattr(expr, 'col') else None,
                 "ARGUMENT_COUNT_MISMATCH"
             )
-        
+
         # Създаваме операнд за функцията
         func_op = IROperand(kind="func", value=func_name, ir_type=IRType(IRTypeKind.FUNCTION))
-        
+
         # Използваме return type от функцията
         result_type = func_ir.return_type
-        
+
         # Създаваме временна за резултата
         result_op = self.builder.new_temp(result_type)
-        
+
         # Генерираме CALL инструкция
         call_args = [func_op] + args
         self.builder.emit(IROpcode.CALL, call_args, result=result_op)
-        
+
         return result_op
-    
+
     def _visit_binary_op(self, expr: Call, func_name: str, args: List[IROperand]) -> IROperand:
         """Обработва binary операция (напр. __binop__+).
         
@@ -390,10 +390,10 @@ class IRGeneratorV3:
                 "INVALID_BINARY_OP"
             )
             return self.builder.new_temp(IRType(IRTypeKind.ANY))
-        
+
         # Извличаме оператора
         op_name = func_name.replace("__binop__", "").replace("_", "")
-        
+
         # Мапване на оператори към IROpcode
         op_map = {
             "+": IROpcode.BINARY_ADD,
@@ -408,7 +408,7 @@ class IRGeneratorV3:
             ">": IROpcode.COMPARE_GT,
             ">=": IROpcode.COMPARE_GE,
         }
-        
+
         opcode = op_map.get(op_name)
         if opcode is None:
             self._add_diagnostic(
@@ -418,11 +418,11 @@ class IRGeneratorV3:
                 "UNSUPPORTED_OPERATOR"
             )
             return self.builder.new_temp(IRType(IRTypeKind.ANY))
-        
+
         # Определяме типа на резултата
         left_type = args[0].ir_type
         right_type = args[1].ir_type
-        
+
         # За сравнения резултатът е bool
         if opcode in (IROpcode.COMPARE_EQ, IROpcode.COMPARE_NE, IROpcode.COMPARE_LT,
                       IROpcode.COMPARE_LE, IROpcode.COMPARE_GT, IROpcode.COMPARE_GE):
@@ -437,15 +437,15 @@ class IRGeneratorV3:
                 result_type = IRType(IRTypeKind.FLOAT)
             else:
                 result_type = IRType(IRTypeKind.ANY)
-        
+
         # Създаваме временна за резултата
         result_op = self.builder.new_temp(result_type)
-        
+
         # Генерираме binary операция
         self.builder.emit(opcode, args, result=result_op)
-        
+
         return result_op
-    
+
     def _infer_type(self, expr: Expr) -> IRType:
         """Опитва се да определи типа на израз."""
         if isinstance(expr, Number):
@@ -469,9 +469,9 @@ class IRGeneratorV3:
                 if func_name in self.builder.program.functions:
                     return self.builder.program.functions[func_name].return_type
             return IRType(IRTypeKind.ANY)
-        
+
         return IRType(IRTypeKind.ANY)
-    
+
     def _semantic_type_to_ir_type(self, type_name: str) -> IRType:
         """Конвертира тип от semantic системата към IRType.
         
@@ -482,7 +482,7 @@ class IRGeneratorV3:
             IRType обект
         """
         return self._bulgarian_type_to_ir_type(type_name)
-    
+
     def _get_param_type(self, param) -> IRType:
         """Връща типа на параметър."""
         if hasattr(param, 'type_annotation') and param.type_annotation:
@@ -492,7 +492,7 @@ class IRGeneratorV3:
         else:
             # Няма типова анотация - използваме ANY (lenient режим)
             return IRType(IRTypeKind.ANY)
-    
+
     def _get_return_type(self, func: Function) -> IRType:
         """Връща return type на функция.
         
@@ -516,7 +516,7 @@ class IRGeneratorV3:
             else:
                 # Няма return statement - функцията връща void
                 return IRType(IRTypeKind.VOID)
-    
+
     def _bulgarian_type_to_ir_type(self, type_name: str) -> IRType:
         """Конвертира българско име на тип към IRType.
         

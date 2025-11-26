@@ -91,10 +91,10 @@ def run_source(src, engine="vm", verbose=False, strict_types=True, filename=None
             observability = get_observability()
         except ImportError:
             observability = None
-        
+
         # Запазваме source кода за новия pipeline
         source_code = src
-        
+
         # Compile with observability
         import time
         if observability:
@@ -114,10 +114,10 @@ def run_source(src, engine="vm", verbose=False, strict_types=True, filename=None
 
         # Семантика + типове (v3)
         from core.diagnostics import Diagnostic, DiagnosticSeverity, convert_to_diagnostics
-        
+
         sem_diagnostics = semantic_check(prog)
         typ_errs = typecheck_v3(prog, strict_mode=is_strict, file_path=filename)
-        
+
         # Конвертираме типовите грешки към Diagnostic
         typ_diagnostics = convert_to_diagnostics(typ_errs)
 
@@ -143,11 +143,11 @@ def run_source(src, engine="vm", verbose=False, strict_types=True, filename=None
                 print_info("Използване на v3 engine (C++ Core)...")
             try:
                 from core.native.cpp_adapter import run_v3, is_v3_available
-                
+
                 if not is_v3_available():
                     print_warning("v3 engine не е наличен. Използва се fallback към VM.")
                     raise RuntimeError("v3 не е наличен")
-                
+
                 result = run_v3(src, verbose=verbose, filename=filename)
             except (ImportError, RuntimeError) as e:
                 # Fallback към VM
@@ -177,10 +177,10 @@ def run_source(src, engine="vm", verbose=False, strict_types=True, filename=None
         else:  # 'vm'
             if verbose:
                 print_info("Компилиране до байткод...")
-            
+
             # Опитваме се да използваме новия фронтенд/бекенд pipeline
             use_new_pipeline = os.environ.get("ZHAR_USE_FRONTEND_BACKEND", "true").lower() in ("true", "1", "yes")
-            
+
             if use_new_pipeline:
                 try:
                     # Използвай новия pipeline (source → типизиран IR → байткод)
@@ -211,11 +211,11 @@ def run_source(src, engine="vm", verbose=False, strict_types=True, filename=None
                     for e in quick_errs:
                         print_warning(e)
                 bytecode = compile_to_vm(tuple_ast, use_frontend_backend=False)
-            
+
             if verbose:
                 print_info("Стартиране на виртуалната машина...")
                 vm = VM()
-                
+
                 # Прилагане на safe VM конфигурация
                 if safe_vm:
                     try:
@@ -242,15 +242,15 @@ def run_source(src, engine="vm", verbose=False, strict_types=True, filename=None
                         vm.sandbox_config = sandbox_config
                         if vm.ffi:
                             vm.ffi.sandbox_config = sandbox_config
-                    
+
                     # Деактивиране на step limit ако е поискано
                     if no_step_limit:
                         vm.step_limit = None
-                    
+
                     # Прилагане на VM debug режими
                     vm.vm_trace = vm_trace
                     vm.vm_checks = vm_checks
-                
+
                 result = vm.run(bytecode)
 
         if verbose:
@@ -441,7 +441,7 @@ def _cmd_run(args):
             no_subprocess=True,
             no_system=True,
         )
-    
+
     # Централизираме изпълнението през run_source(), за да важат семантичните/типовите проверки за двата пътя
     strict = bool(getattr(args, "strict_types", False))
     if args.eval is not None:
@@ -643,28 +643,28 @@ def _cmd_check(args):
 
             # Проверка за strict режим
             is_strict = bool(getattr(args, "strict_types", False)) or _is_strict_from_env()
-            
+
             # Парсване
             prog = parse(src)
-            
+
             # Семантика + типове (v3) в strict mode
             if is_strict:
                 from core.semantic import semantic_check
                 from core.typecheck_v3 import typecheck_v3, format_typecheck_errors
-                
+
                 from core.diagnostics import Diagnostic, DiagnosticSeverity, convert_to_diagnostics
-                
+
                 sem_diagnostics = semantic_check(prog)
                 typ_errs = typecheck_v3(prog, strict_mode=True, file_path=str(args.file))
-                
+
                 # Конвертираме типовите грешки към Diagnostic
                 typ_diagnostics = convert_to_diagnostics(typ_errs)
-                
+
                 # Форматиране на типови грешки (за обратна съвместимост)
                 if typ_errs:
                     formatted_errors = format_typecheck_errors(typ_errs)
                     print_warning(formatted_errors)
-                
+
                 # Обединени диагностики за проверка (филтрираме само ERROR severity)
                 all_diagnostics = sem_diagnostics + [d for d in typ_diagnostics if d.severity == DiagnosticSeverity.ERROR]
                 if all_diagnostics:
@@ -672,7 +672,7 @@ def _cmd_check(args):
                     for diag in all_diagnostics:
                         print_error(diag.format())
                     return 2
-            
+
             print_success(f"✓ Файлът '{args.file}' е синтактично коректен.")
             return 0
         except FileNotFoundError:
@@ -700,7 +700,7 @@ def _cmd_compile(args):
 
             # Опитваме се да използваме новия pipeline
             use_new_pipeline = os.environ.get("ZHAR_USE_FRONTEND_BACKEND", "true").lower() in ("true", "1", "yes")
-            
+
             if use_new_pipeline:
                 try:
                     bytecode = compile_source_to_vm(
@@ -790,22 +790,22 @@ def _cmd_build(args):
 
             if getattr(args, "verbose", False):
                 print_info("Компилиране до типизиран IR...")
-            
+
             # 1. Фронтенд: source → типизиран IR
             typed_ir, errors = compile_to_typed_ir(
                 src,
                 filename=args.file,
                 strict_types=getattr(args, "strict_types", True),
             )
-            
+
             if errors:
                 formatted_errors = format_typecheck_errors(errors)
                 print_error(f"Грешки при компилация:\n{formatted_errors}")
                 return 1
-            
+
             if getattr(args, "verbose", False):
                 print_info("Компилиране до native код...")
-            
+
             # 2. Бекенд: типизиран IR → native код
             # Определи целевата платформа
             if args.platform == "exe":
@@ -841,20 +841,20 @@ def _cmd_build(args):
                         output_path=args.output,
                         optimize=not args.no_optimize,
                     )
-            
+
             try:
                 native_code = compile_ir_to_native(typed_ir, target)
-                
+
                 # Запиши native код
                 output_path = args.output or (args.file.rsplit(".", 1)[0] + {
                     "exe": ".exe",
                     "so": ".so",
                     "dll": ".dll",
                 }.get(args.platform or "", ".so"))
-                
+
                 with open(output_path, "wb") as f:
                     f.write(native_code)
-                
+
                 print_success(f"✅ Успешно компилиран до: {output_path}")
                 return 0
             except Exception as e:
@@ -863,7 +863,7 @@ def _cmd_build(args):
                     import traceback
                     traceback.print_exc()
                 return 1
-                
+
         except FileNotFoundError:
             print_error(f"Файлът '{args.file}' не е намерен")
             return 1
@@ -992,7 +992,7 @@ def _cmd_profile(args):
     try:
         from core.debugger import performance_profiler
         from core.vm_memory_profiler import VMMemoryProfiler
-        
+
         # Get source code
         if args.eval:
             source = args.eval
@@ -1001,7 +1001,7 @@ def _cmd_profile(args):
             with open(args.file, "r", encoding="utf-8") as f:
                 source = f.read()
             filename = args.file
-        
+
         # Enable profiling
         profiler = None
         if args.memory:
@@ -1010,14 +1010,14 @@ def _cmd_profile(args):
             else:
                 profiler = VMMemoryProfiler()
                 profiler.take_snapshot("start")
-        
+
         # Performance profiling
         if args.cpp:
             print_info("Използване на C++ core за profiling...")
             print_warning("C++ core profiling изисква пълна интеграция")
         else:
             performance_profiler.enable()
-        
+
         # Execute code
         result = run_source(
             source,
@@ -1026,7 +1026,7 @@ def _cmd_profile(args):
             strict_types=getattr(args, 'strict_types', False),
             filename=filename
         )
-        
+
         # Get profiling results
         if args.memory and not args.cpp and profiler:
             profiler.take_snapshot("end")
@@ -1034,13 +1034,13 @@ def _cmd_profile(args):
             print("Memory Profiling Report")
             print("=" * 60)
             print(profiler.get_report())
-        
+
         if not args.cpp:
             print("\n" + "=" * 60)
             print("Performance Profiling Report")
             print("=" * 60)
             print(performance_profiler.get_report())
-        
+
         # Save to file if requested
         if args.output:
             import json
@@ -1051,7 +1051,7 @@ def _cmd_profile(args):
             with open(args.output, "w", encoding="utf-8") as f:
                 json.dump(report_data, f, indent=2, ensure_ascii=False)
             print_success(f"Резултатите са запазени в {args.output}")
-        
+
         return result
     except Exception as e:
         print_error(f"Грешка при профилиране: {str(e)}")
@@ -1063,27 +1063,27 @@ def _cmd_memory(args):
     try:
         from core.vm_memory_profiler import VMMemoryProfiler
         from core.memory_optimizer import MemoryOptimizer
-        
+
         if args.compare:
             # Compare two files
             file1, file2 = args.compare
             print_info(f"Сравняване на {file1} и {file2}...")
-            
+
             with open(file1, "r", encoding="utf-8") as f:
                 source1 = f.read()
             with open(file2, "r", encoding="utf-8") as f:
                 source2 = f.read()
-            
+
             profiler1 = VMMemoryProfiler()
             profiler1.take_snapshot("before")
             run_source(source1, filename=file1)
             profiler1.take_snapshot("after")
-            
+
             profiler2 = VMMemoryProfiler()
             profiler2.take_snapshot("before")
             run_source(source2, filename=file2)
             profiler2.take_snapshot("after")
-            
+
             print("\n" + "=" * 60)
             print("Memory Comparison Report")
             print("=" * 60)
@@ -1091,24 +1091,24 @@ def _cmd_memory(args):
             print(profiler1.get_report())
             print(f"\n{file2}:")
             print(profiler2.get_report())
-            
+
         else:
             # Analyze single file
             with open(args.file, "r", encoding="utf-8") as f:
                 source = f.read()
-            
+
             profiler = VMMemoryProfiler()
             profiler.take_snapshot("start")
-            
+
             run_source(source, filename=args.file)
-            
+
             profiler.take_snapshot("end")
-            
+
             print("\n" + "=" * 60)
             print("Memory Analysis Report")
             print("=" * 60)
             print(profiler.get_report())
-            
+
             if args.optimize:
                 optimizer = MemoryOptimizer()
                 print("\n" + "=" * 60)
@@ -1117,7 +1117,7 @@ def _cmd_memory(args):
                 recommendations = optimizer.analyze(source)
                 for rec in recommendations:
                     print(f"- {rec}")
-        
+
         # Save to file if requested
         if args.output:
             import json
@@ -1128,7 +1128,7 @@ def _cmd_memory(args):
             with open(args.output, "w", encoding="utf-8") as f:
                 json.dump(report_data, f, indent=2, ensure_ascii=False)
             print_success(f"Резултатите са запазени в {args.output}")
-        
+
         return 0
     except Exception as e:
         print_error(f"Грешка при анализ на памет: {str(e)}")
@@ -1139,7 +1139,7 @@ def _cmd_builtins(args):
     """Показва списък с вградените функции."""
     try:
         builtins_list = []
-        
+
         # Python core builtins
         if not args.cpp:
             python_builtins = [
@@ -1148,7 +1148,7 @@ def _cmd_builtins(args):
                 "СнимкаПамет", "ДокладПамет"
             ]
             builtins_list.extend([("Python Core", b) for b in python_builtins])
-        
+
         # C++ core builtins
         if args.cpp or not args.parallel:
             cpp_builtins = [
@@ -1156,7 +1156,7 @@ def _cmd_builtins(args):
                 "close_channel", "wait_all", "parallel_map", "parallel_reduce"
             ]
             builtins_list.extend([("C++ Core", b) for b in cpp_builtins])
-        
+
         # Filter by parallel if requested
         if args.parallel:
             parallel_builtins = [
@@ -1164,7 +1164,7 @@ def _cmd_builtins(args):
                 "close_channel", "wait_all", "parallel_map", "parallel_reduce"
             ]
             builtins_list = [b for b in builtins_list if b[1] in parallel_builtins]
-        
+
         # Show help for specific function
         if args.help_function:
             func_name = args.help_function
@@ -1183,12 +1183,12 @@ def _cmd_builtins(args):
             else:
                 print_warning(f"Функция '{func_name}' не е намерена")
             return 0
-        
+
         # Show all builtins
         print("=" * 60)
         print("Builtin Functions")
         print("=" * 60)
-        
+
         current_category = None
         for category, func_name in builtins_list:
             if category != current_category:
@@ -1197,10 +1197,10 @@ def _cmd_builtins(args):
                 print(f"\n{category}:")
                 current_category = category
             print(f"  - {func_name}")
-        
+
         print(f"\nОбщо: {len(builtins_list)} функции")
         print("\nИзползвай 'zhar builtins --help-function ИМЕ' за детайлна помощ")
-        
+
         return 0
     except Exception as e:
         print_error(f"Грешка: {str(e)}")
@@ -1211,7 +1211,7 @@ def _cmd_cpp(args):
     """C++ Core операции."""
     try:
         action = args.action
-        
+
         if action == "info":
             print("=" * 60)
             print("C++ Core Information")
@@ -1227,7 +1227,7 @@ def _cmd_cpp(args):
             print("  - C++ Wrapper API")
             print("\nДокументация: docs/core/CPP_CORE_*.md")
             return 0
-        
+
         elif action == "examples":
             examples_dir = Path("core/native/cpp/examples")
             if examples_dir.exists():
@@ -1242,7 +1242,7 @@ def _cmd_cpp(args):
                             if line.strip() and not line.strip().startswith("//"):
                                 print(f"  {line.rstrip()}")
                                 break
-                print(f"\nКомпилиране:")
+                print("\nКомпилиране:")
                 print("  cd core/native/cpp")
                 print("  mkdir build && cd build")
                 print("  cmake .. -DZHAR_ENABLE_EXAMPLES=ON")
@@ -1250,17 +1250,17 @@ def _cmd_cpp(args):
             else:
                 print_warning("Examples директорията не е намерена")
             return 0
-        
+
         elif action == "test":
             import subprocess
-            
+
             cpp_test_dir = Path("core/native/cpp")
             if not cpp_test_dir.exists():
                 print_error("C++ core директорията не е намерена")
                 return 1
-            
+
             print_info("Изпълняване на C++ core тестове...")
-            
+
             # Try to run tests
             build_dir = cpp_test_dir / "build"
             if build_dir.exists():
@@ -1281,28 +1281,28 @@ def _cmd_cpp(args):
                 print("  cmake .. -DZHAR_ENABLE_TESTS=ON")
                 print("  make")
                 return 1
-        
+
         elif action == "run":
             if not args.file:
                 print_error("Файлът е задължителен за 'run' действие")
                 return 1
-            
+
             print_info("Изпълняване с C++ core...")
             print_warning("C++ core изпълнение изисква пълна интеграция с Python CLI")
-            
+
             # For now, use regular run but with note
             with open(args.file, "r", encoding="utf-8") as f:
                 source = f.read()
-            
+
             if args.parallel:
                 print_info("Използване на ParallelVM...")
-            
+
             if args.debug:
                 print_info("Debug режим е включен")
-            
+
             if args.profiling:
                 print_info("Performance profiling е включен")
-            
+
             # Execute with regular VM for now
             return run_source(
                 source,
@@ -1310,15 +1310,15 @@ def _cmd_cpp(args):
                 verbose=getattr(args, 'verbose', False),
                 filename=args.file
             )
-        
+
         elif action == "compile":
             if not args.file:
                 print_error("Файлът е задължителен за 'compile' действие")
                 return 1
-            
+
             print_info("Компилиране с C++ core...")
             print_warning("C++ core компилация изисква пълна интеграция")
-            
+
             # Use regular compile for now
             compile_args = type('args', (), {
                 'file': args.file,
@@ -1326,7 +1326,7 @@ def _cmd_cpp(args):
                 'check_only': False
             })()
             return _cmd_compile(compile_args)
-        
+
         return 0
     except Exception as e:
         print_error(f"Грешка: {str(e)}")
@@ -1394,7 +1394,7 @@ def _cmd_debug(args):
         except (AttributeError, TypeError):
             pass  # Атрибутът не може да бъде зададен
 
-        _ = vm.run(bytecode)  # Result не се използва в този контекст
+        _result = vm.run(bytecode)  # noqa: F841 - Result не се използва
 
         # Покажи профилиращи доклади
         if args.profile:

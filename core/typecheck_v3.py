@@ -73,7 +73,7 @@ def _infer_type(e: Expr, strict_mode: bool = False, use_bulgarian: bool = True, 
         return "реално" if use_bulgarian else "float"
     if isinstance(e, String):
         return "низ" if use_bulgarian else "str"
-    
+
     # Проверка за списък литерали (за generics)
     if hasattr(e, "elements") and isinstance(getattr(e, "elements"), list):
         elements = getattr(e, "elements")
@@ -101,7 +101,7 @@ def _infer_type(e: Expr, strict_mode: bool = False, use_bulgarian: bool = True, 
         else:
             # Празен списък - не можем да инференцираме типа
             return GenericType("списък", []) if strict_mode else "списък"
-    
+
     # Проверка за type annotation в израза
     if hasattr(e, "type_annotation") and e.type_annotation:
         type_name = e.type_annotation.type_name
@@ -109,7 +109,7 @@ def _infer_type(e: Expr, strict_mode: bool = False, use_bulgarian: bool = True, 
             return normalize_type_name(type_name)
         else:
             return bulgarian_to_internal(type_name)
-    
+
     if isinstance(e, Call):
         # Extract function name from func Expr (Name or AttributeAccess)
         fn = None
@@ -122,7 +122,7 @@ def _infer_type(e: Expr, strict_mode: bool = False, use_bulgarian: bool = True, 
         elif isinstance(e.func, str):
             # Backward compatibility: support str func for now
             fn = e.func
-        
+
         if fn and fn.startswith("__binop__"):
             ta = _infer_type(e.args[0], strict_mode, use_bulgarian)
             tb = _infer_type(e.args[1], strict_mode, use_bulgarian)
@@ -160,17 +160,17 @@ def _is_core_module(file_path: str | None) -> bool:
     """
     if not file_path:
         return False
-    
+
     # Нормализирай пътя
     normalized_path = file_path.replace("\\", "/")
-    
+
     # Проверка за core/ или std/ директория (работи за относителни и абсолютни пътища)
     if "/core/" in normalized_path or normalized_path.startswith("core/"):
         return True
-    
+
     if "/std/" in normalized_path or normalized_path.startswith("std/"):
         return True
-    
+
     return False
 
 
@@ -189,15 +189,15 @@ def typecheck_v3(prog: Program, strict_mode: bool = False, file_path: str | None
     # Автоматично strict режим за core модули
     if strict_mode is None or (strict_mode is False and _is_core_module(file_path)):
         strict_mode = True
-    
+
     errors: list[TypecheckError] = []
     unifier = TypeUnifier()  # Унификатор за типове
-    
+
     # Инференцираме типове на функции с новата логика
     function_signatures, function_diagnostics = infer_function_types(
         prog, strict_mode=strict_mode, file_path=file_path, use_bulgarian=use_bulgarian
     )
-    
+
     # Конвертираме function diagnostics към TypecheckError за обратна съвместимост
     for diag in function_diagnostics:
         errors.append(TypecheckError(
@@ -224,7 +224,7 @@ def typecheck_v3(prog: Program, strict_mode: bool = False, file_path: str | None
             elif isinstance(e.func, str):
                 # Backward compatibility: support str func for now
                 func_name = e.func
-        
+
         if (
             isinstance(e, Call)
             and func_name
@@ -240,7 +240,7 @@ def typecheck_v3(prog: Program, strict_mode: bool = False, file_path: str | None
                     # Несъвместими типове
                     # Извличане на оператор от функционното име
                     op = func_name.replace("__binop__", "").replace("_", " ")
-                    
+
                     # Нормализиране на типовете към български
                     t1_bg = format_type(t1, use_bulgarian)
                     t2_bg = format_type(t2, use_bulgarian)
@@ -280,7 +280,7 @@ def typecheck_v3(prog: Program, strict_mode: bool = False, file_path: str | None
             elif isinstance(e.func, str):
                 # Backward compatibility: support str func for now
                 func_name = e.func
-            
+
             if func_name and func_name not in ["print", "покажи", "печат"] and not func_name.startswith("__"):
                 if strict_mode:
                     error = TypecheckError(
@@ -304,20 +304,20 @@ def typecheck_v3(prog: Program, strict_mode: bool = False, file_path: str | None
                 expected_type_str = st.type_annotation.type_name
                 expected_type = parse_generic_type(expected_type_str)
                 actual_type = _infer_type(st.value, strict_mode, use_bulgarian=True, unifier=unifier)
-                
+
                 # Унифицирай очаквания и действителен тип
                 if actual_type is not None:
                     unified = unifier.unify(expected_type, actual_type)
                     if unified is None:
-                
+
                         # Несъвместими типове - създай грешка
                         expected_bg = format_type(expected_type, use_bulgarian)
                         actual_bg = format_type(actual_type, use_bulgarian)
-                        
+
                         # Проверка за съвместимост (цяло <-> реално)
                         expected_internal = bulgarian_to_internal(expected_bg) if isinstance(expected_type, str) else str(expected_type)
                         actual_internal = bulgarian_to_internal(actual_bg) if isinstance(actual_type, str) else str(actual_type)
-                        
+
                         if expected_internal in ("int", "float", "number") and actual_internal in ("int", "float", "number"):
                             # Числени типове са съвместими в permissive режим
                             if strict_mode:
@@ -379,7 +379,7 @@ def format_typecheck_errors(errors: list[TypecheckError]) -> str:
     result = []
     warnings = [e for e in errors if e.error_type == "TYPE_WARNING"]
     real_errors = [e for e in errors if e.error_type != "TYPE_WARNING"]
-    
+
     # Групиране на грешките по тип
     error_groups = {}
     for error in real_errors:
@@ -403,7 +403,7 @@ def format_typecheck_errors(errors: list[TypecheckError]) -> str:
                 result.append(f"\n  {description} ({len(group_errors)} случая):")
             else:
                 result.append(f"\n  {description}:")
-            
+
             for error in group_errors:
                 formatted = error.format()
                 # Подобряване на форматирането за новите типове

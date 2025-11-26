@@ -49,7 +49,7 @@ def get_system_locale() -> str:
                 return 'en_US'
     except (ValueError, AttributeError):
         pass
-    
+
     # Проверка на LANG/LC_ALL променливите
     lang = os.environ.get('LANG', '') or os.environ.get('LC_ALL', '')
     if lang:
@@ -57,7 +57,7 @@ def get_system_locale() -> str:
             return 'bg_BG'
         elif 'en' in lang.lower():
             return 'en_US'
-    
+
     # Fallback към български (по подразбиране за ЖАР)
     return 'bg_BG'
 
@@ -74,12 +74,12 @@ def setup_i18n(locale_name: Optional[str] = None, domain: str = 'zhar') -> gette
         gettext translation обект
     """
     global _translation
-    
+
     if locale_name is None:
         locale_name = get_system_locale()
-    
+
     locale_dir = get_locale_dir()
-    
+
     try:
         # Опитвай се да заредиш превода
         _translation = gettext.translation(
@@ -95,7 +95,7 @@ def setup_i18n(locale_name: Optional[str] = None, domain: str = 'zhar') -> gette
         _translation = gettext.NullTranslations()
         # Но все пак активирай за да работи _() функцията
         _translation.install()
-    
+
     return _translation
 
 
@@ -155,7 +155,7 @@ def format_number(number: float, locale_name: Optional[str] = None) -> str:
     """
     if locale_name is None:
         locale_name = get_system_locale()
-    
+
     try:
         from babel.numbers import format_number as babel_format_number
         return babel_format_number(number, locale=locale_name)
@@ -181,7 +181,7 @@ def format_decimal(number: float, locale_name: Optional[str] = None, format: Opt
     """
     if locale_name is None:
         locale_name = get_system_locale()
-    
+
     try:
         from babel.numbers import format_decimal as babel_format_decimal
         return babel_format_decimal(number, locale=locale_name, format=format)
@@ -207,7 +207,7 @@ def format_currency(amount: float, currency: str = 'BGN', locale_name: Optional[
     """
     if locale_name is None:
         locale_name = get_system_locale()
-    
+
     try:
         from babel.numbers import format_currency as babel_format_currency
         return babel_format_currency(amount, currency, locale=locale_name)
@@ -233,7 +233,7 @@ def format_date(date, locale_name: Optional[str] = None, format: str = 'short') 
     """
     if locale_name is None:
         locale_name = get_system_locale()
-    
+
     try:
         from babel.dates import format_date as babel_format_date
         return babel_format_date(date, locale=locale_name, format=format)
@@ -259,7 +259,7 @@ def format_datetime(dt, locale_name: Optional[str] = None, format: str = 'short'
     """
     if locale_name is None:
         locale_name = get_system_locale()
-    
+
     try:
         from babel.dates import format_datetime as babel_format_datetime
         return babel_format_datetime(dt, locale=locale_name, format=format)
@@ -285,7 +285,7 @@ def format_time(time, locale_name: Optional[str] = None, format: str = 'short') 
     """
     if locale_name is None:
         locale_name = get_system_locale()
-    
+
     try:
         from babel.dates import format_time as babel_format_time
         return babel_format_time(time, locale=locale_name, format=format)

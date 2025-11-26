@@ -23,7 +23,7 @@ class Frame:
     code: Code
     vm_globals: dict[str, Any]
     vm_locals: dict[str, Any] | None = None
-    
+
     def __post_init__(self):
         """Инициализира frame след създаване."""
         self.ip = 0

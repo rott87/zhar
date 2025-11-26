@@ -20,7 +20,7 @@ from .parser import Parser as BaseParser
 
 class EnhancedParser(BaseParser):
     """Подобрен парсер с по-добра обработка на сложни конструкции."""
-    
+
     def parse_function(self) -> Function:
         """Парсира дефиниция на функция с подобрена обработка на грешки.
         
@@ -32,7 +32,7 @@ class EnhancedParser(BaseParser):
         func_tok = self.expect("FUNC")
         func_line = func_tok.line
         func_col = func_tok.col
-        
+
         # Име на функцията
         if self.cur().kind != "IDENT":
             if self.error_handler:
@@ -49,10 +49,10 @@ class EnhancedParser(BaseParser):
         else:
             name_tok = self.expect("IDENT")
             name = name_tok.value
-        
+
         # Параметри
         params: List[Parameter] = []
-        
+
         if self.cur().kind != "(":
             if self.error_handler:
                 span = Span.from_token(self.cur())
@@ -65,7 +65,7 @@ class EnhancedParser(BaseParser):
                 raise ParseError(f"Очаква се '(' след името на функцията на ред {func_line}, колона {func_col}")
         else:
             self.expect("(")
-        
+
         # Парсиране на параметри
         if self.cur().kind != ")":
             while True:
@@ -81,18 +81,18 @@ class EnhancedParser(BaseParser):
                         break
                     else:
                         raise ParseError(f"Очаква се име на параметър на ред {self.cur().line}, колона {self.cur().col}")
-                
+
                 param_name_tok = self.expect("IDENT")
                 param_name = param_name_tok.value
-                
+
                 # Опционална type annotation
                 param_type: Optional[TypeAnnotation] = None
                 if self.cur().kind == ":":
                     self.expect(":")
                     param_type = self._parse_type_annotation()
-                
+
                 params.append(Parameter(param_name_tok.line, param_name_tok.col, param_name, param_type))
-                
+
                 # Проверка за следващ параметър
                 if self.cur().kind == ",":
                     self.expect(",")
@@ -109,7 +109,7 @@ class EnhancedParser(BaseParser):
                         break
                     else:
                         raise ParseError(f"Очаква се ',' или ')' на ред {self.cur().line}, колона {self.cur().col}")
-        
+
         # Затваряща скоба
         if self.cur().kind != ")":
             if self.error_handler:
@@ -123,16 +123,16 @@ class EnhancedParser(BaseParser):
                 raise ParseError(f"Очаква се ')' на ред {self.cur().line}, колона {self.cur().col}")
         else:
             self.expect(")")
-        
+
         # Опционален return type
         return_type: Optional[TypeAnnotation] = None
         if self.cur().kind == "->":
             self.expect("->")
             return_type = self._parse_type_annotation()
-        
+
         # Тяло на функцията
         body: List[Stmt] = []
-        
+
         if self.cur().kind == "{":
             self.expect("{")
             while self.cur().kind != "}" and self.cur().kind != "EOF":
@@ -152,7 +152,7 @@ class EnhancedParser(BaseParser):
                 # Опционален ; след statement
                 if self.cur().kind == ";":
                     self.expect(";")
-            
+
             if self.cur().kind != "}":
                 if self.error_handler:
                     span = Span.from_token(self.cur())
@@ -183,16 +183,16 @@ class EnhancedParser(BaseParser):
                     raise
                 if self.accept(";", None):
                     pass
-            
+
             # Пропускаме END или "край"
             if self.cur().kind == "END":
                 self.expect("END")
             elif self.cur().kind == "IDENT" and self.cur().value in ("end", "край", "край функция"):
                 self.expect("IDENT")
-        
+
         # Създаваме Function node
         func = Function(func_line, func_col, name, params, body, return_type)
-        
+
         # Добавяме span
         if body:
             last_stmt = body[-1]
@@ -202,9 +202,9 @@ class EnhancedParser(BaseParser):
                 end_line=last_stmt.line,
                 end_col=last_stmt.col
             )
-        
+
         return func
-    
+
     def _parse_type_annotation(self) -> TypeAnnotation:
         """Парсира type annotation.
         
@@ -225,24 +225,24 @@ class EnhancedParser(BaseParser):
                 return TypeAnnotation(self.cur().line, self.cur().col, "неизвестен")
             else:
                 raise ParseError(f"Очаква се име на тип на ред {self.cur().line}, колона {self.cur().col}")
-        
+
         type_name_tok = self.expect("IDENT")
         type_name = type_name_tok.value
-        
+
         # Проверка за generic типове (списък<тип>, речник<K, V>)
         generic_args: Optional[List[TypeAnnotation]] = None
         is_dict = False
         key_type: Optional[TypeAnnotation] = None
         value_type: Optional[TypeAnnotation] = None
-        
+
         if self.cur().kind == "<":
             self.expect("<")
-            
+
             # Проверка за речник
             if type_name == "речник" or type_name == "dict":
                 is_dict = True
                 key_type = self._parse_type_annotation()
-                
+
                 if self.cur().kind == ",":
                     self.expect(",")
                     value_type = self._parse_type_annotation()
@@ -259,7 +259,7 @@ class EnhancedParser(BaseParser):
             else:
                 # Generic тип (списък<тип>)
                 generic_args = [self._parse_type_annotation()]
-            
+
             if self.cur().kind != ">":
                 if self.error_handler:
                     span = Span.from_token(self.cur())
@@ -272,7 +272,7 @@ class EnhancedParser(BaseParser):
                     raise ParseError(f"Очаква се '>' на ред {self.cur().line}, колона {self.cur().col}")
             else:
                 self.expect(">")
-        
+
         return TypeAnnotation(
             type_name_tok.line,
             type_name_tok.col,

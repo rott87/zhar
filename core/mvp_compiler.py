@@ -37,41 +37,41 @@ def compile_mvp_0_1(
     # Парсиране
     parser = Parser(source, use_error_handler=True)
     program = parser.parse()
-    
+
     # Проверка за грешки при парсиране
     if parser.error_handler and parser.error_handler.has_errors():
         diagnostics = parser.error_handler.get_diagnostics()
         error_messages = [d.format() for d in diagnostics if d.severity.value == "error"]
         raise SyntaxError(f"Парсиране грешки:\n" + "\n".join(error_messages))
-    
+
     # Semantic анализ
     semantic_result = None
     if run_semantic_analysis:
         analyzer = SemanticAnalyzer(error_handler=parser.error_handler)
         semantic_result = analyzer.analyze(program)
-        
+
         # Проверка за semantic грешки (използвай diagnostics)
         if semantic_result.has_errors():
             # Използваме diagnostics като основен формат
             diagnostics = semantic_result.diagnostics
             error_messages = [d.format() for d in diagnostics]
             raise SyntaxError(f"Semantic грешки:\n" + "\n".join(error_messages))
-    
+
     # Компилация до байткод
     # Конвертираме Program AST към tuple-AST за compile_to_vm
     # За сега използваме директно compile_program
     from .compiler_bc import compile_program
-    
+
     # Конвертираме Program към tuple-AST формат
     tuple_ast = _program_to_tuple_ast(program)
-    
+
     # Компилираме
     compiled_code = compile_to_vm(
         tuple_ast,
         strict_types=strict_types,
         run_semantic_analysis=False  # Вече сме го направили
     )
-    
+
     return compiled_code, semantic_result
 
 
@@ -100,14 +100,14 @@ def validate_mvp_0_1(source: str) -> dict:
     """
     parser = Parser(source, use_error_handler=True)
     program = parser.parse()
-    
+
     analyzer = SemanticAnalyzer(error_handler=parser.error_handler)
     semantic_result = analyzer.analyze(program)
-    
+
     # Използвай helper функции за обратна съвместимост
     errors = get_semantic_errors(semantic_result)
     error_messages = get_semantic_error_messages(semantic_result)
-    
+
     # За обратна съвместимост връщаме dict, но използваме новия SemanticResult
     return {
         "valid": not has_semantic_errors(semantic_result),

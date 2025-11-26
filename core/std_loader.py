@@ -19,18 +19,18 @@ class StdLoader:
     
     Integrates with VM and CLI for dynamic module loading.
     """
-    
+
     def __init__(self, std_path: Optional[Path] = None):
         """Initialize std loader."""
         if std_path is None:
             # Find std path automatically
             std_path = self._find_std_path()
-        
+
         self.std_path = Path(std_path).resolve() if std_path else None
         self.runtime_loader = RuntimeStdLoader(self.std_path) if self.std_path else None
         self.module_loader = ModuleLoader()
         self.cache: Dict[str, Any] = {}
-    
+
     def _find_std_path(self) -> Optional[Path]:
         """Find standard library path."""
         # Try multiple locations
@@ -40,13 +40,13 @@ class StdLoader:
             Path.home() / ".zhar" / "std",
             Path("/usr/local/lib/zhar/std"),
         ]
-        
+
         for path in possible_paths:
             if path.exists() and path.is_dir():
                 return path
-        
+
         return None
-    
+
     def load_module(self, name: str) -> Dict[str, Any]:
         """
         Load module from standard library.
@@ -63,7 +63,7 @@ class StdLoader:
         # Check cache
         if name in self.cache:
             return self.cache[name]
-        
+
         # Try runtime loader first
         if self.runtime_loader:
             try:
@@ -73,21 +73,21 @@ class StdLoader:
                 from .parser import Parser
                 from .compiler import Compiler
                 from .vm import VM
-                
+
                 lexer = Lexer(source)
                 parser = Parser(lexer.tokenize())
                 compiler = Compiler()
                 vm = VM()
-                
+
                 code = compiler.compile(parser.parse())
                 module_exports = vm.run_module(code)
-                
+
                 # Cache module
                 self.cache[name] = module_exports
                 return module_exports
             except FileNotFoundError:
                 pass
-        
+
         # Try module loader
         try:
             module_exports = self.module_loader.import_module(name)
@@ -97,7 +97,7 @@ class StdLoader:
             raise FileNotFoundError(
                 f"Module '{name}' not found in standard library: {e}"
             ) from e
-    
+
     def import_module(self, name: str) -> Dict[str, Any]:
         """
         Import module (alias for load_module).
@@ -109,7 +109,7 @@ class StdLoader:
             Module exports dictionary
         """
         return self.load_module(name)
-    
+
     def list_modules(self) -> list[str]:
         """
         List available modules in standard library.
@@ -119,9 +119,9 @@ class StdLoader:
         """
         if not self.std_path or not self.std_path.exists():
             return []
-        
+
         modules = []
-        
+
         # Find .zhar files
         for path in self.std_path.rglob("*.zhar"):
             # Get relative path
@@ -129,9 +129,9 @@ class StdLoader:
             # Remove extension
             module_name = str(rel_path.with_suffix("")).replace("/", ".")
             modules.append(module_name)
-        
+
         return sorted(modules)
-    
+
     def clear_cache(self):
         """Clear module cache."""
         self.cache.clear()

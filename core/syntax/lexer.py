@@ -419,7 +419,7 @@ def tokenize(src: str):
                 "←": "ASSIGN",  # присвояване
                 "≈": "APPROX",  # приблизително равно
             }
-            
+
             # Специален случай: -> за return type annotation (ASCII)
             if op == "->":
                 yield Tok("OP", "->", line, start_col)

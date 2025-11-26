@@ -180,7 +180,7 @@ def matmul_f32(A: np.ndarray, B: np.ndarray) -> np.ndarray:
     if not HAS_NUMPY or np is None:
         raise ZharFFIException(ZharStatus.ERROR_BACKEND_NOT_AVAILABLE,
                                "NumPy не е наличен. Инсталирайте с: pip install numpy")
-    
+
     if not LIB:
         raise ZharFFIException(ZharStatus.ERROR_BACKEND_NOT_AVAILABLE,
                                "Native backend не е наличен")
@@ -256,7 +256,7 @@ def softmax_f32(X: np.ndarray) -> np.ndarray:
     if not HAS_NUMPY or np is None:
         raise ZharFFIException(ZharStatus.ERROR_BACKEND_NOT_AVAILABLE,
                                "NumPy не е наличен. Инсталирайте с: pip install numpy")
-    
+
     if not LIB or not hasattr(LIB, 'ZharSoftmaxF32'):
         # Python fallback
         X = np.asarray(X, dtype=np.float32)

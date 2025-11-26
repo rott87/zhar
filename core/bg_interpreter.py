@@ -390,10 +390,10 @@ class Interpreter:
             op = node.func.id[9:]  # Премахваме "__binop__" префикса
             if len(node.args) != 2:
                 raise TypeError(f"Binop оператор '{op}' изисква 2 аргумента")
-            
+
             left = self.visit(node.args[0])
             right = self.visit(node.args[1])
-            
+
             # Изпълняваме операцията
             if op == "+":
                 return left + right
@@ -423,7 +423,7 @@ class Interpreter:
                 return left or right
             else:
                 raise NameError(f"Неподдържан binop оператор: {op}")
-        
+
         # Получаваме функцията/класа
         if isinstance(node.func, str):
             func = self.variables.get(node.func)

@@ -381,7 +381,7 @@ class ProfileData:
                 lines.append(f"  {name:<20} {count:>8}")
 
         return "\n".join(lines)
-    
+
     def _inline_functions(self, code: Code) -> Code:
         """
         Inline-ва малки функции (до 10 инструкции) за по-добра производителност.
@@ -389,23 +389,23 @@ class ProfileData:
         """
         try:
             from .static_type_checker import InlineOptimizer, StaticTypeChecker
-            
+
             # Създай type checker и inline optimizer
             type_checker = StaticTypeChecker(strict=True)
             inline_optimizer = InlineOptimizer(type_checker)
-            
+
             # Извлечи функциите от consts
             function_map: Dict[str, Code] = {}
             for const in code.consts:
                 if isinstance(const, Code) and const.name and const.name != "<module>":
                     function_map[const.name] = const
-            
+
             # Приложи inline оптимизация
             return inline_optimizer.optimize(code, function_map)
         except ImportError:
             # Ако модулът не е наличен, връщаме кода непроменен
             return code
-    
+
     def _remove_runtime_checks(self, code: Code) -> Code:
         """
         Премахва runtime проверки, които могат да се направят при компилация.
@@ -413,11 +413,11 @@ class ProfileData:
         """
         try:
             from .static_type_checker import RuntimeCheckRemover, StaticTypeChecker
-            
+
             # Създай type checker и runtime check remover
             type_checker = StaticTypeChecker(strict=True)
             check_remover = RuntimeCheckRemover(type_checker)
-            
+
             # Приложи оптимизация
             return check_remover.optimize(code)
         except ImportError:

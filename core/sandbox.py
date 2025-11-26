@@ -30,13 +30,13 @@ class Permission(Enum):
 
 class PermissionsContext:
     """Контекст за разрешения (capabilities)"""
-    
+
     def __init__(self, mode: ExecutionMode, explicit_capabilities: Optional[List[Permission]] = None):
         self.mode = mode
         self.allowed: Set[Permission] = set()
         self.denied: Set[Permission] = set()
         self.explicit_capabilities: List[Permission] = explicit_capabilities or []
-        
+
         # Инициализация според режима
         if mode == ExecutionMode.TRUSTED:
             # Trusted режим - всички разрешения
@@ -48,28 +48,28 @@ class PermissionsContext:
             # Sandbox режим - по подразбиране БЕЗ файлов достъп/мрежа
             # Само памет и основни операции
             self.allowed = {Permission.ПАМЕТ}
-        
+
         # Добави експлицитни capabilities
         if explicit_capabilities:
             for cap in explicit_capabilities:
                 self.allowed.add(cap)
                 self.denied.discard(cap)
-    
+
     def има_разрешение(self, permission: Permission) -> bool:
         """Проверява дали има разрешение"""
         if permission in self.denied:
             return False
-        
+
         if self.mode == ExecutionMode.TRUSTED:
             return True
-        
+
         if self.mode == ExecutionMode.SAFE:
             # Safe режим - само безопасни операции
             return permission == Permission.ЧЕТЕНЕ
-        
+
         # Sandbox режим
         return permission in self.allowed
-    
+
     def има_разрешение_име(self, име: str) -> bool:
         """Проверява дали има разрешение по име"""
         try:
@@ -77,12 +77,12 @@ class PermissionsContext:
             return self.има_разрешение(permission)
         except ValueError:
             return False
-    
+
     def добави_разрешение(self, permission: Permission):
         """Добавя разрешение"""
         self.allowed.add(permission)
         self.denied.discard(permission)
-    
+
     def премахни_разрешение(self, permission: Permission):
         """Премахва разрешение"""
         self.allowed.discard(permission)
@@ -90,7 +90,7 @@ class PermissionsContext:
 
 class SandboxManager:
     """Мениджър за sandbox режим - строг gate за VM init"""
-    
+
     def __init__(self, mode: ExecutionMode = ExecutionMode.SANDBOX, explicit_capabilities: Optional[List[Permission]] = None):
         """
         Инициализира sandbox мениджър.
@@ -130,7 +130,7 @@ class SandboxManager:
             "импортирай": Permission.ИМПОРТ,
             "__import__": Permission.ИМПОРТ,
         }
-        
+
         # Модули, които изискват специфични capabilities
         self.module_capabilities: Dict[str, List[Permission]] = {
             "os": [Permission.СИСТЕМА],
@@ -143,7 +143,7 @@ class SandboxManager:
             "crypto": [Permission.КРИПТОГРАФИЯ],
             "hashlib": [Permission.КРИПТОГРАФИЯ],
         }
-    
+
     def провери_функция(self, function_name: str) -> bool:
         """Проверява дали функцията е разрешена (строга проверка)"""
         if function_name in self.dangerous_functions:
@@ -151,26 +151,26 @@ class SandboxManager:
             if not self.context.има_разрешение(permission):
                 return False
         return True  # Неопасни функции са винаги разрешени
-    
+
     def провери_импорт(self, module_name: str) -> bool:
         """Проверява дали модулът може да бъде импортиран (capability-based)"""
         # Проверка за capability за импортиране
         if not self.context.има_разрешение(Permission.ИМПОРТ):
             return False
-        
+
         # Проверка за специфични модулни capabilities
         if module_name in self.module_capabilities:
             required_caps = self.module_capabilities[module_name]
             for cap in required_caps:
                 if not self.context.има_разрешение(cap):
                     return False
-        
+
         return True
-    
+
     def провери_разрешение(self, permission_name: str) -> bool:
         """Проверява дали има разрешение"""
         return self.context.има_разрешение_име(permission_name)
-    
+
     def добави_разрешение(self, permission_name: str):
         """Добавя разрешение"""
         try:
@@ -178,7 +178,7 @@ class SandboxManager:
             self.context.добави_разрешение(permission)
         except ValueError:
             pass
-    
+
     def премахни_разрешение(self, permission_name: str):
         """Премахва разрешение"""
         try:
@@ -186,7 +186,7 @@ class SandboxManager:
             self.context.премахни_разрешение(permission)
         except ValueError:
             pass
-    
+
     def режим(self) -> ExecutionMode:
         """Връща текущия режим"""
         return self.context.mode

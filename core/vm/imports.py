@@ -14,7 +14,7 @@ class VMImports:
     - Модулна система интеграция
     - Capability-based импорт проверки
     """
-    
+
     def __init__(self, vm: Any):
         """Инициализира импорт системата.
         
@@ -23,7 +23,7 @@ class VMImports:
         """
         self.vm = vm
         self._register_imports()
-    
+
     def _register_imports(self) -> None:
         """Регистрира импорт функции в VM."""
         try:
@@ -33,7 +33,7 @@ class VMImports:
             # Fallback if vm_import not available
             vm_logger.debug("vm_import не е наличен - използва се fallback")
             pass
-    
+
     def _safe_import(self, module_name: str) -> Any:
         """Безопасен импорт с capability проверка.
         
@@ -47,14 +47,14 @@ class VMImports:
             PermissionError: Ако няма capability за импортиране
         """
         from ..sandbox import провери_импорт
-        
+
         # Проверка за capability
         if not провери_импорт(module_name):
             raise PermissionError(
                 f"Няма capability за импортиране на модул '{module_name}'. "
                 f"Добавете capability 'импорт' и/или специфични capabilities за модула."
             )
-        
+
         # Импортирай модула
         try:
             from ..modules import импортирай
@@ -62,7 +62,7 @@ class VMImports:
         except Exception as e:
             vm_logger.error(f"Грешка при импортиране на '{module_name}': {e}")
             raise
-    
+
     def register_builtin_imports(self, builtins: dict[str, Any]) -> None:
         """Регистрира импорт builtin функции с capability проверки.
         
@@ -71,12 +71,12 @@ class VMImports:
         """
         try:
             from ..modules import инфо_модул, модули, презареди
-            
+
             # Wrapper за импортирай с capability проверка
             def импортирай_с_проверка(name: str) -> Any:
                 """Импортира модул с capability проверка."""
                 return self._safe_import(name)
-            
+
             builtins.update(
                 {
                     "импортирай": импортирай_с_проверка,

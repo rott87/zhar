@@ -59,7 +59,7 @@ def get_semantic_error_messages(result_or_list: Union[SemanticResult, Dict[str, 
         ...     print(msg)
     """
     errors = get_semantic_errors(result_or_list)
-    
+
     # Конвертираме SemanticError обекти към низове
     messages = []
     for error in errors:
@@ -70,7 +70,7 @@ def get_semantic_error_messages(result_or_list: Union[SemanticResult, Dict[str, 
         else:
             # Опитваме се да конвертираме към низ
             messages.append(str(error))
-    
+
     return messages
 
 
@@ -124,9 +124,9 @@ def semantic_check(program: Program, error_handler: Optional[ErrorHandler] = Non
         from .syntax.error_handler import ErrorHandler
         # ErrorHandler изисква source, използваме празен низ ако не е предоставен
         error_handler = ErrorHandler(source or "")
-    
+
     analyzer = SemanticAnalyzer(error_handler=error_handler)
     result = analyzer.analyze(program)
-    
+
     # Връщаме списъка от диагностики (основен формат)
     return result.diagnostics.copy()

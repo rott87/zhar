@@ -40,7 +40,7 @@ except ImportError:  # pragma: no cover - optional dependency
 
 class Observability:
     """Observability for Python VM with OpenTelemetry and Prometheus."""
-    
+
     def __init__(self, enable_otel: bool = True, enable_prometheus: bool = True):
         """Initialize observability."""
         self.enable_otel = enable_otel and OTEL_AVAILABLE
@@ -51,83 +51,83 @@ class Observability:
                 self._rust = zhar_core.Observability()  # type: ignore[attr-defined]
             except Exception:  # pragma: no cover - fallback silently
                 self._rust = None
-        
+
         # Initialize OpenTelemetry
         if self.enable_otel:
             self._init_otel()
-        
+
         # Initialize Prometheus metrics
         if self.enable_prometheus:
             self._init_prometheus()
-    
+
     def _init_otel(self):
         """Initialize OpenTelemetry."""
         if not OTEL_AVAILABLE:
             return
-        
+
         # Get OTLP endpoint from environment
         otlp_endpoint = os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT", "http://localhost:4317")
-        
+
         # Create resource
         resource = Resource.create({
             "service.name": "zhar-vm",
             "service.version": "2.1.0",
         })
-        
+
         # Create tracer provider
         provider = TracerProvider(resource=resource)
-        
+
         # Add OTLP exporter
         otlp_exporter = OTLPSpanExporter(endpoint=otlp_endpoint, insecure=True)
         provider.add_span_processor(BatchSpanProcessor(otlp_exporter))
-        
+
         # Set global tracer provider
         trace.set_tracer_provider(provider)
-        
+
         self.tracer = trace.get_tracer(__name__)
-    
+
     def _init_prometheus(self):
         """Initialize Prometheus metrics."""
         if not PROMETHEUS_AVAILABLE:
             return
-        
+
         # Create metrics
         self.compile_counter = Counter(
             'zhar_vm_compile_total',
             'Total number of compilations',
             ['module', 'status']
         )
-        
+
         self.compile_latency = Histogram(
             'zhar_vm_compile_latency_seconds',
             'Compilation latency',
             ['module']
         )
-        
+
         self.run_counter = Counter(
             'zhar_vm_run_total',
             'Total number of runs',
             ['module', 'status']
         )
-        
+
         self.run_latency = Histogram(
             'zhar_vm_run_latency_seconds',
             'Run latency',
             ['module']
         )
-        
+
         self.module_size = Gauge(
             'zhar_vm_module_size_bytes',
             'Module size in bytes',
             ['module']
         )
-        
+
         self.p95_latency = Histogram(
             'zhar_vm_p95_latency_seconds',
             'P95 latency',
             ['operation']
         )
-    
+
     @contextmanager
     def compile_span(self, module: str, size: int):
         """Create span for compilation."""
@@ -138,7 +138,7 @@ class Observability:
                 yield span
         else:
             yield None
-    
+
     @contextmanager
     def run_span(self, module: str, size: int):
         """Create span for execution."""
@@ -149,14 +149,14 @@ class Observability:
                 yield span
         else:
             yield None
-    
+
     def record_compile(self, module: str, size: int, latency: float, status: str = "success"):
         """Record compilation metrics."""
         if self.enable_prometheus:
             self.compile_counter.labels(module=module, status=status).inc()
             self.compile_latency.labels(module=module).observe(latency)
             self.module_size.labels(module=module).set(size)
-    
+
     def record_run(self, module: str, size: int, latency: float, status: str = "success"):
         """Record execution metrics."""
         if self.enable_prometheus:
@@ -165,7 +165,7 @@ class Observability:
             self.p95_latency.labels(operation="run").observe(latency)
         if self._rust:
             self._rust.observe_latency(module, latency)
-    
+
     def get_metrics(self) -> str:
         """Get Prometheus metrics."""
         if not self.enable_prometheus:

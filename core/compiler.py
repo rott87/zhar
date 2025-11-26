@@ -41,17 +41,17 @@ def compile_to_vm(
         except Exception:
             # Fallback към стария компилатор
             pass
-    
+
     # Конвертирай tuple-AST към Program AST (ако е необходимо)
     # За сега използваме директно compile_program, но в бъдеще ще използваме
     # compile_with_static_types за пълни оптимизации
-    
+
     if strict_types:
         # Опит за използване на статична типизация
         # TODO: Конвертирай tuple-AST към Program AST
         # За сега използваме стандартния компилатор
         pass
-    
+
     return compile_program(prog)
 
 
@@ -82,15 +82,15 @@ def compile_source_to_vm(
         try:
             # 1. Фронтенд: source → типизиран IR
             typed_ir, errors = compile_to_typed_ir(source, filename, strict_types)
-            
+
             # Проверка за грешки
             if errors and strict_types:
                 error_messages = [str(e) for e in errors]
                 raise RuntimeError(f"Грешки при компилация:\n" + "\n".join(error_messages))
-            
+
             # 2. Бекенд: типизиран IR → байткод
             bytecode = compile_ir_to_bytecode(typed_ir, optimize=optimize)
-            
+
             return bytecode
         except Exception as e:
             # Fallback към стария компилатор
@@ -98,16 +98,16 @@ def compile_source_to_vm(
                 # Опитваме се да използваме стария pipeline като fallback
                 from .syntax.parser import parse
                 from .convert import convert_to_vm_tuple
-                
+
                 prog = parse(source)
                 tuple_ast = convert_to_vm_tuple(prog)
                 return compile_to_vm(tuple_ast, strict_types=strict_types, use_frontend_backend=False)
             raise
-    
+
     # Fallback към стария компилатор (ако use_frontend_backend=False)
     from .syntax.parser import parse
     from .convert import convert_to_vm_tuple
-    
+
     prog = parse(source)
     tuple_ast = convert_to_vm_tuple(prog)
     return compile_to_vm(tuple_ast, strict_types=strict_types, use_frontend_backend=False)

@@ -13,7 +13,7 @@ from ..bytecode import Code, Instruction
 
 class VerificationError(ZharVmError):
     """Грешка при verification на bytecode."""
-    
+
     def __init__(self, message: str, instruction_offset: int, instruction: Instruction | None = None):
         super().__init__(message)
         self.instruction_offset = instruction_offset
@@ -22,31 +22,31 @@ class VerificationError(ZharVmError):
 
 class BytecodeVerifier:
     """Verifier за bytecode преди изпълнение."""
-    
+
     def __init__(self):
         self.errors: list[VerificationError] = []
-    
+
     def verify(self, code: Code) -> list[VerificationError]:
         """Верифицира bytecode и връща списък с грешки."""
         self.errors = []
-        
+
         if not code.instrs:
             return self.errors
-        
+
         # Симулиране на stack за проверка на stack effects
         stack_height = 0
         max_stack_height = 0
-        
+
         # Информация за locals (ако има)
         num_locals = len(code.co_varnames) if hasattr(code, 'co_varnames') else 0
-        
+
         for i, ins in enumerate(code.instrs):
             op = ins.op
             arg = ins.arg
-            
+
             # Проверка на stack effects за всяка инструкция
             stack_effect = self._get_stack_effect(op, arg)
-            
+
             # Проверка за underflow
             if stack_effect < 0 and abs(stack_effect) > stack_height:
                 self.errors.append(VerificationError(
@@ -56,11 +56,11 @@ class BytecodeVerifier:
                     ins
                 ))
                 continue
-            
+
             # Актуализиране на stack height
             stack_height += stack_effect
             max_stack_height = max(max_stack_height, stack_height)
-            
+
             # Проверка за валидни индекси
             if op in ("LOAD_FAST", "STORE_FAST") and arg is not None:
                 if num_locals > 0 and (arg < 0 or arg >= num_locals):
@@ -70,7 +70,7 @@ class BytecodeVerifier:
                         i,
                         ins
                     ))
-            
+
             if op == "LOAD_CONST" and arg is not None:
                 if arg < 0 or arg >= len(code.consts):
                     self.errors.append(VerificationError(
@@ -79,7 +79,7 @@ class BytecodeVerifier:
                         i,
                         ins
                     ))
-            
+
             if op in ("LOAD_NAME", "STORE_NAME") and arg is not None:
                 if arg < 0 or arg >= len(code.names):
                     self.errors.append(VerificationError(
@@ -88,7 +88,7 @@ class BytecodeVerifier:
                         i,
                         ins
                     ))
-            
+
             # Проверка за валидни jump targets
             if op in ("JUMP", "JUMP_IF_FALSE", "JUMP_IF_TRUE") and arg is not None:
                 target = int(arg)
@@ -99,7 +99,7 @@ class BytecodeVerifier:
                         i,
                         ins
                     ))
-            
+
             # Проверка за CALL с валиден брой аргументи
             if op == "CALL" and arg is not None:
                 nargs = int(arg)
@@ -117,9 +117,9 @@ class BytecodeVerifier:
                         i,
                         ins
                     ))
-        
+
         return self.errors
-    
+
     def _get_stack_effect(self, op: str, arg: Any) -> int:
         """Връща stack effect на инструкцията (положително = push, отрицателно = pop)."""
         # Базови stack effects
@@ -157,21 +157,21 @@ class BytecodeVerifier:
             "MAKE_FUNCTION": 0,  # push function
             "TERNARY": -2,  # pop condition, true_val, false_val, push result
         }
-        
+
         effect = effects.get(op)
-        
+
         if effect is None:
             # Непозната инструкция - предполагаме че не променя стека
             return 0
-        
+
         if callable(effect):
             # Динамичен effect базиран на arg
             if arg is not None:
                 return effect(int(arg))
             return 0
-        
+
         return effect
-    
+
     def is_valid(self, code: Code) -> bool:
         """Проверява дали bytecode е валиден."""
         errors = self.verify(code)

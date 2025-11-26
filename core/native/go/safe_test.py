@@ -11,7 +11,7 @@ import os
 import sys
 import ctypes
 
-# Add the parent directory to sys.path to import ffi  
+# Add the parent directory to sys.path to import ffi
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 # Безопасен импорт
@@ -29,14 +29,14 @@ def test_batch_matmul() -> bool:
     if not HAS_FFI or not hasattr(LIB, 'ZharBatchMatmulF32'):
         print("     ⚠️  Batch matmul не е налична")
         return False
-    
+
     try:
         # Малки матрици за безопасност
         batch_size, m, n, k = 1, 2, 2, 2
         a = np.ones((batch_size, m, k), dtype=np.float32)
-        b = np.ones((batch_size, k, n), dtype=np.float32)  
+        b = np.ones((batch_size, k, n), dtype=np.float32)
         c = np.zeros((batch_size, m, n), dtype=np.float32)
-        
+
         # Call the function
         ret_code = LIB.ZharBatchMatmulF32(
             a.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
@@ -47,7 +47,7 @@ def test_batch_matmul() -> bool:
             ctypes.c_int(k),
             ctypes.c_int(n)
         )
-        
+
         if ret_code == 0:
             # Проверка на резултата - очакваме 2x2 матрица от 2
             expected = np.full((batch_size, m, n), 2.0, dtype=np.float32)
@@ -60,7 +60,7 @@ def test_batch_matmul() -> bool:
         else:
             print(f"     ❌ Batch matmul върна грешка: {ret_code}")
             return False
-            
+
     except (AttributeError, OSError, ValueError) as e:
         print(f"     ❌ Грешка при batch matmul: {e}")
         return False
@@ -70,19 +70,19 @@ def main() -> bool:
     """Главна тестова функция"""
     print("🔍 БЕЗОПАСЕН ТЕСТ ЗА GO ЯДРОТО")
     print("=" * 40)
-    
+
     if not HAS_FFI:
         print("❌ FFI модулът не е наличен!")
         return False
-    
+
     success = test_batch_matmul()
-    
+
     print("\n" + "="*40)
     if success:
         print("✅ Основният тест премина успешно!")
     else:
         print("❌ Основният тест неуспешен!")
-    
+
     return success
 
 

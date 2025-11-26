@@ -18,20 +18,20 @@ from typing import List, Optional, Tuple
 
 class ParseErrorCode(Enum):
     """Кодове на синтактични грешки."""
-    
+
     # Основни грешки
     UNEXPECTED_TOKEN = "unexpected_token"
     MISSING_TOKEN = "missing_token"
     UNEXPECTED_EOF = "unexpected_eof"
     INVALID_EXPRESSION = "invalid_expression"
-    
+
     # Statement грешки
     INVALID_STATEMENT = "invalid_statement"
     MISSING_BLOCK_END = "missing_block_end"
     MISSING_FUNCTION_END = "missing_function_end"
     MISSING_IF_END = "missing_if_end"
     MISSING_LOOP_END = "missing_loop_end"
-    
+
     # Expression грешки
     MISSING_OPERAND = "missing_operand"
     MISSING_OPERATOR = "missing_operator"
@@ -39,16 +39,16 @@ class ParseErrorCode(Enum):
     MISSING_PARENTHESIS = "missing_parenthesis"
     MISSING_BRACKET = "missing_bracket"
     MISSING_BRACE = "missing_brace"
-    
+
     # Type annotation грешки
     INVALID_TYPE_ANNOTATION = "invalid_type_annotation"
     MISSING_TYPE_ANNOTATION = "missing_type_annotation"
-    
+
     # Function грешки
     MISSING_FUNCTION_PARAMS = "missing_function_params"
     MISSING_FUNCTION_BODY = "missing_function_body"
     DUPLICATE_PARAMETER = "duplicate_parameter"
-    
+
     # Declaration грешки
     MISSING_VARIABLE_NAME = "missing_variable_name"
     MISSING_ASSIGNMENT = "missing_assignment"
@@ -58,12 +58,12 @@ class ParseErrorCode(Enum):
 @dataclass
 class Span:
     """Позиция в изходния код."""
-    
+
     start_line: int
     start_col: int
     end_line: int
     end_col: int
-    
+
     @classmethod
     def from_token(cls, token) -> Span:
         """Създава Span от токен."""
@@ -73,7 +73,7 @@ class Span:
             end_line=token.line,
             end_col=token.col + len(token.value) if hasattr(token, 'value') else token.col
         )
-    
+
     @classmethod
     def from_tokens(cls, start_token, end_token) -> Span:
         """Създава Span от два токена."""
@@ -83,7 +83,7 @@ class Span:
             end_line=end_token.line,
             end_col=end_token.col + len(end_token.value) if hasattr(end_token, 'value') else end_token.col
         )
-    
+
     def __str__(self) -> str:
         if self.start_line == self.end_line:
             return f"ред {self.start_line}, колона {self.start_col}-{self.end_col}"
@@ -93,7 +93,7 @@ class Span:
 @dataclass
 class ParseError:
     """Структурирана синтактична грешка."""
-    
+
     code: ParseErrorCode
     span: Span
     message: str
@@ -101,7 +101,7 @@ class ParseError:
     received: Optional[str] = None
     suggestion: Optional[str] = None
     context: Optional[str] = None
-    
+
     def __str__(self) -> str:
         """Форматиране на грешката."""
         parts = [f"[{self.code.value}] {self.message}"]
@@ -119,16 +119,16 @@ class ParseError:
 @dataclass
 class ErrorContext:
     """Контекст за грешка."""
-    
+
     source_lines: List[str]
     error_span: Span
-    
+
     def get_error_line(self) -> str:
         """Връща реда с грешката."""
         if self.error_span.start_line <= len(self.source_lines):
             return self.source_lines[self.error_span.start_line - 1]
         return ""
-    
+
     def get_error_pointer(self) -> str:
         """Връща указател към грешката."""
         line = self.get_error_line()
@@ -142,7 +142,7 @@ class ErrorContext:
 
 class ErrorHandler:
     """Handler за обработка на грешки по време на парсване."""
-    
+
     def __init__(self, source: str):
         """Инициализира error handler.
         
@@ -154,7 +154,7 @@ class ErrorHandler:
         self.errors: List[ParseError] = []
         self.warnings: List[ParseError] = []
         self.recovery_points: List[Tuple[str, int]] = []  # (token_kind, position)
-    
+
     def add_error(
         self,
         code: ParseErrorCode,
@@ -184,7 +184,7 @@ class ErrorHandler:
             context=self._get_context(span)
         )
         self.errors.append(error)
-    
+
     def add_warning(
         self,
         code: ParseErrorCode,
@@ -208,7 +208,7 @@ class ErrorHandler:
             context=self._get_context(span)
         )
         self.warnings.append(warning)
-    
+
     def unexpected_token(
         self,
         token,
@@ -224,11 +224,11 @@ class ErrorHandler:
         """
         span = Span.from_token(token)
         received = f"{token.kind}('{token.value}')" if hasattr(token, 'value') else str(token.kind)
-        
+
         message = f"Неочакван токен: {received}"
         if expected:
             message += f", очаквано: {expected}"
-        
+
         self.add_error(
             code=ParseErrorCode.UNEXPECTED_TOKEN,
             span=span,
@@ -237,7 +237,7 @@ class ErrorHandler:
             received=received,
             suggestion=suggestion
         )
-    
+
     def missing_token(
         self,
         position: Tuple[int, int],
@@ -253,9 +253,9 @@ class ErrorHandler:
         """
         line, col = position
         span = Span(line, col, line, col)
-        
+
         message = f"Липсва токен: {expected}"
-        
+
         self.add_error(
             code=ParseErrorCode.MISSING_TOKEN,
             span=span,
@@ -263,7 +263,7 @@ class ErrorHandler:
             expected=expected,
             suggestion=suggestion
         )
-    
+
     def unexpected_eof(
         self,
         position: Tuple[int, int],
@@ -279,11 +279,11 @@ class ErrorHandler:
         """
         line, col = position
         span = Span(line, col, line, col)
-        
+
         message = "Неочакван край на файла"
         if expected:
             message += f", очаквано: {expected}"
-        
+
         self.add_error(
             code=ParseErrorCode.UNEXPECTED_EOF,
             span=span,
@@ -291,7 +291,7 @@ class ErrorHandler:
             expected=expected,
             suggestion=suggestion
         )
-    
+
     def add_recovery_point(self, token_kind: str, position: int) -> None:
         """Добавя точка за error recovery.
         
@@ -300,27 +300,27 @@ class ErrorHandler:
             position: Позиция
         """
         self.recovery_points.append((token_kind, position))
-    
+
     def get_recovery_points(self) -> List[Tuple[str, int]]:
         """Връща точките за recovery."""
         return self.recovery_points.copy()
-    
+
     def has_errors(self) -> bool:
         """Проверява дали има грешки."""
         return len(self.errors) > 0
-    
+
     def has_warnings(self) -> bool:
         """Проверява дали има предупреждения."""
         return len(self.warnings) > 0
-    
+
     def get_errors(self) -> List[ParseError]:
         """Връща всички грешки."""
         return self.errors.copy()
-    
+
     def get_warnings(self) -> List[ParseError]:
         """Връща всички предупреждения."""
         return self.warnings.copy()
-    
+
     def get_diagnostics(self) -> List:
         """Връща списък от Diagnostic обекти.
         
@@ -328,7 +328,7 @@ class ErrorHandler:
             Списък от Diagnostic обекти (импортира се динамично за да избегнем circular imports)
         """
         from ..diagnostics import Diagnostic, DiagnosticCategory, DiagnosticSeverity, from_parse_error
-        
+
         diagnostics = []
         # Конвертираме грешките
         for error in self.errors:
@@ -338,14 +338,14 @@ class ErrorHandler:
             diag = from_parse_error(warning)
             diag.severity = DiagnosticSeverity.WARNING
             diagnostics.append(diag)
-        
+
         return diagnostics
-    
+
     def format_errors(self) -> str:
         """Форматира всички грешки за показване."""
         if not self.errors:
             return ""
-        
+
         lines = []
         for i, error in enumerate(self.errors, 1):
             lines.append(f"Грешка {i}: {error}")
@@ -356,15 +356,15 @@ class ErrorHandler:
                 if error_line:
                     lines.append(f"  {error_line}")
                     lines.append(f"  {pointer}")
-        
+
         return "\n".join(lines)
-    
+
     def _get_context(self, span: Span) -> str:
         """Връща контекст около грешката."""
         if span.start_line <= len(self.source_lines):
             return self.source_lines[span.start_line - 1]
         return ""
-    
+
     def clear(self) -> None:
         """Изчиства всички грешки и предупреждения."""
         self.errors.clear()

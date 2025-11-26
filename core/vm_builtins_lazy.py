@@ -20,45 +20,45 @@ from functools import wraps
 
 class LazyBuiltin:
     """Wrapper за lazy loading на builtin функции."""
-    
+
     __slots__ = ("_factory", "_value", "_name")
-    
+
     def __init__(self, factory: Callable[[], Any], name: str):
         self._factory = factory
         self._value = None
         self._name = name
-    
+
     def __call__(self, *args, **kwargs):
         """Извиква функцията, като я зарежда при нужда."""
         if self._value is None:
             self._value = self._factory()
         return self._value(*args, **kwargs)
-    
+
     def get(self) -> Any:
         """Връща стойността, като я зарежда при нужда."""
         if self._value is None:
             self._value = self._factory()
         return self._value
-    
+
     def __getattr__(self, name: str):
         """Позволява достъп до атрибути на заредената стойност."""
         if self._value is None:
             self._value = self._factory()
         return getattr(self._value, name)
-    
+
     def __repr__(self) -> str:
         return f"<LazyBuiltin {self._name}>"
 
 
 class LazyBuiltinsDict(dict):
     """Речник с lazy loading за builtins."""
-    
+
     def __init__(self, vm_instance: Any):
         super().__init__()
         self._vm = vm_instance
         self._loaded_keys: set[str] = set()
         self._initialize_lazy()
-    
+
     def _initialize_lazy(self):
         """Инициализира lazy builtins без да ги зарежда."""
         # Основни математически функции (зареждат се веднага - малки)
@@ -73,7 +73,7 @@ class LazyBuiltinsDict(dict):
         self._add_immediate("exp", math.exp)
         self._add_immediate("pow", pow)
         self._add_immediate("корен", math.sqrt)
-        
+
         # Константи (зареждат се веднага - малки)
         self._add_immediate("pi", math.pi)
         self._add_immediate("e", math.e)
@@ -81,7 +81,7 @@ class LazyBuiltinsDict(dict):
         self._add_immediate("ℯ", math.e)
         self._add_immediate("истина", True)
         self._add_immediate("лъжа", False)
-        
+
         # Основни функции (зареждат се веднага - малки)
         self._add_immediate("Print", print)
         self._add_immediate("Печат", print)
@@ -92,7 +92,7 @@ class LazyBuiltinsDict(dict):
         self._add_immediate("вход", input)
         self._add_immediate("Цяло", int)
         self._add_immediate("Закръгли", round)
-        
+
         # Lazy функции - зареждат се при първо използване
         self._add_lazy("Случайно", lambda: random.random)
         self._add_lazy("СлучайноЦяло", lambda: lambda a, b: int(random.randint(int(a), int(b))))
@@ -102,11 +102,11 @@ class LazyBuiltinsDict(dict):
         self._add_lazy("Диапазон", lambda: self._vm._range_like)
         self._add_lazy("Сега", lambda: lambda: int(time.time() * 1000))
         self._add_lazy("Спи", lambda: lambda ms: time.sleep(float(ms) / 1000.0))
-        
+
         # Rust integration (lazy)
         self._add_lazy("_rust_info", self._create_rust_info)
         self._add_lazy("_rust_benchmark", self._create_rust_benchmark)
-        
+
         # Lazy зареждане на по-големи модули
         self._add_lazy("KERNELS", self._create_kernels)
         self._add_lazy("Съедини", self._create_string_functions)
@@ -121,7 +121,7 @@ class LazyBuiltinsDict(dict):
         self._add_lazy("Заглавни", self._create_string_functions)
         self._add_lazy("Брой", self._create_string_functions)
         self._add_lazy("Обръщане", self._create_string_functions)
-        
+
         # Lazy списъци
         self._add_lazy("Списък", self._create_list_functions)
         self._add_lazy("Елемент", self._create_list_functions)
@@ -135,7 +135,7 @@ class LazyBuiltinsDict(dict):
         self._add_lazy("Реверсирай", self._create_list_functions)
         self._add_lazy("Сума", self._create_list_functions)
         self._add_lazy("Средно", self._create_list_functions)
-        
+
         # Lazy файлова система
         self._add_lazy("ПрочетиТекст", self._create_fs_functions)
         self._add_lazy("ЗапишиТекст", self._create_fs_functions)
@@ -146,7 +146,7 @@ class LazyBuiltinsDict(dict):
         self._add_lazy("ИнформацияФайл", self._create_fs_functions)
         self._add_lazy("ПрочетиФайл", self._create_fs_functions)
         self._add_lazy("ЗапишиФайл", self._create_fs_functions)
-        
+
         # Lazy time функции
         self._add_lazy("СегаТочно", self._create_time_functions)
         self._add_lazy("УниксВреме", self._create_time_functions)
@@ -159,16 +159,16 @@ class LazyBuiltinsDict(dict):
         self._add_lazy("НовХронометър", self._create_time_functions)
         self._add_lazy("ИзмериХронометър", self._create_time_functions)
         self._add_lazy("РестартирайХронометър", self._create_time_functions)
-        
+
         # Lazy crypto функции
         self._add_lazy("SHA256", self._create_crypto_functions)
         self._add_lazy("Base64Кодирай", self._create_crypto_functions)
         self._add_lazy("Base64Декодирай", self._create_crypto_functions)
-        
+
         # Lazy JSON функции
         self._add_lazy("JSONПарсирай", self._create_json_functions)
         self._add_lazy("JSONСериализирай", self._create_json_functions)
-        
+
         # Lazy error функции
         self._add_lazy("Грешка", self._create_error_functions)
         self._add_lazy("ГрешкаТип", self._create_error_functions)
@@ -176,17 +176,17 @@ class LazyBuiltinsDict(dict):
         self._add_lazy("ГрешкаИндекс", self._create_error_functions)
         self._add_lazy("ГрешкаКлюч", self._create_error_functions)
         self._add_lazy("ГрешкаФайл", self._create_error_functions)
-        
+
         # Lazy модули
         self._add_lazy("импортирай", self._create_module_functions)
         self._add_lazy("презареди", self._create_module_functions)
         self._add_lazy("модули", self._create_module_functions)
         self._add_lazy("инфо_модул", self._create_module_functions)
-        
+
         # Lazy ML/MLX модули
         self._add_lazy("ML", self._create_ml_modules)
         self._add_lazy("MLX", self._create_mlx_modules)
-        
+
         # VM функции (зареждат се веднага - малки)
         self._add_immediate("ВключиОптимизации", self._vm.enable_optimization)
         self._add_immediate("ИзключиОптимизации", self._vm.disable_optimization)
@@ -199,16 +199,16 @@ class LazyBuiltinsDict(dict):
         self._add_immediate("ИзключиПрофилиранеПамет", self._vm.disable_memory_profiling)
         self._add_immediate("СнимкаПамет", self._vm.take_memory_snapshot)
         self._add_immediate("ДокладПамет", self._vm.get_memory_report)
-    
+
     def _add_immediate(self, key: str, value: Any):
         """Добавя стойност веднага (не lazy)."""
         super().__setitem__(key, value)
         self._loaded_keys.add(key)
-    
+
     def _add_lazy(self, key: str, factory: Callable[[], Any]):
         """Добавя lazy стойност."""
         super().__setitem__(key, LazyBuiltin(factory, key))
-    
+
     def __getitem__(self, key: str) -> Any:
         """Връща стойност, като зарежда lazy стойности при нужда."""
         value = super().__getitem__(key)
@@ -218,22 +218,22 @@ class LazyBuiltinsDict(dict):
             self._loaded_keys.add(key)
             return loaded_value
         return value
-    
+
     def get(self, key: str, default: Any = None) -> Any:
         """Връща стойност с default, като зарежда lazy стойности при нужда."""
         if key not in self:
             return default
         return self[key]
-    
+
     # Factory функции за lazy зареждане
     def _create_rust_info(self):
         from .rust_integration import get_optimization_status
         return lambda: get_optimization_status() if self._vm.rust_enabled else {"error": "Rust не е наличен"}
-    
+
     def _create_rust_benchmark(self):
         from .rust_integration import benchmark_rust_performance
         return lambda iters=10000: benchmark_rust_performance(int(iters)) if self._vm.rust_enabled else {"error": "Rust не е наличен"}
-    
+
     def _create_kernels(self):
         try:
             from core.rt.kernels import KERNELS_INSTANCE
@@ -252,7 +252,7 @@ class LazyBuiltinsDict(dict):
                 def info(self):
                     return {"backend": "python", "native_available": False}
             return FallbackKernels()
-    
+
     def _create_string_functions(self):
         # Връща речник с всички string функции
         return {
@@ -269,7 +269,7 @@ class LazyBuiltinsDict(dict):
             "Брой": lambda s, sub: str(s).count(str(sub)),
             "Обръщане": lambda s: (str(s)[::-1] if isinstance(s, str) else list(reversed(list(s)))),
         }
-    
+
     def _create_list_functions(self):
         return {
             "Списък": lambda *xs: list(xs),
@@ -285,18 +285,18 @@ class LazyBuiltinsDict(dict):
             "Сума": lambda xs: (sum(xs) if not any(isinstance(x, (str, bytes)) for x in xs) else 0),
             "Средно": lambda xs: ((sum(xs) / len(xs)) if (len(xs) > 0 and not any(isinstance(x, (str, bytes)) for x in xs)) else 0),
         }
-    
+
     def _create_fs_functions(self):
         def _fs_root():
             return os.path.abspath(os.getenv("ZHAR_FS_ROOT", os.getcwd()))
-        
+
         def _assert_in_root(path: str):
             root = _fs_root()
             p = os.path.abspath(path)
             if os.path.commonpath([p, root]) != root:
                 raise RuntimeError(f"FS sandbox: излизане извън разрешения корен {root}")
             return p
-        
+
         def _read_text(path: str, max_kb: int = 256):
             p = _assert_in_root(path)
             max_bytes = int(max_kb) * 1024
@@ -305,7 +305,7 @@ class LazyBuiltinsDict(dict):
                 raise RuntimeError("FS sandbox: файлът е твърде голям")
             with open(p, encoding="utf-8") as f:
                 return f.read()
-        
+
         def _write_text(path: str, text: Any, max_kb: int = 256):
             p = _assert_in_root(path)
             data = str(text)
@@ -315,17 +315,17 @@ class LazyBuiltinsDict(dict):
             with open(p, "w", encoding="utf-8") as f:
                 f.write(data)
             return len(data)
-        
+
         def _file_exists(path: str):
             p = _assert_in_root(path)
             return os.path.exists(p)
-        
+
         def _list_directory(path: str = "."):
             p = _assert_in_root(path)
             if not os.path.isdir(p):
                 raise RuntimeError(f"Пътят '{path}' не е директория")
             return sorted(os.listdir(p))
-        
+
         def _create_directory(path: str):
             p = _assert_in_root(path)
             try:
@@ -333,7 +333,7 @@ class LazyBuiltinsDict(dict):
                 return True
             except OSError as e:
                 raise RuntimeError(f"Не може да се създаде директория: {e}") from e
-        
+
         def _delete_file(path: str):
             p = _assert_in_root(path)
             try:
@@ -346,7 +346,7 @@ class LazyBuiltinsDict(dict):
                 return True
             except OSError as e:
                 raise RuntimeError(f"Не може да се изтрие файл/директория: {e}") from e
-        
+
         def _get_file_info(path: str):
             p = _assert_in_root(path)
             if not os.path.exists(p):
@@ -358,7 +358,7 @@ class LazyBuiltinsDict(dict):
                 "създаден": int(stat.st_ctime * 1000),
                 "тип": ("директория" if os.path.isdir(p) else "файл"),
             }
-        
+
         return {
             "ПрочетиТекст": _read_text,
             "ЗапишиТекст": _write_text,
@@ -370,7 +370,7 @@ class LazyBuiltinsDict(dict):
             "ПрочетиФайл": _read_text,
             "ЗапишиФайл": _write_text,
         }
-    
+
     def _create_time_functions(self):
         return {
             "СегаТочно": lambda: int(time.time() * 1000),
@@ -385,7 +385,7 @@ class LazyBuiltinsDict(dict):
             "ИзмериХронометър": lambda хр: int(time.time() * 1000) - хр["начало"],
             "РестартирайХронометър": lambda хр: (хр.update({"начало": int(time.time() * 1000)}) or хр),
         }
-    
+
     def _create_crypto_functions(self):
         def _sha256(data):
             if isinstance(data, str):
@@ -395,44 +395,44 @@ class LazyBuiltinsDict(dict):
             else:
                 data = str(data).encode("utf-8")
             return hashlib.sha256(data).hexdigest()
-        
+
         def _base64_encode(data):
             if isinstance(data, str):
                 data = data.encode("utf-8")
             else:
                 data = str(data).encode("utf-8")
             return base64.b64encode(data).decode("ascii")
-        
+
         def _base64_decode(data):
             try:
                 return base64.b64decode(str(data)).decode("utf-8")
             except Exception as e:
                 raise RuntimeError(f"Грешка при Base64 декодиране: {e}") from e
-        
+
         return {
             "SHA256": _sha256,
             "Base64Кодирай": _base64_encode,
             "Base64Декодирай": _base64_decode,
         }
-    
+
     def _create_json_functions(self):
         def _json_parse(text):
             try:
                 return json.loads(str(text))
             except json.JSONDecodeError as e:
                 raise RuntimeError(f"Грешка при парсиране на JSON: {e}") from e
-        
+
         def _json_stringify(obj):
             try:
                 return json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
             except TypeError as e:
                 raise RuntimeError(f"Грешка при сериализиране на JSON: {e}") from e
-        
+
         return {
             "JSONПарсирай": _json_parse,
             "JSONСериализирай": _json_stringify,
         }
-    
+
     def _create_error_functions(self):
         from .vm import create_zhar_exception
         return {
@@ -443,7 +443,7 @@ class LazyBuiltinsDict(dict):
             "ГрешкаКлюч": lambda msg="", key=None: create_zhar_exception("ГрешкаКлюч", str(msg), key=key),
             "ГрешкаФайл": lambda msg="", path="", op="": create_zhar_exception("ГрешкаФайл", str(msg), path=str(path), operation=str(op)),
         }
-    
+
     def _create_module_functions(self):
         from .modules import импортирай, инфо_модул, модули, презареди
         return {
@@ -452,7 +452,7 @@ class LazyBuiltinsDict(dict):
             "модули": модули,
             "инфо_модул": инфо_модул,
         }
-    
+
     def _create_ml_modules(self):
         try:
             from .ml import SGD as MLSGD, Activation as MLActivation, Dense as MLDense
@@ -472,7 +472,7 @@ class LazyBuiltinsDict(dict):
                 "достъпно": False,
                 "причина": "липсват зависимости (numpy)",
             }
-    
+
     def _create_mlx_modules(self):
         try:
             from .mlx import Axiom as MLXAxiom, ProofSketch as MLXProofSketch
@@ -495,11 +495,11 @@ class LazyBuiltinsDict(dict):
                 "достъпно": False,
                 "причина": "липсва базов ML модул",
             }
-    
+
     def get_loaded_keys(self) -> set[str]:
         """Връща множество от заредените ключове."""
         return self._loaded_keys.copy()
-    
+
     def get_stats(self) -> dict[str, Any]:
         """Връща статистики за lazy loading."""
         total_keys = len(self)

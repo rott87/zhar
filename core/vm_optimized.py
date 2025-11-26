@@ -48,7 +48,7 @@ class TypedValue:
     type: ValueType
     is_const: bool = False  # Дали е константа (compile-time известна)
     is_inlineable: bool = False  # Може ли да се inline-ва
-    
+
     def __repr__(self) -> str:
         return f"TypedValue({self.value}, type={self.type.value})"
 
@@ -73,14 +73,14 @@ class OptimizedFrame:
 
 class InstructionOptimizer:
     """Оптимизатор на инструкции с type-aware оптимизации."""
-    
+
     def __init__(self):
         self.optimization_stats = {
             "constant_folds": 0,
             "peephole_optimizations": 0,
             "type_specializations": 0,
         }
-    
+
     def optimize_instruction_sequence(self, instructions: List[Instruction], consts: List[Any]) -> List[Instruction]:
         """Оптимизира последователност от инструкции.
         
@@ -93,11 +93,11 @@ class InstructionOptimizer:
         """
         optimized = []
         i = 0
-        
+
         while i < len(instructions):
             # Peephole оптимизации - проверка на 2-3 инструкции напред
             optimized_instr = self._peephole_optimize(instructions, i, consts)
-            
+
             if optimized_instr is not None:
                 # Добавяме оптимизираната инструкция
                 optimized.append(optimized_instr[0])
@@ -107,9 +107,9 @@ class InstructionOptimizer:
                 # Няма оптимизация - добавяме оригиналната
                 optimized.append(instructions[i])
                 i += 1
-        
+
         return optimized
-    
+
     def _peephole_optimize(self, instructions: List[Instruction], start: int, consts: List[Any]) -> Optional[Tuple[Instruction, int]]:
         """Peephole оптимизация на малък прозорец от инструкции.
         
@@ -123,7 +123,7 @@ class InstructionOptimizer:
         """
         if start >= len(instructions):
             return None
-        
+
         # Pattern 1: LOAD_CONST 0, BINARY_ADD -> NOP (добавяне на 0)
         if (start + 2 < len(instructions) and
             instructions[start].op == "LOAD_CONST" and
@@ -133,7 +133,7 @@ class InstructionOptimizer:
             instructions[start + 2].op == "BINARY_ADD"):
             # Запазваме само втората стойност
             return (instructions[start + 1], 3)
-        
+
         # Pattern 2: LOAD_CONST 1, BINARY_MUL -> NOP (умножение по 1)
         if (start + 2 < len(instructions) and
             instructions[start].op == "LOAD_CONST" and
@@ -142,18 +142,18 @@ class InstructionOptimizer:
             instructions[start + 1].op.startswith("LOAD_") and
             instructions[start + 2].op == "BINARY_MUL"):
             return (instructions[start + 1], 3)
-        
+
         # Pattern 3: LOAD_CONST, LOAD_CONST, BINARY_OP -> LOAD_CONST (constant folding)
         if (start + 2 < len(instructions) and
             instructions[start].op == "LOAD_CONST" and
             instructions[start + 1].op == "LOAD_CONST" and
             instructions[start].arg is not None and
             instructions[start + 1].arg is not None):
-            
+
             const1 = consts[instructions[start].arg]
             const2 = consts[instructions[start + 1].arg]
             op = instructions[start + 2].op
-            
+
             result = self._evaluate_constant_op(const1, const2, op)
             if result is not None:
                 # Намираме или създаваме константа
@@ -162,7 +162,7 @@ class InstructionOptimizer:
                 const_idx = consts.index(result)
                 self.optimization_stats["constant_folds"] += 1
                 return (Instruction("LOAD_CONST", const_idx), 3)
-        
+
         # Pattern 4: STORE_NAME, LOAD_NAME (същото име) -> DUP_TOP, STORE_NAME
         if (start + 1 < len(instructions) and
             instructions[start].op == "STORE_NAME" and
@@ -170,9 +170,9 @@ class InstructionOptimizer:
             instructions[start].arg == instructions[start + 1].arg):
             # Можем да оптимизираме, но за сега пропускаме
             pass
-        
+
         return None
-    
+
     def _evaluate_constant_op(self, a: Any, b: Any, op: str) -> Optional[Any]:
         """Изчислява константна операция.
         
@@ -207,7 +207,7 @@ class InstructionOptimizer:
 
 class TypeAwareOperations:
     """Type-aware операции за по-бързо изпълнение."""
-    
+
     @staticmethod
     def fast_add(a: TypedValue, b: TypedValue) -> TypedValue:
         """Бързо събиране с type specialization."""
@@ -222,7 +222,7 @@ class TypeAwareOperations:
         else:
             # Fallback към обща операция
             return TypedValue(a.value + b.value, ValueType.UNKNOWN)
-    
+
     @staticmethod
     def fast_multiply(a: TypedValue, b: TypedValue) -> TypedValue:
         """Бързо умножение с type specialization."""
@@ -239,7 +239,7 @@ class TypeAwareOperations:
             return TypedValue(a.value * b.value, ValueType.STRING, is_const=a.is_const and b.is_const)
         else:
             return TypedValue(a.value * b.value, ValueType.UNKNOWN)
-    
+
     @staticmethod
     def fast_compare(a: TypedValue, b: TypedValue, op: str) -> TypedValue:
         """Бързо сравнение с type specialization."""
@@ -262,7 +262,7 @@ class TypeAwareOperations:
             else:
                 result = False
             return TypedValue(result, ValueType.BOOLEAN)
-        
+
         # Общо сравнение
         if op == "==":
             result = a.value == b.value
@@ -288,41 +288,41 @@ class TypeAwareOperations:
                     result = False
             except (ValueError, TypeError):
                 result = False
-        
+
         return TypedValue(result, ValueType.BOOLEAN)
 
 
 class ThreadSafeStack:
     """Thread-safe стек за паралелни нишки."""
-    
+
     def __init__(self):
         self._stack: deque[TypedValue] = deque()
         self._lock = threading.RLock()  # Reentrant lock за nested calls
-    
+
     def push(self, value: TypedValue) -> None:
         """Добавя стойност в стека."""
         with self._lock:
             self._stack.append(value)
-    
+
     def pop(self) -> Optional[TypedValue]:
         """Премахва и връща стойност от стека."""
         with self._lock:
             if self._stack:
                 return self._stack.pop()
             return None
-    
+
     def peek(self, n: int = 0) -> Optional[TypedValue]:
         """Връща стойност от стека без да я премахва."""
         with self._lock:
             if len(self._stack) > n:
                 return self._stack[-(n + 1)]
             return None
-    
+
     def size(self) -> int:
         """Връща размера на стека."""
         with self._lock:
             return len(self._stack)
-    
+
     def clear(self) -> None:
         """Изчиства стека."""
         with self._lock:
@@ -331,7 +331,7 @@ class ThreadSafeStack:
 
 class OptimizedVM:
     """Оптимизиран VM с type-aware операции и thread-safe поддръжка."""
-    
+
     def __init__(self):
         """Инициализира оптимизиран VM."""
         self.frames: List[OptimizedFrame] = []
@@ -345,7 +345,7 @@ class OptimizedVM:
             "optimizations_applied": 0,
             "type_specializations": 0,
         }
-    
+
     def execute(self, code: Code) -> Any:
         """Изпълнява код с оптимизации.
         
@@ -358,7 +358,7 @@ class OptimizedVM:
         # Оптимизирай инструкциите
         optimized_instrs = self.optimizer.optimize_instruction_sequence(code.instrs, code.consts)
         self.stats["optimizations_applied"] += len(code.instrs) - len(optimized_instrs)
-        
+
         # Създай оптимизиран код
         optimized_code = Code(
             consts=code.consts,
@@ -367,16 +367,16 @@ class OptimizedVM:
             argnames=code.argnames,
             name=code.name,
         )
-        
+
         # Създай frame
         frame = OptimizedFrame(
             code=optimized_code,
             thread_id=threading.get_ident(),
         )
         frame.globals = {}
-        
+
         self.frames.append(frame)
-        
+
         try:
             result = self._execute_frame(frame)
             # Връщане на резултата (ако е TypedValue, извличаме стойността)
@@ -385,27 +385,27 @@ class OptimizedVM:
             return result
         finally:
             self.frames.pop()
-    
+
     def _execute_frame(self, frame: OptimizedFrame) -> Any:
         """Изпълнява frame с оптимизирани операции."""
         instrs = frame.code.instrs
         consts = frame.code.consts
         names = frame.code.names
-        
+
         while frame.ip < len(instrs):
             ins = instrs[frame.ip]
             frame.ip += 1
             op, arg = ins.op, ins.arg
-            
+
             self.stats["instructions_executed"] += 1
-            
+
             # RETURN операция
             if op == "RETURN":
                 if frame.stack.size() > 0:
                     result = frame.stack.pop()
                     return result
                 return None
-            
+
             # Type-aware операции
             if op == "BINARY_ADD":
                 b = frame.stack.pop()
@@ -425,7 +425,7 @@ class OptimizedVM:
                 frame.stack.push(result)
                 self.stats["type_specializations"] += 1
                 continue
-            
+
             if op == "BINARY_MUL":
                 b = frame.stack.pop()
                 a = frame.stack.pop()
@@ -447,7 +447,7 @@ class OptimizedVM:
                 frame.stack.push(result)
                 self.stats["type_specializations"] += 1
                 continue
-            
+
             if op == "COMPARE_OP":
                 b = frame.stack.pop()
                 a = frame.stack.pop()
@@ -455,14 +455,14 @@ class OptimizedVM:
                 frame.stack.push(result)
                 self.stats["type_specializations"] += 1
                 continue
-            
+
             if op == "UNARY_NOT":
                 a = frame.stack.pop()
                 result_value = frame.logical_ops.fast_not(frame.logical_ops.is_truthy(a.value))
                 result = TypedValue(result_value, ValueType.BOOLEAN)
                 frame.stack.push(result)
                 continue
-            
+
             # Стандартни операции (fallback)
             if op == "LOAD_CONST":
                 if arg is not None:
@@ -472,7 +472,7 @@ class OptimizedVM:
                     typed_value = TypedValue(const_value, value_type, is_const=True)
                     frame.stack.push(typed_value)
                 continue
-            
+
             if op == "LOAD_NAME":
                 if arg is not None:
                     name = names[arg]
@@ -486,14 +486,14 @@ class OptimizedVM:
                     else:
                         raise NameError(f"Недефинирана променлива: {name}")
                 continue
-            
+
             if op == "STORE_NAME":
                 if arg is not None:
                     name = names[arg]
                     value = frame.stack.pop()
                     frame.locals[name] = value
                 continue
-            
+
             if op == "BINARY_SUB":
                 b = frame.stack.pop()
                 a = frame.stack.pop()
@@ -510,7 +510,7 @@ class OptimizedVM:
                     result = TypedValue(a.value - b.value, ValueType.UNKNOWN)
                     frame.stack.push(result)
                 continue
-            
+
             if op == "BINARY_DIV":
                 b = frame.stack.pop()
                 a = frame.stack.pop()
@@ -525,7 +525,7 @@ class OptimizedVM:
                     result = TypedValue(a.value / b.value, ValueType.UNKNOWN)
                     frame.stack.push(result)
                 continue
-            
+
             if op == "BINARY_MOD":
                 b = frame.stack.pop()
                 a = frame.stack.pop()
@@ -542,7 +542,7 @@ class OptimizedVM:
                 frame.stack.push(result)
                 self.stats["type_specializations"] += 1
                 continue
-            
+
             if op == "BINARY_POW":
                 b = frame.stack.pop()
                 a = frame.stack.pop()
@@ -555,34 +555,34 @@ class OptimizedVM:
                     result = TypedValue(a.value ** b.value, ValueType.UNKNOWN)
                     frame.stack.push(result)
                 continue
-            
+
             if op == "JUMP":
                 if arg is not None:
                     frame.ip = int(arg)
                 continue
-            
+
             if op == "JUMP_IF_FALSE":
                 a = frame.stack.pop()
                 if not frame.logical_ops.is_truthy(a.value):
                     if arg is not None:
                         frame.ip = int(arg)
                 continue
-            
+
             if op == "JUMP_IF_TRUE":
                 a = frame.stack.pop()
                 if frame.logical_ops.is_truthy(a.value):
                     if arg is not None:
                         frame.ip = int(arg)
                 continue
-            
+
             if op == "PRINT":
                 value = frame.stack.pop()
                 print(value.value)
                 continue
-            
+
             # Неподдържана операция - fallback към стандартния VM
             raise NotImplementedError(f"Неподдържана операция в оптимизиран VM: {op}")
-    
+
     def _infer_type(self, value: Any) -> ValueType:
         """Инференцира тип на стойност.
         

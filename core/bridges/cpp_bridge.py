@@ -23,14 +23,14 @@ _CPP_CORE_LOADED = False
 def _find_library() -> Optional[Path]:
     """Find libzhar_cpp_core.so/dylib/dll"""
     base_dir = Path(__file__).parent.parent.parent / "native" / "cpp"
-    
+
     # Common library names
     lib_names = [
         "libzhar_cpp_core.so",  # Linux
         "libzhar_cpp_core.dylib",  # macOS
         "zhar_cpp_core.dll",  # Windows
     ]
-    
+
     # Check build directories
     search_paths = [
         base_dir,
@@ -38,13 +38,13 @@ def _find_library() -> Optional[Path]:
         base_dir / "build" / "Release",
         base_dir / "build" / "Debug",
     ]
-    
+
     for search_path in search_paths:
         for lib_name in lib_names:
             lib_path = search_path / lib_name
             if lib_path.exists():
                 return lib_path
-    
+
     # Also check system paths
     for lib_name in lib_names:
         try:
@@ -54,31 +54,31 @@ def _find_library() -> Optional[Path]:
             return Path(lib_name)
         except (OSError, AttributeError):
             continue
-    
+
     return None
 
 def _load_cpp_core() -> bool:
     """Load the C++ core library"""
     global _CPP_CORE_LIB, _CPP_CORE_LOADED
-    
+
     if _CPP_CORE_LOADED:
         return _CPP_CORE_LIB is not None
-    
+
     lib_path = _find_library()
     if lib_path is None:
         logger.warning("libzhar_cpp_core not found - C++ backend unavailable")
         _CPP_CORE_LOADED = True
         return False
-    
+
     try:
         if lib_path.is_absolute():
             _CPP_CORE_LIB = ctypes.CDLL(str(lib_path))
         else:
             _CPP_CORE_LIB = ctypes.CDLL(str(lib_path))
-        
+
         # Setup function signatures
         _setup_function_signatures()
-        
+
         # Verify it's our library
         try:
             version_func = _CPP_CORE_LIB.zhar_version
@@ -97,7 +97,7 @@ def _load_cpp_core() -> bool:
             _CPP_CORE_LIB = None
             _CPP_CORE_LOADED = True
             return False
-        
+
         _CPP_CORE_LOADED = True
         return True
     except OSError as e:
@@ -110,19 +110,19 @@ def _setup_function_signatures():
     """Setup ctypes function signatures for C ABI"""
     if _CPP_CORE_LIB is None:
         return
-    
+
     # Version
     _CPP_CORE_LIB.zhar_version.argtypes = []
     _CPP_CORE_LIB.zhar_version.restype = ctypes.c_char_p
-    
+
     # Vector sum i64
     _CPP_CORE_LIB.zhar_vector_sum_i64.argtypes = [ctypes.POINTER(ctypes.c_int64), ctypes.c_size_t]
     _CPP_CORE_LIB.zhar_vector_sum_i64.restype = ctypes.c_int64
-    
+
     # Vector sum f64
     _CPP_CORE_LIB.zhar_vector_sum_f64.argtypes = [ctypes.POINTER(ctypes.c_double), ctypes.c_size_t]
     _CPP_CORE_LIB.zhar_vector_sum_f64.restype = ctypes.c_double
-    
+
     # Vector dot i64
     _CPP_CORE_LIB.zhar_vector_dot_i64.argtypes = [
         ctypes.POINTER(ctypes.c_int64),
@@ -130,7 +130,7 @@ def _setup_function_signatures():
         ctypes.c_size_t
     ]
     _CPP_CORE_LIB.zhar_vector_dot_i64.restype = ctypes.c_int64
-    
+
     # Vector dot f64
     _CPP_CORE_LIB.zhar_vector_dot_f64.argtypes = [
         ctypes.POINTER(ctypes.c_double),
@@ -138,7 +138,7 @@ def _setup_function_signatures():
         ctypes.c_size_t
     ]
     _CPP_CORE_LIB.zhar_vector_dot_f64.restype = ctypes.c_double
-    
+
     # Vector add i64 (in-place)
     _CPP_CORE_LIB.zhar_vector_add_i64.argtypes = [
         ctypes.POINTER(ctypes.c_int64),
@@ -146,7 +146,7 @@ def _setup_function_signatures():
         ctypes.c_size_t
     ]
     _CPP_CORE_LIB.zhar_vector_add_i64.restype = ctypes.c_int
-    
+
     # Vector add f64 (in-place)
     _CPP_CORE_LIB.zhar_vector_add_f64.argtypes = [
         ctypes.POINTER(ctypes.c_double),
@@ -154,7 +154,7 @@ def _setup_function_signatures():
         ctypes.c_size_t
     ]
     _CPP_CORE_LIB.zhar_vector_add_f64.restype = ctypes.c_int
-    
+
     # Vector add i64 (out-of-place)
     _CPP_CORE_LIB.zhar_vector_add_i64_out.argtypes = [
         ctypes.POINTER(ctypes.c_int64),
@@ -163,7 +163,7 @@ def _setup_function_signatures():
         ctypes.c_size_t
     ]
     _CPP_CORE_LIB.zhar_vector_add_i64_out.restype = ctypes.c_int
-    
+
     # Vector add f64 (out-of-place)
     _CPP_CORE_LIB.zhar_vector_add_f64_out.argtypes = [
         ctypes.POINTER(ctypes.c_double),
@@ -198,10 +198,10 @@ def vector_sum_i64(data: list[int]) -> Optional[int]:
     """Sum of int64 vector"""
     if not is_available():
         return None
-    
+
     if not data:
         return 0
-    
+
     arr = (ctypes.c_int64 * len(data))(*data)
     return _CPP_CORE_LIB.zhar_vector_sum_i64(arr, len(data))
 
@@ -209,10 +209,10 @@ def vector_sum_f64(data: list[float]) -> Optional[float]:
     """Sum of double vector"""
     if not is_available():
         return None
-    
+
     if not data:
         return 0.0
-    
+
     arr = (ctypes.c_double * len(data))(*data)
     return _CPP_CORE_LIB.zhar_vector_sum_f64(arr, len(data))
 
@@ -220,13 +220,13 @@ def vector_dot_i64(a: list[int], b: list[int]) -> Optional[int]:
     """Dot product of int64 vectors"""
     if not is_available():
         return None
-    
+
     if len(a) != len(b):
         raise ValueError("Vectors must have same length")
-    
+
     if not a:
         return 0
-    
+
     arr_a = (ctypes.c_int64 * len(a))(*a)
     arr_b = (ctypes.c_int64 * len(b))(*b)
     return _CPP_CORE_LIB.zhar_vector_dot_i64(arr_a, arr_b, len(a))
@@ -235,13 +235,13 @@ def vector_dot_f64(a: list[float], b: list[float]) -> Optional[float]:
     """Dot product of double vectors"""
     if not is_available():
         return None
-    
+
     if len(a) != len(b):
         raise ValueError("Vectors must have same length")
-    
+
     if not a:
         return 0.0
-    
+
     arr_a = (ctypes.c_double * len(a))(*a)
     arr_b = (ctypes.c_double * len(b))(*b)
     return _CPP_CORE_LIB.zhar_vector_dot_f64(arr_a, arr_b, len(a))
@@ -250,13 +250,13 @@ def vector_add_i64(a: list[int], b: list[int], in_place: bool = False) -> Option
     """Add int64 vectors"""
     if not is_available():
         return None
-    
+
     if len(a) != len(b):
         raise ValueError("Vectors must have same length")
-    
+
     if not a:
         return []
-    
+
     if in_place:
         arr_a = (ctypes.c_int64 * len(a))(*a)
         arr_b = (ctypes.c_int64 * len(b))(*b)
@@ -277,13 +277,13 @@ def vector_add_f64(a: list[float], b: list[float], in_place: bool = False) -> Op
     """Add double vectors"""
     if not is_available():
         return None
-    
+
     if len(a) != len(b):
         raise ValueError("Vectors must have same length")
-    
+
     if not a:
         return []
-    
+
     if in_place:
         arr_a = (ctypes.c_double * len(a))(*a)
         arr_b = (ctypes.c_double * len(b))(*b)
@@ -303,21 +303,21 @@ def vector_add_f64(a: list[float], b: list[float], in_place: bool = False) -> Op
 # NumPy integration (optional)
 try:
     import numpy as np
-    
+
     def vector_sum_i64_np(data: np.ndarray) -> Optional[int]:
         """Sum of int64 NumPy array"""
         if not is_available() or data.dtype != np.int64:
             return None
         arr = data.ctypes.data_as(ctypes.POINTER(ctypes.c_int64))
         return _CPP_CORE_LIB.zhar_vector_sum_i64(arr, data.size)
-    
+
     def vector_sum_f64_np(data: np.ndarray) -> Optional[float]:
         """Sum of double NumPy array"""
         if not is_available() or data.dtype != np.float64:
             return None
         arr = data.ctypes.data_as(ctypes.POINTER(ctypes.c_double))
         return _CPP_CORE_LIB.zhar_vector_sum_f64(arr, data.size)
-    
+
     def vector_dot_i64_np(a: np.ndarray, b: np.ndarray) -> Optional[int]:
         """Dot product of int64 NumPy arrays"""
         if not is_available() or a.dtype != np.int64 or b.dtype != np.int64:
@@ -327,7 +327,7 @@ try:
         arr_a = a.ctypes.data_as(ctypes.POINTER(ctypes.c_int64))
         arr_b = b.ctypes.data_as(ctypes.POINTER(ctypes.c_int64))
         return _CPP_CORE_LIB.zhar_vector_dot_i64(arr_a, arr_b, a.size)
-    
+
     def vector_dot_f64_np(a: np.ndarray, b: np.ndarray) -> Optional[float]:
         """Dot product of double NumPy arrays"""
         if not is_available() or a.dtype != np.float64 or b.dtype != np.float64:
@@ -337,7 +337,7 @@ try:
         arr_a = a.ctypes.data_as(ctypes.POINTER(ctypes.c_double))
         arr_b = b.ctypes.data_as(ctypes.POINTER(ctypes.c_double))
         return _CPP_CORE_LIB.zhar_vector_dot_f64(arr_a, arr_b, a.size)
-    
+
     HAS_NUMPY = True
 except ImportError:
     HAS_NUMPY = False

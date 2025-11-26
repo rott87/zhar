@@ -24,7 +24,7 @@ from .bytecode import Code
 
 class ParseCache:
     """Кеш за парсиране на код."""
-    
+
     def __init__(self, max_size: int = 100):
         """Инициализира кеш за парсиране.
         
@@ -34,7 +34,7 @@ class ParseCache:
         self.max_size = max_size
         self._cache: Dict[str, Program] = {}
         self._access_order: list[str] = []
-    
+
     def get(self, source: str) -> Optional[Program]:
         """Връща парсиран резултат от кеша.
         
@@ -45,15 +45,15 @@ class ParseCache:
             Парсиран Program или None
         """
         source_hash = self._hash_source(source)
-        
+
         if source_hash in self._cache:
             # Преместваме на края (LRU)
             self._access_order.remove(source_hash)
             self._access_order.append(source_hash)
             return self._cache[source_hash]
-        
+
         return None
-    
+
     def put(self, source: str, program: Program) -> None:
         """Добавя парсиран резултат в кеша.
         
@@ -62,15 +62,15 @@ class ParseCache:
             program: Парсиран Program
         """
         source_hash = self._hash_source(source)
-        
+
         # Ако кешът е пълен, премахваме най-стария
         if len(self._cache) >= self.max_size:
             oldest = self._access_order.pop(0)
             del self._cache[oldest]
-        
+
         self._cache[source_hash] = program
         self._access_order.append(source_hash)
-    
+
     def _hash_source(self, source: str) -> str:
         """Хешира изходния код.
         
@@ -81,7 +81,7 @@ class ParseCache:
             Хеш на кода
         """
         return hashlib.sha256(source.encode('utf-8')).hexdigest()
-    
+
     def clear(self) -> None:
         """Изчиства кеша."""
         self._cache.clear()
@@ -90,7 +90,7 @@ class ParseCache:
 
 class CompileCache:
     """Кеш за компилация на код."""
-    
+
     def __init__(self, max_size: int = 50):
         """Инициализира кеш за компилация.
         
@@ -100,7 +100,7 @@ class CompileCache:
         self.max_size = max_size
         self._cache: Dict[str, Code] = {}
         self._access_order: list[str] = []
-    
+
     def get(self, source: str) -> Optional[Code]:
         """Връща компилиран код от кеша.
         
@@ -111,15 +111,15 @@ class CompileCache:
             Компилиран Code или None
         """
         source_hash = self._hash_source(source)
-        
+
         if source_hash in self._cache:
             # Преместваме на края (LRU)
             self._access_order.remove(source_hash)
             self._access_order.append(source_hash)
             return self._cache[source_hash]
-        
+
         return None
-    
+
     def put(self, source: str, code: Code) -> None:
         """Добавя компилиран код в кеша.
         
@@ -128,15 +128,15 @@ class CompileCache:
             code: Компилиран Code
         """
         source_hash = self._hash_source(source)
-        
+
         # Ако кешът е пълен, премахваме най-стария
         if len(self._cache) >= self.max_size:
             oldest = self._access_order.pop(0)
             del self._cache[oldest]
-        
+
         self._cache[source_hash] = code
         self._access_order.append(source_hash)
-    
+
     def _hash_source(self, source: str) -> str:
         """Хешира изходния код.
         
@@ -147,7 +147,7 @@ class CompileCache:
             Хеш на кода
         """
         return hashlib.sha256(source.encode('utf-8')).hexdigest()
-    
+
     def clear(self) -> None:
         """Изчиства кеша."""
         self._cache.clear()
@@ -156,13 +156,13 @@ class CompileCache:
 
 class OptimizedCompiler:
     """Оптимизиран компилатор с кеширане."""
-    
+
     def __init__(self):
         """Инициализира оптимизиран компилатор."""
         self.parse_cache = ParseCache(max_size=100)
         self.compile_cache = CompileCache(max_size=50)
-    
-    def compile(self, source: str, filename: Optional[str] = None, 
+
+    def compile(self, source: str, filename: Optional[str] = None,
                 use_cache: bool = True) -> Tuple[Code, Dict[str, Any]]:
         """Компилира код с кеширане.
         
@@ -180,19 +180,19 @@ class OptimizedCompiler:
             "parse_time": 0,
             "compile_time": 0
         }
-        
+
         import time
-        
+
         # Проверяваме кеша за компилация
         if use_cache:
             cached_code = self.compile_cache.get(source)
             if cached_code:
                 stats["compile_cache_hit"] = True
                 return cached_code, stats
-        
+
         # Парсиране
         start_time = time.time()
-        
+
         # Проверяваме кеша за парсиране
         program = None
         if use_cache:
@@ -206,10 +206,10 @@ class OptimizedCompiler:
         else:
             parser = Parser(source, use_error_handler=True)
             program = parser.parse()
-        
+
         parse_time = time.time() - start_time
         stats["parse_time"] = parse_time
-        
+
         # Компилация
         start_time = time.time()
         code = compile_source_to_vm(
@@ -221,13 +221,13 @@ class OptimizedCompiler:
         )
         compile_time = time.time() - start_time
         stats["compile_time"] = compile_time
-        
+
         # Добавяме в кеша
         if use_cache:
             self.compile_cache.put(source, code)
-        
+
         return code, stats
-    
+
     def clear_caches(self) -> None:
         """Изчиства всички кешове."""
         self.parse_cache.clear()

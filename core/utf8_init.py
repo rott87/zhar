@@ -46,7 +46,7 @@ def configure_utf8_io(
         'stderr': False,
         'stdin': False
     }
-    
+
     # Реконфигуриране на stdout
     if stdout and hasattr(sys.stdout, "reconfigure"):
         try:
@@ -55,7 +55,7 @@ def configure_utf8_io(
         except (AttributeError, ValueError, OSError) as e:
             if strict:
                 raise RuntimeError(f"Failed to reconfigure stdout: {e}") from e
-    
+
     # Реконфигуриране на stderr
     if stderr and hasattr(sys.stderr, "reconfigure"):
         try:
@@ -64,7 +64,7 @@ def configure_utf8_io(
         except (AttributeError, ValueError, OSError) as e:
             if strict:
                 raise RuntimeError(f"Failed to reconfigure stderr: {e}") from e
-    
+
     # Реконфигуриране на stdin
     if stdin and hasattr(sys.stdin, "reconfigure"):
         try:
@@ -73,7 +73,7 @@ def configure_utf8_io(
         except (AttributeError, ValueError, OSError) as e:
             if strict:
                 raise RuntimeError(f"Failed to reconfigure stdin: {e}") from e
-    
+
     return results
 
 

@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 @dataclass
 class BenchmarkResult:
     """Резултат от benchmark."""
-    
+
     name: str
     iterations: int
     total_time: float
@@ -27,7 +27,7 @@ class BenchmarkResult:
     std_dev: float
     operations_per_second: float
     memory_usage: Optional[float] = None
-    
+
     def __repr__(self) -> str:
         return (f"BenchmarkResult(name='{self.name}', "
                 f"iterations={self.iterations}, "
@@ -37,12 +37,12 @@ class BenchmarkResult:
 
 class Benchmark:
     """Benchmark инструмент за тестване на производителност."""
-    
+
     def __init__(self):
         """Инициализира benchmark."""
         self.results: List[BenchmarkResult] = []
-    
-    def run(self, 
+
+    def run(self,
             func: Callable[[], Any],
             name: str,
             iterations: int = 100,
@@ -61,7 +61,7 @@ class Benchmark:
         # Warmup
         for _ in range(warmup):
             func()
-        
+
         # Измерване
         times = []
         for _ in range(iterations):
@@ -69,7 +69,7 @@ class Benchmark:
             func()
             end = time.perf_counter()
             times.append(end - start)
-        
+
         # Статистики
         total_time = sum(times)
         average_time = total_time / iterations
@@ -78,7 +78,7 @@ class Benchmark:
         median_time = statistics.median(times)
         std_dev = statistics.stdev(times) if len(times) > 1 else 0.0
         operations_per_second = 1.0 / average_time if average_time > 0 else 0.0
-        
+
         result = BenchmarkResult(
             name=name,
             iterations=iterations,
@@ -90,10 +90,10 @@ class Benchmark:
             std_dev=std_dev,
             operations_per_second=operations_per_second
         )
-        
+
         self.results.append(result)
         return result
-    
+
     def compare(self, results: List[BenchmarkResult]) -> Dict[str, Any]:
         """Сравнява резултати от benchmark-и.
         
@@ -105,10 +105,10 @@ class Benchmark:
         """
         if len(results) < 2:
             return {}
-        
+
         baseline = results[0]
         comparisons = {}
-        
+
         for result in results[1:]:
             speedup = baseline.average_time / result.average_time if result.average_time > 0 else 0.0
             comparisons[result.name] = {
@@ -117,9 +117,9 @@ class Benchmark:
                 "baseline_time": baseline.average_time,
                 "optimized_time": result.average_time
             }
-        
+
         return comparisons
-    
+
     def get_report(self) -> str:
         """Генерира отчет за всички benchmark-и.
         
@@ -130,7 +130,7 @@ class Benchmark:
         lines.append("BENCHMARK REPORT")
         lines.append("=" * 80)
         lines.append("")
-        
+
         for result in self.results:
             lines.append(f"Benchmark: {result.name}")
             lines.append(f"  Iterations: {result.iterations}")
@@ -144,26 +144,26 @@ class Benchmark:
             if result.memory_usage:
                 lines.append(f"  Memory usage: {result.memory_usage:.2f} MB")
             lines.append("")
-        
+
         # Сравнения
         if len(self.results) >= 2:
             lines.append("=" * 80)
             lines.append("COMPARISONS")
             lines.append("=" * 80)
             lines.append("")
-            
+
             comparisons = self.compare(self.results)
             baseline = self.results[0]
-            
+
             for name, comp in comparisons.items():
                 lines.append(f"{name} vs {baseline.name}:")
                 lines.append(f"  Speedup: {comp['speedup']:.2f}x")
                 lines.append(f"  Improvement: {comp['improvement']:.2f}%")
                 lines.append("")
-        
+
         lines.append("=" * 80)
         return "\n".join(lines)
-    
+
     def clear(self) -> None:
         """Изчиства резултатите."""
         self.results.clear()
@@ -181,21 +181,21 @@ def benchmark_compilation(source: str, iterations: int = 100) -> BenchmarkResult
     """
     from .compiler import compile_source_to_vm
     from .performance_optimizations import compile_with_cache
-    
+
     bench = Benchmark()
-    
+
     # Стандартна компилация
     def standard_compile():
         compile_source_to_vm(source, strict_types=True, optimize=True)
-    
+
     # Оптимизирана компилация (с кеш)
     def optimized_compile():
         compile_with_cache(source, use_cache=True)
-    
+
     # Benchmark-и
     result1 = bench.run(standard_compile, "Standard Compilation", iterations=iterations)
     result2 = bench.run(optimized_compile, "Optimized Compilation (with cache)", iterations=iterations)
-    
+
     return bench
 
 
@@ -211,23 +211,23 @@ def benchmark_execution(code, iterations: int = 1000) -> BenchmarkResult:
     """
     from .vm import VM
     from .vm_profiled import ProfiledVM
-    
+
     bench = Benchmark()
-    
+
     # Стандартен VM
     vm1 = VM()
     def standard_run():
         vm1.run(code, {})
-    
+
     # Профилиран VM
     vm2 = ProfiledVM()
     vm2.enable_profiling()
     def profiled_run():
         vm2.run(code, {})
-    
+
     # Benchmark-и
     result1 = bench.run(standard_run, "Standard VM", iterations=iterations)
     result2 = bench.run(profiled_run, "Profiled VM", iterations=iterations)
-    
+
     return bench
 

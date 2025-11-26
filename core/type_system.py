@@ -42,7 +42,7 @@ class TypeDefinition:
     # Метаданни
     is_const: bool = False  # Дали е константа
     documentation: Optional[str] = None
-    
+
     def __repr__(self) -> str:
         if self.category == TypeCategory.ALIAS and self.aliased_type:
             return f"{self.name} = {self.aliased_type}"
@@ -58,14 +58,14 @@ class TypeDefinition:
 
 class TypeSystem:
     """Типова система за ЖАР."""
-    
+
     def __init__(self):
         """Инициализира типовата система с базови типове."""
         self.types: Dict[str, TypeDefinition] = {}
         self.type_aliases: Dict[str, TypeUnion] = {}
         self._initialize_primitive_types()
         self._initialize_collection_types()
-    
+
     def _initialize_primitive_types(self):
         """Инициализира основните типове."""
         primitives = [
@@ -77,7 +77,7 @@ class TypeSystem:
             ("нищо", "Nothing"),
             ("void", "Nothing"),
         ]
-        
+
         for bg_name, internal_name in primitives:
             self.types[bg_name] = TypeDefinition(
                 name=bg_name,
@@ -91,7 +91,7 @@ class TypeSystem:
                     category=TypeCategory.PRIMITIVE,
                     documentation=f"Основен тип: {internal_name}"
                 )
-    
+
     def _initialize_collection_types(self):
         """Инициализира типовете колекции."""
         # Списък<T>
@@ -101,7 +101,7 @@ class TypeSystem:
             generic_params=["T"],
             documentation="Списък с елементи от тип T"
         )
-        
+
         # Речник<K, V>
         self.types["речник"] = TypeDefinition(
             name="речник",
@@ -109,7 +109,7 @@ class TypeSystem:
             generic_params=["K", "V"],
             documentation="Речник с ключове от тип K и стойности от тип V"
         )
-        
+
         # Множество<T>
         self.types["множество"] = TypeDefinition(
             name="множество",
@@ -117,7 +117,7 @@ class TypeSystem:
             generic_params=["T"],
             documentation="Множество с елементи от тип T (без дубликати)"
         )
-    
+
     def register_type(self, definition: TypeDefinition) -> bool:
         """Регистрира нов тип.
         
@@ -129,10 +129,10 @@ class TypeSystem:
         """
         if definition.name in self.types:
             return False
-        
+
         self.types[definition.name] = definition
         return True
-    
+
     def define_record(self, name: str, fields: Dict[str, TypeUnion], documentation: Optional[str] = None) -> bool:
         """Дефинира запис (структура с именувани полета).
         
@@ -156,7 +156,7 @@ class TypeSystem:
             documentation=documentation
         )
         return self.register_type(definition)
-    
+
     def define_alias(self, name: str, aliased_type: TypeUnion, documentation: Optional[str] = None) -> bool:
         """Дефинира типови alias.
         
@@ -177,7 +177,7 @@ class TypeSystem:
         """
         if name in self.types:
             return False
-        
+
         definition = TypeDefinition(
             name=name,
             category=TypeCategory.ALIAS,
@@ -187,7 +187,7 @@ class TypeSystem:
         self.types[name] = definition
         self.type_aliases[name] = aliased_type
         return True
-    
+
     def get_type(self, name: str) -> Optional[TypeDefinition]:
         """Връща дефиниция на тип.
         
@@ -198,7 +198,7 @@ class TypeSystem:
             Дефиниция на типа или None ако не съществува
         """
         return self.types.get(name)
-    
+
     def resolve_alias(self, name: str) -> Optional[TypeUnion]:
         """Разрешава типови alias до базовия тип.
         
@@ -215,15 +215,15 @@ class TypeSystem:
             if isinstance(aliased, str) and aliased in self.type_aliases:
                 return self.resolve_alias(aliased)
             return aliased
-        
+
         # Проверка за тип дефиниция с alias
         if name in self.types:
             definition = self.types[name]
             if definition.category == TypeCategory.ALIAS and definition.aliased_type:
                 return self.resolve_alias(str(definition.aliased_type)) if isinstance(definition.aliased_type, str) else definition.aliased_type
-        
+
         return None
-    
+
     def is_subtype(self, subtype: TypeUnion, supertype: TypeUnion) -> bool:
         """Проверява дали един тип е подтип на друг.
         
@@ -237,24 +237,24 @@ class TypeSystem:
         # Ако са еднакви
         if subtype == supertype:
             return True
-        
+
         # Разрешаване на alias-и
         if isinstance(subtype, str):
             resolved = self.resolve_alias(subtype)
             if resolved:
                 subtype = resolved
-        
+
         if isinstance(supertype, str):
             resolved = self.resolve_alias(supertype)
             if resolved:
                 supertype = resolved
-        
+
         # Числени типове: цяло < реално < число
         if isinstance(subtype, str) and isinstance(supertype, str):
             numeric_hierarchy = {"цяло": 1, "реално": 2, "число": 3}
             if subtype in numeric_hierarchy and supertype in numeric_hierarchy:
                 return numeric_hierarchy[subtype] <= numeric_hierarchy[supertype]
-        
+
         # Generic типове: Списък<T> < Списък<U> ако T < U
         if isinstance(subtype, GenericType) and isinstance(supertype, GenericType):
             if subtype.base == supertype.base:
@@ -262,9 +262,9 @@ class TypeSystem:
                     # Проверка за ковариантност (за списъци)
                     if subtype.base == "списък":
                         return self.is_subtype(subtype.params[0], supertype.params[0])
-        
+
         return False
-    
+
     def can_assign(self, target_type: TypeUnion, source_type: TypeUnion) -> bool:
         """Проверява дали може да се присвои source_type към target_type.
         
@@ -278,24 +278,24 @@ class TypeSystem:
         # Директно съвпадение
         if target_type == source_type:
             return True
-        
+
         # Проверка за подтип
         if self.is_subtype(source_type, target_type):
             return True
-        
+
         # Разрешаване на alias-и
         if isinstance(target_type, str):
             resolved_target = self.resolve_alias(target_type)
             if resolved_target:
                 return self.can_assign(resolved_target, source_type)
-        
+
         if isinstance(source_type, str):
             resolved_source = self.resolve_alias(source_type)
             if resolved_source:
                 return self.can_assign(target_type, resolved_source)
-        
+
         return False
-    
+
     def instantiate_generic(self, generic_type: GenericType, type_args: List[TypeUnion]) -> Optional[TypeUnion]:
         """Инстанцира generic тип с конкретни типове.
         
@@ -315,13 +315,13 @@ class TypeSystem:
         definition = self.get_type(generic_type.base)
         if not definition or definition.category != TypeCategory.COLLECTION:
             return None
-        
+
         if len(type_args) != len(definition.generic_params):
             return None
-        
+
         # Създаване на инстанциран generic тип
         return GenericType(generic_type.base, type_args)
-    
+
     def get_all_types(self) -> List[TypeDefinition]:
         """Връща всички регистрирани типове.
         
@@ -329,7 +329,7 @@ class TypeSystem:
             Списък от дефиниции на типове
         """
         return list(self.types.values())
-    
+
     def get_types_by_category(self, category: TypeCategory) -> List[TypeDefinition]:
         """Връща типове по категория.
         

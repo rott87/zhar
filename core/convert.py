@@ -199,7 +199,7 @@ def convert_stmt(stmt):
     except ImportError:
         # zhar_ast не е наличен, пропускаме тези типове
         pass
-    
+
     raise ValueError(f"Неподдържан statement тип: {type(stmt)}")
 
 
@@ -214,7 +214,7 @@ def convert_expr(expr):
         # Name може да има 'id' или 'value' атрибут
         name = getattr(expr, "id", None) or getattr(expr, "value", None)
         return ("VAR_REF", name)
-    
+
     # Поддръжка за типове от zhar_ast
     try:
         from .zhar_ast import (
@@ -253,12 +253,12 @@ def convert_expr(expr):
             return ("SLICE", convert_expr(expr.obj), start, end, step)
     except ImportError:
         pass
-    
+
     # Поддръжка за типове от syntax.ast
     if isinstance(expr, Call):
         # Конвертираме func като expression
         func_expr = convert_expr(expr.func)
-        
+
         # Специална обработка за __binop__
         if (
             isinstance(func_expr, tuple)

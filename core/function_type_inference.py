@@ -30,13 +30,13 @@ from .diagnostics import Diagnostic, DiagnosticCategory, DiagnosticSeverity
 @dataclass
 class FunctionSignature:
     """Сигнатура на функция с типове на параметри и return type."""
-    
+
     name: str
     param_types: List[Optional[str]]  # Типове на параметрите (None = неизвестен)
     return_type: Optional[str] = None  # Return type (None = неизвестен)
     has_return_annotation: bool = False  # Дали има return type annotation
     inferred_return_type: Optional[str] = None  # Инференциран return type
-    
+
     def __str__(self) -> str:
         """Форматира сигнатурата като низ."""
         params_str = ", ".join(
@@ -48,7 +48,7 @@ class FunctionSignature:
 
 class FunctionTypeInferencer:
     """Инференция на типове за функции."""
-    
+
     def __init__(self, strict_mode: bool = False, use_bulgarian: bool = True):
         """Инициализира function type inferencer.
         
@@ -61,7 +61,7 @@ class FunctionTypeInferencer:
         self.unifier = TypeUnifier()
         self.function_signatures: Dict[str, FunctionSignature] = {}
         self.diagnostics: List[Diagnostic] = []
-    
+
     def infer_function_signature(self, func: Function, file_path: Optional[str] = None, parent_params: Optional[Dict[str, str]] = None) -> FunctionSignature:
         """Инференцира сигнатура на функция.
         
@@ -82,20 +82,20 @@ class FunctionTypeInferencer:
                 # Няма annotation - опитваме се да инференцираме от употреба
                 # За сега оставяме None (неизвестен)
                 param_types.append(None)
-        
+
         # Извличаме return type от annotation
         return_type = None
         has_return_annotation = False
         if func.return_type:
             return_type = func.return_type.type_name
             has_return_annotation = True
-        
+
         # Създаваме dictionary от параметри -> типове за контекст
         # Включваме и параметрите на родителската функция (за closures)
         param_types_dict = {}
         if parent_params:
             param_types_dict.update(parent_params)
-        
+
         for i, param in enumerate(func.params):
             if param.type_annotation:
                 param_types_dict[param.name] = param.type_annotation.type_name
@@ -103,10 +103,10 @@ class FunctionTypeInferencer:
                 # Използваме инференцирания тип ако има такъв
                 if param_types[i]:
                     param_types_dict[param.name] = param_types[i]
-        
+
         # Инференцираме return type от return statements с контекст
         inferred_return_type = self._infer_return_type(func.body, param_types_dict)
-        
+
         # Проверка дали функцията връща друга функция (closure)
         if inferred_return_type is None:
             # Проверяваме дали има return statement с име на функция
@@ -124,7 +124,7 @@ class FunctionTypeInferencer:
                                 # В бъдеще може да се поддържа function type
                                 inferred_return_type = "обект" if self.use_bulgarian else "object"
                                 break
-        
+
         signature = FunctionSignature(
             name=func.name,
             param_types=param_types,
@@ -132,7 +132,7 @@ class FunctionTypeInferencer:
             has_return_annotation=has_return_annotation,
             inferred_return_type=inferred_return_type
         )
-        
+
         # Проверка за несъвместимост между деклариран и инференциран return type
         if has_return_annotation and inferred_return_type:
             if return_type != inferred_return_type:
@@ -146,12 +146,12 @@ class FunctionTypeInferencer:
                     "RETURN_TYPE_MISMATCH",
                     f"Променете return type на '{inferred_return_type}' или коригирайте return statements"
                 )
-        
+
         # Запазваме сигнатурата
         self.function_signatures[func.name] = signature
-        
+
         return signature
-    
+
     def _infer_return_type(self, body: List[Stmt], param_types: Dict[str, str]) -> Optional[str]:
         """Инференцира return type от тялото на функцията.
         
@@ -163,13 +163,13 @@ class FunctionTypeInferencer:
             Инференциран return type или None
         """
         return_types: List[str] = []
-        
+
         def infer_with_context(expr: Expr) -> Optional[str]:
             """Инференцира тип на израз с контекст от параметрите."""
             # Ако е Name и е параметър, използваме неговия тип
             if isinstance(expr, Name) and expr.id in param_types:
                 return param_types[expr.id]
-            
+
             # Иначе използваме стандартната логика (lazy import за да избегнем circular import)
             from .typecheck_v3 import _infer_type
             return _infer_type(
@@ -178,7 +178,7 @@ class FunctionTypeInferencer:
                 self.use_bulgarian,
                 self.unifier
             )
-        
+
         def find_returns(stmts: List[Stmt]) -> None:
             """Рекурсивно намира всички return statements."""
             for stmt in stmts:
@@ -201,17 +201,17 @@ class FunctionTypeInferencer:
                 elif hasattr(stmt, 'body') and isinstance(stmt.body, list):
                     # Рекурсивно обработваме вложени statements (if, while, for)
                     find_returns(stmt.body)
-        
+
         find_returns(body)
-        
+
         # Ако няма return statements, функцията връща None (void)
         if not return_types:
             return None  # Не връщаме "нищо" по подразбиране - може да няма return statement
-        
+
         # Унифицираме всички return типове
         if len(return_types) == 1:
             return return_types[0]
-        
+
         # Множество return типове - опитваме се да ги унифицираме
         unified_type = return_types[0]
         for rt in return_types[1:]:
@@ -224,9 +224,9 @@ class FunctionTypeInferencer:
                     return None  # Не можем да инференцираме
                 else:
                     return "обект" if self.use_bulgarian else "object"
-        
+
         return unified_type
-    
+
     def _infer_expr_type_with_context(self, expr: Expr, param_types: Dict[str, str]) -> Optional[str]:
         """Инференцира тип на израз с контекст от параметрите.
         
@@ -240,7 +240,7 @@ class FunctionTypeInferencer:
         # Ако е Name и е параметър, използваме неговия тип
         if isinstance(expr, Name) and expr.id in param_types:
             return param_types[expr.id]
-        
+
         # Ако е Call с binary операция
         if isinstance(expr, Call) and isinstance(expr.func, Name):
             func_name = expr.func.id
@@ -248,17 +248,17 @@ class FunctionTypeInferencer:
                 # Инференцираме типовете на аргументите с контекст
                 ta = self._infer_expr_type_with_context(expr.args[0], param_types) if len(expr.args) > 0 else None
                 tb = self._infer_expr_type_with_context(expr.args[1], param_types) if len(expr.args) > 1 else None
-                
+
                 if ta and tb:
                     # Ако типовете са еднакви, връщаме същия тип
                     if ta == tb:
                         return ta
-                    
+
                     # Унифицираме типовете
                     unified = self.unifier.unify(ta, tb)
                     if unified:
                         return unified
-                    
+
                     # За числени операции - проверяваме дали и двата са числени
                     numeric_types = {"цяло", "реално", "int", "float", "number"}
                     if ta in numeric_types and tb in numeric_types:
@@ -270,18 +270,18 @@ class FunctionTypeInferencer:
                             return "цяло" if self.use_bulgarian else "int"
                         # Fallback към реално за други числени комбинации
                         return "реално" if self.use_bulgarian else "float"
-                    
+
                     # За низови операции
                     if ta == "низ" or tb == "низ":
                         return "низ" if self.use_bulgarian else "str"
-                    
+
                     # За смесени типове в strict режим - грешка
                     if self.strict_mode:
                         return None  # Не можем да инференцираме
                     else:
                         # В permissive режим връщаме "обект"
                         return "обект" if self.use_bulgarian else "object"
-        
+
         # Fallback към стандартната логика (lazy import за да избегнем circular import)
         from .typecheck_v3 import _infer_type
         return _infer_type(
@@ -290,7 +290,7 @@ class FunctionTypeInferencer:
             self.use_bulgarian,
             self.unifier
         )
-    
+
     def infer_call_return_type(self, call: Call, file_path: Optional[str] = None) -> Optional[str]:
         """Инференцира return type на извикване на функция.
         
@@ -307,18 +307,18 @@ class FunctionTypeInferencer:
             func_name = call.func.id
         elif isinstance(call.func, str):
             func_name = call.func
-        
+
         if not func_name:
             return None
-        
+
         # Проверяваме дали имаме сигнатура за тази функция
         if func_name in self.function_signatures:
             signature = self.function_signatures[func_name]
             return signature.return_type or signature.inferred_return_type
-        
+
         # Неизвестна функция - връщаме None
         return None
-    
+
     def check_function_call(self, call: Call, file_path: Optional[str] = None) -> List[Diagnostic]:
         """Проверява извикване на функция за типови грешки.
         
@@ -330,20 +330,20 @@ class FunctionTypeInferencer:
             Списък от Diagnostic обекти
         """
         diagnostics = []
-        
+
         # Извличаме името на функцията
         func_name = None
         if isinstance(call.func, Name):
             func_name = call.func.id
         elif isinstance(call.func, str):
             func_name = call.func
-        
+
         if not func_name or func_name not in self.function_signatures:
             # Неизвестна функция - не можем да проверим
             return diagnostics
-        
+
         signature = self.function_signatures[func_name]
-        
+
         # Проверка на броя аргументи
         if len(call.args) != len(signature.param_types):
             self._add_type_error(
@@ -355,13 +355,13 @@ class FunctionTypeInferencer:
                 "ARGUMENT_COUNT_MISMATCH"
             )
             return self.diagnostics
-        
+
         # Проверка на типовете на аргументите
         for i, (arg, expected_type) in enumerate(zip(call.args, signature.param_types)):
             if expected_type is None:
                 # Няма деклариран тип - пропускаме проверката
                 continue
-            
+
             # Инференцираме типа на аргумента (lazy import за да избегнем circular import)
             from .typecheck_v3 import _infer_type
             arg_type = _infer_type(
@@ -370,14 +370,14 @@ class FunctionTypeInferencer:
                 self.use_bulgarian,
                 self.unifier
             )
-            
+
             if arg_type and expected_type:
                 # Конвертираме към низ ако е необходимо
                 if isinstance(arg_type, GenericType):
                     arg_type_str = format_type(arg_type, self.use_bulgarian)
                 else:
                     arg_type_str = arg_type
-                
+
                 # Проверка за съвместимост
                 if arg_type_str != expected_type:
                     # Опитваме се да унифицираме
@@ -393,9 +393,9 @@ class FunctionTypeInferencer:
                             "ARGUMENT_TYPE_MISMATCH",
                             f"Преобразувайте към '{expected_type}' или променете типа на параметъра"
                         )
-        
+
         return self.diagnostics
-    
+
     def _add_type_error(
         self,
         message: str,
@@ -426,7 +426,7 @@ class FunctionTypeInferencer:
             suggestion=suggestion
         )
         self.diagnostics.append(diagnostic)
-    
+
     def get_diagnostics(self) -> List[Diagnostic]:
         """Връща списък от диагностики.
         
@@ -434,7 +434,7 @@ class FunctionTypeInferencer:
             Списък от Diagnostic обекти
         """
         return self.diagnostics.copy()
-    
+
     def clear_diagnostics(self) -> None:
         """Изчиства диагностиките."""
         self.diagnostics.clear()
@@ -458,7 +458,7 @@ def infer_function_types(
         Tuple от (function signatures dict, diagnostics list)
     """
     inferencer = FunctionTypeInferencer(strict_mode=strict_mode, use_bulgarian=use_bulgarian)
-    
+
     # Първо обхождаме всички функции и инференцираме техните сигнатури
     def process_functions(stmts: List[Stmt], parent_params: Optional[Dict[str, str]] = None) -> None:
         """Рекурсивно обработва функции в statements."""
@@ -477,9 +477,9 @@ def infer_function_types(
                         nested_params[param.name] = signature.param_types[i]
                 # Обработваме вложени функции рекурсивно с контекст
                 process_functions(stmt.body, nested_params)
-    
+
     process_functions(prog.body)
-    
+
     # След това проверяваме всички извиквания на функции
     def check_calls(stmts: List[Stmt]) -> None:
         """Рекурсивно проверява извиквания на функции."""
@@ -495,8 +495,8 @@ def infer_function_types(
                 # Проверяваме извикванията в изразите
                 if isinstance(stmt, Call):
                     inferencer.check_function_call(stmt, file_path)
-    
+
     check_calls(prog.body)
-    
+
     return inferencer.function_signatures, inferencer.get_diagnostics()
 
