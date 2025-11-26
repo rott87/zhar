@@ -12,7 +12,6 @@
 """
 
 import re
-import os
 import json
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -76,7 +75,7 @@ class StdlibDocGenerator:
         except ValueError:
             # Ако не може да се извлече относителен път, използваме пълния път
             relative_path = Path(file_path)
-        
+
         module = ModuleDoc(
             name=abs_file_path.stem,
             path=str(relative_path)
@@ -121,9 +120,9 @@ class StdlibDocGenerator:
             sys.path.insert(0, str(self.root))
             from core.syntax.parser import parse
             from core.syntax.ast import Function, Parameter
-            
+
             ast = parse(content)
-            
+
             # Извличаме функции от AST
             if ast and hasattr(ast, 'body') and ast.body:
                 for stmt in ast.body:
@@ -145,17 +144,17 @@ class StdlibDocGenerator:
                                     params.append(param.name)
                                 elif isinstance(param, str):
                                     params.append(param)
-                        
+
                         # Извличаме коментари преди функцията и в началото на тялото от source
                         description_bg = ""
                         description_en = ""
                         examples = []
                         return_type_str = ""
-                        
+
                         # Извличаме return type от AST
                         if hasattr(stmt, 'return_type') and stmt.return_type:
                             return_type_str = self._extract_type_annotation(stmt.return_type)
-                        
+
                         # Търсим коментари преди функцията и в началото на тялото
                         func_line = getattr(stmt, 'line', 0)
                         if func_line > 0:
@@ -163,7 +162,7 @@ class StdlibDocGenerator:
                             line_idx = func_line - 1
                             if 0 <= line_idx < len(lines):
                                 comment_lines_list = []
-                                
+
                                 # Първо търсим коментари ПРЕДИ функцията (до 2 реда назад)
                                 for j in range(line_idx - 1, max(-1, line_idx - 3), -1):
                                     if 0 <= j < len(lines):
@@ -178,8 +177,8 @@ class StdlibDocGenerator:
                                             break
                                         comment = line[1:].strip()
                                         # Пропускаме метаданни, разделители и секционни заглавия
-                                        if (comment and 
-                                            not comment.startswith("@") and 
+                                        if (comment and
+                                            not comment.startswith("@") and
                                             not comment.startswith("═") and
                                             not comment.startswith("══════") and
                                             len(comment) > 0 and
@@ -191,7 +190,7 @@ class StdlibDocGenerator:
                                             )
                                             if not is_section_header:
                                                 comment_lines_list.insert(0, comment)
-                                
+
                                 # След това търсим коментари В НАЧАЛОТО на тялото на функцията (до 3 реда напред)
                                 # Функцията започва на line_idx, тялото започва след {
                                 body_start = line_idx
@@ -202,7 +201,7 @@ class StdlibDocGenerator:
                                         if "{" in line:
                                             body_start = j + 1
                                             break
-                                
+
                                 # Търсим коментари в началото на тялото
                                 body_comments = []
                                 for j in range(body_start, min(len(lines), body_start + 3)):
@@ -215,16 +214,16 @@ class StdlibDocGenerator:
                                             break
                                         comment = line[1:].strip()
                                         # Пропускаме метаданни и разделители
-                                        if (comment and 
-                                            not comment.startswith("@") and 
+                                        if (comment and
+                                            not comment.startswith("@") and
                                             not comment.startswith("═") and
                                             len(comment) > 0 and
                                             not comment.isspace()):
                                             body_comments.append(comment)
-                                
+
                                 # Комбинираме коментарите от преди функцията и от тялото
                                 all_comments = comment_lines_list + body_comments
-                                
+
                                 # Съединяваме коментарите
                                 if all_comments:
                                     # Взимаме коментарите, които са най-релевантни за функцията
@@ -240,14 +239,14 @@ class StdlibDocGenerator:
                                             description_bg = ". ".join(body_comments[:2])
                                         else:
                                             description_bg = ". ".join(all_comments[:2])
-                                    
+
                                     # Ограничаваме дължината на описанието
                                     if len(description_bg) > 200:
                                         description_bg = description_bg[:200] + "..."
-                                    
+
                                     # Извличаме примери от коментарите
                                     examples = self._extract_examples_from_comments(all_comments)
-                        
+
                         func_doc = FunctionDoc(
                             name=stmt.name,
                             params=params,
@@ -259,7 +258,7 @@ class StdlibDocGenerator:
                             col=getattr(stmt, 'col', 0)
                         )
                         module.functions.append(func_doc)
-                
+
                 # Ако имаме функции, не използваме regex fallback
                 if module.functions:
                     pass  # Успешно извлечени функции
@@ -300,7 +299,7 @@ class StdlibDocGenerator:
         """Fallback метод за парсиране на функции с regex."""
         # Парсиране на функции с regex (fallback)
         function_pattern = r"функция\s+(\w+)\s*\((.*?)\)\s*{"
-        
+
         for i, line in enumerate(lines):
             # Проверяваме за функция дефиниция
             match = re.search(function_pattern, line)
@@ -308,27 +307,27 @@ class StdlibDocGenerator:
                 func_name = match.group(1)
                 params_str = match.group(2).strip()
                 params = [p.strip() for p in params_str.split(",")] if params_str else []
-                
+
                 # Извличаме коментари преди функцията
                 description_bg = ""
                 description_en = ""
                 examples = []
-                
+
                 # Търсим коментари преди функцията (до 5 реда назад)
                 for j in range(max(0, i - 5), i):
                     comment_line = lines[j].strip()
                     if comment_line.startswith("#"):
                         comment = comment_line[1:].strip()
                         # Пропускаме метаданни и разделители
-                        if (comment and 
-                            not comment.startswith("@") and 
+                        if (comment and
+                            not comment.startswith("@") and
                             not comment.startswith("═") and
                             not comment.startswith("══════")):
                             if description_bg:
                                 description_bg += " " + comment
                             else:
                                 description_bg = comment
-                
+
                 func_doc = FunctionDoc(
                     name=func_name,
                     params=params,
@@ -343,19 +342,19 @@ class StdlibDocGenerator:
     def scan_stdlib(self) -> List[ModuleDoc]:
         """Сканира std/ директорията за .zhar файлове."""
         modules = []
-        
+
         if not self.std_path.exists():
             print(f"❌ std/ директорията не съществува: {self.std_path}")
             return modules
 
         # Сканираме всички .zhar файлове и групираме по име
         modules_by_name: Dict[str, Tuple[ModuleDoc, Path]] = {}  # name -> (module, file_path)
-        
+
         for zhar_file in sorted(self.std_path.rglob("*.zhar")):
             # Пропускаме backup файлове
             if ".backup" in zhar_file.name or ".autofix" in zhar_file.name:
                 continue
-            
+
             print(f"📄 Парсиране на {zhar_file.relative_to(self.root)}...")
             module = self.parse_zhar_file(zhar_file)
             if module:
@@ -374,16 +373,16 @@ class StdlibDocGenerator:
                 else:
                     # Нов модул, добавяме го
                     modules_by_name[module_name] = (module, zhar_file)
-        
+
         # Конвертираме dict в list
         modules = [module for module, _ in modules_by_name.values()]
         return modules
-    
+
     def _extract_type_annotation(self, type_annotation) -> str:
         """Извлича типова анотация като низ."""
         if not type_annotation:
             return ""
-        
+
         try:
             # Ако е TypeAnnotation node, извличаме името
             if hasattr(type_annotation, 'type_name'):
@@ -410,19 +409,19 @@ class StdlibDocGenerator:
         except Exception as e:
             # При грешка, връщаме празен низ
             return ""
-    
+
     def _extract_examples_from_comments(self, comments: List[str]) -> List[str]:
         """Извлича примери от коментари."""
         examples = []
         in_example = False
         current_example = []
-        
+
         for comment in comments:
             comment_lower = comment.lower().strip()
             # Проверяваме дали коментарът започва с маркер за пример
             example_markers = ["пример:", "примери:", "example:", "examples:", "usage:", "употреба:"]
             has_marker = any(comment_lower.startswith(marker) for marker in example_markers)
-            
+
             if has_marker:
                 # Започваме нов пример
                 if current_example:
@@ -446,11 +445,11 @@ class StdlibDocGenerator:
                     examples.append(" ".join(current_example[:5]))
                     current_example = []
                     in_example = False
-        
+
         # Добавяме последния пример, ако има такъв
         if current_example:
             examples.append(" ".join(current_example))
-        
+
         # Филтрираме примерите - премахваме тези, които са твърде кратки или не приличат на код
         filtered_examples = []
         for example in examples[:3]:
@@ -458,29 +457,29 @@ class StdlibDocGenerator:
             # Пропускаме примери, които са твърде кратки или не приличат на код
             if len(example_trimmed) > 10 and any(marker in example_trimmed for marker in ["(", "=", "функция", "нека", "let", "function"]):
                 filtered_examples.append(example_trimmed)
-        
+
         return filtered_examples
 
     def generate_module_doc_bg(self, module: ModuleDoc) -> str:
         """Генерира BG документация за модул."""
         doc = f"# {module.name}\n\n"
-        
+
         if module.description_bg:
             doc += f"{module.description_bg}\n\n"
-        
+
         doc += f"**Версия:** {module.version}\n"
         if module.author:
             doc += f"**Автор:** {module.author}\n"
         doc += f"**Път:** `{module.path}`\n\n"
-        
+
         if module.dependencies:
             doc += f"**Зависимости:** {', '.join(module.dependencies)}\n\n"
-        
+
         if module.exports:
             doc += f"**Експорти:** {', '.join(module.exports)}\n\n"
-        
+
         doc += "---\n\n"
-        
+
         if module.functions:
             doc += "## Функции\n\n"
             for func in module.functions:
@@ -490,42 +489,42 @@ class StdlibDocGenerator:
                 if func.return_type:
                     signature += f" -> `{func.return_type}`"
                 doc += f"{signature}\n\n"
-                
+
                 if func.description_bg:
                     doc += f"{func.description_bg}\n\n"
-                
+
                 # Добавяме примери, ако има такива
                 if func.examples:
                     doc += "**Примери:**\n\n"
                     for example in func.examples:
                         doc += f"```zhar\n{example}\n```\n\n"
-                
+
                 doc += "---\n\n"
-        
+
         return doc
 
     def generate_module_doc_en(self, module: ModuleDoc) -> str:
         """Генерира EN документация за модул."""
         doc = f"# {module.name}\n\n"
-        
+
         if module.description_en:
             doc += f"{module.description_en}\n\n"
         elif module.description_bg:
             doc += f"{module.description_bg}\n\n"  # Fallback to BG
-        
+
         doc += f"**Version:** {module.version}\n"
         if module.author:
             doc += f"**Author:** {module.author}\n"
         doc += f"**Path:** `{module.path}`\n\n"
-        
+
         if module.dependencies:
             doc += f"**Dependencies:** {', '.join(module.dependencies)}\n\n"
-        
+
         if module.exports:
             doc += f"**Exports:** {', '.join(module.exports)}\n\n"
-        
+
         doc += "---\n\n"
-        
+
         if module.functions:
             doc += "## Functions\n\n"
             for func in module.functions:
@@ -541,7 +540,7 @@ class StdlibDocGenerator:
                     for example in func.examples:
                         doc += f"```zhar\n{example}\n```\n\n"
                 doc += "---\n\n"
-        
+
         return doc
 
     def generate_index_bg(self, modules: List[ModuleDoc]) -> str:
@@ -549,7 +548,7 @@ class StdlibDocGenerator:
         doc = "# Стандартна библиотека на ЖАР\n\n"
         doc += f"Автоматично генерирана документация на {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n\n"
         doc += "## Модули\n\n"
-        
+
         # Групираме по категории
         categories: Dict[str, List[ModuleDoc]] = {}
         for module in modules:
@@ -559,24 +558,24 @@ class StdlibDocGenerator:
                 category = parts[1]  # std/math -> math
             else:
                 category = "other"
-            
+
             if category not in categories:
                 categories[category] = []
             categories[category].append(module)
-        
+
         # Генерираме таблица по категории
         for category, category_modules in sorted(categories.items()):
             doc += f"### {category.capitalize()}\n\n"
             doc += "| Модул | Описание | Функции | Версия |\n"
             doc += "|-------|----------|---------|--------|\n"
-            
+
             for module in sorted(category_modules, key=lambda m: m.name):
                 func_count = len(module.functions)
                 description = module.description_bg[:50] + "..." if len(module.description_bg) > 50 else module.description_bg
                 doc += f"| [{module.name}]({module.name}.md) | {description} | {func_count} | {module.version} |\n"
-            
+
             doc += "\n"
-        
+
         return doc
 
     def generate_index_en(self, modules: List[ModuleDoc]) -> str:
@@ -584,7 +583,7 @@ class StdlibDocGenerator:
         doc = "# ЖАР Standard Library\n\n"
         doc += f"Auto-generated documentation on {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n\n"
         doc += "## Modules\n\n"
-        
+
         # Групираме по категории
         categories: Dict[str, List[ModuleDoc]] = {}
         for module in modules:
@@ -594,24 +593,24 @@ class StdlibDocGenerator:
                 category = parts[1]
             else:
                 category = "other"
-            
+
             if category not in categories:
                 categories[category] = []
             categories[category].append(module)
-        
+
         # Генерираме таблица по категории
         for category, category_modules in sorted(categories.items()):
             doc += f"### {category.capitalize()}\n\n"
             doc += "| Module | Description | Functions | Version |\n"
             doc += "|--------|-------------|-----------|--------|\n"
-            
+
             for module in sorted(category_modules, key=lambda m: m.name):
                 func_count = len(module.functions)
                 description = module.description_en[:50] + "..." if len(module.description_en) > 50 else (module.description_bg[:50] + "..." if len(module.description_bg) > 50 else module.description_bg)
                 doc += f"| [{module.name}]({module.name}.md) | {description} | {func_count} | {module.version} |\n"
-            
+
             doc += "\n"
-        
+
         return doc
 
     def generate_docs(self):
@@ -619,43 +618,43 @@ class StdlibDocGenerator:
         print("🔍 Сканиране на stdlib...")
         modules = self.scan_stdlib()
         self.modules = modules
-        
+
         if not modules:
             print("❌ Не са намерени модули в std/")
             return
-        
+
         print(f"✅ Намерени {len(modules)} модула")
-        
+
         # Създаваме директории
         self.docs_bg_path.mkdir(parents=True, exist_ok=True)
         self.docs_en_path.mkdir(parents=True, exist_ok=True)
-        
+
         # Генерираме документация за всеки модул
         for module in modules:
             print(f"📝 Генериране на документация за {module.name}...")
-            
+
             # BG документация
             bg_doc = self.generate_module_doc_bg(module)
             bg_file = self.docs_bg_path / f"{module.name}.md"
             with open(bg_file, "w", encoding="utf-8") as f:
                 f.write(bg_doc)
-            
+
             # EN документация
             en_doc = self.generate_module_doc_en(module)
             en_file = self.docs_en_path / f"{module.name}.md"
             with open(en_file, "w", encoding="utf-8") as f:
                 f.write(en_doc)
-        
+
         # Генерираме индекс страници
         print("📑 Генериране на индекс страници...")
         bg_index = self.generate_index_bg(modules)
         with open(self.docs_bg_path / "index.md", "w", encoding="utf-8") as f:
             f.write(bg_index)
-        
+
         en_index = self.generate_index_en(modules)
         with open(self.docs_en_path / "index.md", "w", encoding="utf-8") as f:
             f.write(en_index)
-        
+
         print(f"✅ Документация генерирана в {self.docs_path}")
         print(f"   BG: {self.docs_bg_path}")
         print(f"   EN: {self.docs_en_path}")
@@ -667,7 +666,7 @@ class StdlibDocGenerator:
             "generated_at": datetime.now().isoformat(),
             "modules": []
         }
-        
+
         for module in self.modules:
             module_data = {
                 "name": module.name,
@@ -692,29 +691,29 @@ class StdlibDocGenerator:
                 ]
             }
             metadata["modules"].append(module_data)
-        
+
         metadata_file = self.docs_path / "metadata.json"
         with open(metadata_file, "w", encoding="utf-8") as f:
             json.dump(metadata, f, ensure_ascii=False, indent=2)
-        
+
         print(f"✅ Metadata генериран в {metadata_file}")
 
 
 def main():
     """Главна функция."""
     import argparse
-    
+
     parser = argparse.ArgumentParser(description="ЖАР Stdlib Documentation Generator")
     parser.add_argument("--root", default=".", help="Root path of the project")
     parser.add_argument("--json", action="store_true", help="Generate JSON metadata")
     parser.add_argument("--bg-only", action="store_true", help="Generate only BG documentation")
     parser.add_argument("--en-only", action="store_true", help="Generate only EN documentation")
-    
+
     args = parser.parse_args()
-    
+
     generator = StdlibDocGenerator(root_path=args.root)
     generator.generate_docs()
-    
+
     if args.json:
         generator.generate_json_metadata()
 

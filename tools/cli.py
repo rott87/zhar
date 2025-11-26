@@ -2,8 +2,6 @@
 """Minimal CLI front-end: `zhar pkg` commands (build, install)."""
 
 import argparse
-import importlib
-import subprocess
 import sys
 from pathlib import Path
 

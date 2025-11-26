@@ -1,4 +1,3 @@
-from typing import Optional
 
 from core.bytecode import Code
 
