@@ -1,3 +1,9 @@
+// Clippy configuration for ЖАР Rust Core
+#![allow(clippy::result_large_err)]      // Large error types - intentional for detailed info
+#![allow(clippy::useless_conversion)]    // PyO3 sometimes needs explicit conversions
+#![allow(clippy::redundant_closure)]     // Sometimes clearer to use closures
+#![allow(clippy::type_complexity)]       // Complex types acceptable in VM code
+
 //! ЖАР Rust Core - Professional Implementation v2.2.23
 //!
 //! This is the high-performance Rust core for the ЖАР programming language.

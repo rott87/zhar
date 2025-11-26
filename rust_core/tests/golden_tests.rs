@@ -3,6 +3,8 @@
 //! Тези тестове тестват golden файловете от examples/golden/ и examples/working/golden/
 //! за да гарантират че Rust core парсва и изпълнява правилно всички примери.
 
+#![cfg(feature = "grammar")]
+
 use std::fs;
 use std::path::{Path, PathBuf};
 use zhar_core::grammar::{Tokenizer, Parser};

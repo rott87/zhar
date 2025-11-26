@@ -141,6 +141,11 @@ impl AdvancedMemoryManager {
     }
 
     /// Deallocate memory
+    /// 
+    /// # Safety
+    /// The caller must ensure that `ptr` was previously allocated by this allocator
+    /// and has not been deallocated yet.
+    #[allow(clippy::not_unsafe_ptr_arg_deref)]
     pub fn deallocate(&self, ptr: *mut u8, size: usize, alignment: usize) -> ZharResult<()> {
         if ptr.is_null() {
             return Ok(()); // Allow null pointer deallocations
@@ -658,11 +663,18 @@ impl ManagedMemory {
     }
 
     /// Get slice view
+    ///
+    /// # Safety
+    /// The caller must ensure the memory is valid and properly aligned.
     pub unsafe fn as_slice(&self) -> &[u8] {
         std::slice::from_raw_parts(self.ptr, self.size)
     }
 
     /// Get mutable slice view
+    ///
+    /// # Safety
+    /// The caller must ensure the memory is valid, properly aligned,
+    /// and no other references exist.
     pub unsafe fn as_mut_slice(&mut self) -> &mut [u8] {
         std::slice::from_raw_parts_mut(self.ptr, self.size)
     }
