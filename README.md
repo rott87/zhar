@@ -1236,31 +1236,20 @@ export ZHAR_LOCALE=C
 - [Golden Tests Complete](GOLDEN_TESTS_COMPLETE.md) - Обобщение на постигнатите цели
 
 #### 3. Първи публичен ZPM registry + ≥10 официални пакета
-**Статус**: 🟢 **В ПРОЦЕС** - Registry инфраструктура завършена (ноември 2025)
-- ✅ **ZPM спецификация v2.1**: Пълна спецификация в `docs/ZPM_SPEC.md`
-- ✅ **ZPM команди v3**: `init`, `add`, `remove`, `install`, `search`, `info`, `publish`, `lock`, `vendor`, `verify`, `keys`, `bump` в `zpm/cli_v3.py`
-- ✅ **Сигнатури и хешове**: ed25519, SHA256 поддръжка
-- ✅ **zpm.lock**: Lock file генерация
-- ✅ **Vendor cache**: Локален vendor cache с сигнатури
-- ✅ **Стандартна библиотека**: 59 std модула в `std/`
-- ✅ **Централен registry клиент**: `zpm/registry_client.py` с mirror/fallback
-  - RegistryClient с пълен API
-  - Protocol version negotiation
-  - Кеширане (in-memory + disk)
-  - Tarball download формат
-- ✅ **Security политики**: `zpm/security_policies.py`
-  - SignaturePolicy (ENFORCE/WARN/NONE)
-  - TrustLevel нива (ULTIMATE/FULL/MARGINAL/UNKNOWN/NEVER)
-  - Package quarantine и audit logging
-- ✅ **Semver валидация**: `zpm/semver_validation.py`
-  - Пълна Semver 2.0.0 поддръжка
-  - Breaking change detection
-  - Version bump advisor
-- ⏳ **≥10 официални пакета**: В процес - нужни са официални пакети извън std
+**Статус**: 🟢 **ПОЧТИ ЗАВЪРШЕНО** - Registry инфраструктура готова (ноември 2025)
+
+> 📦 Виж [Приоритет 6: Package Manager (ZPM)](#-приоритет-6-package-manager-zpm) за пълни детайли.
+
+**Постижения:**
+- ✅ **ZPM v2.1**: Спецификация, CLI v3 (12 команди), сигнатури, lock файлове
+- ✅ **Registry клиент**: `registry_client.py` - mirror/fallback, кеширане, tarball
+- ✅ **Security**: `security_policies.py` - ENFORCE/WARN/NONE, trust store, quarantine
+- ✅ **Semver**: `semver_validation.py` - пълна 2.0.0 валидация, breaking change detection
+- ⏳ **≥10 официални пакета**: В процес
 
 **Следващи стъпки:**
-- Деплойване на централен ZPM registry (https://registry.zhar.bg)
-- Публикуване на ≥10 официални пакета (std разширения/примерни модули)
+- Деплойване на registry (https://registry.zhar.bg)
+- Публикуване на ≥10 официални пакета
 
 #### 4. Автогенерирана и публикувана BG/EN документация на stdlib
 **Статус**: 🟡 **В ПРОЦЕС** - Генератор завършен, нужна е публикация на публичен сайт
