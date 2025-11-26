@@ -33,7 +33,7 @@ except ImportError:
 @pytest.mark.skipif(not CPP_AVAILABLE, reason="C++ frontend not available")
 class TestLexerDiff:
     """Compare lexer output between Python and C++."""
-    
+
     @given(st.text(min_size=1, max_size=200, alphabet="абвгдежзийклмнопрстуфхцчшщъьюяАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЬЮЯ0123456789+-*/=()[]{}.,;: \n\t\"'"))
     @settings(max_examples=50, deadline=5000)
     def test_lexer_token_count_similar(self, code: str):
@@ -43,7 +43,7 @@ class TestLexerDiff:
             py_lexer = PyLexer(code)
             py_tokens = py_lexer.tokenize()
             py_token_count = len(py_tokens)
-            
+
             # C++ lexer (if available)
             if lex_v3:
                 cpp_tokens = lex_v3(code)
@@ -51,13 +51,13 @@ class TestLexerDiff:
                     # Compare token counts (allowing for EOF differences)
                     # This is a basic check - full comparison would need C++ token structure
                     pass  # TODO: Implement when C++ lexer is fully exposed
-            
+
             # For now, just check Python lexer doesn't crash
             assert py_token_count >= 0
         except Exception as e:
             # Some inputs may cause expected errors
             assert isinstance(e, (SyntaxError, ValueError, AttributeError))
-    
+
     @given(st.integers(min_value=-1000, max_value=1000))
     def test_lexer_numbers(self, number: int):
         """Both lexers should handle numbers similarly."""
@@ -65,11 +65,11 @@ class TestLexerDiff:
         try:
             py_lexer = PyLexer(code)
             py_tokens = py_lexer.tokenize()
-            
+
             # Should have at least one number token
             number_tokens = [t for t in py_tokens if t.type == 'NUMBER']
             assert len(number_tokens) > 0
-            
+
             # C++ comparison when available
             if lex_v3:
                 cpp_tokens = lex_v3(code)
@@ -82,7 +82,7 @@ class TestLexerDiff:
 @pytest.mark.skipif(not CPP_AVAILABLE, reason="C++ frontend not available")
 class TestParserDiff:
     """Compare parser output between Python and C++."""
-    
+
     @given(st.text(min_size=1, max_size=100, alphabet="абвгдежзийклмнопрстуфхцчшщъьюяАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЬЮЯ0123456789+-*/=()[]{}.,;: \n\t"))
     @settings(max_examples=30, deadline=5000)
     def test_parser_consistency(self, code: str):
@@ -94,23 +94,23 @@ class TestParserDiff:
             py_parser = PyParser(py_tokens)
             py_ast = py_parser.parse()
             py_success = py_ast is not None and not py_parser.has_errors()
-            
+
             # C++ parser (if available)
             if parse_v3:
                 cpp_ast = parse_v3(code)
                 cpp_success = cpp_ast is not None
-                
+
                 # Both should succeed or both should fail
                 # (allowing for minor differences in error handling)
                 # For now, just check they don't crash
                 pass  # TODO: Implement full AST comparison
-            
+
             # For now, just check Python parser doesn't crash
             assert True
         except Exception as e:
             # Expected for invalid input
             assert isinstance(e, (SyntaxError, ValueError, AttributeError))
-    
+
     @given(
         st.integers(min_value=-100, max_value=100),
         st.integers(min_value=-100, max_value=100)
@@ -123,18 +123,18 @@ class TestParserDiff:
             py_tokens = py_lexer.tokenize()
             py_parser = PyParser(py_tokens)
             py_ast = py_parser.parse()
-            
+
             if py_ast and not py_parser.has_errors():
                 # Should have at least one statement
                 assert len(py_ast.body) > 0
-                
+
                 # C++ comparison when available
                 if parse_v3:
                     cpp_ast = parse_v3(code)
                     # TODO: Compare AST structures
         except SyntaxError:
             pass  # Some expressions might not parse
-    
+
     @given(st.text(min_size=1, max_size=50, alphabet="абвгдежзийклмнопрстуфхцчшщъьюя"))
     def test_parse_identifiers(self, name: str):
         """Both parsers should handle Cyrillic identifiers."""
@@ -144,7 +144,7 @@ class TestParserDiff:
             py_tokens = py_lexer.tokenize()
             py_parser = PyParser(py_tokens)
             py_ast = py_parser.parse()
-            
+
             if py_ast and not py_parser.has_errors():
                 # Should parse successfully
                 assert len(py_ast.body) > 0
@@ -155,7 +155,7 @@ class TestParserDiff:
 @pytest.mark.property
 class TestErrorHandlingDiff:
     """Compare error handling between Python and C++."""
-    
+
     @given(st.text(min_size=1, max_size=50))
     @settings(max_examples=20, deadline=3000)
     def test_error_recovery(self, code: str):
@@ -166,7 +166,7 @@ class TestErrorHandlingDiff:
             py_tokens = py_lexer.tokenize()
             py_parser = PyParser(py_tokens)
             py_ast = py_parser.parse()
-            
+
             # Should either parse or report errors, but not crash
             assert True
         except Exception as e:

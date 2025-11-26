@@ -14,14 +14,14 @@ import statistics
 @pytest.mark.smoke
 class TestCrashFreeRate:
     """Test crash-free rate for smoke tests and REPL."""
-    
+
     def test_smoke_tests_crash_free(self):
         """Test smoke tests crash-free rate."""
         # Run smoke tests multiple times
         iterations = 1000
         crashes = 0
         total = 0
-        
+
         for _ in range(iterations):
             try:
                 # Run a simple smoke test
@@ -40,21 +40,21 @@ class TestCrashFreeRate:
             except Exception:
                 crashes += 1
                 total += 1
-        
+
         # Calculate crash-free rate
         crash_free_rate = (total - crashes) / total if total > 0 else 0.0
-        
+
         # Assert crash-free rate ≥99.9%
         assert crash_free_rate >= 0.999, \
             f"Crash-free rate {crash_free_rate:.3f} < 99.9% (crashes: {crashes}/{total})"
-    
+
     def test_repl_crash_free(self):
         """Test REPL crash-free rate."""
         # Run REPL with various inputs
         iterations = 1000
         crashes = 0
         total = 0
-        
+
         test_inputs = [
             "нека x = 10",
             "печат(10)",
@@ -62,7 +62,7 @@ class TestCrashFreeRate:
             "ако истина\nпечат(1)\nкрай",
             "докато лъжа\nпечат(1)\nкрай",
         ]
-        
+
         for _ in range(iterations):
             for test_input in test_inputs:
                 try:
@@ -83,19 +83,19 @@ class TestCrashFreeRate:
                 except Exception:
                     crashes += 1
                     total += 1
-        
+
         # Calculate crash-free rate
         crash_free_rate = (total - crashes) / total if total > 0 else 0.0
-        
+
         # Assert crash-free rate ≥99.9%
         assert crash_free_rate >= 0.999, \
             f"REPL crash-free rate {crash_free_rate:.3f} < 99.9% (crashes: {crashes}/{total})"
-    
+
     def test_parser_crash_free(self):
         """Test parser crash-free rate."""
         from core.lexer import Lexer
         from core.parser import Parser
-        
+
         # Test with various inputs
         test_inputs = [
             "нека x = 10",
@@ -106,10 +106,10 @@ class TestCrashFreeRate:
             "",  # Empty input
             "невалиден код",  # Invalid code
         ]
-        
+
         crashes = 0
         total = 0
-        
+
         for _ in range(1000):
             for test_input in test_inputs:
                 try:
@@ -124,14 +124,14 @@ class TestCrashFreeRate:
                 except Exception:
                     crashes += 1
                     total += 1
-        
+
         # Calculate crash-free rate
         crash_free_rate = (total - crashes) / total if total > 0 else 0.0
-        
+
         # Assert crash-free rate ≥99.9%
         assert crash_free_rate >= 0.999, \
             f"Parser crash-free rate {crash_free_rate:.3f} < 99.9% (crashes: {crashes}/{total})"
-    
+
     def test_vm_crash_free(self):
         """Test VM crash-free rate."""
         from core.lexer import Lexer
@@ -139,17 +139,17 @@ class TestCrashFreeRate:
         from core.compiler import compile_to_vm
         from core.convert import convert_to_vm_tuple
         from core.vm import VM
-        
+
         # Test with various inputs
         test_inputs = [
             "нека x = 10",
             "печат(10)",
             "функция тест()\nвръщай 0\nкрай",
         ]
-        
+
         crashes = 0
         total = 0
-        
+
         for _ in range(1000):
             for test_input in test_inputs:
                 try:
@@ -164,10 +164,10 @@ class TestCrashFreeRate:
                 except Exception:
                     crashes += 1
                     total += 1
-        
+
         # Calculate crash-free rate
         crash_free_rate = (total - crashes) / total if total > 0 else 0.0
-        
+
         # Assert crash-free rate ≥99.9%
         assert crash_free_rate >= 0.999, \
             f"VM crash-free rate {crash_free_rate:.3f} < 99.9% (crashes: {crashes}/{total})"

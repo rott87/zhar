@@ -70,48 +70,48 @@ set_memory_limit()
 @pytest.mark.golden
 class TestGoldenFiles:
     """Test that golden files parse correctly."""
-    
+
     @pytest.mark.parametrize("golden_file", GOLDEN_FILES)
     def test_golden_file_parses(self, golden_file):
         """Each golden file should parse without errors."""
         memory_before = get_memory_usage()
         source = golden_file.read_text(encoding='utf-8')
-        
+
         lexer = Lexer(source)
         tokens = lexer.tokenize()
-        
+
         # Should not have lexer errors
         assert not lexer.has_errors(), f"Lexer errors in {golden_file.name}: {lexer.errors}"
-        
+
         parser = Parser(tokens)
         ast = parser.parse()
-        
+
         # Should parse successfully
         assert ast is not None, f"Parse returned None for {golden_file.name}"
         assert isinstance(ast, Program), f"Parse did not return Program for {golden_file.name}"
         # Parser няма has_errors() метод, но ако има грешки, ast ще е None или ще има errors в parser
         if hasattr(parser, 'errors') and parser.errors:
             pytest.fail(f"Parser errors in {golden_file.name}: {parser.errors}")
-        
+
         memory_after = get_memory_usage()
         memory_used = memory_after - memory_before
-        
+
         # Проверка за памет
         assert memory_used < MAX_RAM_MB, (
             f"{golden_file.name} използва {memory_used:.2f}MB памет "
             f"(лимит: {MAX_RAM_MB}MB)"
         )
-    
+
     @pytest.mark.parametrize("golden_file", GOLDEN_FILES)
     def test_golden_file_has_statements(self, golden_file):
         """Each golden file should have at least one statement."""
         source = golden_file.read_text(encoding='utf-8')
-        
+
         lexer = Lexer(source)
         tokens = lexer.tokenize()
         parser = Parser(tokens)
         ast = parser.parse()
-        
+
         if ast:
             # Проверяваме за statements в различни форми на AST
             if hasattr(ast, 'body') and ast.body:
@@ -121,7 +121,7 @@ class TestGoldenFiles:
             else:
                 # Ако няма body или statements, проверяваме дали има други атрибути
                 assert True, f"{golden_file.name} parsed successfully"
-    
+
     def test_golden_files_count(self):
         """Ensure we have at least 50 golden files."""
         assert len(GOLDEN_FILES) >= 50, (
@@ -133,31 +133,31 @@ class TestGoldenFiles:
 @pytest.mark.cpp
 class TestGoldenFilesCpp:
     """Test golden files with C++ frontend (if available) with 15GB RAM limit."""
-    
+
     @pytest.mark.parametrize("golden_file", GOLDEN_FILES)
     def test_golden_file_cpp_parses(self, golden_file):
         """Each golden file should parse with C++ frontend using up to 15GB RAM."""
         memory_before = get_memory_usage()
         source = golden_file.read_text(encoding='utf-8')
-        
+
         try:
             from core.native.cpp_adapter import parse_v3, is_v3_available
-            
+
             if not is_v3_available():
                 pytest.skip("C++ frontend not available")
-            
+
             cpp_ast = parse_v3(source)
             assert cpp_ast is not None, f"C++ parse returned None for {golden_file.name}"
-            
+
             memory_after = get_memory_usage()
             memory_used = memory_after - memory_before
-            
+
             # Проверка за памет (15GB = 15360MB)
             assert memory_used < MAX_RAM_MB, (
                 f"{golden_file.name} използва {memory_used:.2f}MB памет с C++ frontend "
                 f"(лимит: {MAX_RAM_MB}MB / 15GB)"
             )
-            
+
             print(f"  ✓ {golden_file.name}: {memory_used:.2f}MB памет (C++ frontend)")
         except ImportError:
             pytest.skip("C++ adapter not available")

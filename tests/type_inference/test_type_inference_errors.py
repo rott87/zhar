@@ -22,7 +22,7 @@ from core.diagnostics import Diagnostic, DiagnosticSeverity, DiagnosticCategory
 
 class TestTypeInferenceErrors(unittest.TestCase):
     """Тестове за грешки при type inference."""
-    
+
     def test_mixed_type_operation_error(self):
         """Тест на грешка при смесени типове в операция."""
         code = """
@@ -32,15 +32,15 @@ class TestTypeInferenceErrors(unittest.TestCase):
         """
         parser = Parser(code, use_error_handler=True)
         prog = parser.parse()
-        
+
         diagnostics = typecheck_v3_diagnostics(prog, strict_mode=True)
-        type_errors = [d for d in diagnostics if d.category == DiagnosticCategory.TYPE 
+        type_errors = [d for d in diagnostics if d.category == DiagnosticCategory.TYPE
                       and d.severity == DiagnosticSeverity.ERROR]
-        
+
         # В strict режим трябва да има грешка за смесени типове
         # Забележка: В текущата имплементация може да не открива всички грешки
         self.assertIsInstance(diagnostics, list)
-    
+
     def test_undefined_variable_type_error(self):
         """Тест на грешка при недефинирана променлива."""
         code = """
@@ -48,12 +48,12 @@ class TestTypeInferenceErrors(unittest.TestCase):
         """
         parser = Parser(code, use_error_handler=True)
         prog = parser.parse()
-        
+
         diagnostics = typecheck_v3_diagnostics(prog, strict_mode=True)
         # Това трябва да генерира semantic грешка, не type грешка
         # Но проверяваме че системата работи
         self.assertIsInstance(diagnostics, list)
-    
+
     def test_function_call_with_wrong_types(self):
         """Тест на грешка при извикване на функция с неправилни типове."""
         code = """
@@ -64,10 +64,10 @@ class TestTypeInferenceErrors(unittest.TestCase):
         """
         parser = Parser(code, use_error_handler=True)
         prog = parser.parse()
-        
+
         diagnostics = typecheck_v3_diagnostics(prog, strict_mode=True)
         type_errors = [d for d in diagnostics if d.category == DiagnosticCategory.TYPE]
-        
+
         # В strict режим трябва да има грешка
         # Забележка: В текущата имплементация може да не открива всички грешки
         self.assertIsInstance(diagnostics, list)

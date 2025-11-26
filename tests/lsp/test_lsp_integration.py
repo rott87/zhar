@@ -19,7 +19,7 @@ from core.syntax.lexer import tokenize, LexError
 def test_code_actions_validation():
     """Тества code actions валидация."""
     print("🧪 Testing code actions validation...")
-    
+
     # Тестови примери за различни типове грешки
     test_cases = [
         {
@@ -38,10 +38,10 @@ def test_code_actions_validation():
             "expected_actions": ["fix_undefined_variable"],
         },
     ]
-    
+
     passed = 0
     failed = 0
-    
+
     for test_case in test_cases:
         try:
             # Парсиране на код
@@ -56,7 +56,7 @@ def test_code_actions_validation():
         except Exception as e:
             failed += 1
             print(f"  ❌ {test_case['name']}: {e}")
-    
+
     print(f"  ✅ Passed: {passed}")
     print(f"  ❌ Failed: {failed}")
     assert failed == 0, f"Test failed with {failed} failures"
@@ -65,7 +65,7 @@ def test_code_actions_validation():
 def test_go_to_definition_validation():
     """Тества go-to definition валидация."""
     print("🧪 Testing go-to definition validation...")
-    
+
     # Тестови примери с функции и променливи
     test_cases = [
         {
@@ -79,10 +79,10 @@ def test_go_to_definition_validation():
             "expected_symbols": ["x", "y"],
         },
     ]
-    
+
     passed = 0
     failed = 0
-    
+
     for test_case in test_cases:
         try:
             # Парсиране на код
@@ -113,7 +113,7 @@ def test_go_to_definition_validation():
         except Exception as e:
             failed += 1
             print(f"  ❌ {test_case['name']}: {e}")
-    
+
     print(f"  ✅ Passed: {passed}")
     print(f"  ❌ Failed: {failed}")
     assert failed == 0, f"Test failed with {failed} failures"
@@ -122,7 +122,7 @@ def test_go_to_definition_validation():
 def test_diagnostics_validation():
     """Тества diagnostics валидация."""
     print("🧪 Testing diagnostics validation...")
-    
+
     # Тестови примери за различни типове грешки
     test_cases = [
         {
@@ -141,10 +141,10 @@ def test_diagnostics_validation():
             "expected_errors": 1,
         },
     ]
-    
+
     passed = 0
     failed = 0
-    
+
     for test_case in test_cases:
         try:
             # Парсиране на код
@@ -168,14 +168,14 @@ def test_diagnostics_validation():
                     "code": "UNKNOWN_ERROR",
                     "message": str(e),
                 })
-            
+
             # Проверка за unknown construct грешки
             has_unknown = any(
-                "UNKNOWN" in err.get("code", "") or 
+                "UNKNOWN" in err.get("code", "") or
                 "unknown construct" in err.get("message", "").lower()
                 for err in errors
             )
-            
+
             if has_unknown:
                 failed += 1
                 print(f"  ❌ {test_case['name']}: Unknown construct error found")
@@ -184,7 +184,7 @@ def test_diagnostics_validation():
         except Exception as e:
             failed += 1
             print(f"  ❌ {test_case['name']}: {e}")
-    
+
     print(f"  ✅ Passed: {passed}")
     print(f"  ❌ Failed: {failed}")
     assert failed == 0, f"Test failed with {failed} failures"
@@ -195,21 +195,21 @@ def main():
     print("🧪 LSP Integration Tests")
     print("=" * 70)
     print()
-    
+
     # Тест 1: Code actions
     code_actions_ok = test_code_actions_validation()
     print()
-    
+
     # Тест 2: Go-to definition
     go_to_def_ok = test_go_to_definition_validation()
     print()
-    
+
     # Тест 3: Diagnostics
     diagnostics_ok = test_diagnostics_validation()
     print()
-    
+
     print("=" * 70)
-    
+
     # Резултат
     if code_actions_ok and go_to_def_ok and diagnostics_ok:
         print("✅ All LSP integration tests passed!")

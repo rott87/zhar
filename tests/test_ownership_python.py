@@ -14,7 +14,7 @@ def test_ownership_stats():
         clones=3,
         moves=20
     )
-    
+
     assert stats.owned_values == 10
     assert stats.borrowed_values == 15
     assert stats.arc_usage == 2
@@ -26,15 +26,15 @@ def test_ownership_stats():
 def test_ownership_analyzer():
     """Тест за OwnershipAnalyzer"""
     analyzer = zhar_core.OwnershipAnalyzer()
-    
+
     # Анализ
     stats = analyzer.analyze()
     assert isinstance(stats, zhar_core.OwnershipStats)
-    
+
     # Препоръки
     recommendations = analyzer.get_recommendations()
     assert isinstance(recommendations, list)
-    
+
     # Статистики
     stats2 = analyzer.get_stats()
     assert isinstance(stats2, zhar_core.OwnershipStats)

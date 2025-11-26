@@ -10,14 +10,14 @@ def test_reference_runtime_smoke():
     assert caps is not None
     assert "engine_name" in caps
     assert caps["engine_name"] == "reference-runtime"
-    
+
     # Тест 2: compile_and_run - проста програма
     result = compile_and_run('нека x = 5\nвръщай x')
     assert result["success"] is True
     # run_module връща globals dict, не само резултата
     assert isinstance(result["result"], dict)
     assert result["result"].get("x") == 5
-    
+
     # Тест 3: compile_and_run - с аритметика
     result = compile_and_run('нека x = 10\nнека y = 20\nнека z = x + y\nвръщай z')
     assert result["success"] is True

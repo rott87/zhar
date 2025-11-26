@@ -253,17 +253,17 @@ def validate_1_8_upgrade():
                 print(f"⚠️  {check['name']}: {e}")
                 missing_optional += 1
 
-    print(f"\n📊 Validation Summary:")
+    print("\n📊 Validation Summary:")
     print(f"   ✅ Passed: {passed_checks}")
     print(f"   ❌ Failed: {failed_checks}")
     print(f"   ⚠️  Missing optional: {missing_optional}")
 
     if failed_checks == 0:
-        print(f"\n🎉 ЖАР 1.8 upgrade validation PASSED!")
-        print(f"   Professional version is ready for use.")
+        print("\n🎉 ЖАР 1.8 upgrade validation PASSED!")
+        print("   Professional version is ready for use.")
         return True
     else:
-        print(f"\n🔧 ЖАР 1.8 upgrade validation FAILED!")
+        print("\n🔧 ЖАР 1.8 upgrade validation FAILED!")
         print(f"   {failed_checks} required components missing.")
         return False
 

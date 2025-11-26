@@ -12,7 +12,7 @@ from core.parser import Parser
 @pytest.mark.fuzz
 class TestParserFuzzValid:
     """Fuzz tests for valid parser programs."""
-    
+
     @given(st.text(min_size=1, max_size=1000, alphabet="абвгдежзийклмнопрстуфхцчшщъьюяАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЬЮЯ0123456789+-*/=()[]{}.,;: \n\t"))
     @settings(max_examples=1000, deadline=5000)
     def test_parser_valid_programs(self, code: str):
@@ -35,7 +35,7 @@ class TestParserFuzzValid:
 @pytest.mark.fuzz
 class TestParserFuzzInvalid:
     """Fuzz tests for invalid parser programs."""
-    
+
     @given(st.text(min_size=1, max_size=1000))
     @settings(max_examples=1000, deadline=5000)
     def test_parser_invalid_programs(self, code: str):
@@ -58,7 +58,7 @@ class TestParserFuzzInvalid:
 @pytest.mark.fuzz
 class TestParserFuzzEdgeCases:
     """Fuzz tests for edge cases."""
-    
+
     @given(st.text(min_size=0, max_size=100))
     @settings(max_examples=100, deadline=5000)
     def test_parser_empty_input(self, code: str):
@@ -79,7 +79,7 @@ class TestParserFuzzEdgeCases:
         except Exception as e:
             # Parser should not crash on empty input
             pytest.fail(f"Parser crashed on empty input: {type(e).__name__}: {e}")
-    
+
     @given(st.lists(st.text(min_size=1, max_size=100), min_size=1, max_size=10))
     @settings(max_examples=100, deadline=5000)
     def test_parser_multiple_statements(self, statements: list[str]):

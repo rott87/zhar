@@ -13,7 +13,7 @@ from core.parser import Parser
 @pytest.mark.fuzz
 class TestParserFuzzProperties:
     """Fuzz tests for parser with property-based testing."""
-    
+
     @given(st.text(min_size=1, max_size=1000))
     def test_parser_handles_arbitrary_input(self, text):
         """Parser should handle arbitrary text input without crashing."""
@@ -30,7 +30,7 @@ class TestParserFuzzProperties:
         except Exception as e:
             # Unexpected exceptions should be caught
             pytest.fail(f"Parser crashed on input: {text[:50]}... Error: {e}")
-    
+
     @given(st.text(min_size=1, max_size=100))
     def test_parser_idempotency(self, code):
         """Parser should produce consistent results for same input."""
@@ -38,17 +38,17 @@ class TestParserFuzzProperties:
             lexer1 = Lexer(code)
             parser1 = Parser(lexer1)
             result1 = parser1.parse()
-            
+
             lexer2 = Lexer(code)
             parser2 = Parser(lexer2)
             result2 = parser2.parse()
-            
+
             # Results should be equivalent
             assert str(result1) == str(result2), "Parser not idempotent"
         except (SyntaxError, ValueError):
             # Expected for invalid input
             pass
-    
+
     @given(st.lists(st.text(min_size=1, max_size=50), min_size=1, max_size=10))
     def test_parser_handles_multiple_statements(self, statements):
         """Parser should handle multiple statements."""
@@ -69,7 +69,7 @@ class TestParserFuzzProperties:
 @pytest.mark.fuzz
 class TestParserEdgeCases:
     """Edge case fuzz tests for parser."""
-    
+
     @given(st.text(min_size=0, max_size=10))
     def test_parser_handles_empty_and_short_input(self, text):
         """Parser should handle empty and very short input."""
@@ -82,7 +82,7 @@ class TestParserEdgeCases:
         except Exception as e:
             if text:
                 pytest.fail(f"Parser crashed on short input: {text}. Error: {e}")
-    
+
     @given(st.text(min_size=1000, max_size=10000))
     def test_parser_handles_large_input(self, text):
         """Parser should handle large input without memory issues."""

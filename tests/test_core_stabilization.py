@@ -83,7 +83,7 @@ class SystemTester:
             start = time.time()
             result_dict = compile_and_run("нека x = 5")
             duration = time.time() - start
-            
+
             if result_dict.get("success"):
                 result = StabilizationResult("basic_expression", True, None, result_dict, duration)
             else:
@@ -101,7 +101,7 @@ class SystemTester:
             start = time.time()
             result_dict = compile_and_run("нека резултат = 10 + 20")
             duration = time.time() - start
-            
+
             if result_dict.get("success"):
                 result = StabilizationResult("arithmetic", True, None, result_dict, duration)
             else:
@@ -125,7 +125,7 @@ class SystemTester:
             start = time.time()
             result_dict = compile_and_run(code)
             duration = time.time() - start
-            
+
             if result_dict.get("success"):
                 result = StabilizationResult("function", True, None, result_dict, duration)
             else:
@@ -185,7 +185,7 @@ class SystemTester:
             start = time.time()
             result_val, stats = runtime.compile_and_run("нека x = 42")
             duration = time.time() - start
-            
+
             if result_val is not None or stats:
                 result = StabilizationResult("compile_and_run", True, None, {"result": result_val, "stats": stats}, duration)
             else:
@@ -313,7 +313,7 @@ class SystemTester:
                 suite = test_method()
                 self.suites[core_name] = suite
                 self.overall_stats["cores_tested"] += 1
-                
+
                 # Показване на резултати
                 for test in suite.tests:
                     status = "✅ PASS" if test.success else "❌ FAIL"
@@ -322,18 +322,18 @@ class SystemTester:
                         print(f"      Error: {test.error}")
                     if test.duration > 0:
                         print(f"      Duration: {test.duration:.4f}s")
-                
+
                 # Статистика за ядрото
                 summary = suite.summary()
                 self.overall_stats["total_tests"] += summary["total"]
                 self.overall_stats["total_passed"] += summary["passed"]
                 self.overall_stats["total_failed"] += summary["failed"]
-                
+
                 if summary["failed"] == 0:
                     self.overall_stats["cores_passed"] += 1
-                
+
                 print(f"\n  Статистика: {summary['passed']}/{summary['total']} passed ({summary['success_rate']:.1f}%)")
-                
+
             except Exception as e:
                 print(f"  ❌ CRITICAL: Грешка при тестване на {core_name}: {e}")
                 traceback.print_exc()
@@ -344,34 +344,34 @@ class SystemTester:
         print("ОБОБЩЕНИЕ")
         print("=" * 70)
         print()
-        
+
         print(f"Ядра тествани: {self.overall_stats['cores_tested']}")
         print(f"Ядра успешни: {self.overall_stats['cores_passed']}")
         print(f"Ядра с проблеми: {self.overall_stats['cores_tested'] - self.overall_stats['cores_passed']}")
         print()
-        
+
         print(f"Общо тестове: {self.overall_stats['total_tests']}")
         print(f"Успешни: {self.overall_stats['total_passed']}")
         print(f"Неуспешни: {self.overall_stats['total_failed']}")
-        
+
         if self.overall_stats['total_tests'] > 0:
             success_rate = (self.overall_stats['total_passed'] / self.overall_stats['total_tests']) * 100
             print(f"Процент успех: {success_rate:.1f}%")
-        
+
         print("\n" + "=" * 70)
         print("ДЕТАЙЛИ ПО ЯДРА")
         print("=" * 70)
-        
+
         for core_name, suite in self.suites.items():
             summary = suite.summary()
             status = "✅" if summary["failed"] == 0 else "⚠️"
             print(f"\n{status} {core_name}")
             print(f"  Тестове: {summary['passed']}/{summary['total']} passed ({summary['success_rate']:.1f}%)")
-            
+
             # Показване на неуспешни тестове
             failed_tests = [t for t in suite.tests if not t.success]
             if failed_tests:
-                print(f"  Неуспешни тестове:")
+                print("  Неуспешни тестове:")
                 for test in failed_tests:
                     print(f"    - {test.name}: {test.error}")
 
@@ -383,7 +383,7 @@ def main():
     tester = SystemTester()
     tester.run_all_tests()
     tester.print_summary()
-    
+
     # Exit code според резултатите
     if tester.overall_stats['total_failed'] > 0:
         sys.exit(1)

@@ -103,10 +103,10 @@ class TestExecutionModes(unittest.TestCase):
         try:
             vm = zhar_core.ZharVM.safe()
             self.assertEqual(vm.execution_mode().name(), "safe")
-            
+
             vm.set_execution_mode(zhar_core.ExecutionMode("performance"))
             self.assertEqual(vm.execution_mode().name(), "performance")
-            
+
             vm.set_execution_mode(zhar_core.ExecutionMode("system"))
             self.assertEqual(vm.execution_mode().name(), "system")
         except AttributeError:

@@ -70,49 +70,49 @@ set_memory_limit()
 @pytest.mark.go
 class TestGoldenFilesGo:
     """Тест на golden файлове с ограничение на RAM (подготовка за Go ядро)."""
-    
+
     # Go backend все още не е напълно интегриран, но тестваме с RAM ограничение
-    
+
     @pytest.mark.parametrize("golden_file", GOLDEN_FILES)
     def test_golden_file_parses_with_go(self, golden_file):
         """Всеки golden файл трябва да се парсира успешно с Go backend."""
         memory_before = get_memory_usage()
-        
+
         source = golden_file.read_text(encoding='utf-8')
-        
+
         # Парсиране с Python lexer/parser (Go backend все още не е интегриран за parsing)
         lexer = Lexer(source)
         tokens = lexer.tokenize()
-        
+
         assert not lexer.has_errors(), f"Lexer errors in {golden_file.name}: {lexer.errors}"
-        
+
         parser = Parser(tokens)
         ast = parser.parse()
-        
+
         assert ast is not None, f"Parse returned None for {golden_file.name}"
         assert isinstance(ast, Program), f"Parse did not return Program for {golden_file.name}"
         # Parser няма has_errors() метод, но ако има грешки, ast ще е None или ще има errors в parser
         if hasattr(parser, 'errors') and parser.errors:
             pytest.fail(f"Parser errors in {golden_file.name}: {parser.errors}")
-        
+
         memory_after = get_memory_usage()
         memory_used = memory_after - memory_before
-        
+
         # Проверка за памет
         assert memory_used < MAX_RAM_MB, (
             f"{golden_file.name} използва {memory_used:.2f}MB памет "
             f"(лимит: {MAX_RAM_MB}MB)"
         )
-        
+
         print(f"  ✓ {golden_file.name}: {memory_used:.2f}MB памет")
-    
+
     @pytest.mark.parametrize("golden_file", GOLDEN_FILES)
     def test_golden_file_compilation_memory(self, golden_file):
         """Тест на компилация с мониторинг на памет (подготовка за Go backend)."""
         memory_before = get_memory_usage()
-        
+
         source = golden_file.read_text(encoding='utf-8')
-        
+
         # Компилиране с мониторинг на памет
         # TODO: Интегрирай Go backend за изпълнение
         try:
@@ -121,52 +121,52 @@ class TestGoldenFilesGo:
             assert bytecode is not None
         except Exception as e:
             pytest.skip(f"Не може да се компилира {golden_file.name}: {e}")
-        
+
         memory_after = get_memory_usage()
         memory_used = memory_after - memory_before
-        
+
         # Проверка за памет
         assert memory_used < MAX_RAM_MB, (
             f"{golden_file.name} използва {memory_used:.2f}MB памет "
             f"(лимит: {MAX_RAM_MB}MB)"
         )
-        
+
         print(f"  ✓ {golden_file.name}: компилация използва {memory_used:.2f}MB памет")
-    
+
     def test_memory_summary(self):
         """Обобщение на използването на памет за всички golden файлове."""
         total_memory = 0
         results = []
-        
+
         for golden_file in GOLDEN_FILES:
             source = golden_file.read_text(encoding='utf-8')
             memory_before = get_memory_usage()
-            
+
             try:
                 lexer = Lexer(source)
                 tokens = lexer.tokenize()
                 parser = Parser(tokens)
                 ast = parser.parse()
-                
+
                 memory_after = get_memory_usage()
                 memory_used = memory_after - memory_before
                 total_memory += memory_used
                 results.append((golden_file.name, memory_used))
             except Exception as e:
                 results.append((golden_file.name, f"ERROR: {e}"))
-        
+
         print("\n📊 Обобщение на памет за Golden файлове:")
         print(f"   Общо файлове: {len(GOLDEN_FILES)}")
         print(f"   Обща памет: {total_memory:.2f}MB")
         print(f"   Средна памет: {total_memory/len(GOLDEN_FILES):.2f}MB")
         print(f"   Лимит: {MAX_RAM_MB}MB")
-        
+
         for name, mem in results[:10]:  # Показваме първите 10
             if isinstance(mem, float):
                 print(f"   - {name}: {mem:.2f}MB")
             else:
                 print(f"   - {name}: {mem}")
-        
+
         assert total_memory < MAX_RAM_MB * len(GOLDEN_FILES), (
             f"Общата памет ({total_memory:.2f}MB) надвишава лимита "
             f"({MAX_RAM_MB * len(GOLDEN_FILES)}MB)"

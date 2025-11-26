@@ -66,7 +66,7 @@ def test_bulgarian_error_messages():
     parser = Parser(code)
     prog = parser.parse()
     errors = typecheck_v3(prog, strict_mode=True, use_bulgarian=True)
-    
+
     if errors:
         error_msg = errors[0].message
         # Проверяваме дали съобщението съдържа български думи
