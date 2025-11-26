@@ -351,22 +351,27 @@ def __zhar_inline_eval(prog):
                 b = ev(e.args[1])
                 return binops[op](a, b)
             args = [ev(a) for a in getattr(e, "args", [])]
-            if fn in ("Печат", "Печати", "Print"):
+            if isinstance(fn, str):
+                fn_lower = fn.lower()
+            else:
+                fn_lower = fn
+
+            if fn_lower in ("печат", "печати", "print"):
                 print(*args)
                 return None
-            if fn in ("PythonВикай", "ПитонВикай"):
+            if fn_lower in ("pythonвикай", "питонвикай"):
                 spec = str(args[0]) if len(args) >= 1 else ""
                 call_args = list(args[1] if len(args) >= 2 else [])
                 return get_python_bridge().call(spec, call_args)
-            if fn in ("PythonЗареди",):
+            if fn_lower in ("pythonзареди",):
                 return get_python_bridge().import_module(str(args[0]) if args else "")
-            if fn in ("RubyВикай",):
+            if fn_lower in ("rubyвикай",):
                 spec = str(args[0]) if len(args) >= 1 else ""
                 call_args = list(args[1] if len(args) >= 2 else [])
                 return get_ruby_bridge().call(spec, call_args)
-            if fn in ("RubyЗареди",):
+            if fn_lower in ("rubyзареди",):
                 return get_ruby_bridge().call("require", [str(args[0])])
-            if fn in ("PHPВикай",):
+            if fn_lower in ("phpвикай",):
                 spec = str(args[0]) if len(args) >= 1 else ""
                 call_args = list(args[1] if len(args) >= 2 else [])
                 try:
@@ -376,7 +381,7 @@ def __zhar_inline_eval(prog):
                     if spec == "strtoupper" and call_args:
                         return str(call_args[0]).upper()
                     raise
-            if fn in ("PHPЗареди",):
+            if fn_lower in ("phpзареди",):
                 return get_php_bridge().require(str(args[0]))
             # тук са мостовете (по избор)
             return None

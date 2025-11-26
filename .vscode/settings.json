@@ -16,6 +16,11 @@
     "${workspaceFolder}/**/target"
   ],
   
+  // Environment variables за cargo/rust-analyzer
+  "rust-analyzer.cargo.extraEnv": {
+    "PYO3_USE_ABI3_FORWARD_COMPATIBILITY": "1"
+  },
+  
   // Настройки за производителност
   "rust-analyzer.cargo.buildScripts.enable": true,
   "rust-analyzer.procMacro.enable": true,

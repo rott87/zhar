@@ -6,10 +6,12 @@
 //! - Структурирани данни с много обхождания
 
 #[cfg(feature = "simd")]
+#[allow(unused_imports)]
 use wide::*;
 
 /// Числени изчисления - оптимизирани операции
 pub mod numerical {
+    #[allow(unused_imports)]
     use super::*;
     
     /// Сума на квадратите (оптимизирана)
@@ -171,6 +173,7 @@ pub mod numerical {
 
 /// Алгоритми - оптимизирани имплементации
 pub mod algorithms {
+    #[allow(unused_imports)]
     use super::*;
     
     /// QuickSort (оптимизиран)
@@ -271,6 +274,7 @@ pub mod algorithms {
 
 /// Структурирани данни - оптимизирани операции
 pub mod data_structures {
+    #[allow(unused_imports)]
     use super::*;
     use std::collections::HashMap;
     

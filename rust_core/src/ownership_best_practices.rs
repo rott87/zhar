@@ -4,6 +4,7 @@
 //! на ownership и borrowing в ЖАР ядрото.
 
 use crate::error::{ZharError, ZharResult};
+#[allow(unused_imports)]
 use std::collections::HashMap;
 
 /// RAII wrapper за автоматично управление на ресурси

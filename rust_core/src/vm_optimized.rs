@@ -11,6 +11,7 @@ use std::collections::HashMap;
 /// 
 /// В production може да се използва Cow<ZharValue> или shared references
 /// за да се избегне clone() в горещия път.
+#[allow(dead_code)]
 pub fn load_const_optimized<'a>(
     constants: &'a [ZharValue],
     const_idx: usize,
@@ -20,6 +21,7 @@ pub fn load_const_optimized<'a>(
 }
 
 /// Оптимизирана версия на LoadGlobal - използва reference вместо clone
+#[allow(dead_code)]
 pub fn load_global_optimized<'a>(
     globals: &'a HashMap<String, ZharValue>,
     name: &str,
@@ -29,6 +31,7 @@ pub fn load_global_optimized<'a>(
 }
 
 /// Оптимизирана версия на StoreGlobal - използва move вместо clone
+#[allow(dead_code)]
 pub fn store_global_optimized(
     globals: &mut HashMap<String, ZharValue>,
     name: String,  // Приема ownership вместо clone

@@ -132,7 +132,7 @@ impl BytecodeBuffer {
     }
     
     /// Итератор върху инструкциите
-    pub fn iter(&self) -> BytecodeIterator {
+    pub fn iter(&self) -> BytecodeIterator<'_> {
         BytecodeIterator {
             data: &self.data,
             offset: 0,

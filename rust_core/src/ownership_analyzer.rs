@@ -3,7 +3,9 @@
 //! Този модул предоставя помощни функции за анализ и оптимизация
 //! на ownership използването в ЖАР ядрото.
 
+#[allow(unused_imports)]
 use crate::error::{ZharError, ZharResult};
+#[allow(unused_imports)]
 use std::collections::HashMap;
 
 /// Статистики за ownership използване

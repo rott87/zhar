@@ -8,7 +8,7 @@
 	"settings": {
 		"python.defaultInterpreterPath": ".venv/bin/python",
 		"files.associations": {
-			"*.zhar": "plaintext"
+			"*.zhar": "zhar"
 		},
 		"files.exclude": {
 			"**/__pycache__": true,
@@ -22,7 +22,13 @@
 			"logs/**": true,
 			"zhar.egg-info/**": true
 		},
-		"CodeGPT.apiKey": "OpenAI"
+		"CodeGPT.apiKey": "OpenAI",
+		"zhar.languageServerPath": "${workspaceFolder}/releases/lsp/zhar_lsp",
+		"rust-analyzer.linkedProjects": [
+			"${workspaceFolder}/lsp/Cargo.toml",
+			"${workspaceFolder}/rust_core/Cargo.toml"
+		],
+		"rust-analyzer.checkOnSave.command": "clippy"
 	},
 	"extensions": {
 		"recommendations": [

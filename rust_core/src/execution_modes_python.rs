@@ -6,8 +6,8 @@ use pyo3::prelude::*;
 use crate::execution_modes;
 
 #[cfg(feature = "python-bindings")]
-#[pyclass]
-#[derive(Clone, Copy)]
+#[pyclass(eq, eq_int)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub enum ExecutionMode {
     Safe,
     Performance,

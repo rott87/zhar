@@ -14,6 +14,7 @@
 
 use std::sync::{Arc, Mutex};
 use std::thread;
+#[allow(unused_imports)]
 use std::collections::HashMap;
 
 /// Демонстрация на истински паралелизъм без GIL

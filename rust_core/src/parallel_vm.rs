@@ -6,6 +6,7 @@
 use crate::error::{ZharError, ZharResult};
 use std::sync::{Arc, Mutex};
 use std::thread;
+#[allow(unused_imports)]
 use std::collections::HashMap;
 
 /// Паралелен VM executor за изпълнение на ЖАР код

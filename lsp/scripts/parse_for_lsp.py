@@ -136,33 +136,52 @@ def parse_code(code: str) -> dict:
 
 def map_token_kind(kind: str) -> str:
     """Мапира token kind към LSP semantic token type."""
-    # Keyword types
+    # Keyword types (both KW_ prefixed and short names from lexer)
     keywords = {
+        # KW_ prefixed versions
         "KW_IF", "KW_ELSE", "KW_WHILE", "KW_FOR", "KW_FUNC", "KW_RETURN",
         "KW_LET", "KW_CONST", "KW_PRINT", "KW_END", "KW_IN", "KW_AND",
-        "KW_OR", "KW_NOT", "KW_TRUE", "KW_FALSE", "KW_NULL", "KW_NONE"
+        "KW_OR", "KW_NOT", "KW_TRUE", "KW_FALSE", "KW_NULL", "KW_NONE",
+        "KW_CLASS", "KW_BREAK", "KW_CONTINUE", "KW_IMPORT", "KW_FROM",
+        "KW_AS", "KW_TRY", "KW_CATCH", "KW_FINALLY", "KW_THROW",
+        # Short names (from lexer mapping)
+        "IF", "ELSE", "ELIF", "WHILE", "FOR", "FUNC", "RETURN",
+        "LET", "VAL", "CONST", "PRINT", "SHOW", "END", "IN", "AND",
+        "OR", "NOT", "TRUE", "FALSE", "NULL", "NONE", "EMPTY",
+        "CLASS", "METHOD", "INHERIT", "BREAK", "CONTINUE", "EXIT", "STOP",
+        "IMPORT", "MODULE", "EXPORT", "AS", "ALL", "FROM", "TO", "STEP",
+        "TRY", "CATCH", "FINALLY", "THROW", "ASSERT", "TEST", "VALIDATE",
+        "THEN", "LOOP", "EACH", "WAIT", "ALSO", "EXCEPT",
+        "PUBLIC", "PRIVATE", "PROTECTED", "STATIC"
     }
     
     # Type keywords
     type_keywords = {
         "KW_INT", "KW_FLOAT", "KW_STRING", "KW_BOOL", "KW_LIST", "KW_DICT",
-        "KW_SET", "KW_TUPLE"
+        "KW_SET", "KW_TUPLE",
+        # Short names
+        "INT", "FLOAT", "STRING", "BOOL", "LIST", "DICT", "SET", "TUPLE", "OBJECT"
     }
     
     if kind in keywords:
         return "keyword"
     elif kind in type_keywords:
         return "type"
-    elif kind == "STRING":
+    elif kind in ("STRING", "STR"):
         return "string"
-    elif kind == "NUMBER":
+    elif kind in ("NUMBER", "NUM", "INT", "FLOAT"):
         return "number"
     elif kind == "IDENT":
         return "variable"
-    elif kind == "OP":
+    elif kind in ("OP", "PLUS", "MINUS", "MUL", "DIV", "MOD", "POW", "EQ", "NE", "LT", "GT", "LE", "GE", "ASSIGN"):
         return "operator"
-    elif kind in ("LPAREN", "RPAREN", "LBRACE", "RBRACE", "LBRACKET", "RBRACKET", "COMMA", "SEMICOLON", "COLON", "DOT"):
+    elif kind in ("LPAREN", "RPAREN", "LBRACE", "RBRACE", "LBRACKET", "RBRACKET", "COMMA", "SEMICOLON", "COLON", "DOT", "ARROW",
+                   "(", ")", "[", "]", "{", "}", ",", ";", ":", "DOUBLE_COLON"):
         return "punctuation"
+    elif kind in ("COMMENT", "LINE_COMMENT", "BLOCK_COMMENT"):
+        return "comment"
+    elif kind == "EOF":
+        return "punctuation"  # EOF is not really punctuation, but we don't want it as unknown
     else:
         return "unknown"
 
@@ -182,7 +201,7 @@ def extract_symbols(prog: Program) -> list:
     symbols = []
     
     # Обхождане на statements в Program
-    for stmt in prog.statements:
+    for stmt in prog.body:
         # Функции
         if isinstance(stmt, Function):
             # Това е функция
