@@ -46,15 +46,15 @@ def run_code():
     """Execute ЖАР code."""
     data = request.json
     code = data.get('code', '')
-    
+
     if not code:
         return jsonify({'success': False, 'error': 'No code provided'}), 400
-    
+
     try:
         # Capture stdout
         old_stdout = sys.stdout
         sys.stdout = captured_output = io.StringIO()
-        
+
         # Parse and execute
         lexer = Lexer(code)
         parser = Parser(lexer.tokenize())
@@ -63,11 +63,11 @@ def run_code():
         bytecode = compile_to_vm(tuple_ast)
         vm = VM()
         vm.run_module(bytecode)
-        
+
         # Get output
         output = captured_output.getvalue()
         sys.stdout = old_stdout
-        
+
         return jsonify({'success': True, 'output': output})
     except Exception as e:
         sys.stdout = old_stdout
@@ -79,10 +79,10 @@ def format_code():
     """Format ЖАР code."""
     data = request.json
     code = data.get('code', '')
-    
+
     if not code:
         return jsonify({'success': False, 'error': 'No code provided'}), 400
-    
+
     try:
         # TODO: Implement code formatting
         # For now, just return the code as-is
@@ -96,18 +96,18 @@ def share_code():
     """Share ЖАР code and return shareable link."""
     data = request.json
     code = data.get('code', '')
-    
+
     if not code:
         return jsonify({'success': False, 'error': 'No code provided'}), 400
-    
+
     try:
         # Generate share ID
         import hashlib
         share_id = hashlib.md5(code.encode()).hexdigest()[:8]
-        
+
         # Store code
         shared_code[share_id] = code
-        
+
         return jsonify({'success': True, 'id': share_id})
     except Exception as e:
         return jsonify({'success': False, 'error': str(e)}), 500
@@ -118,7 +118,7 @@ def load_shared(share_id):
     """Load shared code."""
     if share_id not in shared_code:
         return jsonify({'success': False, 'error': 'Share ID not found'}), 404
-    
+
     return jsonify({'success': True, 'code': shared_code[share_id]})
 
 

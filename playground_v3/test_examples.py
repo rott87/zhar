@@ -19,7 +19,7 @@ def test_example(file_path: Path) -> dict:
     """Тества един пример файл."""
     try:
         source = file_path.read_text(encoding='utf-8')
-        
+
         # Parse
         ast = parse(source)
         if ast is None:
@@ -29,15 +29,15 @@ def test_example(file_path: Path) -> dict:
                 'error': 'Parse returned None',
                 'stage': 'parse'
             }
-        
+
         # Compile
         vm_tuple = convert_to_vm_tuple(ast)
         code = compile_program(vm_tuple)
-        
+
         # Execute
         vm = VM()
         result = vm.run(code)
-        
+
         return {
             'file': str(file_path),
             'success': True,
@@ -57,7 +57,7 @@ def test_all_examples(examples_dir: Path = None) -> dict:
     """Тества всички примери в директорията."""
     if examples_dir is None:
         examples_dir = Path(__file__).parent.parent / 'examples' / 'working'
-    
+
     if not examples_dir.exists():
         return {
             'success': False,
@@ -67,10 +67,10 @@ def test_all_examples(examples_dir: Path = None) -> dict:
             'failed': 0,
             'results': []
         }
-    
+
     # Find all .zhar files
     example_files = list(examples_dir.rglob('*.zhar'))
-    
+
     if not example_files:
         return {
             'success': False,
@@ -80,11 +80,11 @@ def test_all_examples(examples_dir: Path = None) -> dict:
             'failed': 0,
             'results': []
         }
-    
+
     results = []
     passed = 0
     failed = 0
-    
+
     for file_path in sorted(example_files):
         result = test_example(file_path)
         results.append(result)
@@ -92,7 +92,7 @@ def test_all_examples(examples_dir: Path = None) -> dict:
             passed += 1
         else:
             failed += 1
-    
+
     return {
         'success': True,
         'total': len(example_files),
@@ -105,21 +105,21 @@ def test_all_examples(examples_dir: Path = None) -> dict:
 
 if __name__ == '__main__':
     import argparse
-    
+
     parser = argparse.ArgumentParser(description='Тества работещите примери')
     parser.add_argument('--dir', type=str, help='Директория с примери (по подразбиране: examples/working)')
     parser.add_argument('--json', action='store_true', help='Изведи резултатите като JSON')
     parser.add_argument('--file', type=str, help='Тествай само един файл')
-    
+
     args = parser.parse_args()
-    
+
     if args.file:
         # Test single file
         file_path = Path(args.file)
         if not file_path.exists():
             print(f'❌ Файлът не съществува: {file_path}')
             sys.exit(1)
-        
+
         result = test_example(file_path)
         if args.json:
             print(json.dumps(result, indent=2, ensure_ascii=False))
@@ -133,21 +133,21 @@ if __name__ == '__main__':
         # Test all examples
         examples_dir = Path(args.dir) if args.dir else None
         summary = test_all_examples(examples_dir)
-        
+
         if args.json:
             print(json.dumps(summary, indent=2, ensure_ascii=False))
         else:
-            print(f"\n=== Резултати от тестване на примери ===")
+            print("\n=== Резултати от тестване на примери ===")
             print(f"Общо: {summary['total']}")
             print(f"✅ Успешни: {summary['passed']}")
             print(f"❌ Неуспешни: {summary['failed']}")
             print(f"📊 Успеваемост: {summary['pass_rate']}")
-            
+
             if summary['failed'] > 0:
-                print(f"\n❌ Неуспешни примери:")
+                print("\n❌ Неуспешни примери:")
                 for result in summary['results']:
                     if not result['success']:
                         print(f"  - {result['file']}: {result.get('error', 'Unknown error')}")
-        
+
         sys.exit(0 if summary['success'] and summary['failed'] == 0 else 1)
 

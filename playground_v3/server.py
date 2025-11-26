@@ -11,11 +11,9 @@ Provides:
 from __future__ import annotations
 
 import sys
-import io
-import json
 import traceback
 from pathlib import Path
-from typing import Dict, Any, Optional, List
+from typing import Dict, Any, List
 from datetime import datetime
 
 try:
@@ -33,48 +31,47 @@ except ImportError:
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 # Import ЖАР core components
-from core.syntax.parser import Parser, parse
-from core.syntax.lexer import tokenize
+from core.syntax.parser import parse
 from core.compiler_bc import compile_program
 from core.convert import convert_to_vm_tuple
 from core.vm import VM
 from core.typecheck_v3 import typecheck_v3
-from core.syntax.ast import Program
+from core.syntax.ast import Class, Field, Function, Parameter, Program
 
 
 if FLASK_AVAILABLE:
     app = Flask(__name__, static_folder='static', template_folder='templates')
     CORS(app)
-    
+
     # In-memory storage for shared code
     shared_code: Dict[str, Dict[str, Any]] = {}
-    
-    
+
+
     class PlaygroundOutput:
         """Output capturer for ЖАР code execution."""
-        
+
         def __init__(self):
             self.output_lines: List[str] = []
             self.error_lines: List[str] = []
-        
+
         def write(self, text: str) -> None:
             """Write output."""
             if text.strip():
                 self.output_lines.append(str(text).strip())
-        
+
         def flush(self) -> None:
             """Flush output."""
             pass
-        
+
         def get_output(self) -> str:
             """Get captured output."""
             return '\n'.join(self.output_lines)
-        
+
         def get_errors(self) -> str:
             """Get captured errors."""
             return '\n'.join(self.error_lines)
-    
-    
+
+
     def execute_code(code: str, enable_type_check: bool = False) -> Dict[str, Any]:
         """Execute ЖАР code using stable core v3."""
         try:
@@ -82,7 +79,7 @@ if FLASK_AVAILABLE:
             output_capturer = PlaygroundOutput()
             original_stdout = sys.stdout
             sys.stdout = output_capturer
-            
+
             # Parse code
             try:
                 ast = parse(code)
@@ -95,7 +92,7 @@ if FLASK_AVAILABLE:
                     'error_type': 'ParseError',
                     'traceback': traceback.format_exc() if app.debug else None,
                 }
-            
+
             # Type checking (optional)
             type_errors = []
             if enable_type_check:
@@ -104,7 +101,7 @@ if FLASK_AVAILABLE:
                 except Exception as e:
                     # Type checking errors are non-fatal
                     type_errors = [{'error': str(e), 'error_type': 'TypeCheckError'}]
-            
+
             # Convert to VM tuple format
             try:
                 tuple_ast = convert_to_vm_tuple(ast)
@@ -117,7 +114,7 @@ if FLASK_AVAILABLE:
                     'error_type': 'ConversionError',
                     'traceback': traceback.format_exc() if app.debug else None,
                 }
-            
+
             # Compile to bytecode
             try:
                 bytecode = compile_program(tuple_ast)
@@ -130,7 +127,7 @@ if FLASK_AVAILABLE:
                     'error_type': 'CompilationError',
                     'traceback': traceback.format_exc() if app.debug else None,
                 }
-            
+
             # Execute in VM
             try:
                 vm = VM()
@@ -144,10 +141,10 @@ if FLASK_AVAILABLE:
                     'error_type': 'RuntimeError',
                     'traceback': traceback.format_exc() if app.debug else None,
                 }
-            
+
             # Restore stdout
             sys.stdout = original_stdout
-            
+
             # Format type errors for JSON serialization
             type_errors_json = []
             if type_errors:
@@ -170,7 +167,7 @@ if FLASK_AVAILABLE:
                             'column': err.get('column'),
                             'suggestion': err.get('suggestion'),
                         })
-            
+
             # Return success result
             return {
                 'success': True,
@@ -178,7 +175,7 @@ if FLASK_AVAILABLE:
                 'error': None,
                 'type_errors': type_errors_json if type_errors_json else None,
             }
-        
+
         except Exception as e:
             sys.stdout = original_stdout if 'original_stdout' in locals() else sys.stdout
             return {
@@ -188,8 +185,8 @@ if FLASK_AVAILABLE:
                 'error_type': 'UnexpectedError',
                 'traceback': traceback.format_exc() if app.debug else None,
             }
-    
-    
+
+
     def format_code(code: str) -> Dict[str, Any]:
         """Format ЖАР code."""
         if parse is None:
@@ -199,15 +196,15 @@ if FLASK_AVAILABLE:
                 'error': 'ЖАР core components not available. Make sure you\'re running from the project root.',
                 'error_type': 'ImportError',
             }
-        
+
         try:
             # Use advanced formatter
             try:
                 from .formatter import ZharFormatter
-                
+
                 formatter = ZharFormatter(indent_size=4)
                 formatted_code = formatter.format(code)
-                
+
                 return {
                     'success': True,
                     'formatted': formatted_code,
@@ -216,11 +213,11 @@ if FLASK_AVAILABLE:
             except ImportError:
                 # Fallback to basic formatting if formatter not available
                 pass
-        
+
         except Exception as e:
             # Fallback to basic formatting
             pass
-        
+
         # Basic formatting fallback
         try:
             # Basic formatting: normalize whitespace and indentation
@@ -228,38 +225,38 @@ if FLASK_AVAILABLE:
             formatted_lines = []
             indent_level = 0
             indent_size = 4
-            
+
             for line in lines:
                 # Strip trailing whitespace
                 clean_line = line.rstrip()
-                
+
                 # Skip empty lines
                 if not clean_line:
                     formatted_lines.append('')
                     continue
-                
+
                 # Calculate indentation
                 stripped = clean_line.lstrip()
-                
+
                 # Adjust indent level based on keywords
                 if stripped.startswith(('край', 'иначе', 'иначе ако')):
                     indent_level = max(0, indent_level - 1)
-                
+
                 # Apply indentation
                 formatted_line = ' ' * (indent_level * indent_size) + stripped
                 formatted_lines.append(formatted_line)
-                
+
                 # Increase indent level for block keywords
                 if stripped.startswith(('ако', 'докато', 'за', 'функция', 'клас')):
                     indent_level += 1
-            
+
             # Join lines
             formatted_code = '\n'.join(formatted_lines)
-            
+
             # Add newline at end if not present
             if formatted_code and not formatted_code.endswith('\n'):
                 formatted_code += '\n'
-            
+
             return {
                 'success': True,
                 'formatted': formatted_code,
@@ -272,8 +269,8 @@ if FLASK_AVAILABLE:
                 'error': f'Formatting error: {str(e2)}',
                 'error_type': 'FormatError',
             }
-    
-    
+
+
     def generate_documentation(code: str) -> Dict[str, Any]:
         """Generate documentation from ЖАР code."""
         if parse is None:
@@ -284,14 +281,14 @@ if FLASK_AVAILABLE:
                 'error': 'ЖАР core components not available. Make sure you\'re running from the project root.',
                 'error_type': 'ImportError',
             }
-        
+
         try:
             # Parse code
             ast = parse(code)
-            
+
             # Extract documentation elements
             doc_elements = []
-            
+
             # Extract functions and classes
             if isinstance(ast, Program):
                 # Program has 'body' attribute
@@ -301,7 +298,7 @@ if FLASK_AVAILABLE:
                         func_name = stmt.name
                         params = stmt.params
                         return_type = stmt.return_type
-                        
+
                         # Format parameters
                         param_list = []
                         for p in params:
@@ -323,7 +320,7 @@ if FLASK_AVAILABLE:
                                         'type': None,
                                     }
                             param_list.append(param_info)
-                        
+
                         doc_elements.append({
                             'type': 'function',
                             'name': func_name,
@@ -332,14 +329,14 @@ if FLASK_AVAILABLE:
                             'line': stmt.line if hasattr(stmt, 'line') else 0,
                             'description': f'Function {func_name}',
                         })
-                    
+
                     elif Class is not None and isinstance(stmt, Class):
                         # Class
                         class_name = stmt.name
                         fields = stmt.fields
                         methods = stmt.methods
                         base_class = stmt.base_class
-                        
+
                         # Format fields
                         field_list = []
                         for f in fields:
@@ -360,7 +357,7 @@ if FLASK_AVAILABLE:
                                         'type': None,
                                     }
                             field_list.append(field_info)
-                        
+
                         # Format methods
                         method_list = []
                         for m in methods:
@@ -384,7 +381,7 @@ if FLASK_AVAILABLE:
                                         'return_type': None,
                                     }
                             method_list.append(method_info)
-                        
+
                         doc_elements.append({
                             'type': 'class',
                             'name': class_name,
@@ -394,12 +391,12 @@ if FLASK_AVAILABLE:
                             'line': stmt.line if hasattr(stmt, 'line') else 0,
                             'description': f'Class {class_name}',
                         })
-            
+
             # Generate markdown documentation
             markdown_docs = []
             markdown_docs.append('# ЖАР Code Documentation\n')
             markdown_docs.append(f'Generated: {datetime.utcnow().isoformat()}Z\n')
-            
+
             if doc_elements:
                 # Functions
                 functions = [e for e in doc_elements if e['type'] == 'function']
@@ -414,7 +411,7 @@ if FLASK_AVAILABLE:
                         if func.get('return_type'):
                             markdown_docs.append(f"**Returns:** `{func['return_type']}`\n\n")
                         markdown_docs.append('---\n\n')
-                
+
                 # Classes
                 classes = [e for e in doc_elements if e['type'] == 'class']
                 if classes:
@@ -436,16 +433,16 @@ if FLASK_AVAILABLE:
                         markdown_docs.append('---\n\n')
             else:
                 markdown_docs.append('No documentation elements found.\n')
-            
+
             documentation = ''.join(markdown_docs)
-            
+
             return {
                 'success': True,
                 'documentation': documentation,
                 'elements': doc_elements,
                 'error': None,
             }
-        
+
         except Exception as e:
             return {
                 'success': False,
@@ -454,20 +451,20 @@ if FLASK_AVAILABLE:
                 'error': f'Documentation generation error: {str(e)}',
                 'error_type': 'DocError',
             }
-    
-    
+
+
     @app.route('/')
     def index():
         """Serve playground HTML."""
         return send_from_directory('static', 'index.html')
-    
-    
+
+
     @app.route('/<path:path>')
     def static_files(path: str):
         """Serve static files."""
         return send_from_directory('static', path)
-    
-    
+
+
     @app.route('/api/run', methods=['POST'])
     def api_run():
         """Run API: Execute ЖАР code."""
@@ -478,29 +475,29 @@ if FLASK_AVAILABLE:
                     'success': False,
                     'error': 'No code provided',
                 }), 400
-            
+
             code = data.get('code', '').strip()
             if not code:
                 return jsonify({
                     'success': False,
                     'error': 'Empty code',
                 }), 400
-            
+
             enable_type_check = data.get('type_check', False)
-            
+
             # Execute code
             result = execute_code(code, enable_type_check=enable_type_check)
-            
+
             return jsonify(result)
-        
+
         except Exception as e:
             return jsonify({
                 'success': False,
                 'error': f'Server error: {str(e)}',
                 'error_type': 'ServerError',
             }), 500
-    
-    
+
+
     @app.route('/api/fmt', methods=['POST'])
     def api_fmt():
         """Fmt API: Format ЖАР code."""
@@ -511,22 +508,22 @@ if FLASK_AVAILABLE:
                     'success': False,
                     'error': 'No code provided',
                 }), 400
-            
+
             code = data.get('code', '')
-            
+
             # Format code
             result = format_code(code)
-            
+
             return jsonify(result)
-        
+
         except Exception as e:
             return jsonify({
                 'success': False,
                 'error': f'Server error: {str(e)}',
                 'error_type': 'ServerError',
             }), 500
-    
-    
+
+
     @app.route('/api/doc', methods=['POST'])
     def api_doc():
         """Doc API: Generate documentation from ЖАР code."""
@@ -537,22 +534,22 @@ if FLASK_AVAILABLE:
                     'success': False,
                     'error': 'No code provided',
                 }), 400
-            
+
             code = data.get('code', '')
-            
+
             # Generate documentation
             result = generate_documentation(code)
-            
+
             return jsonify(result)
-        
+
         except Exception as e:
             return jsonify({
                 'success': False,
                 'error': f'Server error: {str(e)}',
                 'error_type': 'ServerError',
             }), 500
-    
-    
+
+
     @app.route('/api/share', methods=['POST'])
     def api_share():
         """Share API: Share code and return shareable link."""
@@ -563,33 +560,33 @@ if FLASK_AVAILABLE:
                     'success': False,
                     'error': 'No code provided',
                 }), 400
-            
+
             code = data.get('code', '')
-            
+
             # Generate share ID
             import hashlib
             share_id = hashlib.md5(code.encode()).hexdigest()[:8]
-            
+
             # Store code
             shared_code[share_id] = {
                 'code': code,
                 'created_at': datetime.utcnow().isoformat(),
             }
-            
+
             return jsonify({
                 'success': True,
                 'id': share_id,
                 'url': f'/share/{share_id}',
             })
-        
+
         except Exception as e:
             return jsonify({
                 'success': False,
                 'error': f'Server error: {str(e)}',
                 'error_type': 'ServerError',
             }), 500
-    
-    
+
+
     @app.route('/api/load/<share_id>', methods=['GET'])
     def api_load(share_id: str):
         """Load shared code."""
@@ -598,13 +595,13 @@ if FLASK_AVAILABLE:
                 'success': False,
                 'error': 'Share ID not found',
             }), 404
-        
+
         return jsonify({
             'success': True,
             'code': shared_code[share_id]['code'],
         })
-    
-    
+
+
     @app.route('/api/examples', methods=['GET'])
     def api_examples():
         """Get code examples."""
@@ -691,17 +688,17 @@ if FLASK_AVAILABLE:
 печат("Версия: " + речник["версия"])''',
             },
         }
-        
+
         return jsonify(examples)
-    
-    
+
+
     @app.route('/api/status', methods=['GET'])
     def api_status():
         """Get server status."""
         # Count examples
         examples_dir = Path('/app/examples/working')
         example_count = len(list(examples_dir.rglob('*.zhar'))) if examples_dir.exists() else 0
-        
+
         return jsonify({
             'status': 'online',
             'version': '3.0.0',
@@ -715,20 +712,20 @@ if FLASK_AVAILABLE:
             ],
             'examples_count': example_count
         })
-    
+
     @app.route('/api/examples/list', methods=['GET'])
     def api_list_examples():
         """API endpoint за списък на примерите."""
         try:
             examples_dir = Path('/app/examples/working')
-            
+
             if not examples_dir.exists():
                 return jsonify({
                     'success': False,
                     'error': 'Examples directory not found',
                     'examples': []
                 })
-            
+
             examples = []
             for file_path in sorted(examples_dir.rglob('*.zhar')):
                 rel_path = file_path.relative_to(examples_dir)
@@ -738,7 +735,7 @@ if FLASK_AVAILABLE:
                     'name': file_path.name,
                     'category': str(rel_path.parent) if rel_path.parent != Path('.') else 'root'
                 })
-            
+
             return jsonify({
                 'success': True,
                 'total': len(examples),
@@ -750,16 +747,16 @@ if FLASK_AVAILABLE:
                 'error': str(e),
                 'error_type': type(e).__name__
             }), 500
-    
+
     @app.route('/api/examples/test', methods=['POST'])
     def api_test_examples():
         """API endpoint за тестване на примери."""
         try:
             from playground_v3.test_examples import test_all_examples
-            
+
             examples_dir = Path('/app/examples/working')
             summary = test_all_examples(examples_dir)
-            
+
             return jsonify({
                 'success': True,
                 'summary': summary
@@ -770,22 +767,22 @@ if FLASK_AVAILABLE:
                 'error': str(e),
                 'error_type': type(e).__name__
             }), 500
-    
+
     @app.route('/api/examples/test/<path:example_path>', methods=['POST'])
     def api_test_single_example(example_path: str):
         """API endpoint за тестване на един пример."""
         try:
             from playground_v3.test_examples import test_example
-            
+
             examples_dir = Path('/app/examples/working')
             file_path = examples_dir / example_path
-            
+
             if not file_path.exists():
                 return jsonify({
                     'success': False,
                     'error': f'Example file not found: {example_path}'
                 }), 404
-            
+
             result = test_example(file_path)
             return jsonify({
                 'success': True,
@@ -797,8 +794,8 @@ if FLASK_AVAILABLE:
                 'error': str(e),
                 'error_type': type(e).__name__
             }), 500
-    
-    
+
+
     def run_server(host: str = '0.0.0.0', port: int = 8080, debug: bool = False):
         """Run playground server."""
         print("🚀 ЖАР Playground v3")
@@ -806,10 +803,10 @@ if FLASK_AVAILABLE:
         print(f"📝 API: http://{host}:{port}/api/status")
         print("⚡ Ready to execute ЖАР code!")
         print("-" * 50)
-        
+
         app.run(host=host, port=port, debug=debug)
-    
-    
+
+
     if __name__ == '__main__':
         run_server(debug=True)
 else:
