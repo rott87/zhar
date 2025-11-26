@@ -38,6 +38,12 @@ pub struct CompletionHandler {
     functions: Vec<CompletionItem>,
 }
 
+impl Default for CompletionHandler {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl CompletionHandler {
     pub fn new() -> Self {
         // Bulgarian keywords
@@ -249,6 +255,12 @@ pub struct HoverHandler {
     function_docs: std::collections::HashMap<String, String>,
 }
 
+impl Default for HoverHandler {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl HoverHandler {
     pub fn new() -> Self {
         let mut keyword_docs = std::collections::HashMap::new();
@@ -320,7 +332,7 @@ impl HoverHandler {
                             contents: HoverContents::Scalar(MarkedString::String(
                                 format!("**{}** ({}){}{}", identifier, kind_str, type_info, doc_info)
                             )),
-                            range: Some(symbol.definition.range.clone()),
+                            range: Some(symbol.definition.range),
                         });
                     }
                 }

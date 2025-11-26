@@ -17,6 +17,7 @@ struct GrammarConstructs {
 }
 
 /// Grammar validator за проверка на unknown constructs
+#[derive(Default)]
 pub struct GrammarValidator {
     /// Известни граматични конструкции
     known_constructs: HashSet<String>,
@@ -95,15 +96,6 @@ impl GrammarValidator {
     }
 }
 
-impl Default for GrammarValidator {
-    fn default() -> Self {
-        // Fallback към празен validator ако не можем да заредим данните
-        Self {
-            known_constructs: HashSet::new(),
-            key_constructs: HashSet::new(),
-        }
-    }
-}
 
 /// Глобална инстанция на grammar validator (lazy initialization)
 static VALIDATOR: OnceLock<GrammarValidator> = OnceLock::new();
