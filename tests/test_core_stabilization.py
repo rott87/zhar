@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 
 @dataclass
-class TestResult:
+class StabilizationResult:
     """Резултат от тест"""
     name: str
     success: bool
@@ -28,12 +28,12 @@ class TestResult:
 class CoreTestSuite:
     """Тестова сюита за ядро"""
     core_name: str
-    tests: List[TestResult] = field(default_factory=list)
+    tests: List[StabilizationResult] = field(default_factory=list)
     total: int = 0
     passed: int = 0
     failed: int = 0
 
-    def add_test(self, result: TestResult):
+    def add_test(self, result: StabilizationResult):
         self.tests.append(result)
         self.total += 1
         if result.success:
@@ -72,9 +72,9 @@ class SystemTester:
         # Тест 1: Базов импорт
         try:
             from core.reference_runtime import compile_and_run, get_core_capabilities
-            result = TestResult("import", True)
+            result = StabilizationResult("import", True)
         except Exception as e:
-            result = TestResult("import", False, str(e))
+            result = StabilizationResult("import", False, str(e))
         suite.add_test(result)
 
         # Тест 2: Базов израз
@@ -85,13 +85,13 @@ class SystemTester:
             duration = time.time() - start
             
             if result_dict.get("success"):
-                result = TestResult("basic_expression", True, None, result_dict, duration)
+                result = StabilizationResult("basic_expression", True, None, result_dict, duration)
             else:
                 diagnostics = result_dict.get("diagnostics", [])
                 error_msg = diagnostics[0].get("message", "Unknown error") if diagnostics else "Unknown error"
-                result = TestResult("basic_expression", False, error_msg, result_dict)
+                result = StabilizationResult("basic_expression", False, error_msg, result_dict)
         except Exception as e:
-            result = TestResult("basic_expression", False, str(e))
+            result = StabilizationResult("basic_expression", False, str(e))
             result.output = traceback.format_exc()
         suite.add_test(result)
 
@@ -103,13 +103,13 @@ class SystemTester:
             duration = time.time() - start
             
             if result_dict.get("success"):
-                result = TestResult("arithmetic", True, None, result_dict, duration)
+                result = StabilizationResult("arithmetic", True, None, result_dict, duration)
             else:
                 diagnostics = result_dict.get("diagnostics", [])
                 error_msg = diagnostics[0].get("message", "Unknown error") if diagnostics else "Unknown error"
-                result = TestResult("arithmetic", False, error_msg, result_dict)
+                result = StabilizationResult("arithmetic", False, error_msg, result_dict)
         except Exception as e:
-            result = TestResult("arithmetic", False, str(e))
+            result = StabilizationResult("arithmetic", False, str(e))
             result.output = traceback.format_exc()
         suite.add_test(result)
 
@@ -127,13 +127,13 @@ class SystemTester:
             duration = time.time() - start
             
             if result_dict.get("success"):
-                result = TestResult("function", True, None, result_dict, duration)
+                result = StabilizationResult("function", True, None, result_dict, duration)
             else:
                 diagnostics = result_dict.get("diagnostics", [])
                 error_msg = diagnostics[0].get("message", "Unknown error") if diagnostics else "Unknown error"
-                result = TestResult("function", False, error_msg, result_dict)
+                result = StabilizationResult("function", False, error_msg, result_dict)
         except Exception as e:
-            result = TestResult("function", False, str(e))
+            result = StabilizationResult("function", False, str(e))
             result.output = traceback.format_exc()
         suite.add_test(result)
 
@@ -142,11 +142,11 @@ class SystemTester:
             from core.reference_runtime import get_core_capabilities
             caps = get_core_capabilities()
             if caps.get("engine_name") == "reference-runtime":
-                result = TestResult("capabilities", True, None, caps)
+                result = StabilizationResult("capabilities", True, None, caps)
             else:
-                result = TestResult("capabilities", False, f"Wrong engine: {caps.get('engine_name')}", caps)
+                result = StabilizationResult("capabilities", False, f"Wrong engine: {caps.get('engine_name')}", caps)
         except Exception as e:
-            result = TestResult("capabilities", False, str(e))
+            result = StabilizationResult("capabilities", False, str(e))
         suite.add_test(result)
 
         return suite
@@ -159,9 +159,9 @@ class SystemTester:
         # Тест 1: Импорт
         try:
             from core.optimized_runtime import OptimizedRuntime
-            result = TestResult("import", True)
+            result = StabilizationResult("import", True)
         except Exception as e:
-            result = TestResult("import", False, str(e))
+            result = StabilizationResult("import", False, str(e))
         suite.add_test(result)
 
         # Тест 2: Инициализация
@@ -173,9 +173,9 @@ class SystemTester:
                 use_jit=False,
                 use_memory_optimization=False
             )
-            result = TestResult("initialization", True)
+            result = StabilizationResult("initialization", True)
         except Exception as e:
-            result = TestResult("initialization", False, str(e))
+            result = StabilizationResult("initialization", False, str(e))
         suite.add_test(result)
 
         # Тест 3: Базов compile_and_run
@@ -187,11 +187,11 @@ class SystemTester:
             duration = time.time() - start
             
             if result_val is not None or stats:
-                result = TestResult("compile_and_run", True, None, {"result": result_val, "stats": stats}, duration)
+                result = StabilizationResult("compile_and_run", True, None, {"result": result_val, "stats": stats}, duration)
             else:
-                result = TestResult("compile_and_run", False, "No result returned")
+                result = StabilizationResult("compile_and_run", False, "No result returned")
         except Exception as e:
-            result = TestResult("compile_and_run", False, str(e))
+            result = StabilizationResult("compile_and_run", False, str(e))
             result.output = traceback.format_exc()
         suite.add_test(result)
 
@@ -204,18 +204,18 @@ class SystemTester:
         # Тест 1: Импорт
         try:
             from core.sandbox import SandboxManager, ExecutionMode, Permission
-            result = TestResult("import", True)
+            result = StabilizationResult("import", True)
         except Exception as e:
-            result = TestResult("import", False, str(e))
+            result = StabilizationResult("import", False, str(e))
         suite.add_test(result)
 
         # Тест 2: Инициализация
         try:
             from core.sandbox import SandboxManager, ExecutionMode
             manager = SandboxManager(mode=ExecutionMode.SANDBOX)
-            result = TestResult("initialization", True)
+            result = StabilizationResult("initialization", True)
         except Exception as e:
-            result = TestResult("initialization", False, str(e))
+            result = StabilizationResult("initialization", False, str(e))
         suite.add_test(result)
 
         # Тест 3: Permission проверка
@@ -224,11 +224,11 @@ class SystemTester:
             manager = SandboxManager(mode=ExecutionMode.SANDBOX)
             has_memory = manager.провери_разрешение("памет")
             if has_memory:
-                result = TestResult("permission_check", True)
+                result = StabilizationResult("permission_check", True)
             else:
-                result = TestResult("permission_check", False, "Memory permission should be available in SANDBOX mode")
+                result = StabilizationResult("permission_check", False, "Memory permission should be available in SANDBOX mode")
         except Exception as e:
-            result = TestResult("permission_check", False, str(e))
+            result = StabilizationResult("permission_check", False, str(e))
         suite.add_test(result)
 
         return suite
@@ -240,18 +240,18 @@ class SystemTester:
         # Тест 1: Импорт
         try:
             from core import repl
-            result = TestResult("import", True)
+            result = StabilizationResult("import", True)
         except Exception as e:
-            result = TestResult("import", False, str(e))
+            result = StabilizationResult("import", False, str(e))
         suite.add_test(result)
 
         # Тест 2: ExecutionContext
         try:
             from core.repl import ExecutionContext
             ctx = ExecutionContext()
-            result = TestResult("execution_context", True)
+            result = StabilizationResult("execution_context", True)
         except Exception as e:
-            result = TestResult("execution_context", False, str(e))
+            result = StabilizationResult("execution_context", False, str(e))
         suite.add_test(result)
 
         return suite
@@ -263,28 +263,28 @@ class SystemTester:
         # Тест 1: FFI импорт
         try:
             from core.native import ffi
-            result = TestResult("ffi_import", True)
+            result = StabilizationResult("ffi_import", True)
         except Exception as e:
-            result = TestResult("ffi_import", False, str(e))
+            result = StabilizationResult("ffi_import", False, str(e))
         suite.add_test(result)
 
         # Тест 2: C++ adapter
         try:
             from core.native import cpp_adapter
-            result = TestResult("cpp_adapter_import", True)
+            result = StabilizationResult("cpp_adapter_import", True)
         except Exception as e:
-            result = TestResult("cpp_adapter_import", False, str(e))
+            result = StabilizationResult("cpp_adapter_import", False, str(e))
         suite.add_test(result)
 
         # Тест 3: Проверка на native файлове
         try:
             cpp_path = Path("core/native/cpp")
             if cpp_path.exists():
-                result = TestResult("cpp_directory_exists", True, None, str(cpp_path))
+                result = StabilizationResult("cpp_directory_exists", True, None, str(cpp_path))
             else:
-                result = TestResult("cpp_directory_exists", False, f"Directory not found: {cpp_path}")
+                result = StabilizationResult("cpp_directory_exists", False, f"Directory not found: {cpp_path}")
         except Exception as e:
-            result = TestResult("cpp_directory_exists", False, str(e))
+            result = StabilizationResult("cpp_directory_exists", False, str(e))
         suite.add_test(result)
 
         return suite

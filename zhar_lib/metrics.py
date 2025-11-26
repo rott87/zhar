@@ -8,8 +8,14 @@
 - Контракти: schema compatibility
 """
 
-import psutil
 import threading
+
+try:
+    import psutil
+    PSUTIL_AVAILABLE = True
+except ImportError:
+    psutil = None  # type: ignore
+    PSUTIL_AVAILABLE = False
 from typing import Dict, List, Optional, Any
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -128,10 +134,13 @@ class MetricsCollector:
             p95_idx = int(n * 0.95)
             p99_idx = int(n * 0.99)
 
-            # CPU и RAM използване
-            process = psutil.Process()
-            cpu_usage = process.cpu_percent(interval=0.1)
-            ram_usage = process.memory_info().rss / 1024 / 1024  # MB
+            # CPU и RAM използване (ако psutil е наличен)
+            cpu_usage = 0.0
+            ram_usage = 0.0
+            if PSUTIL_AVAILABLE and psutil is not None:
+                process = psutil.Process()
+                cpu_usage = process.cpu_percent(interval=0.1)
+                ram_usage = process.memory_info().rss / 1024 / 1024  # MB
 
             return PerformanceMetrics(
                 p50_latency=sorted_latencies[p50_idx] if p50_idx < n else 0.0,
