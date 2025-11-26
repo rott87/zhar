@@ -12,13 +12,13 @@ from __future__ import annotations
 
 from typing import List, Optional
 from .ast import Stmt, Block
-from .error_handler import ErrorHandler, ParseErrorCode, Span
+from .error_handler import ErrorHandler, ParseError, ParseErrorCode, Span
 from .parser import Parser
 
 
 class BlockHandler:
     """Handler за обработка на блокове."""
-    
+
     def __init__(self, parser: Parser):
         """Инициализира block handler.
         
@@ -27,7 +27,7 @@ class BlockHandler:
         """
         self.parser = parser
         self.error_handler = parser.error_handler
-    
+
     def parse_block(self, require_braces: bool = False) -> Block:
         """Парсира блок от statements.
         
@@ -39,12 +39,12 @@ class BlockHandler:
         """
         start_line = self.parser.cur().line
         start_col = self.parser.cur().col
-        
+
         body: List[Stmt] = []
-        
+
         # Проверяваме дали има отваряща скоба
         has_braces = self.parser.cur().kind == "{"
-        
+
         if require_braces and not has_braces:
             if self.error_handler:
                 span = Span.from_token(self.parser.cur())
@@ -57,10 +57,10 @@ class BlockHandler:
                 raise ParseError(
                     f"Очаква се '{{' на ред {start_line}, колона {start_col}"
                 )
-        
+
         if has_braces:
             self.parser.expect("{")
-        
+
         # Парсираме statements до затваряща скоба или END
         while True:
             # Проверка за край на блока
@@ -75,7 +75,7 @@ class BlockHandler:
                     end_keywords = ("end", "край", "край ако", "край функция", "край докато", "край за")
                     if self.parser.cur().value in end_keywords:
                         break
-            
+
             # Проверка за EOF
             if self.parser.cur().kind == "EOF":
                 if has_braces:
@@ -92,7 +92,7 @@ class BlockHandler:
                             f"Незатворен блок - липсва '}}' на ред {start_line}, колона {start_col}"
                         )
                 break
-            
+
             # Парсираме statement
             try:
                 stmt = self.parser.statement()
@@ -103,11 +103,11 @@ class BlockHandler:
                     self.parser._recover_from_error()
                     continue
                 raise
-            
+
             # Опционален ; след statement
             if self.parser.cur().kind == ";":
                 self.parser.expect(";")
-        
+
         # Затваряща скоба
         if has_braces:
             if self.parser.cur().kind != "}":
@@ -132,16 +132,16 @@ class BlockHandler:
                 end_keywords = ("end", "край", "край ако", "край функция", "край докато", "край за")
                 if self.parser.cur().value in end_keywords:
                     self.parser.expect("IDENT")
-        
+
         # Създаваме Block node
         end_line = self.parser.cur().line if body else start_line
         end_col = self.parser.cur().col if body else start_col
-        
+
         block = Block(start_line, start_col, body)
         block.span = Span(start_line, start_col, end_line, end_col)
-        
+
         return block
-    
+
     def parse_nested_blocks(self, depth: int = 0) -> List[Block]:
         """Парсира вложени блокове.
         
@@ -152,17 +152,17 @@ class BlockHandler:
             Списък от блокове
         """
         blocks: List[Block] = []
-        
+
         while self.parser.cur().kind == "{":
             block = self.parse_block(require_braces=True)
             blocks.append(block)
-            
+
             # Проверка за следващ вложен блок
             if self.parser.cur().kind == "{":
                 nested = self.parse_nested_blocks(depth + 1)
                 blocks.extend(nested)
             else:
                 break
-        
+
         return blocks
 

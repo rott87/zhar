@@ -4,10 +4,14 @@
 Типизираният IR съдържа типова информация за всички изрази и statements,
 което позволява на бекенда да генерира оптимизиран код.
 """
+from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Union
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union
 from enum import Enum
+
+if TYPE_CHECKING:
+    from ..bytecode import Code
 
 
 class IRType(Enum):
@@ -17,19 +21,19 @@ class IRType(Enum):
     PUSH_STRING = "PUSH_STRING"
     PUSH_BOOLEAN = "PUSH_BOOLEAN"
     PUSH_NULL = "PUSH_NULL"
-    
+
     # Variable operations
     LOAD_VAR = "LOAD_VAR"
     STORE_VAR = "STORE_VAR"
     LOAD_CONST = "LOAD_CONST"
-    
+
     # Arithmetic
     ADD = "ADD"
     SUB = "SUB"
     MUL = "MUL"
     DIV = "DIV"
     MOD = "MOD"
-    
+
     # Comparison
     EQ = "EQ"
     NE = "NE"
@@ -37,29 +41,29 @@ class IRType(Enum):
     LE = "LE"
     GT = "GT"
     GE = "GE"
-    
+
     # Logical
     AND = "AND"
     OR = "OR"
     NOT = "NOT"
-    
+
     # Control flow
     JUMP = "JUMP"
     JUMP_IF_FALSE = "JUMP_IF_FALSE"
     JUMP_IF_TRUE = "JUMP_IF_TRUE"
     CALL = "CALL"
     RETURN = "RETURN"
-    
+
     # Builtins
     PRINT = "PRINT"
-    
+
     # Special
     HALT = "HALT"
-    
+
     # Stack operations (за IR)
     POP_TOP = "POP_TOP"
     DUP_TOP = "DUP_TOP"
-    
+
     # Additional operations
     GET_ITER = "GET_ITER"
     FOR_ITER = "FOR_ITER"
@@ -105,10 +109,10 @@ class TypedIRProgram:
     functions: Dict[str, TypedIRFunction] = field(default_factory=dict)
     constants: List[Any] = field(default_factory=list)
     names: List[str] = field(default_factory=list)
-    
+
     # Типова информация
     global_types: Dict[str, TypeAnnotation] = field(default_factory=dict)
-    
+
     def serialize(self) -> Dict[str, Any]:
         """Сериализира типизирания IR за предаване на бекенда."""
         return {
@@ -149,11 +153,11 @@ class TypedIRProgram:
 class TypedIR:
     """Типизиран IR - основен клас."""
     program: TypedIRProgram
-    
+
     def to_bytecode(self) -> "Code":  # type: ignore
         """Конвертира типизирания IR към байткод за VM."""
         from ..bytecode import Code, Instruction  # type: ignore
-        
+
         # Първо компилирай всички функции в Code обекти
         function_codes = {}
         for func_name, func in self.program.functions.items():
@@ -161,11 +165,11 @@ class TypedIR:
             func_instructions = []
             func_constants = []
             func_names = []
-            
+
             # Мапване на индекси от глобалните constants/names към локалните
             const_map = {}  # глобален индекс -> локален индекс
             name_map = {}   # глобален индекс -> локален индекс
-            
+
             for ir_instr in func.instructions:
                 op_map = {
                     IRType.PUSH_NUMBER: "LOAD_CONST",
@@ -224,16 +228,16 @@ class TypedIR:
                                 name_map[arg] = len(func_names)
                                 func_names.append(arg)
                         arg = name_map[arg]
-                    
+
                     func_instructions.append(Instruction(bytecode_op, arg))
-            
+
             # Създай Code обект за функцията
             param_names = [p[0] for p in func.params]
             # Добави параметрите в names, ако не са вече там
             for param_name in param_names:
                 if param_name not in func_names:
                     func_names.append(param_name)
-            
+
             func_code = Code(
                 consts=func_constants,
                 names=func_names,
@@ -242,19 +246,19 @@ class TypedIR:
                 name=func_name,
             )
             function_codes[func_name] = func_code
-        
+
         # Конвертирай типизираните инструкции към байткод
         instructions = []
         constants = list(self.program.constants)
         names = list(self.program.names)
-        
+
         i = 0
         while i < len(self.program.main_chunk):
             ir_instr = self.program.main_chunk[i]
-            
+
             # Проверяваме дали е функция placeholder (LOAD_CONST __FUNCTION__name)
-            if (ir_instr.op == IRType.LOAD_CONST and 
-                isinstance(ir_instr.arg, str) and 
+            if (ir_instr.op == IRType.LOAD_CONST and
+                isinstance(ir_instr.arg, str) and
                 ir_instr.arg.startswith("__FUNCTION__")):
                 # Това е функция - генерирай MAKE_FUNCTION
                 func_name = ir_instr.arg.replace("__FUNCTION__", "")
@@ -265,9 +269,9 @@ class TypedIR:
                     constants.append(func_code)
                     # Генерирай MAKE_FUNCTION
                     instructions.append(Instruction("MAKE_FUNCTION", func_const_idx))
-                    
+
                     # Проверяваме дали следващата инструкция е STORE_VAR за същата функция
-                    if (i + 1 < len(self.program.main_chunk) and 
+                    if (i + 1 < len(self.program.main_chunk) and
                         self.program.main_chunk[i + 1].op == IRType.STORE_VAR):
                         # Следващата инструкция е STORE_VAR - използваме нейния аргумент
                         store_instr = self.program.main_chunk[i + 1]
@@ -283,7 +287,7 @@ class TypedIR:
                         continue
                 i += 1
                 continue
-            
+
             # Мапване от IRType към bytecode опкодове
             op_map = {
                 IRType.PUSH_NUMBER: "LOAD_CONST",
@@ -304,13 +308,13 @@ class TypedIR:
                 IRType.JUMP_IF_FALSE: "JUMP_IF_FALSE",
                 IRType.JUMP_IF_TRUE: "JUMP_IF_TRUE",
             }
-            
+
             bytecode_op = op_map.get(ir_instr.op)
             if bytecode_op:
                 instructions.append(Instruction(bytecode_op, ir_instr.arg))
-            
+
             i += 1  # ВАЖНО: Инкрементирай i винаги, за да избегнеш безкраен цикъл
-        
+
         return Code(
             consts=constants,
             names=names,
@@ -318,7 +322,7 @@ class TypedIR:
             argnames=None,
             name="<module>",
         )
-    
+
     def to_native_code(self, target: str = "native") -> bytes:
         """
         Конвертира типизирания IR към native код (AOT компилация).

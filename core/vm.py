@@ -46,6 +46,7 @@ from .exceptions import (
     ZharIndexError,
     ZharKeyError,
     ZharRuntimeError,
+    ZharSecurityError,
     ZharSourceLocation,
     ZharStackFrame,
     ZharTypeError,
@@ -75,9 +76,9 @@ except ImportError:
     import os
     DEBUG_MODE = os.environ.get("ZHAR_VM_DEBUG", "0").lower() in ("1", "true", "yes")
     MAX_STACK_SIZE = 10000
-    
+
     def assert_stack_non_negative(stack, context=""): pass
-    def assert_stack_size_limit(stack, max_size=MAX_STACK_SIZE, context=""): 
+    def assert_stack_size_limit(stack, max_size=MAX_STACK_SIZE, context=""):
         if len(stack) > max_size:
             raise RuntimeError(f"Stack overflow: {max_size} elements. {context}")
     def assert_stack_can_pop(stack, count=1, operation="", context=""):
@@ -124,7 +125,7 @@ class Frame:
         "closure",
         "upvalues",
     )
-    
+
     # Максимален размер на stack (за предотвратяване на неограничен растеж)
     # Използваме константата от invariants модула (дефинирана горе)
     MAX_STACK_SIZE = 10000  # Default, ще се използва от invariants модула ако е наличен
@@ -149,16 +150,16 @@ class Frame:
         self.source_file = getattr(code, "filename", "<unknown>")
         self.current_line = 1
         self._max_stack_size = max_stack_size if max_stack_size is not None else MAX_STACK_SIZE
-        
+
         # Call stack информация
         self.return_ip = return_ip  # IP където да се върнем след RETURN
         self.function_id = function_id or getattr(code, "name", "<unknown>")
         self.function_name = function_name or getattr(code, "name", "<module>")
-        
+
         # Closure и upvalues (за closures и nested функции)
         self.closure = closure if closure is not None else {}
         self.upvalues = upvalues if upvalues is not None else {}
-    
+
     def push(self, value: Any) -> None:
         """Добавя стойност към stack с проверка за размер."""
         if len(self.stack) >= self._max_stack_size:
@@ -168,33 +169,33 @@ class Frame:
             )
             error.location = self.get_location()
             raise error
-        
+
         self.stack.append(value)
-        
+
         # Memory tracking (ако е наличен)
         if hasattr(self, '_vm') and self._vm and hasattr(self._vm, '_memory_tracker') and self._vm._memory_tracker:
             self._vm._memory_tracker.track_stack_push(1)
-    
+
     def pop(self) -> Any:
         """Премахва и връща последния елемент от stack."""
         if not self.stack:
             error = ZharVmError("Stack underflow: опит за изваждане от празен stack")
             error.location = self.get_location()
             raise error
-        
+
         return self.stack.pop()
-    
+
     def peek(self, offset: int = 0) -> Any:
         """Връща елемент от stack без да го премахва."""
         context = format_context(frame=self, ip=self.ip, operation=f"PEEK({offset})")
-        
+
         # Debug: проверка за неотрицателна дължина
         if DEBUG_MODE:
             assert_stack_non_negative(self.stack, context)
-        
+
         # Критична проверка: валиден offset
         assert_stack_can_peek(self.stack, offset, "PEEK", context)
-        
+
         return self.stack[-(offset + 1)]
 
     def get_location(self) -> ZharSourceLocation:
@@ -308,7 +309,7 @@ class VM:
         "_memory_optimizer",
         "_frame_pool",
     )
-    
+
     def __init__(self):
         self.frames: list[Frame] = []
         # Initialize std loader integration
@@ -318,14 +319,14 @@ class VM:
         except ImportError:
             # Fallback if vm_import not available
             pass
-        
+
         # Initialize observability
         try:
             from .observability import get_observability
             self.observability = get_observability()
         except ImportError:
             self.observability = None
-        
+
         self.iterators: list = []  # Stack за итератори
         self.loop_stack: list[tuple[int, int]] = []  # Stack за цикли: (loop_start, loop_end)
         self.debug_mode = False
@@ -334,12 +335,12 @@ class VM:
         self.profile_data: ProfileData | None = None
         self.trace_enabled = False  # Ново за 1.9
         self.trace_instructions = 0  # Брояч на изпълнени инструкции
-        
+
         # VM debug режими
         self.vm_trace = os.environ.get("ZHAR_VM_TRACE", "0").lower() in ("1", "true", "yes")
         vm_checks_env = os.environ.get("ZHAR_VM_CHECKS", "default")
         self.vm_checks = vm_checks_env.lower() if vm_checks_env else "default"
-        
+
         # Интеграция с оптимизирания VM
         self.use_optimized_vm = True  # Използвай оптимизирания VM ако е наличен
         self._optimized_vm = None
@@ -351,7 +352,7 @@ class VM:
         except ImportError:
             self.use_optimized_vm = False
             vm_logger.debug("ℹ️ Оптимизиран VM не е наличен - използва се стандартния VM")
-        
+
         # Интеграция с профилирания VM (ако е наличен)
         try:
             from .vm_profiled import ProfiledVM
@@ -376,7 +377,7 @@ class VM:
         # Проверяваме дали да използваме lazy builtins
         import os
         use_lazy_builtins = os.environ.get("ZHAR_LAZY_BUILTINS", "1").lower() in ("1", "true", "yes")
-        
+
         if use_lazy_builtins:
             try:
                 from .vm_builtins_lazy import LazyBuiltinsDict
@@ -385,7 +386,7 @@ class VM:
             except ImportError:
                 vm_logger.debug("ℹ️ Lazy builtins не са налични - използва се стандартния подход")
                 use_lazy_builtins = False
-        
+
         if not use_lazy_builtins:
             # Стандартен подход - зареждаме всички builtins веднага
             self.builtins = {
@@ -861,7 +862,7 @@ class VM:
         # ---- Bridge configuration attributes ----
         self._bridge_config = {}
         self._bridge_timeout = {}
-        
+
         # ---- Memory Profiler интеграция ----
         self._memory_profiling_enabled = False
         try:
@@ -874,7 +875,7 @@ class VM:
         except ImportError:
             self._memory_profiler = None
             vm_logger.debug("ℹ️ Memory profiler не е наличен")
-        
+
         # ---- Memory Optimizer интеграция ----
         self._memory_optimizer = None
         self._frame_pool = None
@@ -890,7 +891,7 @@ class VM:
             vm_logger.debug("✅ Memory optimizer интегриран")
         except ImportError:
             vm_logger.debug("ℹ️ Memory optimizer не е наличен")
-        
+
         # Максимален брой frames (за предотвратяване на неограничен растеж)
         # Използваме константата от invariants модула
         try:
@@ -898,10 +899,10 @@ class VM:
             self.max_call_depth = invariants.MAX_CALL_STACK_DEPTH
         except (ImportError, AttributeError):
             self.max_call_depth = 10000  # Default стойност според спецификацията
-        
+
         # За съвместимост със стария код
         self._max_frames = self.max_call_depth
-        
+
         # Конфигурация за максимален размер на stack (по подразбиране 1e6 или по-малко според RAM)
         # Може да се променя чрез environment variable или runtime конфигурация
         import os
@@ -913,12 +914,12 @@ class VM:
                 self.max_stack_size = int(1e6)  # Default: 1,000,000
         else:
             self.max_stack_size = int(1e6)  # Default: 1,000,000
-        
+
         # Step limit (лимит на изпълнените инструкции) - защита от безкрайни цикли
         step_limit_env = os.environ.get("ZHAR_STEP_LIMIT")
         safe_vm = os.environ.get("ZHAR_SAFE_VM", "0").lower() in ("1", "true", "yes")
         no_step_limit = os.environ.get("ZHAR_NO_STEP_LIMIT", "0").lower() in ("1", "true", "yes")
-        
+
         if no_step_limit:
             self.step_limit = None  # Без лимит
         elif step_limit_env:
@@ -930,9 +931,9 @@ class VM:
             self.step_limit = int(1e6)  # Safe режим: 1,000,000 стъпки
         else:
             self.step_limit = int(1e7)  # Default: 10,000,000 стъпки
-        
+
         self.steps = 0  # Брояч на изпълнените инструкции
-        
+
         # Memory limit конфигурация
         max_memory_bytes_env = os.environ.get("ZHAR_MAX_MEMORY_BYTES")
         if max_memory_bytes_env:
@@ -942,7 +943,7 @@ class VM:
                 self.max_memory_bytes = None  # Без лимит по подразбиране
         else:
             self.max_memory_bytes = None  # По подразбиране без лимит (може да се зададе по-късно)
-        
+
         # Memory tracking
         self._memory_tracker = None
         try:
@@ -950,13 +951,13 @@ class VM:
             self._memory_tracker = MemoryTracker(self.max_memory_bytes)
         except ImportError:
             vm_logger.debug("ℹ️ Memory tracker не е наличен")
-        
+
         # FFI и Sandbox конфигурация
         import os
         no_fs = os.environ.get("ZHAR_NO_FS", "0").lower() in ("1", "true", "yes")
         no_net = os.environ.get("ZHAR_NO_NET", "0").lower() in ("1", "true", "yes")
         sandbox_mode = os.environ.get("ZHAR_SANDBOX", "0").lower() in ("1", "true", "yes")
-        
+
         if sandbox_mode:
             # Пълен sandbox режим
             from .vm.ffi import SandboxConfig
@@ -969,7 +970,7 @@ class VM:
                 no_subprocess=True,  # Винаги забранен subprocess по подразбиране
                 no_system=True,  # Винаги забранен system по подразбиране
             )
-        
+
         # Инициализиране на FFI
         try:
             from .vm.ffi import FFI
@@ -978,7 +979,7 @@ class VM:
         except ImportError:
             vm_logger.debug("ℹ️ FFI модул не е наличен")
             self.ffi = None
-        
+
         # Safe VM конфигурация (може да се override от CLI)
         try:
             from .vm.safe_config import SafeVMConfig
@@ -988,26 +989,26 @@ class VM:
             self._safe_config = safe_config
         except ImportError:
             self._safe_config = None
-        
+
         # Детерминистична конфигурация
         random_seed_env = os.environ.get("ZHAR_RANDOM_SEED")
         fixed_time_env = os.environ.get("ZHAR_FIXED_TIME")
         locale_env = os.environ.get("ZHAR_LOCALE")
-        
+
         random_seed = None
         if random_seed_env:
             try:
                 random_seed = int(random_seed_env)
             except ValueError:
                 random_seed = None
-        
+
         fixed_time = None
         if fixed_time_env:
             try:
                 fixed_time = float(fixed_time_env)
             except ValueError:
                 fixed_time = None
-        
+
         if DeterministicConfig:
             self.deterministic_config = DeterministicConfig(
                 random_seed=random_seed,
@@ -1198,25 +1199,25 @@ class VM:
         if self._deterministic_random:
             return self._deterministic_random.random()
         return random.random()
-    
+
     def _randint_func(self, a: int, b: int) -> int:
         """Детерминистична randint функция."""
         if self._deterministic_random:
             return self._deterministic_random.randint(a, b)
         return random.randint(a, b)
-    
+
     def _time_func_ms(self) -> int:
         """Детерминистична time функция в милисекунди."""
         if self._deterministic_time:
             return int(self._deterministic_time.time() * 1000)
         return int(time.time() * 1000)
-    
+
     def _time_func_s(self) -> int:
         """Детерминистична time функция в секунди."""
         if self._deterministic_time:
             return int(self._deterministic_time.time())
         return int(time.time())
-    
+
     def _vm_trace_instruction(self, fr: Frame, ip: int, op: str, arg: Any, stack_before: list) -> None:
         """Печата VM trace информация за инструкция."""
         if self.vm_trace:
@@ -1224,7 +1225,7 @@ class VM:
             print(f"[VM-TRACE] IP={ip} OPCODE={op} ARG={arg}")
             print(f"[VM-TRACE]   STACK_BEFORE={stack_before}")
             print(f"[VM-TRACE]   STACK_AFTER={stack_after}")
-    
+
     def _numpy_random_normal(self, mu: float, sigma: float) -> float:
         """Детерминистична NumPy random.normal функция."""
         try:
@@ -1242,7 +1243,7 @@ class VM:
                 return float(np.random.normal(mu, sigma))
         except ImportError:
             raise RuntimeError("NumPy не е наличен")
-    
+
     @staticmethod
     def truth(x: Any) -> bool:
         return not (x is None or x in {0, ""} or x is False)
@@ -1284,11 +1285,11 @@ class VM:
     def run(self, code: Code) -> Any:
         # Нулиране на step counter при ново изпълнение
         self.steps = 0
-        
+
         # Reset memory tracker ако е наличен
         if self._memory_tracker:
             self._memory_tracker.reset()
-        
+
         # Трасинг започва (ЖАР 1.9)
         if self.trace_enabled:
             self.trace(f"Започвам изпълнение на код с {len(code.instrs)} инструкции")
@@ -1307,7 +1308,7 @@ class VM:
                 for verr in verification_errors:
                     error_msg = f"Verification error при инструкция {verr.instruction_offset} ({verr.instruction.op if verr.instruction else 'unknown'}): {verr.message}"
                     error_messages.append(error_msg)
-                
+
                 error = ZharVmError(
                     f"Compile/verification error: {len(verification_errors)} грешки намерени:\n" +
                     "\n".join(f"  - {msg}" for msg in error_messages)
@@ -1338,10 +1339,16 @@ class VM:
             except (ImportError, RuntimeError) as e:
                 vm_logger.warning("⚠️ Rust VM грешка, използвам Python fallback: %s", e)
 
+        # Започни профилиране ако е разрешено
+        start_time = None
+        if self.profiling_enabled:
+            self.profile_data = ProfileData()
+            start_time = time.time()
+
         # Оптимизирай кода ако е разрешено
         if self.optimization_enabled:
             code = bytecode_optimizer.optimize(code)
-            
+
             # Опит за използване на оптимизирания VM
             if self.use_optimized_vm and self._optimized_vm:
                 try:
@@ -1355,16 +1362,12 @@ class VM:
                     vm_logger.debug("⚠️ Оптимизиран VM fallback: %s", e)
                     # Продължаваме със стандартния VM
 
-        # Започни профилиране ако е разрешено
-        start_time = None
-        if self.profiling_enabled:
-            self.profile_data = ProfileData()
-            start_time = time.time()
+        # Профилирането вече е инициализирано горе
 
         exec_globals: dict[str, Any] = dict(self.builtins)
         frame = Frame(
-            code, 
-            exec_globals, 
+            code,
+            exec_globals,
             max_stack_size=self.max_stack_size,
             return_ip=None,  # Първият frame няма return_ip
             function_name=getattr(code, "name", "<module>")
@@ -1398,7 +1401,7 @@ class VM:
     def run_module(self, code: Code) -> dict[str, Any]:
         """Run module with observability."""
         import time
-        
+
         # Start observability span
         if hasattr(self, 'observability') and self.observability:
             start = time.perf_counter()
@@ -1409,7 +1412,7 @@ class VM:
             return result
         else:
             return self._run_module_impl(code)
-    
+
     def _run_module_impl(self, code: Code) -> dict[str, Any]:
         """Internal implementation of run_module."""
         module_globals: dict[str, Any] = dict(self.builtins)
@@ -1417,9 +1420,9 @@ class VM:
         # Това позволява на модула да прави 'модул.attr = value' за експортиране
         module_globals["модул"] = module_globals
         frame = Frame(
-            code, 
-            module_globals, 
-            module_globals, 
+            code,
+            module_globals,
+            module_globals,
             max_stack_size=self.max_stack_size,
             return_ip=None,  # Първият frame няма return_ip
             function_name=getattr(code, "name", "<module>")
@@ -1450,7 +1453,7 @@ class VM:
         instrs = fr.code.instrs
         consts = fr.code.consts
         names = fr.code.names
-        
+
         while fr.ip < len(instrs):
             # Проверка за step limit
             if self.step_limit is not None:
@@ -1463,16 +1466,16 @@ class VM:
                     self._add_stack_trace(error)
                     raise error
                 self.steps += 1
-            
+
             # Критична проверка: IP в границите
             context = format_context(frame=fr, ip=fr.ip, operation="EXECUTE")
             assert_ip_in_bounds(fr.ip, len(instrs), context)
-            
+
             ins = instrs[fr.ip]
             current_ip = fr.ip
             fr.ip += 1
             op, arg = ins.op, ins.arg
-            
+
             # VM trace режим: печата IP, opcode, стек преди
             if self.vm_trace:
                 stack_before = list(fr.stack) if fr.stack else []
@@ -1515,7 +1518,7 @@ class VM:
                     raise RuntimeError("STORE_NAME: arg не може да бъде None")
                 name = names[arg]
                 val = fr.pop()
-                
+
                 # Memory tracking
                 if self._memory_tracker:
                     if name in fr.locals:
@@ -1523,7 +1526,7 @@ class VM:
                         pass
                     else:
                         self._memory_tracker.track_local_set(name, val)
-                
+
                 fr.locals[name] = val
                 continue
 
@@ -1531,16 +1534,16 @@ class VM:
                 context = format_context(frame=fr, ip=fr.ip-1, operation="BINARY_ADD")
                 # Проверка: достатъчно елементи в стека
                 assert_stack_can_pop(fr.stack, 2, "BINARY_ADD", context)
-                
+
                 b_val = fr.pop()
                 a_val = fr.pop()
-                
+
                 # Конвертиране към Value ако не са вече
                 if not isinstance(a_val, Value):
                     a_val = Value.from_python(a_val)
                 if not isinstance(b_val, Value):
                     b_val = Value.from_python(b_val)
-                
+
                 # Типова проверка и изпълнение
                 if a_val.kind == ValueKind.INT and b_val.kind == ValueKind.INT:
                     result = Value(ValueKind.INT, a_val.data + b_val.data)
@@ -1560,7 +1563,7 @@ class VM:
                     error.location = fr.get_location()
                     self._add_stack_trace(error)
                     raise error
-                
+
                 fr.push(result)
                 continue
             if op == "BINARY_SUB":
@@ -1597,13 +1600,13 @@ class VM:
             if op == "BINARY_MUL":
                 b_val = fr.pop()
                 a_val = fr.pop()
-                
+
                 # Конвертиране към Value ако не са вече
                 if not isinstance(a_val, Value):
                     a_val = Value.from_python(a_val)
                 if not isinstance(b_val, Value):
                     b_val = Value.from_python(b_val)
-                
+
                 # Типова проверка и изпълнение
                 if a_val.is_numeric() and b_val.is_numeric():
                     if a_val.kind == ValueKind.INT and b_val.kind == ValueKind.INT:
@@ -1626,19 +1629,19 @@ class VM:
                     error.location = fr.get_location()
                     self._add_stack_trace(error)
                     raise error
-                
+
                 fr.push(result)
                 continue
             if op == "BINARY_DIV":
                 b_val = fr.pop()
                 a_val = fr.pop()
-                
+
                 # Конвертиране към Value ако не са вече
                 if not isinstance(a_val, Value):
                     a_val = Value.from_python(a_val)
                 if not isinstance(b_val, Value):
                     b_val = Value.from_python(b_val)
-                
+
                 # Типова проверка
                 if not (a_val.is_numeric() and b_val.is_numeric()):
                     error = ZharVmError(
@@ -1648,27 +1651,27 @@ class VM:
                     error.location = fr.get_location()
                     self._add_stack_trace(error)
                     raise error
-                
+
                 # Проверка за деление на нула
                 if b_val.data == 0:
                     error = ZharVmError("Division by zero")
                     error.location = fr.get_location()
                     self._add_stack_trace(error)
                     raise error
-                
+
                 result = Value(ValueKind.FLOAT, float(a_val.data) / float(b_val.data))
                 fr.push(result)
                 continue
             if op == "BINARY_MOD":
                 b_val = fr.pop()
                 a_val = fr.pop()
-                
+
                 # Конвертиране към Value ако не са вече
                 if not isinstance(a_val, Value):
                     a_val = Value.from_python(a_val)
                 if not isinstance(b_val, Value):
                     b_val = Value.from_python(b_val)
-                
+
                 # Типова проверка
                 if not (a_val.is_numeric() and b_val.is_numeric()):
                     error = ZharVmError(
@@ -1678,14 +1681,14 @@ class VM:
                     error.location = fr.get_location()
                     self._add_stack_trace(error)
                     raise error
-                
+
                 # Проверка за модуло на нула
                 if b_val.data == 0:
                     error = ZharVmError("Modulo by zero")
                     error.location = fr.get_location()
                     self._add_stack_trace(error)
                     raise error
-                
+
                 result = Value(ValueKind.INT if a_val.kind == ValueKind.INT and b_val.kind == ValueKind.INT else ValueKind.FLOAT,
                               a_val.data % b_val.data)
                 fr.push(result)
@@ -1693,13 +1696,13 @@ class VM:
             if op == "BINARY_POW":
                 b_val = fr.pop()
                 a_val = fr.pop()
-                
+
                 # Конвертиране към Value ако не са вече
                 if not isinstance(a_val, Value):
                     a_val = Value.from_python(a_val)
                 if not isinstance(b_val, Value):
                     b_val = Value.from_python(b_val)
-                
+
                 # Типова проверка
                 if not (a_val.is_numeric() and b_val.is_numeric()):
                     error = ZharVmError(
@@ -1709,7 +1712,7 @@ class VM:
                     error.location = fr.get_location()
                     self._add_stack_trace(error)
                     raise error
-                
+
                 result = Value(ValueKind.FLOAT, float(a_val.data) ** float(b_val.data))
                 fr.push(result)
                 continue
@@ -1770,13 +1773,13 @@ class VM:
                     raise RuntimeError("CALL: arg не може да бъде None")
                 nargs = int(arg)
                 context = format_context(frame=fr, ip=fr.ip-1, operation=f"CALL({nargs})")
-                
+
                 # Проверка: достатъчно елементи в стека (nargs + функцията)
                 assert_stack_can_pop(fr.stack, nargs + 1, f"CALL({nargs})", context)
-                
+
                 args = [fr.pop() for _ in range(nargs)][::-1]
                 fn = fr.pop()
-                
+
                 # Критична проверка: функцията е callable
                 assert_callable(fn, "CALL", context)
                 if isinstance(fn, Function):
@@ -1789,16 +1792,16 @@ class VM:
                         error.location = fr.get_location()
                         self._add_stack_trace(error)
                         raise error
-                    
+
                     # Подготвяне на locals за новата функция
                     lcls = {}
                     for i, name in enumerate(fn.code.argnames or []):
                         if i < len(args):
                             lcls[name] = args[i]
-                    
+
                     # Запазване на текущия IP като return_ip
                     current_ip = fr.ip - 1  # Върни се към CALL инструкцията (или след нея)
-                    
+
                     # Създаване на нов frame с return_ip
                     nfr = Frame(
                         fn.code,
@@ -1812,11 +1815,11 @@ class VM:
                         upvalues=getattr(fn, "upvalues", None)
                     )
                     nfr._vm = self  # Референция към VM за memory tracking
-                    
+
                     # Задаване на entry_ip (обикновено 0, но може да се зададе)
                     entry_ip = getattr(fn.code, "entry_ip", 0)
                     nfr.ip = entry_ip
-                    
+
                     self._push_frame(nfr)
                     try:
                         retval = self._exec_frame(nfr)
@@ -1826,7 +1829,7 @@ class VM:
                 elif callable(fn):
                     # Проверка дали функцията трябва да мине през FFI
                     fn_name = getattr(fn, '__name__', 'unknown')
-                    
+
                     # Опасни функции трябва да минават през FFI
                     dangerous_functions = {'open', 'file', 'exec', 'eval', '__import__'}
                     if fn_name in dangerous_functions or hasattr(fn, '__module__'):
@@ -1841,7 +1844,7 @@ class VM:
                             except Exception as e:
                                 # Fallback към директно извикване ако не е в FFI
                                 pass
-                    
+
                     try:
                         result = fn(*args)
                         # Защита срещу None резултати от функции
@@ -2162,23 +2165,23 @@ class VM:
                     error.location = fr.get_location()
                     self._add_stack_trace(error)
                     raise error
-                
+
                 # Вземи return стойността
                 return_value = fr.pop() if len(fr.stack) > 0 else None
-                
+
                 # Вземи return_ip от текущия frame
                 return_ip = fr.return_ip
-                
+
                 # Премахни текущия frame
                 self._pop_frame()
-                
+
                 # Ако има return_ip, задай го на следващия frame
                 if return_ip is not None and self.frames:
                     self.frames[-1].ip = return_ip
-                
+
                 # Върни стойността (ще се използва от CALL инструкцията)
                 return return_value
-            
+
             if op == "BREAK":
                 # BREAK statement: излиза от най-близкия цикъл
                 # BREAK трябва да бъде компилиран като JUMP до loop_end
@@ -2188,7 +2191,7 @@ class VM:
                 error.location = fr.get_location()
                 self._add_stack_trace(error)
                 raise error
-            
+
             if op == "CONTINUE":
                 # CONTINUE statement: скача до началото на най-близкия цикъл
                 # CONTINUE трябва да бъде компилиран като JUMP до loop_start
@@ -2198,7 +2201,7 @@ class VM:
                 error.location = fr.get_location()
                 self._add_stack_trace(error)
                 raise error
-            
+
             raise RuntimeError(f"Неизвестна инструкция: {op}")
         return None
 
@@ -2280,7 +2283,7 @@ class VM:
     def clear_caches(self):
         """Изчиства всички кешове."""
         instruction_cache.clear()
-    
+
     def enable_memory_profiling(self) -> None:
         """Включва memory profiling."""
         if self._memory_profiler is not None:
@@ -2291,26 +2294,26 @@ class VM:
             vm_logger.info("✅ Memory profiling включен")
         else:
             vm_logger.warning("⚠️ Memory profiler не е наличен")
-    
+
     def disable_memory_profiling(self) -> None:
         """Изключва memory profiling."""
         if self._memory_profiler is not None and self._memory_profiling_enabled:
             self._memory_profiler.stop_tracking()
             self._memory_profiling_enabled = False
             vm_logger.info("Memory profiling изключен")
-    
+
     def take_memory_snapshot(self) -> Any:
         """Взима snapshot на текущото състояние на паметта."""
         if self._memory_profiler is not None:
             return self._memory_profiler.take_snapshot(self)
         return None
-    
+
     def get_memory_report(self) -> str:
         """Връща доклад за паметта."""
         if self._memory_profiler is not None:
             return self._memory_profiler.get_report()
         return "Memory profiler не е наличен"
-    
+
     def _push_frame(self, frame: Frame) -> None:
         """Добавя frame към stack с проверка за размер."""
         # Критична проверка: call stack depth limit
@@ -2322,9 +2325,9 @@ class VM:
             error.location = frame.get_location()
             self._add_stack_trace(error)
             raise error
-        
+
         self.frames.append(frame)
-    
+
     def _pop_frame(self) -> Frame:
         """Премахва и връща последния frame от stack."""
         if not self.frames:
@@ -2333,7 +2336,7 @@ class VM:
         # Автоматичен cleanup на iterators и loop_stack при излизане от frame
         self._cleanup_frame_resources(frame)
         return frame
-    
+
     def _cleanup_frame_resources(self, frame: Frame) -> None:
         """Почиства ресурси свързани с frame."""
         # Почистваме iterators свързани с този frame
@@ -2342,29 +2345,29 @@ class VM:
         # Но ако има останали записи, ги почистваме
         if len(self.loop_stack) > len(self.frames):
             self.loop_stack = self.loop_stack[:len(self.frames)]
-    
+
     def cleanup_memory(self) -> dict[str, Any]:
         """Почиства паметта и връща статистики."""
         stats = {}
-        
+
         # Почистваме iterators
         before_iterators = len(self.iterators)
         self.iterators = []
         stats['iterators_cleaned'] = before_iterators
-        
+
         # Почистваме loop_stack
         before_loops = len(self.loop_stack)
         self.loop_stack = []
         stats['loops_cleaned'] = before_loops
-        
+
         # Използваме memory optimizer ако е наличен
         if self._memory_optimizer is not None:
             optimizer_stats = self._memory_optimizer.optimize_memory()
             stats['optimizer'] = optimizer_stats
-        
+
         # Force garbage collection
         import gc
         collected = gc.collect()
         stats['gc_collected'] = collected
-        
+
         return stats
