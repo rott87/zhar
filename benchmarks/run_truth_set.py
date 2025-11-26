@@ -4,7 +4,6 @@ Helper script to run the truth-set benchmarks and enforce regression gates.
 """
 from __future__ import annotations
 
-import json
 import os
 import sys
 from pathlib import Path

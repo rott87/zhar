@@ -7,8 +7,7 @@ Used for regression testing with benchstat Δ ≤ 5%.
 import time
 import json
 import statistics
-from pathlib import Path
-from typing import Dict, List, Any
+from typing import Dict
 from dataclasses import dataclass, asdict
 
 
@@ -26,10 +25,10 @@ class BenchmarkResult:
 
 class TruthSetBenchmark:
     """Canonical benchmark truth set."""
-    
+
     def __init__(self):
         self.results: Dict[str, BenchmarkResult] = {}
-    
+
     def benchmark_algebra_add(self, iterations: int = 1000) -> BenchmarkResult:
         """Benchmark: algebra addition."""
         code = """
@@ -39,7 +38,7 @@ class TruthSetBenchmark:
         край
         """
         return self._run_benchmark("algebra_add", code, iterations)
-    
+
     def benchmark_algebra_multiply(self, iterations: int = 1000) -> BenchmarkResult:
         """Benchmark: algebra multiplication."""
         code = """
@@ -49,7 +48,7 @@ class TruthSetBenchmark:
         край
         """
         return self._run_benchmark("algebra_multiply", code, iterations)
-    
+
     def benchmark_algebra_divide(self, iterations: int = 1000) -> BenchmarkResult:
         """Benchmark: algebra division."""
         code = """
@@ -59,7 +58,7 @@ class TruthSetBenchmark:
         край
         """
         return self._run_benchmark("algebra_divide", code, iterations)
-    
+
     def benchmark_string_concat(self, iterations: int = 1000) -> BenchmarkResult:
         """Benchmark: string concatenation."""
         code = """
@@ -69,7 +68,7 @@ class TruthSetBenchmark:
         край
         """
         return self._run_benchmark("string_concat", code, iterations)
-    
+
     def benchmark_string_length(self, iterations: int = 1000) -> BenchmarkResult:
         """Benchmark: string length."""
         code = """
@@ -79,7 +78,7 @@ class TruthSetBenchmark:
         край
         """
         return self._run_benchmark("string_length", code, iterations)
-    
+
     def benchmark_string_substring(self, iterations: int = 1000) -> BenchmarkResult:
         """Benchmark: string substring."""
         code = """
@@ -89,7 +88,7 @@ class TruthSetBenchmark:
         край
         """
         return self._run_benchmark("string_substring", code, iterations)
-    
+
     def benchmark_list_append(self, iterations: int = 1000) -> BenchmarkResult:
         """Benchmark: list append."""
         code = """
@@ -99,7 +98,7 @@ class TruthSetBenchmark:
         край
         """
         return self._run_benchmark("list_append", code, iterations)
-    
+
     def benchmark_list_access(self, iterations: int = 1000) -> BenchmarkResult:
         """Benchmark: list access."""
         code = """
@@ -112,7 +111,7 @@ class TruthSetBenchmark:
         край
         """
         return self._run_benchmark("list_access", code, iterations)
-    
+
     def benchmark_list_iterate(self, iterations: int = 1000) -> BenchmarkResult:
         """Benchmark: list iteration."""
         code = """
@@ -125,7 +124,7 @@ class TruthSetBenchmark:
         край
         """
         return self._run_benchmark("list_iterate", code, iterations)
-    
+
     def benchmark_dict_set(self, iterations: int = 1000) -> BenchmarkResult:
         """Benchmark: dictionary set."""
         code = """
@@ -135,7 +134,7 @@ class TruthSetBenchmark:
         край
         """
         return self._run_benchmark("dict_set", code, iterations)
-    
+
     def benchmark_dict_get(self, iterations: int = 1000) -> BenchmarkResult:
         """Benchmark: dictionary get."""
         code = """
@@ -148,7 +147,7 @@ class TruthSetBenchmark:
         край
         """
         return self._run_benchmark("dict_get", code, iterations)
-    
+
     def benchmark_dict_iterate(self, iterations: int = 1000) -> BenchmarkResult:
         """Benchmark: dictionary iteration."""
         code = """
@@ -161,7 +160,7 @@ class TruthSetBenchmark:
         край
         """
         return self._run_benchmark("dict_iterate", code, iterations)
-    
+
     def benchmark_io_write(self, iterations: int = 100) -> BenchmarkResult:
         """Benchmark: I/O write."""
         code = """
@@ -170,7 +169,7 @@ class TruthSetBenchmark:
         край
         """
         return self._run_benchmark("io_write", code, iterations)
-    
+
     def benchmark_io_read(self, iterations: int = 100) -> BenchmarkResult:
         """Benchmark: I/O read (placeholder)."""
         code = """
@@ -179,7 +178,7 @@ class TruthSetBenchmark:
         файл.close()
         """
         return self._run_benchmark("io_read", code, iterations)
-    
+
     def benchmark_function_call(self, iterations: int = 1000) -> BenchmarkResult:
         """Benchmark: function call."""
         code = """
@@ -191,7 +190,7 @@ class TruthSetBenchmark:
         край
         """
         return self._run_benchmark("function_call", code, iterations)
-    
+
     def benchmark_recursion(self, iterations: int = 100) -> BenchmarkResult:
         """Benchmark: recursion."""
         code = """
@@ -204,7 +203,7 @@ class TruthSetBenchmark:
         нека резултат = fibonacci(20)
         """
         return self._run_benchmark("recursion", code, iterations)
-    
+
     def benchmark_nested_loops(self, iterations: int = 100) -> BenchmarkResult:
         """Benchmark: nested loops."""
         code = """
@@ -216,7 +215,7 @@ class TruthSetBenchmark:
         край
         """
         return self._run_benchmark("nested_loops", code, iterations)
-    
+
     def benchmark_conditional(self, iterations: int = 1000) -> BenchmarkResult:
         """Benchmark: conditional statements."""
         code = """
@@ -229,7 +228,7 @@ class TruthSetBenchmark:
         край
         """
         return self._run_benchmark("conditional", code, iterations)
-    
+
     def benchmark_complex_expression(self, iterations: int = 1000) -> BenchmarkResult:
         """Benchmark: complex expressions."""
         code = """
@@ -238,19 +237,19 @@ class TruthSetBenchmark:
         край
         """
         return self._run_benchmark("complex_expression", code, iterations)
-    
+
     def _run_benchmark(self, name: str, code: str, iterations: int) -> BenchmarkResult:
         """Run benchmark and return result."""
         from core.lexer import Lexer
         from core.parser import Parser
         from core.compiler import Compiler
         from core.vm import VM
-        
+
         times = []
-        
+
         for _ in range(iterations):
             start = time.perf_counter()
-            
+
             try:
                 lexer = Lexer(code)
                 parser = Parser(lexer.tokenize())
@@ -261,10 +260,10 @@ class TruthSetBenchmark:
             except Exception as e:
                 # Skip failed iterations
                 continue
-            
+
             end = time.perf_counter()
             times.append((end - start) * 1000)  # Convert to ms
-        
+
         if not times:
             # Return zero result if all iterations failed
             return BenchmarkResult(
@@ -276,13 +275,13 @@ class TruthSetBenchmark:
                 iterations=0,
                 ops_per_sec=0.0,
             )
-        
+
         mean_time = statistics.mean(times)
         std_dev = statistics.stdev(times) if len(times) > 1 else 0.0
         min_time = min(times)
         max_time = max(times)
         ops_per_sec = 1000.0 / mean_time if mean_time > 0 else 0.0
-        
+
         return BenchmarkResult(
             name=name,
             mean_time_ms=mean_time,
@@ -292,7 +291,7 @@ class TruthSetBenchmark:
             iterations=len(times),
             ops_per_sec=ops_per_sec,
         )
-    
+
     def run_all(self) -> Dict[str, BenchmarkResult]:
         """Run all benchmarks."""
         benchmarks = [
@@ -315,52 +314,52 @@ class TruthSetBenchmark:
             self.benchmark_conditional,
             self.benchmark_complex_expression,
         ]
-        
+
         results = {}
         for benchmark in benchmarks:
             print(f"🔬 Running {benchmark.__name__}...")
             result = benchmark(iterations=100)
             results[result.name] = result
             print(f"  ✅ {result.name}: {result.mean_time_ms:.3f}ms ± {result.std_dev_ms:.3f}ms")
-        
+
         return results
-    
+
     def save_results(self, filepath: str):
         """Save results to JSON file."""
         results_dict = {name: asdict(result) for name, result in self.results.items()}
         with open(filepath, 'w') as f:
             json.dump(results_dict, f, indent=2)
-    
+
     def load_results(self, filepath: str) -> Dict[str, BenchmarkResult]:
         """Load results from JSON file."""
         with open(filepath, 'r') as f:
             results_dict = json.load(f)
-        
+
         results = {}
         for name, data in results_dict.items():
             results[name] = BenchmarkResult(**data)
-        
+
         return results
-    
+
     def compare_results(self, baseline: Dict[str, BenchmarkResult], current: Dict[str, BenchmarkResult], threshold: float = 5.0) -> Dict[str, bool]:
         """Compare current results with baseline."""
         comparison = {}
-        
+
         for name in baseline.keys():
             if name not in current:
                 comparison[name] = False
                 continue
-            
+
             baseline_result = baseline[name]
             current_result = current[name]
-            
+
             # Calculate percentage change
             if baseline_result.mean_time_ms > 0:
                 change_percent = abs((current_result.mean_time_ms - baseline_result.mean_time_ms) / baseline_result.mean_time_ms * 100)
                 comparison[name] = change_percent <= threshold
             else:
                 comparison[name] = True
-        
+
         return comparison
 
 

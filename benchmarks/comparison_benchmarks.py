@@ -5,21 +5,18 @@ Typical tasks: strings, lists, JSON, math, I/O.
 """
 import json
 import time
-import subprocess
-import sys
-from pathlib import Path
 
 
 class ComparisonBenchmark:
     """Benchmarks comparing ЖАР against Python/Ruby/Lua."""
-    
+
     def __init__(self):
         self.results = {}
-    
+
     def benchmark_strings(self):
         """Benchmark string operations."""
         results = {}
-        
+
         # ЖАР
         zhar_code = """
         нека текст = "Hello, World!"
@@ -29,7 +26,7 @@ class ComparisonBenchmark:
         """
         zhar_time = self._benchmark_zhar(zhar_code)
         results['zhar'] = zhar_time
-        
+
         # Python
         python_code = """
 text = "Hello, World!"
@@ -39,7 +36,7 @@ length = len(text)
 """
         python_time = self._benchmark_python(python_code)
         results['python'] = python_time
-        
+
         # Ruby
         ruby_code = """
 text = "Hello, World!"
@@ -49,7 +46,7 @@ length = text.length
 """
         ruby_time = self._benchmark_ruby(ruby_code)
         results['ruby'] = ruby_time
-        
+
         # Lua
         lua_code = """
 text = "Hello, World!"
@@ -59,13 +56,13 @@ length = string.len(text)
 """
         lua_time = self._benchmark_lua(lua_code)
         results['lua'] = lua_time
-        
+
         return results
-    
+
     def benchmark_lists(self):
         """Benchmark list operations."""
         results = {}
-        
+
         # ЖАР
         zhar_code = """
         нека списък = [1, 2, 3, 4, 5]
@@ -76,7 +73,7 @@ length = string.len(text)
         """
         zhar_time = self._benchmark_zhar(zhar_code)
         results['zhar'] = zhar_time
-        
+
         # Python
         python_code = """
 lst = [1, 2, 3, 4, 5]
@@ -86,7 +83,7 @@ for item in lst:
 """
         python_time = self._benchmark_python(python_code)
         results['python'] = python_time
-        
+
         # Ruby
         ruby_code = """
 list = [1, 2, 3, 4, 5]
@@ -95,7 +92,7 @@ list.each { |item| total += item }
 """
         ruby_time = self._benchmark_ruby(ruby_code)
         results['ruby'] = ruby_time
-        
+
         # Lua
         lua_code = """
 list = {1, 2, 3, 4, 5}
@@ -106,13 +103,13 @@ end
 """
         lua_time = self._benchmark_lua(lua_code)
         results['lua'] = lua_time
-        
+
         return results
-    
+
     def benchmark_json(self):
         """Benchmark JSON operations."""
         results = {}
-        
+
         # ЖАР
         zhar_code = """
         нека данни = {"name": "ЖАР", "version": "2.1.0"}
@@ -121,7 +118,7 @@ end
         """
         zhar_time = self._benchmark_zhar(zhar_code)
         results['zhar'] = zhar_time
-        
+
         # Python
         python_code = """
 import json
@@ -131,7 +128,7 @@ parsed = json.loads(json_str)
 """
         python_time = self._benchmark_python(python_code)
         results['python'] = python_time
-        
+
         # Ruby
         ruby_code = """
 require 'json'
@@ -141,7 +138,7 @@ parsed = JSON.parse(json_str)
 """
         ruby_time = self._benchmark_ruby(ruby_code)
         results['ruby'] = ruby_time
-        
+
         # Lua (using cjson if available)
         lua_code = """
 local cjson = require "cjson"
@@ -151,13 +148,13 @@ local parsed = cjson.decode(json_str)
 """
         lua_time = self._benchmark_lua(lua_code)
         results['lua'] = lua_time
-        
+
         return results
-    
+
     def benchmark_math(self):
         """Benchmark math operations."""
         results = {}
-        
+
         # ЖАР
         zhar_code = """
         нека сума = 0
@@ -167,7 +164,7 @@ local parsed = cjson.decode(json_str)
         """
         zhar_time = self._benchmark_zhar(zhar_code)
         results['zhar'] = zhar_time
-        
+
         # Python
         python_code = """
 total = 0
@@ -176,7 +173,7 @@ for i in range(1, 1000001):
 """
         python_time = self._benchmark_python(python_code)
         results['python'] = python_time
-        
+
         # Ruby
         ruby_code = """
 total = 0
@@ -184,7 +181,7 @@ total = 0
 """
         ruby_time = self._benchmark_ruby(ruby_code)
         results['ruby'] = ruby_time
-        
+
         # Lua
         lua_code = """
 total = 0
@@ -194,13 +191,13 @@ end
 """
         lua_time = self._benchmark_lua(lua_code)
         results['lua'] = lua_time
-        
+
         return results
-    
+
     def benchmark_io(self):
         """Benchmark I/O operations."""
         results = {}
-        
+
         # ЖАР
         zhar_code = """
         нека файл = open("test.txt", "w")
@@ -212,7 +209,7 @@ end
         """
         zhar_time = self._benchmark_zhar(zhar_code)
         results['zhar'] = zhar_time
-        
+
         # Python
         python_code = """
 with open("test.txt", "w") as f:
@@ -222,7 +219,7 @@ with open("test.txt", "r") as f:
 """
         python_time = self._benchmark_python(python_code)
         results['python'] = python_time
-        
+
         # Ruby
         ruby_code = """
 File.open("test.txt", "w") { |f| f.write("Hello, World!") }
@@ -230,7 +227,7 @@ content = File.read("test.txt")
 """
         ruby_time = self._benchmark_ruby(ruby_code)
         results['ruby'] = ruby_time
-        
+
         # Lua
         lua_code = """
 local file = io.open("test.txt", "w")
@@ -242,9 +239,9 @@ file:close()
 """
         lua_time = self._benchmark_lua(lua_code)
         results['lua'] = lua_time
-        
+
         return results
-    
+
     def _benchmark_zhar(self, code):
         """Benchmark ЖАР code."""
         try:
@@ -259,7 +256,7 @@ file:close()
             return end - start if result.returncode == 0 else None
         except Exception:
             return None
-    
+
     def _benchmark_python(self, code):
         """Benchmark Python code."""
         try:
@@ -269,7 +266,7 @@ file:close()
             return end - start
         except Exception:
             return None
-    
+
     def _benchmark_ruby(self, code):
         """Benchmark Ruby code."""
         try:
@@ -284,7 +281,7 @@ file:close()
             return end - start if result.returncode == 0 else None
         except Exception:
             return None
-    
+
     def _benchmark_lua(self, code):
         """Benchmark Lua code."""
         try:
@@ -299,11 +296,11 @@ file:close()
             return end - start if result.returncode == 0 else None
         except Exception:
             return None
-    
+
     def run_all(self):
         """Run all benchmarks."""
         print("🔬 Running comparison benchmarks...")
-        
+
         results = {
             'strings': self.benchmark_strings(),
             'lists': self.benchmark_lists(),
@@ -311,11 +308,11 @@ file:close()
             'math': self.benchmark_math(),
             'io': self.benchmark_io(),
         }
-        
+
         # Save results
         with open('comparison_benchmarks.json', 'w') as f:
             json.dump(results, f, indent=2)
-        
+
         # Print summary
         print("\n📊 Benchmark Results:")
         for task, task_results in results.items():
@@ -325,7 +322,7 @@ file:close()
                     print(f"  {lang}: {time_val:.6f}s")
                 else:
                     print(f"  {lang}: N/A")
-        
+
         return results
 
 
