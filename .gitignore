@@ -1,69 +1,120 @@
-# Python байткод и кеш
+# ============================================
+# ЖАР .gitignore - Изчистена версия
+# ============================================
+
+# ----- Python -----
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
 *.egg-info/
 dist/
-build/
-build-*/
-build-Debug/
-build-debug/
 .pytest_cache/
 .venv/
+venv/
+.mypy_cache/
 htmlcov/
-
-# Временни и тестови файлове
-temp/
-archive/
-backups/
-*.tmp
-*.bak
-*.bak.*
-*.*.bak
+coverage.xml
+.coverage
 *.coverage
-*pyproject.toml.bak
-*~
 
-# Rust target directory
+# ----- Rust -----
 rust_core/target/
 rust_core/zhar_core.so
 lsp/target/
 std/target/
+Cargo.lock
+!rust_core/Cargo.lock
+!lsp/Cargo.lock
 
-# zharlibs/ е само за vendored зависимости (zhar pkg vendor)
-# Не комитваме vendor кеша
-zharlibs/*
-!zharlibs/.gitkeep
+# ----- C++/Native Build -----
+build/
+build-*/
+build_*/
+core/native/cpp/build/
+core/native/cpp/build-*/
+core/native/cpp/build_*/
+core/native/go/build/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
+Makefile
+*.cmake
 
-# Логове
-logs/*.log
-*.log
-
-# IDE файлове
-.vscode/settings.json
-.idea/
-
-# CI/CD
-.github/workflows/*.log
-
-# Compiled libraries
-core/native/cpp/*.so
-core/native/go/*.so
+# ----- Compiled binaries -----
 *.so
 *.dll
 *.dylib
+*.a
+*.o
+*.obj
+*.exe
+core/native/cpp/*_test
+core/native/cpp/*_test_*
+core/native/cpp/*_debug
+core/native/cpp/*_demo
+core/native/cpp/simple_tests
+core/native/cpp/enhanced_demo
+core/native/cpp/extended_examples
+core/native/cpp/final_test_*
+core/native/cpp/dict_test_*
+releases/lsp/zhar_lsp
 
-# OS файлове
+# ----- Benchmarks & Perf Data -----
+rust_core/benchmarks/profiles/*
+!rust_core/benchmarks/profiles/.gitkeep
+rust_core/benchmarks/flamegraphs/*
+!rust_core/benchmarks/flamegraphs/.gitkeep
+*.data
+*.perf
+*.prof
+*.flamegraph
+perf.data*
+flamegraph*.svg
+
+# ----- Temporary & Backup -----
+temp/
+archive/
+backups/
+.backups/
+*.tmp
+*.bak
+*.bak.*
+*.*.bak
+*~
+*.swp
+*.swo
+*.autofix_backup
+*.backup
+
+# ----- Logs -----
+logs/
+*.log
+
+# ----- IDE -----
+.vscode/settings.json
+.vscode/*.log
+.idea/
+
+# ----- OS -----
 .DS_Store
 Thumbs.db
+desktop.ini
 
-# mypy cache
-.mypy_cache/
+# ----- Vendor/Dependencies -----
+zharlibs/*
+!zharlibs/.gitkeep
+node_modules/
 
-# Compiled message files (MO files) - генерирани от PO файлове
-# MO файловете се генерират автоматично от PO файловете
-# Комитваме ги за удобство, но не са задължителни
-# locales/**/*.mo
-build*/
-rust_core/benchmarks/profiles/perf_real_world.data
+# ----- Large generated files -----
+security-audit-report.json
+*.json.bak
+
+# ----- CI/CD artifacts -----
+.github/workflows/*.log
+
+# ----- Test artifacts -----
+test_results.log
+test-results/
+.hypothesis/
