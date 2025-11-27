@@ -93,6 +93,35 @@
 
 ---
 
+## 🆕 Backend v2 API (backend-full-update)
+
+Нов backend API с подобрена диагностика и error handling.
+
+| Компонент | Път | Статус | Описание |
+|-----------|-----|--------|----------|
+| BackendResult | `core/backend/result.py` | ✅ Stable | Структуриран резултат |
+| BackendError | `core/backend/result.py` | ✅ Stable | Типизирани грешки |
+| compile_with_result() | `core/backend/compiler.py` | ✅ Stable | Нов v2 метод |
+| serialize_ir | `core/backend/utils.py` | ✅ Stable | IR с версия |
+| compile_aot_v2 | `core/rust_integration.py` | ⚠️ Beta | Rust AOT v2 |
+| backend-compile CLI | `cli/zhar.py` | ⚠️ Beta | Нова CLI команда |
+
+### Миграция от v1 към v2
+
+```python
+# v1 (legacy - запазен)
+bytecode, native_code, error = compiler.compile(ir, target)
+
+# v2 (нов - препоръчан)
+result = compiler.compile_with_result(ir, target)
+if result.success:
+    # използвай result.bytecode или result.native_code
+else:
+    print(result.error, result.error_code)
+```
+
+---
+
 ## 🧪 Experimental
 
 В активна разработка. **НЕ** използвайте в production.
