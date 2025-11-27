@@ -1,0 +1,163 @@
+# Матрица за стабилност и роли
+
+Този документ дефинира кои компоненти са задължителни за първа стабилна версия (v1.0) и кои остават експериментални.
+
+---
+
+## 🎯 Must-Have Stable (v1.0 Release)
+
+Компоненти, които **ТРЯБВА** да са стабилни преди публична версия.
+
+### Език и Компилатор
+
+| Компонент | Статус | Критерий за стабилност |
+|-----------|--------|------------------------|
+| Лексер | ✅ Ready | Всички токени, UTF-8, кирилица |
+| Парсер | ✅ Ready | Пълна граматика, error recovery |
+| Type Checker | ✅ Ready | Градуална типизация, inference |
+| IR Generator | ✅ Ready | ZIR v3 генерация |
+| Bytecode Compiler | ✅ Ready | Стабилен формат |
+
+### Virtual Machine
+
+| Компонент | Статус | Критерий за стабилност |
+|-----------|--------|------------------------|
+| Python VM | ✅ Ready | Референтна имплементация |
+| Rust VM | ✅ Ready | Performance backend |
+| GC | ✅ Ready | Reference counting + cycle detection |
+| Memory Safety | ✅ Ready | Sandbox, лимити |
+| Builtins | ✅ Ready | Пълен набор от вградени функции |
+
+### CLI Команди
+
+| Команда | Статус | Описание |
+|---------|--------|----------|
+| `zhar run` | ✅ Ready | Изпълнение на .zhar файлове |
+| `zhar check` | ✅ Ready | Type checking без изпълнение |
+| `zhar fmt` | ✅ Ready | Code formatting |
+| `zhar test` | ✅ Ready | Изпълнение на тестове |
+| `zhar repl` | ✅ Ready | Interactive REPL |
+| `zhar build` | ✅ Ready | Компилация до bytecode |
+
+### Package Manager (ZPM)
+
+| Функция | Статус | Описание |
+|---------|--------|----------|
+| `zpm init` | ✅ Ready | Създаване на проект |
+| `zpm add/remove` | ✅ Ready | Управление на зависимости |
+| `zpm install` | ✅ Ready | Инсталиране от lock файл |
+| `zpm publish` | ✅ Ready | Публикуване в registry |
+| `zpm search` | ✅ Ready | Търсене на пакети |
+| Lock файл | ✅ Ready | Reproducible builds |
+| Semver валидация | ✅ Ready | Пълна Semver 2.0.0 |
+| Security policies | ✅ Ready | Signing, trust store |
+
+### LSP (Basic)
+
+| Функция | Статус | Описание |
+|---------|--------|----------|
+| LSP Server | ✅ Ready | tower-lsp в Rust |
+| Document Sync | ✅ Ready | Full и incremental |
+| Completions | ✅ Ready | Keywords, symbols |
+| Hover | ✅ Ready | Type info, docs |
+| Diagnostics | ✅ Ready | Real-time errors |
+| Go-to Definition | ✅ Ready | Symbol resolution |
+
+### Стандартна библиотека
+
+| Модул | Статус | Описание |
+|-------|--------|----------|
+| `мат` | ✅ Ready | Математически функции |
+| `текст` | ✅ Ready | String операции |
+| `списък` | ✅ Ready | List utilities |
+| `речник` | ✅ Ready | Dict utilities |
+| `файл` | ✅ Ready | File I/O |
+| `json` | ✅ Ready | JSON parse/stringify |
+| `време` | ✅ Ready | Date/time |
+| `случайни` | ✅ Ready | Random numbers |
+
+---
+
+## ⚠️ Advanced / Beta
+
+Функционални, но може да има промени в API.
+
+| Компонент | Път | Причина за Beta |
+|-----------|-----|-----------------|
+| Web Playground | `playground_v3/` | UI/UX подобрения |
+| Registry Server | `registry/` | Scaling, auth |
+| Docker Setup | `docker-compose.yml` | Production config |
+| Python Bridge | `core/python_bridge.py` | Interop edge cases |
+| Debugger | `core/debugger.py` | Breakpoints, stepping |
+| Profiler | `core/vm_profiled.py` | Performance overhead |
+
+---
+
+## 🧪 Experimental
+
+В активна разработка. **НЕ** използвайте в production.
+
+| Компонент | Път | Статус | Бележки |
+|-----------|-----|--------|---------|
+| Go Core | `core/backend/go/` | 🧪 Inactive | Алтернативен backend |
+| AI Assistant | `assistant/` | 🧪 Early | Код помощник |
+| ML Integration | `core/ml/` | 🧪 Prototype | ML inference |
+| MLX Backend | `core/mlx/` | 🧪 Prototype | Apple Silicon ML |
+| Native FFI | `core/native/` | 🧪 WIP | C/C++ bindings |
+| PHP Bridge | `core/bridges/php_bridge.py` | 🧪 Partial | PHP interop |
+| Ruby Bridge | `core/bridges/ruby_bridge.py` | 🧪 Partial | Ruby interop |
+| Hero: IoT | `hero_projects/iot_sensor_simulator/` | 🧪 Demo | Showcase only |
+
+---
+
+## 📊 Release Gate Checklist
+
+### За v1.0.0 Release
+
+```
+✅ Must-Have Stable
+├── ✅ Език: Лексер, Парсер, Type Checker
+├── ✅ VM: Python + Rust backends
+├── ✅ CLI: run, check, fmt, test, repl, build
+├── ✅ ZPM: Пълна функционалност
+├── ✅ LSP: Basic features
+└── ✅ Std: Core модули
+
+⚠️ Beta (може да влезе в v1.0)
+├── ⚠️ Playground: Ако е стабилен
+├── ⚠️ Registry: Ако има production instance
+└── ⚠️ Debugger: Ако има достатъчно тестове
+
+🧪 Experimental (НЕ влиза в v1.0)
+├── 🧪 Go Core
+├── 🧪 AI Assistant
+├── 🧪 ML/MLX
+└── 🧪 Native FFI
+```
+
+---
+
+## 🔄 Преход към Stable
+
+| Етап | Критерии |
+|------|----------|
+| **Experimental → Beta** | Базова функционалност, няма критични бъгове |
+| **Beta → Stable** | API freeze, >80% test coverage, документация |
+| **Stable → Deprecated** | Заменен от по-нов компонент, 6 месеца предупреждение |
+
+---
+
+## 📅 Timeline
+
+| Milestone | Дата | Статус |
+|-----------|------|--------|
+| Core Stable | Q4 2024 | ✅ Done |
+| ZPM Stable | Q1 2025 | ✅ Done |
+| LSP Stable | Q1 2025 | ✅ Done |
+| **v1.0.0 Release** | **Q2 2025** | 🎯 Target |
+| Beta features promotion | Q3 2025 | Planned |
+
+---
+
+*Последна актуализация: Ноември 2025*
+
