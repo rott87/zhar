@@ -64,6 +64,113 @@ zhar run hello.zhar
 
 ---
 
+## 🎓 ЖАР за образование
+
+Минимална инсталация за учебни цели - лека, стабилна, без излишни зависимости.
+
+### Инсталация (Education Build)
+
+```bash
+# 1. Клониране (само необходимото)
+git clone --depth 1 https://git.vi-lab.eu/orion/zhar.git
+cd zhar
+
+# 2. Минимална Python среда
+python -m venv .venv && source .venv/bin/activate
+pip install -e .  # без [dev] - само runtime
+
+# 3. Проверка
+zhar --version
+zhar run examples/hello.zhar
+```
+
+### Релевантни директории за преподаватели
+
+| Директория | Описание | Препоръчано за |
+|------------|----------|----------------|
+| `examples/` | 200+ примери (от прости до сложни) | Всички нива |
+| `examples/golden/` | Еталонни тестове с .expect файлове | Проверка на решения |
+| `std/` | Стандартна библиотека | Напреднали теми |
+| `std/мат.zhar` | Математически функции | Начинаещи |
+| `std/текст.zhar` | Работа с текст | Начинаещи |
+| `std/списък.zhar` | Списъци и итерация | Средно ниво |
+| `hero_projects/` | Showcase проекти | Финални проекти |
+| `docs/` | Документация на български | Справка |
+
+### Структура на упражнение
+
+```
+упражнение_01/
+├── задача.md          # Условие на задачата
+├── решение.zhar       # Примерно решение (скрито)
+├── тест.zhar          # Тестове за проверка
+└── students/
+    ├── ivan.zhar      # Студентски решения
+    └── maria.zhar
+```
+
+### Пускане на тестове за упражнения
+
+```bash
+# Единичен тест
+zhar test students/ivan.zhar --expect тест.zhar
+
+# Всички студенти в директория
+for f in students/*.zhar; do
+    echo "=== Проверка: $f ==="
+    zhar run "$f" > /tmp/out.txt
+    diff /tmp/out.txt очакван_изход.txt && echo "✅ OK" || echo "❌ ГРЕШКА"
+done
+
+# С вграден test runner
+zhar test --dir students/ --golden очакван_изход.txt
+
+# Автоматична оценка (batch)
+python -c "
+import subprocess, pathlib
+for f in pathlib.Path('students').glob('*.zhar'):
+    result = subprocess.run(['zhar', 'run', str(f)], capture_output=True, text=True)
+    expected = open('очакван_изход.txt').read().strip()
+    status = '✅' if result.stdout.strip() == expected else '❌'
+    print(f'{status} {f.name}')
+"
+```
+
+### Типични задачи за обучение
+
+| Ниво | Задача | Файл-пример |
+|------|--------|-------------|
+| 🟢 Начинаещи | Hello World, аритметика | `examples/hello.zhar` |
+| 🟢 Начинаещи | Променливи, условия | `examples/conditionals.zhar` |
+| 🟡 Средно | Цикли, функции | `examples/functions.zhar` |
+| 🟡 Средно | Списъци, речници | `examples/collections.zhar` |
+| 🔴 Напреднали | Рекурсия, класове | `examples/recursion.zhar` |
+| 🔴 Напреднали | Файлове, модули | `examples/modules/` |
+
+### Безопасен режим за изпити
+
+```bash
+# Ограничен режим - без файлова система и мрежа
+zhar run --sandbox --no-fs --no-net студент.zhar
+
+# Времеви лимит (10 секунди)
+timeout 10 zhar run студент.zhar
+
+# Лимит на памет и стъпки
+zhar run --memory-limit 50MB --step-limit 100000 студент.zhar
+```
+
+### Полезни CLI команди за преподаватели
+
+| Команда | Описание |
+|---------|----------|
+| `zhar check файл.zhar` | Проверка без изпълнение (синтаксис + типове) |
+| `zhar fmt файл.zhar` | Форматиране на код |
+| `zhar run --trace` | Стъпка по стъпка изпълнение |
+| `zhar builtins` | Списък с вградени функции |
+
+---
+
 ## 💡 Примери на езика
 
 ### Променливи и операции
