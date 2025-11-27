@@ -338,21 +338,142 @@ Python   Rust/C++
 
 ## 📁 Структура на проекта
 
-```
-zhar/
-├── cli/              # CLI интерфейс
-├── core/             # Python ядро
-│   ├── syntax/       # Lexer, Parser, AST
-│   ├── vm/           # Virtual Machine
-│   └── bridges/      # FFI мостове
-├── rust_core/        # Rust backend
-├── lsp/              # Language Server
-├── zpm/              # Package Manager
-├── std/              # Стандартна библиотека (88 модула)
-├── examples/         # Примери (200+ файла)
-├── tests/            # Тестове
-└── docs/             # Документация (450+ файла)
-```
+### 🔥 Ядро (Core)
+
+| Директория | Файлове | Описание |
+|------------|---------|----------|
+| `core/` | 60+ .py | Основно Python ядро на езика |
+| `core/syntax/` | 9 .py | Лексер, парсер, AST, error handling |
+| `core/vm/` | 13 .py | Virtual Machine, frames, builtins, profiler |
+| `core/frontend/` | 5 .py | Typed IR, frontend pipeline |
+| `core/backend/` | 3 .py | Backend компилация |
+| `core/runtime/` | 6 .py | Runtime система |
+| `core/bridges/` | 11 .py | FFI мостове (Python, Ruby, PHP) |
+| `core/native/cpp/` | 84 .cpp, 53 .h | C++ Core v3 (Lexer, Parser, VM) |
+| `core/native/go/` | Go files | Go kernel (experimental) |
+| `core/ml/` | 1 .py | ML интеграция (experimental) |
+| `core/mlx/` | 5 .py | Apple MLX backend (experimental) |
+| `rust_core/` | 139 .rs | High-performance Rust backend с PyO3 |
+| `rust_core/src/` | 112 .rs | Основен Rust код |
+| `rust_core/benches/` | Benchmarks | Criterion benchmarks |
+| `objects/` | 7 .py | Обектен модел (ZharObject, types) |
+| `zhar_lib/` | 15 .py | Runtime helpers, utilities, metrics |
+| `zhar_core/` | 1 .py | Python stub за Rust интеграция |
+
+### 🛠️ Инструменти (Tools)
+
+| Директория | Файлове | Описание |
+|------------|---------|----------|
+| `cli/` | 2 .py | CLI интерфейс (zhar.py) |
+| `lsp/` | 11 .rs | Language Server Protocol (Rust) |
+| `lsp/src/` | 11 .rs | LSP handlers, completions, diagnostics |
+| `zpm/` | 14 .py | Package Manager v2.1 |
+| `zpm/registry_client.py` | | Registry клиент с mirror/fallback |
+| `zpm/security_policies.py` | | Security, signing, trust store |
+| `zpm/semver_validation.py` | | Semver 2.0.0 валидация |
+| `zpm/cli_v3.py` | | CLI команди (init, add, publish...) |
+| `playground/` | 4 files | Legacy web playground |
+| `playground_v3/` | 12 files | Web IDE с v3 интеграция |
+| `tools/` | 8 .py | doc_generator, linters, converters |
+| `scripts/` | 34 .py, 22 .sh | Build, test, deploy скриптове |
+| `registry/` | 6 files | Package registry server |
+| `assistant/` | 3 .py | AI код помощник (experimental) |
+
+### 📚 Стандартна библиотека (std/)
+
+| Поддиректория | Модули | Описание |
+|---------------|--------|----------|
+| `std/` | 88 .zhar | Стандартна библиотека |
+| `std/math/` | | мат, алгебра, геометрия, статистика |
+| `std/text/` | | текст, низове, regex, форматиране |
+| `std/data/` | | списъци, речници, множества, опашки |
+| `std/io/` | | файлове, вход/изход |
+| `std/net/` | | http, tcp, сокети |
+| `std/system/` | | процеси, среда, команди |
+| `std/logic/` | | булева логика, сравнения |
+| `std/bridges/` | | Python, Ruby, PHP интеграция |
+| `std/rust/` | 44 .rs | Rust имплементации на std модули |
+
+### 📖 Примери и обучение
+
+| Директория | Файлове | Описание |
+|------------|---------|----------|
+| `examples/` | 207 .zhar | Примери от начинаещи до напреднали |
+| `examples/basic/` | | Hello world, аритметика, променливи |
+| `examples/advanced/` | | Класове, модули, async |
+| `examples/golden/` | 15 .expect | Golden тестове с очакван изход |
+| `examples/bridges/` | | FFI демонстрации |
+| `hero_projects/` | 3 проекта | Showcase демо проекти |
+| `hero_projects/cli_task_manager/` | | CLI Todo приложение |
+| `hero_projects/web_calculator/` | | Уеб калкулатор |
+| `hero_projects/iot_sensor_simulator/` | | IoT симулатор |
+| `templates/` | 2 files | Starter templates за нови проекти |
+
+### 📝 Документация
+
+| Директория | Файлове | Описание |
+|------------|---------|----------|
+| `docs/` | 441 .md | Пълна документация |
+| `docs/stdlib/bg/` | 86 .md | Български stdlib docs |
+| `docs/stdlib/en/` | 86 .md | English stdlib docs |
+| `docs/grammar/` | | EBNF граматика |
+| `docs/architecture/` | | Техническа архитектура |
+| `docs/tutorials/` | | Стъпка по стъпка guides |
+
+### 🧪 Тестове
+
+| Директория | Файлове | Описание |
+|------------|---------|----------|
+| `tests/` | 88 .py | Python тестове |
+| `tests/unit/` | | Unit тестове |
+| `tests/integration/` | | Integration тестове |
+| `tests/golden/` | | Golden file тестове |
+| `tests/zpm/` | | ZPM тестове |
+| `tests/lsp/` | | LSP тестове |
+| `benchmarks/` | 6 .py | Performance benchmarks |
+
+### ⚙️ Конфигурация
+
+| Файл | Описание |
+|------|----------|
+| `pyproject.toml` | Python проект конфигурация |
+| `Cargo.toml` | Rust проект (в rust_core/, lsp/) |
+| `zhar.toml` | ЖАР проект конфигурация |
+| `Makefile` | Build команди |
+| `docker-compose.yml` | Docker services |
+| `mkdocs.yml` | Документация сайт |
+| `pytest.ini` | Pytest конфигурация |
+| `mypy.ini` | MyPy type checking |
+| `rustfmt.toml` | Rust formatting |
+| `rust-toolchain.toml` | Rust версия |
+
+### 🌍 Локализация
+
+| Директория | Описание |
+|------------|----------|
+| `langpacks/` | Езикови пакети (bg.json, en.json) |
+| `locales/bg_BG/` | Български gettext преводи |
+| `locales/en_US/` | English gettext преводи |
+
+### 📦 Releases и версии
+
+| Директория | Описание |
+|------------|----------|
+| `releases/` | Release артефакти |
+| `releases/lsp/` | LSP builds, VS Code extension |
+| `versions/` | Version scripts (38 .sh) |
+
+### 📊 Статистика
+
+| Категория | Брой |
+|-----------|------|
+| Python файлове | 246+ |
+| Rust файлове | 150+ |
+| C++ файлове | 137+ |
+| ЖАР примери | 207 |
+| Тестове | 88 |
+| Документация | 441 .md |
+| Std модули | 88 |
 
 ---
 
