@@ -475,6 +475,246 @@ Python   Rust/C++
 | Документация | 441 .md |
 | Std модули | 88 |
 
+### 🌳 Пълен скелет на проекта
+
+```
+zhar/
+│
+├── 📄 Конфигурация (root)
+│   ├── pyproject.toml          # Python пакет
+│   ├── Cargo.toml              # Rust workspace
+│   ├── zhar.toml               # ЖАР проект
+│   ├── Makefile                # Build команди
+│   ├── docker-compose.yml      # Docker services
+│   ├── mkdocs.yml              # Docs сайт
+│   ├── pytest.ini              # Pytest
+│   ├── mypy.ini                # Type checking
+│   ├── rustfmt.toml            # Rust format
+│   └── rust-toolchain.toml     # Rust версия
+│
+├── 📄 Документи (root)
+│   ├── README.md               # Този файл
+│   ├── ECOSYSTEM.md            # Архитектура
+│   ├── STABILITY_MATRIX.md     # Стабилност
+│   ├── LICENSE                 # MIT лиценз
+│   ├── RELEASE.md              # Release notes
+│   └── CHANGELOG*.md           # История
+│
+├── 🔥 core/                    # PYTHON ЯДРО
+│   ├── __init__.py
+│   ├── lexer.py                # Лексер
+│   ├── parser.py               # Парсер
+│   ├── compiler.py             # Компилатор
+│   ├── bytecode.py             # Bytecode дефиниции
+│   ├── vm.py                   # Virtual Machine
+│   ├── types.py                # Типова система
+│   ├── exceptions.py           # Грешки
+│   ├── repl.py                 # REPL
+│   │
+│   ├── syntax/                 # Синтаксис
+│   │   ├── lexer.py            # Tokenizer
+│   │   ├── parser.py           # AST builder
+│   │   ├── ast.py              # AST nodes
+│   │   ├── tokens.py           # Token types
+│   │   └── error_handler.py    # Error recovery
+│   │
+│   ├── vm/                     # Virtual Machine
+│   │   ├── frame.py            # Call frames
+│   │   ├── builtins.py         # Вградени функции
+│   │   ├── memory.py           # Memory management
+│   │   ├── profiler.py         # Profiling
+│   │   └── imports.py          # Module loader
+│   │
+│   ├── frontend/               # Frontend pipeline
+│   │   ├── typed_ir.py         # Typed IR
+│   │   └── pipeline.py         # Compilation pipeline
+│   │
+│   ├── backend/                # Backend
+│   │   └── compiler.py         # IR → Bytecode
+│   │
+│   ├── runtime/                # Runtime
+│   │   ├── values.py           # Runtime values
+│   │   └── gc.py               # Garbage collector
+│   │
+│   ├── bridges/                # FFI Мостове
+│   │   ├── base_bridge.py      # Base class
+│   │   ├── python_bridge.py    # Python interop
+│   │   ├── ruby_bridge.py      # Ruby interop
+│   │   └── php_bridge.py       # PHP interop
+│   │
+│   ├── native/                 # Native backends
+│   │   ├── cpp/                # C++ Core v3
+│   │   │   ├── frontend/       # Lexer, Parser
+│   │   │   ├── backend/        # VM
+│   │   │   ├── ir/             # ZIR
+│   │   │   ├── semantics/      # Type checker
+│   │   │   ├── ffi/            # C ABI
+│   │   │   └── v3/             # V3 архитектура
+│   │   │
+│   │   └── go/                 # Go kernel
+│   │       └── core_go/        # Go модули
+│   │
+│   ├── ml/                     # ML (experimental)
+│   └── mlx/                    # Apple MLX (experimental)
+│
+├── 🦀 rust_core/               # RUST BACKEND
+│   ├── Cargo.toml
+│   ├── src/
+│   │   ├── lib.rs              # Main library
+│   │   ├── lexer.rs            # Rust лексер
+│   │   ├── parser.rs           # Rust парсер
+│   │   ├── vm.rs               # Rust VM
+│   │   ├── compiler.rs         # Компилатор
+│   │   ├── types.rs            # Типове
+│   │   ├── error.rs            # Грешки
+│   │   ├── grammar/            # Grammar module
+│   │   ├── interop/            # Python interop
+│   │   └── services/           # LSP services
+│   ├── benches/                # Benchmarks
+│   ├── tests/                  # Integration tests
+│   └── fuzz/                   # Fuzz testing
+│
+├── 🛠️ cli/                     # CLI ИНТЕРФЕЙС
+│   ├── __init__.py
+│   └── zhar.py                 # Main CLI (Click)
+│
+├── 📦 zpm/                     # PACKAGE MANAGER
+│   ├── __init__.py
+│   ├── cli_v3.py               # CLI команди
+│   ├── resolver.py             # Dependency resolver
+│   ├── lockfile.py             # Lock файл
+│   ├── vendor.py               # Vendor cache
+│   ├── registry_client.py      # Registry клиент
+│   ├── security_policies.py    # Security
+│   ├── semver_validation.py    # Semver 2.0.0
+│   └── signing.py              # Package signing
+│
+├── 🔧 lsp/                     # LANGUAGE SERVER
+│   ├── Cargo.toml
+│   └── src/
+│       ├── main.rs             # LSP entry
+│       ├── server.rs           # Server impl
+│       ├── completions.rs      # Autocomplete
+│       ├── hover.rs            # Hover info
+│       ├── diagnostics.rs      # Diagnostics
+│       ├── code_actions.rs     # Quick fixes
+│       └── goto.rs             # Go-to definition
+│
+├── 📚 std/                     # СТАНДАРТНА БИБЛИОТЕКА
+│   ├── math/                   # Математика
+│   │   ├── мат.zhar
+│   │   ├── алгебра.zhar
+│   │   └── статистика.zhar
+│   ├── text/                   # Текст
+│   │   ├── текст.zhar
+│   │   └── regex.zhar
+│   ├── data/                   # Структури
+│   │   ├── списъци.zhar
+│   │   ├── речници.zhar
+│   │   └── множества.zhar
+│   ├── io/                     # Вход/Изход
+│   │   └── файлове.zhar
+│   ├── net/                    # Мрежа
+│   │   ├── http.zhar
+│   │   └── tcp.zhar
+│   ├── system/                 # Система
+│   │   └── процеси.zhar
+│   ├── logic/                  # Логика
+│   │   └── булева.zhar
+│   ├── bridges/                # FFI
+│   │   ├── Python.zhar
+│   │   ├── Ruby.zhar
+│   │   └── PHP.zhar
+│   └── rust/                   # Rust impl
+│       └── *.rs
+│
+├── 📖 examples/                # ПРИМЕРИ
+│   ├── basic/                  # Начинаещи
+│   │   ├── hello.zhar
+│   │   └── arithmetic.zhar
+│   ├── advanced/               # Напреднали
+│   │   ├── classes.zhar
+│   │   └── modules.zhar
+│   ├── golden/                 # Golden тестове
+│   │   ├── *.zhar
+│   │   └── *.expect
+│   ├── bridges/                # FFI примери
+│   ├── calculators/            # Калкулатори
+│   └── tutorial/               # Tutorials
+│
+├── 🏆 hero_projects/           # SHOWCASE
+│   ├── cli_task_manager/       # CLI Todo
+│   │   ├── README.md
+│   │   └── main.zhar
+│   ├── web_calculator/         # Web калкулатор
+│   │   ├── README.md
+│   │   ├── main.zhar
+│   │   └── static/
+│   └── iot_sensor_simulator/   # IoT демо
+│       ├── README.md
+│       └── main.zhar
+│
+├── 📝 docs/                    # ДОКУМЕНТАЦИЯ
+│   ├── README.md               # Навигация
+│   ├── QUICK_START.md          # Бърз старт
+│   ├── grammar/
+│   │   └── grammar.ebnf        # EBNF
+│   ├── stdlib/
+│   │   ├── bg/                 # БГ docs
+│   │   └── en/                 # EN docs
+│   ├── tutorials/              # Guides
+│   └── architecture/           # Техническа
+│
+├── 🧪 tests/                   # ТЕСТОВЕ
+│   ├── unit/                   # Unit tests
+│   ├── integration/            # Integration
+│   ├── golden/                 # Golden files
+│   ├── semantic/               # Semantic tests
+│   ├── syntax/                 # Syntax tests
+│   ├── zpm/                    # ZPM tests
+│   └── lsp/                    # LSP tests
+│
+├── ⚙️ scripts/                 # СКРИПТОВЕ
+│   ├── build_*.sh              # Build scripts
+│   ├── test_*.py               # Test runners
+│   └── deploy_*.sh             # Deploy scripts
+│
+├── 🎮 playground/              # WEB IDE
+│   └── playground_v3/
+│       ├── server.py           # Flask server
+│       └── static/             # Frontend
+│
+├── 📦 registry/                # PACKAGE REGISTRY
+│   ├── server.py               # Registry server
+│   └── packages/               # Package storage
+│
+├── 🌍 locales/                 # ЛОКАЛИЗАЦИЯ
+│   ├── bg_BG/                  # Български
+│   └── en_US/                  # English
+│
+├── 🧰 tools/                   # ИНСТРУМЕНТИ
+│   ├── doc_generator.py        # Doc gen
+│   └── linters/                # Linting tools
+│
+├── 📊 benchmarks/              # BENCHMARKS
+│   ├── vm_benchmarks.py
+│   └── rust_vs_python_vm.py
+│
+├── 🗂️ objects/                 # ОБЕКТЕН МОДЕЛ
+│   └── *.py                    # ZharObject, types
+│
+├── 📦 releases/                # RELEASES
+│   └── lsp/
+│       ├── vscode/             # VS Code ext
+│       └── neovim/             # Neovim config
+│
+└── 📁 Други
+    ├── archive/                # Архив
+    ├── templates/              # Templates
+    ├── config/                 # Samples
+    └── versions/               # Version scripts
+```
+
 ---
 
 ## 📚 Документация
