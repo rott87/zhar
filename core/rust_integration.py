@@ -131,6 +131,8 @@ def compile_aot(
     """
     Компилира типизиран IR до native код (AOT).
     
+    ЗАБЕЛЕЖКА: Това е legacy API. За нови проекти използвайте compile_aot_v2().
+    
     Args:
         ir_data: Сериализиран IR (JSON bytes)
         target: Целева платформа ("exe", "so", "dll", "dylib", "native")
@@ -166,6 +168,132 @@ def compile_aot(
 
     # Fallback: връщаме None (не е наличен)
     return None
+
+
+class CompileError(Exception):
+    """Грешка при компилация."""
+    
+    def __init__(self, message: str, code: str = "unknown"):
+        super().__init__(message)
+        self.message = message
+        self.code = code
+
+
+def compile_aot_v2(
+    ir_data: bytes,
+    target: str = "native",
+    optimize: bool = True,
+    output_path: str | None = None,
+) -> bytes:
+    """
+    Компилира типизиран IR до native код (AOT) - v2 API.
+    
+    Това е новият API с по-строга проверка на грешки.
+    Валидира IR версията и връща ясни грешки.
+    
+    Args:
+        ir_data: Сериализиран IR (JSON bytes) с ir_version поле
+        target: Целева платформа ("exe", "so", "dll", "dylib", "native")
+        optimize: Оптимизации включени
+        output_path: Път за изходния файл
+        
+    Returns:
+        Native код като bytes
+        
+    Raises:
+        CompileError: При грешка в компилацията
+        ValueError: При невалидни аргументи
+    """
+    import json
+    
+    # Валидирай IR версията
+    try:
+        ir_dict = json.loads(ir_data.decode("utf-8"))
+        ir_version = ir_dict.get("ir_version", "0")
+        
+        if ir_version == "0":
+            logger.warning("IR без версия - приемам legacy формат")
+        elif ir_version != "1":
+            raise CompileError(
+                f"Неподдържана IR версия: {ir_version}. Очаквана: 1",
+                code="ir_version_mismatch"
+            )
+    except json.JSONDecodeError as e:
+        raise ValueError(f"Невалиден JSON формат на IR: {e}") from e
+    
+    # Валидирай target
+    valid_targets = {"exe", "so", "dll", "dylib", "native"}
+    if target not in valid_targets:
+        raise ValueError(f"Невалиден target: {target}. Валидни: {valid_targets}")
+    
+    try:
+        # Опитвай се да използваш Rust AOT компилатор v2
+        import zhar_core
+        
+        # Първо пробвай v2 API
+        if hasattr(zhar_core, 'compile_aot_v2'):
+            result = zhar_core.compile_aot_v2(
+                ir_data,
+                target=target,
+                optimize=optimize,
+                output_path=output_path,
+            )
+        elif hasattr(zhar_core, 'compile_aot'):
+            # Fallback към v1 API
+            result = zhar_core.compile_aot(
+                ir_data,
+                target=target,
+                optimize=optimize,
+                output_path=output_path,
+            )
+        else:
+            raise CompileError(
+                "Rust AOT компилатор не е наличен в zhar_core модула",
+                code="rust_backend_unavailable"
+            )
+        
+        # Провери резултата
+        if result is None:
+            raise CompileError(
+                "AOT компилацията върна None",
+                code="aot_compilation_failed"
+            )
+        
+        if len(result) == 0:
+            raise CompileError(
+                "AOT компилацията върна празен резултат",
+                code="aot_compilation_failed"
+            )
+        
+        return bytes(result) if not isinstance(result, bytes) else result
+        
+    except ImportError:
+        raise CompileError(
+            "zhar_core модулът не е наличен. Инсталирайте Rust backend: "
+            "cd rust_core && maturin develop",
+            code="rust_backend_unavailable"
+        )
+    except CompileError:
+        raise
+    except Exception as e:
+        logger.error(f"Rust AOT v2 компилация не успее: {e}")
+        import traceback
+        logger.debug(traceback.format_exc())
+        raise CompileError(f"Грешка при AOT компилация: {e}", code="internal_error") from e
+
+
+def is_aot_v2_available() -> bool:
+    """
+    Проверява дали v2 AOT API е наличен.
+    
+    Returns:
+        True ако compile_aot_v2 може да се използва
+    """
+    try:
+        import zhar_core
+        return hasattr(zhar_core, 'compile_aot_v2') or hasattr(zhar_core, 'compile_aot')
+    except ImportError:
+        return False
 
 
 # Utility функции за логиране на производителност

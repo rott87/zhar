@@ -220,13 +220,13 @@
 
 | Секция | Статус | Бележки |
 |--------|--------|---------|
-| 0. Организация | ⏳ Pending | Branch, принципи |
-| 1. Backend Python | ⏳ Pending | result.py, compiler.py |
-| 2. Rust AOT v2 | ⏳ Pending | compile_aot_v2 |
-| 3. CLI | ⏳ Pending | backend-compile команда |
-| 4. Тестове | ⏳ Pending | Unit + integration |
-| 5. Документация | ⏳ Pending | README, docs |
-| 6. Статус матрици | ⏳ Pending | STABILITY_MATRIX |
+| 0. Организация | ✅ Done | Branch `backend-full-update` |
+| 1. Backend Python | ✅ Done | result.py, utils.py, compiler.py |
+| 2. Rust AOT v2 | ✅ Done | compile_aot_v2 в rust_integration.py |
+| 3. CLI | ✅ Done | backend-compile команда |
+| 4. Тестове | ✅ Done | tests/backend/test_backend_compiler.py |
+| 5. Документация | ✅ Done | core/backend/README.md |
+| 6. Статус матрици | ✅ Done | STABILITY_MATRIX.md обновен |
 
 ---
 

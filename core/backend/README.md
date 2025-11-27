@@ -1,107 +1,192 @@
-# Бекенд за ЖАР
+# ЖАР Backend
 
-Бекендът (Rust ядро) компилира типизиран IR към:
-- **Байткод за ЖАР-VM** - за бързо стартиране, REPL, скриптове
-- **Native код (AOT)** - за .exe/.so/.dll, максимална скорост
+Бекенд компилатор за ЖАР - компилира типизиран IR към байткод или native код.
 
 ## Архитектура
 
 ```
-Типизиран IR (от фронтенда)
-  ↓
-[BackendCompiler]
-  ↓
-┌─────────────────┬──────────────────┐
-│   VM Байткод    │   Native код     │
-│  (бърз старт)   │   (AOT, скорост)  │
-└─────────────────┴──────────────────┘
+Изходен код (.zhar)
+        ↓
+    Фронтенд (Lexer → Parser → AST → TypeCheck)
+        ↓
+    Типизиран IR
+        ↓
+    BackendCompiler
+        ↓
+  ┌─────┴─────┐
+  ▼           ▼
+Bytecode   Native (AOT)
+ (VM)      (Rust/C++)
 ```
 
-## Компоненти
+## API
 
-### `BackendCompiler`
-
-Основният клас за бекенд компилация:
+### Legacy API (v1)
 
 ```python
 from core.backend import BackendCompiler, CompilationTarget
 
 compiler = BackendCompiler()
-target = CompilationTarget.vm_bytecode(optimize=True)
+target = CompilationTarget.vm_bytecode()
 bytecode, native_code, error = compiler.compile(typed_ir, target)
 ```
 
-### `CompilationTarget`
-
-Целева конфигурация за компилация:
+### Нов API (v2)
 
 ```python
-from core.backend import CompilationTarget
+from core.backend import BackendCompiler, CompilationTarget, BackendResult
 
-# VM байткод
+compiler = BackendCompiler()
+target = CompilationTarget.vm_bytecode()
+result: BackendResult = compiler.compile_with_result(typed_ir, target)
+
+if result.success:
+    if result.has_bytecode:
+        # Използвай result.bytecode
+        pass
+    elif result.has_native_code:
+        # Използвай result.native_code
+        pass
+else:
+    print(f"Грешка: {result.error}")
+    print(f"Код: {result.error_code}")
+```
+
+## Типове
+
+### BackendResult
+
+Структуриран резултат от компилация:
+
+```python
+@dataclass
+class BackendResult:
+    bytecode: Optional[Any] = None      # Генериран байткод
+    native_code: Optional[bytes] = None  # Генериран native код
+    error: Optional[str] = None          # Грешка
+    error_code: Optional[BackendErrorCode] = None
+    diagnostics: list[Diagnostic] = []   # Warnings, hints
+    ir_version: str = "1"
+    target: Optional[str] = None
+    duration_ms: Optional[float] = None
+```
+
+Полезни свойства:
+- `result.success` - дали компилацията е успешна
+- `result.has_bytecode` - дали има байткод
+- `result.has_native_code` - дали има native код
+- `result.has_warnings` - дали има предупреждения
+
+### BackendErrorCode
+
+Кодове за грешки:
+
+| Код | Описание |
+|-----|----------|
+| `UNKNOWN` | Неизвестна грешка |
+| `INTERNAL` | Вътрешна грешка |
+| `INVALID_IR` | Невалиден IR |
+| `IR_VERSION_MISMATCH` | Несъвместима IR версия |
+| `RUST_BACKEND_UNAVAILABLE` | Rust backend не е наличен |
+| `AOT_COMPILATION_FAILED` | AOT компилация неуспешна |
+| `BYTECODE_GENERATION_FAILED` | Генериране на байткод неуспешно |
+| `UNSUPPORTED_TARGET` | Неподдържана целева платформа |
+
+### Diagnostic
+
+Диагностично съобщение:
+
+```python
+@dataclass
+class Diagnostic:
+    level: str  # "error", "warning", "info", "hint"
+    message: str
+    line: Optional[int] = None
+    column: Optional[int] = None
+    file: Optional[str] = None
+    suggestion: Optional[str] = None
+```
+
+## Targets
+
+### VM Bytecode
+
+```python
 target = CompilationTarget.vm_bytecode(optimize=True)
+```
 
-# Native .exe
+### Native EXE
+
+```python
 target = CompilationTarget.native_exe(
-    output_path="program.exe",
-    optimize=True
-)
-
-# Native .so
-target = CompilationTarget.native_so(
-    output_path="program.so",
-    optimize=True
+    output_path="output.exe",
+    optimize=True,
 )
 ```
 
-### `compile_ir_to_bytecode()`
-
-Удобна функция за компилация към байткод:
+### Native SO/DLL
 
 ```python
-from core.backend import compile_ir_to_bytecode
-
-bytecode = compile_ir_to_bytecode(typed_ir, optimize=True)
+target = CompilationTarget.native_so(output_path="lib.so")
+target = CompilationTarget.native_dll(output_path="lib.dll")
 ```
 
-### `compile_ir_to_native()`
+## CLI
 
-Удобна функция за AOT компилация:
+### Legacy команда (build)
+
+```bash
+zhar build program.zhar --platform exe
+```
+
+### Нова команда (backend-compile)
+
+```bash
+# Bytecode
+zhar backend-compile program.zhar
+
+# Native EXE
+zhar backend-compile --target native-exe program.zhar
+
+# JSON изход
+zhar backend-compile --json program.zhar
+
+# Verbose
+zhar backend-compile -v program.zhar
+```
+
+## Utilities
+
+### serialize_ir
+
+Сериализира IR с версия:
 
 ```python
-from core.backend import compile_ir_to_native, CompilationTarget
+from core.backend.utils import serialize_ir, deserialize_ir
 
-target = CompilationTarget.native_exe(output_path="program.exe")
-native_code = compile_ir_to_native(typed_ir, target)
+data = serialize_ir(typed_ir)  # bytes с ir_version
+ir_dict, version = deserialize_ir(data)
 ```
 
-## Целеви платформи
+### get_backend_info
 
-- `VM_BYTECODE` - Байткод за ЖАР-VM
-- `NATIVE_EXE` - .exe файл (Windows)
-- `NATIVE_SO` - .so файл (Linux)
-- `NATIVE_DLL` - .dll файл (Windows)
-- `NATIVE_DYLIB` - .dylib файл (macOS)
-
-## Използване
+Информация за налични backend-и:
 
 ```python
-from core.frontend import compile_to_typed_ir
-from core.backend import compile_ir_to_bytecode, compile_ir_to_native, CompilationTarget
+from core.backend.utils import get_backend_info
 
-# 1. Фронтенд: ЖАР код → типизиран IR
-source = "нека x = 10\nпечат x"
-typed_ir, errors = compile_to_typed_ir(source)
-
-if errors:
-    print("Грешки:", errors)
-    exit(1)
-
-# 2. Бекенд: типизиран IR → байткод (за VM)
-bytecode = compile_ir_to_bytecode(typed_ir, optimize=True)
-
-# Или: типизиран IR → native код (AOT)
-target = CompilationTarget.native_exe(output_path="program.exe")
-native_code = compile_ir_to_native(typed_ir, target)
+info = get_backend_info()
+# {'python_vm': True, 'rust_aot': False, 'ir_version': '1'}
 ```
 
+## Тестове
+
+```bash
+pytest tests/backend/test_backend_compiler.py -v
+```
+
+## Бележки
+
+- **Обратна съвместимост**: Старият `compile()` метод е запазен
+- **IR версия**: Текущата версия е "1"
+- **Rust backend**: Изисква компилиран `zhar_core` модул

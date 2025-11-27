@@ -875,6 +875,149 @@ def _cmd_build(args):
         return 1
 
 
+def _cmd_backend_compile(args):
+    """
+    Backend v2 компилация с подробна диагностика.
+    
+    Това е новата команда за компилация, която използва v2 API
+    с BackendResult за по-добра информация за грешки.
+    """
+    from core.backend import (
+        BackendCompiler,
+        CompilationTarget,
+        BackendResult,
+        get_backend_info,
+    )
+    from core.frontend import compile_to_typed_ir
+    from core.typecheck_v3 import format_typecheck_errors
+    import json
+    
+    if not args.file:
+        print_error("Необходим е път до файл за компилация.")
+        return 1
+    
+    try:
+        # Прочети изходния код
+        with open(args.file, encoding="utf-8") as f:
+            src = f.read()
+        
+        if args.verbose:
+            print_info("🔧 Backend v2 компилация...")
+            
+            # Покажи информация за налични backend-и
+            info = get_backend_info()
+            print_info(f"   Python VM: {'✅' if info.get('python_vm') else '❌'}")
+            print_info(f"   Rust AOT: {'✅' if info.get('rust_aot') else '❌'}")
+            print_info(f"   IR версия: {info.get('ir_version', 'unknown')}")
+        
+        # 1. Фронтенд: source → типизиран IR
+        if args.verbose:
+            print_info("📝 Генериране на типизиран IR...")
+        
+        typed_ir, errors = compile_to_typed_ir(
+            src,
+            filename=args.file,
+            strict_types=args.strict_types,
+        )
+        
+        if errors:
+            formatted_errors = format_typecheck_errors(errors)
+            print_error(f"Грешки при компилация:\n{formatted_errors}")
+            return 1
+        
+        # 2. Определи целевата платформа
+        if args.target == "bytecode":
+            target = CompilationTarget.vm_bytecode(optimize=not args.no_optimize)
+        elif args.target == "native-exe":
+            target = CompilationTarget.native_exe(
+                output_path=args.output,
+                optimize=not args.no_optimize,
+            )
+        elif args.target == "native-so":
+            target = CompilationTarget.native_so(
+                output_path=args.output,
+                optimize=not args.no_optimize,
+            )
+        elif args.target == "native-dll":
+            target = CompilationTarget.native_dll(
+                output_path=args.output,
+                optimize=not args.no_optimize,
+            )
+        else:
+            # По подразбиране - bytecode
+            target = CompilationTarget.vm_bytecode(optimize=not args.no_optimize)
+        
+        # 3. Бекенд: типизиран IR → байткод/native
+        if args.verbose:
+            print_info(f"⚙️ Компилиране към {args.target}...")
+        
+        compiler = BackendCompiler()
+        result: BackendResult = compiler.compile_with_result(typed_ir, target)
+        
+        # 4. Покажи резултата
+        if args.json:
+            # JSON изход за автоматизация
+            print(json.dumps(result.to_dict(), indent=2, ensure_ascii=False))
+            return 0 if result.success else 1
+        
+        if result.success:
+            # Запиши резултата
+            if result.has_bytecode:
+                output_path = args.output or (args.file + ".zbc")
+                # Байткодът се сериализира
+                import pickle
+                with open(output_path, "wb") as f:
+                    pickle.dump(result.bytecode, f)
+                print_success(f"✅ Байткод записан в: {output_path}")
+                
+            elif result.has_native_code:
+                output_path = args.output or (args.file.rsplit(".", 1)[0] + {
+                    "native-exe": ".exe",
+                    "native-so": ".so",
+                    "native-dll": ".dll",
+                }.get(args.target, ""))
+                
+                with open(output_path, "wb") as f:
+                    f.write(result.native_code)
+                print_success(f"✅ Native код записан в: {output_path}")
+                print_info(f"   Размер: {len(result.native_code) / 1024:.1f} KB")
+            
+            # Покажи диагностики (warnings, hints)
+            if result.diagnostics:
+                for diag in result.diagnostics:
+                    if diag.level == "warning":
+                        print_warning(diag.message)
+                    elif diag.level == "hint":
+                        print_info(f"💡 {diag.message}")
+            
+            if result.duration_ms:
+                print_info(f"   Време: {result.duration_ms:.1f} ms")
+            
+            return 0
+        else:
+            # Грешка
+            print_error(f"Компилацията неуспешна: {result.error}")
+            if result.error_code:
+                print_error(f"   Код: {result.error_code.value}")
+            
+            # Покажи диагностики
+            for diag in result.diagnostics:
+                if diag.level == "error":
+                    print_error(f"   {diag.message}")
+            
+            return 1
+            
+    except FileNotFoundError:
+        print_error(f"Файлът '{args.file}' не е намерен")
+        return 1
+    except Exception as e:
+        print_error(f"Грешка: {e}")
+        if args.verbose:
+            import traceback
+            traceback.print_exc()
+        return 1
+
+
 def _cmd_fmt(args):
     """Форматира ЖАР код според стандартните правила."""
     if not args.files:
@@ -1615,6 +1758,58 @@ def main() -> int:
         help="Verbose извеждане"
     )
     sp.set_defaults(func=_cmd_build)
+
+    # Команда backend-compile (v2 API)
+    sp = sub.add_parser(
+        "backend-compile",
+        help="Backend v2 компилация с подробна диагностика",
+        description="""
+Backend v2 компилация с подробна диагностика.
+
+Използва новия BackendResult API за по-добра информация за грешки.
+Поддържа както bytecode, така и native код (AOT).
+
+Примери:
+  zhar backend-compile program.zhar                    # Компилира до bytecode
+  zhar backend-compile --target native-exe prog.zhar   # AOT до .exe
+  zhar backend-compile --target native-so prog.zhar    # AOT до .so
+  zhar backend-compile --json prog.zhar                # JSON изход
+  zhar backend-compile -v prog.zhar                    # Verbose режим
+""",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    sp.add_argument("file", help="Път до .zhar файл за компилация")
+    sp.add_argument(
+        "-t", "--target",
+        choices=["bytecode", "native-exe", "native-so", "native-dll"],
+        default="bytecode",
+        help="Целева платформа (по подразбиране: bytecode)"
+    )
+    sp.add_argument(
+        "-o", "--output",
+        help="Изходен файл"
+    )
+    sp.add_argument(
+        "--no-optimize",
+        action="store_true",
+        help="Изключи оптимизации"
+    )
+    sp.add_argument(
+        "--strict-types",
+        action="store_true",
+        help="Строга типова проверка"
+    )
+    sp.add_argument(
+        "--json",
+        action="store_true",
+        help="Изведи резултата като JSON (за автоматизация)"
+    )
+    sp.add_argument(
+        "-v", "--verbose",
+        action="store_true",
+        help="Verbose извеждане"
+    )
+    sp.set_defaults(func=_cmd_backend_compile)
 
     # Команда debug
     sp = sub.add_parser(
