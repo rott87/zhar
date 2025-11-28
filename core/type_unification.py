@@ -185,6 +185,7 @@ def parse_generic_type(type_str: str) -> Type:
     params_str = params_str.rstrip(">").strip()
 
     # Парсване на параметри
+    params: list[Type]
     if "," in params_str:
         # Речник<K, V> или друг multi-parameter generic
         params = [normalize_type_name(p.strip()) for p in params_str.split(",")]
