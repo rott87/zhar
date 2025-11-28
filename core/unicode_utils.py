@@ -190,12 +190,12 @@ def normalize_keyword(keyword: str) -> str:
     return normalize_to_nfc(keyword)
 
 
-def ensure_utf8(text: bytes) -> str:
+def ensure_utf8(text: str | bytes) -> str:
     """
-    Конвертира bytes до UTF-8 низ.
+    Конвертира bytes до UTF-8 низ (или връща ако вече е str).
 
     Args:
-        text: Bytes данни
+        text: Bytes данни или низ
 
     Returns:
         UTF-8 низ
@@ -208,12 +208,12 @@ def ensure_utf8(text: bytes) -> str:
     return text.decode("utf-8")
 
 
-def ensure_utf8_bytes(text: str) -> bytes:
+def ensure_utf8_bytes(text: str | bytes) -> bytes:
     """
-    Конвертира низ до UTF-8 bytes.
+    Конвертира низ до UTF-8 bytes (или връща ако вече е bytes).
 
     Args:
-        text: Unicode низ
+        text: Unicode низ или bytes
 
     Returns:
         UTF-8 bytes
