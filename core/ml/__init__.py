@@ -84,9 +84,11 @@ class Dense(Layer):
                 )
             return x @ self.weights + self.bias
 
-    def backward(self, grad):
+    def backward(self, grad: np.ndarray) -> np.ndarray:
         # grad: (batch, output_size)
         # weights_grad: (input, output)
+        if self.last_input is None:
+            raise RuntimeError("backward called before forward")
         weights_grad = self.last_input.T @ grad
         bias_grad = grad.sum(axis=0)
         input_grad = grad @ self.weights.T
@@ -124,7 +126,9 @@ class Activation(Layer):
         else:
             return x  # linear
 
-    def backward(self, grad):
+    def backward(self, grad: np.ndarray) -> np.ndarray:
+        if self.last_input is None:
+            raise RuntimeError("backward called before forward")
         if self.activation_type == "relu":
             return grad * (self.last_input > 0)
         elif self.activation_type == "sigmoid":

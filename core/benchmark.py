@@ -181,7 +181,7 @@ class Benchmark:
         self.results.clear()
 
 
-def benchmark_compilation(source: str, iterations: int = 100) -> BenchmarkResult:
+def benchmark_compilation(source: str, iterations: int = 100) -> Benchmark:
     """Benchmark на компилация.
 
     Args:
@@ -189,7 +189,7 @@ def benchmark_compilation(source: str, iterations: int = 100) -> BenchmarkResult
         iterations: Брой итерации
 
     Returns:
-        BenchmarkResult
+        Benchmark instance with results
     """
     from .compiler import compile_source_to_vm
     from .performance_optimizations import compile_with_cache
@@ -213,7 +213,7 @@ def benchmark_compilation(source: str, iterations: int = 100) -> BenchmarkResult
     return bench
 
 
-def benchmark_execution(code, iterations: int = 1000) -> BenchmarkResult:
+def benchmark_execution(code: Any, iterations: int = 1000) -> Benchmark:
     """Benchmark на изпълнение.
 
     Args:
@@ -221,7 +221,7 @@ def benchmark_execution(code, iterations: int = 1000) -> BenchmarkResult:
         iterations: Брой итерации
 
     Returns:
-        BenchmarkResult
+        Benchmark instance with results
     """
     from .vm import VM
     from .vm_profiled import ProfiledVM
@@ -232,14 +232,14 @@ def benchmark_execution(code, iterations: int = 1000) -> BenchmarkResult:
     vm1 = VM()
 
     def standard_run():
-        vm1.run(code, {})
+        vm1.run(code)
 
     # Профилиран VM
     vm2 = ProfiledVM()
     vm2.enable_profiling()
 
     def profiled_run():
-        vm2.run(code, {})
+        vm2.run(code)
 
     # Benchmark-и
     result1 = bench.run(standard_run, "Standard VM", iterations=iterations)

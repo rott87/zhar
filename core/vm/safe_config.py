@@ -40,7 +40,7 @@ class SafeVMConfig:
 
     # Limits
     enable_step_limit: bool = True
-    step_limit: int = 1_000_000  # Safe режим: по-малък лимит
+    step_limit: Optional[int] = 1_000_000  # Safe режим: по-малък лимит
 
     enable_memory_limit: bool = True
     max_memory_bytes: Optional[int] = 100_000_000  # 100 MB
@@ -117,16 +117,18 @@ class SafeVMConfig:
         if os.environ.get("ZHAR_VM_CHECKS"):
             config.vm_checks = os.environ.get("ZHAR_VM_CHECKS", "default")
 
-        if os.environ.get("ZHAR_STEP_LIMIT"):
+        step_limit_str = os.environ.get("ZHAR_STEP_LIMIT")
+        if step_limit_str:
             try:
-                config.step_limit = int(os.environ.get("ZHAR_STEP_LIMIT"))
+                config.step_limit = int(step_limit_str)
                 config.enable_step_limit = True
             except ValueError:
                 pass
 
-        if os.environ.get("ZHAR_MAX_MEMORY_BYTES"):
+        max_memory_str = os.environ.get("ZHAR_MAX_MEMORY_BYTES")
+        if max_memory_str:
             try:
-                config.max_memory_bytes = int(os.environ.get("ZHAR_MAX_MEMORY_BYTES"))
+                config.max_memory_bytes = int(max_memory_str)
                 config.enable_memory_limit = True
             except ValueError:
                 pass
