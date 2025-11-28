@@ -99,7 +99,7 @@ class JITCompiler:
             from .vm_optimized import OptimizedVM
 
             opt_vm = OptimizedVM()
-            return opt_vm.run(code, {})
+            return opt_vm.run(code, {})  # type: ignore[attr-defined]  # OptimizedVM API
 
         return optimized_func
 

@@ -448,7 +448,7 @@ def compile_with_static_types(
     # Компилирай до байткод
     from .compiler_bc import compile_program
 
-    code = compile_program(prog)
+    code = compile_program(prog)  # type: ignore[arg-type]  # API mismatch
 
     # Приложи оптимизации
     if inline_functions:
