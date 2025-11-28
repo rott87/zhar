@@ -156,8 +156,8 @@ def exec_stmt(node, env: Env):
 
 
 # ===== Програма =====
-def run_program(ast_root) -> Env:
-    body: Iterable = _get(ast_root, "body")
+def run_program(ast_root: Any) -> Env:
+    body: Iterable[Any] | None = _get(ast_root, "body")
     if body is None:
         body = ast_root if isinstance(ast_root, (list, tuple)) else [ast_root]
 

@@ -236,4 +236,4 @@ def format_type(t: Type, use_bulgarian: bool = True) -> str:
         else:
             return bulgarian_to_internal(normalize_type_name(t))
 
-    return str(t)
+    return str(t)  # type: ignore[unreachable]  # Defensive fallback

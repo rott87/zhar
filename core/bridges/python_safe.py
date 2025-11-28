@@ -14,8 +14,10 @@ from typing import Any, List
 
 try:
     import tomllib  # py311+
+    _HAS_TOMLLIB = True
 except Exception:
-    tomllib = None  # type: ignore
+    tomllib = None  # type: ignore[assignment]
+    _HAS_TOMLLIB = False
 
 CONFIG_PATHS = [
     os.path.expanduser("~/.config/zhar/bridge.toml"),
@@ -25,14 +27,14 @@ CONFIG_PATHS = [
 ]
 
 
-def _load_toml(path: str):
+def _load_toml(path: str) -> dict[str, Any]:
     if not os.path.exists(path):
         return {}
-    if tomllib is None:
+    if not _HAS_TOMLLIB or tomllib is None:
         return {}
     try:
         with open(path, "rb") as f:
-            return tomllib.load(f)
+            return tomllib.load(f)  # type: ignore[union-attr]
     except Exception:
         return {}
 

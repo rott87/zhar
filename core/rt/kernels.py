@@ -3,8 +3,10 @@ import os
 from typing import TYPE_CHECKING, Any
 
 # Условен import за NumPy
+HAS_NUMPY = False
 if TYPE_CHECKING:
     import numpy as np
+    HAS_NUMPY = True
 else:
     try:
         import numpy as np

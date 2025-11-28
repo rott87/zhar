@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import sys
 from importlib.metadata import PackageNotFoundError, version
+from typing import Any
 
 # Реконфигуриране на stdout/stderr/stdin за UTF-8 (Python 3.7+)
 # Това гарантира правилно извеждане на Unicode текст, дори когато локала не е настроена правилно
