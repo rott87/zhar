@@ -116,7 +116,7 @@ class SymbolTable:
         Returns:
             Списък от всички символи
         """
-        symbols = []
+        symbols: list[Symbol] = []
         scope = self.root_scope
         while scope:
             symbols.extend(scope.symbols.values())

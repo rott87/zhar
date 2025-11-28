@@ -37,8 +37,8 @@ def _load_toml(path: str):
         return {}
 
 
-def _load_cfg():
-    data = {}
+def _load_cfg() -> dict[str, Any]:
+    data: dict[str, Any] = {}
     for p in CONFIG_PATHS:
         try:
             data |= _load_toml(p)
