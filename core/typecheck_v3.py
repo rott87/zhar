@@ -442,7 +442,7 @@ def format_typecheck_errors(errors: list[TypecheckError]) -> str:
     real_errors = [e for e in errors if e.error_type != "TYPE_WARNING"]
 
     # Групиране на грешките по тип
-    error_groups = {}
+    error_groups: dict[str, list[TypecheckError]] = {}
     for error in real_errors:
         error_type = error.error_type
         if error_type not in error_groups:

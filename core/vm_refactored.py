@@ -224,8 +224,8 @@ class VM:
         )
 
         # Bridge configuration
-        self._bridge_config = {}
-        self._bridge_timeout = {}
+        self._bridge_config: dict[str, Any] = {}
+        self._bridge_timeout: dict[str, float] = {}
 
     @property
     def builtins(self) -> dict[str, Any]:

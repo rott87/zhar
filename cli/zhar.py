@@ -309,8 +309,8 @@ def _run_source_old(code, engine="vm"):
 
 
 # === ZHAR: стабилен инлайн AST изпълнител (V1) ===
-def __zhar_inline_eval(prog):
-    env = {}
+def __zhar_inline_eval(prog: Any) -> Any:
+    env: dict[str, Any] = {}
 
     def _get(obj, *names):
         for n in names:
@@ -528,9 +528,9 @@ def _cmd_repl(args):
     print(_("Commands: :help :vars :time :trace [on/off] :clear :exit"))
     print(_("Empty line executes buffer; Ctrl-D to exit"))
 
-    buf = []
-    variables = {}
-    vm_instance = None
+    buf: list[str] = []
+    variables: dict[str, Any] = {}
+    vm_instance: Any = None
     trace_mode = False
     start_time = time.time()
 

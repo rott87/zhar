@@ -384,7 +384,7 @@ class TypedIRGenerator:
         old_names = list(self.program.names)
 
         # Генерирай body
-        func_instructions = []
+        func_instructions: list[Any] = []
         old_chunk = self.program.main_chunk
         self.program.main_chunk = func_instructions
 
