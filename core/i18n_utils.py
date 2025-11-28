@@ -111,6 +111,8 @@ def get_translation() -> gettext.NullTranslations:
     global _translation
     if _translation is None:
         setup_i18n()
+    # setup_i18n винаги задава _translation, но mypy не го знае
+    assert _translation is not None
     return _translation
 
 
@@ -246,7 +248,7 @@ def format_date(date, locale_name: Optional[str] = None, format: str = 'short') 
     try:
         from babel.dates import format_date as babel_format_date
 
-        return babel_format_date(date, locale=locale_name, format=format)
+        return str(babel_format_date(date, locale=locale_name, format=format))
     except ImportError:
         # Fallback ако babel не е инсталиран
         return date.strftime('%Y-%m-%d')
@@ -275,7 +277,7 @@ def format_datetime(
     try:
         from babel.dates import format_datetime as babel_format_datetime
 
-        return babel_format_datetime(dt, locale=locale_name, format=format)
+        return str(babel_format_datetime(dt, locale=locale_name, format=format))
     except ImportError:
         # Fallback ако babel не е инсталиран
         return dt.strftime('%Y-%m-%d %H:%M:%S')
@@ -302,7 +304,7 @@ def format_time(time, locale_name: Optional[str] = None, format: str = 'short') 
     try:
         from babel.dates import format_time as babel_format_time
 
-        return babel_format_time(time, locale=locale_name, format=format)
+        return str(babel_format_time(time, locale=locale_name, format=format))
     except ImportError:
         # Fallback ако babel не е инсталиран
         return time.strftime('%H:%M:%S')
