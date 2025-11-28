@@ -168,7 +168,8 @@ class Observability:
         """Get Prometheus metrics."""
         if not self.enable_prometheus:
             return ""
-        return generate_latest().decode('utf-8')
+        metrics_bytes: bytes = generate_latest()
+        return metrics_bytes.decode('utf-8')
 
     # ---- New unified API ----
     def log(self, level: str, data: Dict[str, Any]) -> None:

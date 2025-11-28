@@ -147,7 +147,7 @@ def compile_aot(
         import zhar_core
 
         if hasattr(zhar_core, 'compile_aot'):
-            result = zhar_core.compile_aot(
+            result: bytes | None = zhar_core.compile_aot(
                 ir_data,
                 target=target,
                 optimize=optimize,

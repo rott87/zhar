@@ -343,7 +343,8 @@ def grapheme_clusters(text: str) -> list[str]:
 
         # \X matches one grapheme cluster
         pattern = regex.compile(r'\X', regex.UNICODE)
-        return pattern.findall(text)
+        result: list[str] = pattern.findall(text)
+        return result
     except ImportError:
         # Fallback: използвай простите Unicode символи (не е идеално)
         # За пълна поддръжка инсталирай regex: pip install regex

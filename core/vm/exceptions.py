@@ -1,7 +1,27 @@
 """VM Exceptions за ЖАР Virtual Machine."""
 
 from __future__ import annotations
+from dataclasses import dataclass
 from typing import Any
+
+
+@dataclass
+class ZharSourceLocation:
+    """Местоположение в изходния код."""
+    
+    file: str | None = None
+    line: int | None = None
+    column: int | None = None
+    
+    def __str__(self) -> str:
+        parts = []
+        if self.file:
+            parts.append(self.file)
+        if self.line is not None:
+            parts.append(f"line {self.line}")
+        if self.column is not None:
+            parts.append(f"col {self.column}")
+        return ":".join(parts) if parts else "<unknown>"
 
 
 class ZharVmError(Exception):

@@ -72,11 +72,11 @@ class Value(NamedTuple):
         if self.kind == ValueKind.NIL:
             return False
         elif self.kind == ValueKind.BOOL:
-            return self.data
+            return bool(self.data)
         elif self.kind == ValueKind.INT:
-            return self.data != 0
+            return int(self.data) != 0
         elif self.kind == ValueKind.FLOAT:
-            return self.data != 0.0
+            return float(self.data) != 0.0
         elif self.kind == ValueKind.STRING:
             return len(self.data) > 0
         elif self.kind == ValueKind.LIST:
