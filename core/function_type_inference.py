@@ -362,7 +362,7 @@ class FunctionTypeInferencer:
         Returns:
             Списък от Diagnostic обекти
         """
-        diagnostics = []
+        diagnostics: List[Diagnostic] = []
 
         # Извличаме името на функцията
         func_name = None

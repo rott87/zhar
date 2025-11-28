@@ -271,8 +271,8 @@ class BytecodeOptimizer:
                 to_visit.append(pos + 1)  # Обикновена инструкция
 
         # Създай нов списък само с достижимите инструкции
-        new_instrs = []
-        old_to_new = {}
+        new_instrs: List[Instruction] = []
+        old_to_new: Dict[int, int] = {}
 
         for i, instr in enumerate(code.instrs):
             if i in reachable:

@@ -181,7 +181,7 @@ class InlineOptimizer:
         Returns:
             Оптимизиран код
         """
-        optimized_instrs = []
+        optimized_instrs: List[Instruction] = []
         i = 0
 
         # Първо, извлечи функциите от consts (MAKE_FUNCTION съхранява Code обекти)

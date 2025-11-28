@@ -175,13 +175,13 @@ class TypedIR:
         function_codes = {}
         for func_name, func in self.program.functions.items():
             # Конвертирай функцията в байткод
-            func_instructions = []
-            func_constants = []
-            func_names = []
+            func_instructions: list[tuple[str, Any]] = []
+            func_constants: list[Any] = []
+            func_names: list[str] = []
 
             # Мапване на индекси от глобалните constants/names към локалните
-            const_map = {}  # глобален индекс -> локален индекс
-            name_map = {}  # глобален индекс -> локален индекс
+            const_map: dict[int, int] = {}  # глобален индекс -> локален индекс
+            name_map: dict[int, int] = {}  # глобален индекс -> локален индекс
 
             for ir_instr in func.instructions:
                 op_map = {

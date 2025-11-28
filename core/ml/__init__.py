@@ -32,7 +32,7 @@ class Layer:
     """Абстрактен базов клас за слоеве"""
 
     def __init__(self) -> None:
-        self.params = []
+        self.params: list[np.ndarray] = []
 
     def forward(self, x: np.ndarray) -> np.ndarray:
         raise NotImplementedError
