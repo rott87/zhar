@@ -81,9 +81,9 @@ class Diagnostic:
     file: Optional[str] = None
     suggestion: Optional[str] = None
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, str | int | None]:
         """Конвертира диагностиката в dict."""
-        result = {"level": self.level, "message": self.message}
+        result: dict[str, str | int | None] = {"level": self.level, "message": self.message}
         if self.line is not None:
             result["line"] = self.line
         if self.column is not None:

@@ -66,7 +66,7 @@ class VMMemoryProfiler:
             snapshot.total_size = current
 
         # Анализ на обекти по тип
-        object_counts = defaultdict(int)
+        object_counts: defaultdict[str, int] = defaultdict(int)
         total_size = 0
 
         for obj in gc.get_objects():
@@ -217,7 +217,7 @@ class VMMemoryProfiler:
         self, snapshot1: MemorySnapshot, snapshot2: MemorySnapshot
     ) -> Dict[str, Any]:
         """Сравнява два snapshot-а."""
-        diff = {
+        diff: Dict[str, Any] = {
             'time_diff': snapshot2.timestamp - snapshot1.timestamp,
             'size_diff': snapshot2.total_size - snapshot1.total_size,
             'size_diff_percent': (

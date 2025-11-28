@@ -112,7 +112,7 @@ class IRBuilder:
         """
         self.current_block = block
 
-    def new_temp(self, ir_type: IRType = None) -> IROperand:
+    def new_temp(self, ir_type: IRType | None = None) -> IROperand:
         """Създава нов временен операнд.
 
         Args:
@@ -154,7 +154,7 @@ class IRBuilder:
 
         return IROperand("const", value, ir_type)
 
-    def global_operand(self, name: str, ir_type: IRType = None) -> IROperand:
+    def global_operand(self, name: str, ir_type: IRType | None = None) -> IROperand:
         """Създава операнд за глобална променлива.
 
         Args:
@@ -173,7 +173,7 @@ class IRBuilder:
 
         return IROperand("global", name, ir_type)
 
-    def local_operand(self, name: str, ir_type: IRType = None) -> IROperand:
+    def local_operand(self, name: str, ir_type: IRType | None = None) -> IROperand:
         """Създава операнд за локална променлива.
 
         Args:

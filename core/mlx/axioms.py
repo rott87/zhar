@@ -3,12 +3,13 @@
 """
 Система за аксиоми и доказателствени скици в ЖАР MLX
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from typing import Any
 
 import numpy as np
 
 
-def _asf32(x):
+def _asf32(x: Any) -> np.ndarray:
     """Конвертира към float32 масив"""
     a = np.asarray(x)
     return a.astype(np.float32) if a.dtype != np.float32 else a
@@ -21,11 +22,7 @@ class ProofSketch:
     """
 
     steps: int = 0
-    notes: list = None
-
-    def __post_init__(self):
-        if self.notes is None:
-            self.notes = []
+    notes: list[str] = field(default_factory=list)
 
     def add(self, msg):
         """Добавя стъпка към доказателството"""
