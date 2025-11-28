@@ -45,8 +45,8 @@ def _builtin_assert(cond: bool, msg: str = "Assertion failed"):
         raise AssertionError(msg)
 
 
-def make_globals():
-    g = {}
+def make_globals() -> dict[str, Any]:
+    g: dict[str, Any] = {}
     g["print"] = _builtin_print
     g["len"] = len
     g["type"] = _builtin_type
@@ -91,8 +91,8 @@ class ExecutionContext:
 TOKEN = re.compile(r"\s*(?:(\d+)|([A-Za-zА-Яа-я_][A-Za-zА-Яа-я0-9_]*)|(\S))")
 
 
-def parse_expr(s: str):
-    tokens = []
+def parse_expr(s: str) -> Any:
+    tokens: list[tuple[str, Any]] = []
     i = 0
     while i < len(s):
         m = TOKEN.match(s, i)
@@ -149,7 +149,7 @@ def parse_expr(s: str):
 
     node, j = read_expr(0)
     if j != len(tokens):
-        leftover = "".join(v for t, v in tokens[j:])
+        leftover = "".join(str(v) for t, v in tokens[j:])
         raise SyntaxError(f"неочаквано: {leftover!r}")
     return node
 

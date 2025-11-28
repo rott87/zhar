@@ -26,7 +26,9 @@ except ImportError:
         from core.phrasal_keywords import check_phrasal_keyword
     except ImportError:
         # Fallback: няма фразови ключови думи
-        def check_phrasal_keyword(tokens, start_idx):
+        def check_phrasal_keyword(
+            tokens: list[tuple[str, str, int]], start_idx: int
+        ) -> tuple[str, int] | None:
             return None
 
 
