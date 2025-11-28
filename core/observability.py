@@ -8,11 +8,11 @@ from contextlib import contextmanager
 from typing import Any, Dict, Iterator, Optional
 
 try:
-    import zhar_core  # type: ignore
+    import zhar_core
 
     _HAS_RUST_OBS = hasattr(zhar_core, "Observability")
 except ImportError:  # pragma: no cover - optional dependency
-    zhar_core = None  # type: ignore
+    zhar_core = None
     _HAS_RUST_OBS = False
 
 try:

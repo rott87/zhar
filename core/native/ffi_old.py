@@ -257,10 +257,10 @@ def relu_inplace_f32(X: np.ndarray) -> np.ndarray:
 # Advanced functions setup - Optional Go backend configuration
 if hasattr(LIB, 'ZharSetProcs') and LIB is not None:
     try:
-        LIB.ZharSetProcs.argtypes = [c_int]  # type: ignore
+        LIB.ZharSetProcs.argtypes = [c_int]
         procs = int(os.getenv("ZHAR_WORKERS", "0"))
         if procs > 0:
-            LIB.ZharSetProcs(procs)  # type: ignore
+            LIB.ZharSetProcs(procs)
     except (AttributeError, ValueError):
         pass
 

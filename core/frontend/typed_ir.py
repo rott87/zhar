@@ -167,9 +167,9 @@ class TypedIR:
 
     program: TypedIRProgram
 
-    def to_bytecode(self) -> "Code":  # type: ignore
+    def to_bytecode(self) -> "Code":
         """Конвертира типизирания IR към байткод за VM."""
-        from ..bytecode import Code, Instruction  # type: ignore
+        from ..bytecode import Code, Instruction
 
         # Първо компилирай всички функции в Code обекти
         function_codes = {}

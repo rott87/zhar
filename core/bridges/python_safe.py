@@ -34,7 +34,7 @@ def _load_toml(path: str) -> dict[str, Any]:
         return {}
     try:
         with open(path, "rb") as f:
-            return tomllib.load(f)  # type: ignore[union-attr]
+            return tomllib.load(f)
     except Exception:
         return {}
 
