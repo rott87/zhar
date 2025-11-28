@@ -39,7 +39,7 @@ def get_semantic_errors(
     if isinstance(result_or_list, SemanticResult):
         return result_or_list.errors
     elif isinstance(result_or_list, dict):
-        return result_or_list.get("errors", [])
+        return list(result_or_list.get("errors", []))
     else:
         # Приемаме, че е списък от грешки
         return result_or_list if isinstance(result_or_list, list) else []

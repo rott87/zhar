@@ -18,7 +18,7 @@ from .rust_backend import RustBackend
 try:
     from . import invariants
 except ImportError:
-    invariants = None
+    invariants = None  # type: ignore[assignment]
 
 # Импортирай VM от рефакторирания файл
 try:

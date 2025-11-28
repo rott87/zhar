@@ -171,7 +171,7 @@ class StdLoaderV1:
         """
         # Check cache
         if name in self.cache:
-            return self.cache[name]
+            return dict(self.cache[name])
 
         # Resolve path
         module_path = self._resolve_module_path(name)

@@ -36,7 +36,7 @@ class StdLoader:
     def load_source(self, name: str) -> str:
         """Връща сорс кода на модула като текст (UTF-8)."""
         if name in self.cache and isinstance(self.cache[name], str):
-            return self.cache[name]  # вече компилиран/прочетен сорс
+            return str(self.cache[name])  # вече компилиран/прочетен сорс
         path = self._find_file(name)
         if not path:
             raise FileNotFoundError(f"Няма std модул: {name!r} в {self.std_path}")

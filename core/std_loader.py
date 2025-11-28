@@ -63,7 +63,7 @@ class StdLoader:
         """
         # Check cache
         if name in self.cache:
-            return self.cache[name]
+            return dict(self.cache[name])
 
         # Try runtime loader first
         if self.runtime_loader:

@@ -268,7 +268,7 @@ class NumericOperations:
             return math.sqrt(a)
 
         # Общ случай
-        return a**b
+        return float(a**b)
 
 
 class LogicalOperations:

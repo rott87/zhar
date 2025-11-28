@@ -410,7 +410,7 @@ def compile_ir_to_native(
 
     # Уверявай се, че връщаме bytes, не list
     if isinstance(native_code, list):  # type: ignore[unreachable]
-        native_code = bytes(native_code)
+        native_code = bytes(native_code)  # type: ignore[unreachable]
 
     if len(native_code) == 0:
         raise RuntimeError(

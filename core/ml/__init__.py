@@ -58,7 +58,7 @@ class Dense(Layer):
             2.0 / input_size
         )
         self.bias = np.zeros(output_size)
-        self.last_input = None
+        self.last_input: np.ndarray | None = None
 
     def forward(self, x: np.ndarray) -> np.ndarray:
         if np is None:

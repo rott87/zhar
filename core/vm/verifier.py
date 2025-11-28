@@ -177,7 +177,7 @@ class BytecodeVerifier:
             "TERNARY": -2,  # pop condition, true_val, false_val, push result
         }
 
-        effect: Union[int, Callable[[int], int], None] = effects.get(op)
+        effect: Union[int, Callable[[int], int], None] = effects.get(op)  # type: ignore[assignment]
 
         if effect is None:
             # Непозната инструкция - предполагаме че не променя стека

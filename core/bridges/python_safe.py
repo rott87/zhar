@@ -46,7 +46,8 @@ def _load_cfg() -> dict[str, Any]:
             data |= _load_toml(p)
         except Exception:
             pass
-    return data.get("py_bridge", {}) if isinstance(data, dict) else {}
+    result = data.get("py_bridge", {}) if isinstance(data, dict) else {}
+    return dict(result) if result else {}
 
 
 @dataclass
