@@ -29,11 +29,12 @@ def _env_timeout() -> float:
 
 
 class RubyBridge:
-    def __init__(self) -> None:
+    def __init__(self, config: dict | None = None) -> None:
         self.proc: subprocess.Popen[str] | None = None
         self.lock = threading.Lock()
         self._timeout = _env_timeout()
         self._retried = False
+        self.config = config or {}
 
     # -------- process management --------
     def _preexec_limits(self):

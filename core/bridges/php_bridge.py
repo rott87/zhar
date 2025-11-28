@@ -17,6 +17,10 @@ logger = logging.getLogger(__name__)
 
 
 class PHPBridge:
+    def __init__(self, config: dict | None = None) -> None:
+        self.config = config or {}
+        self._proc: subprocess.Popen | None = None
+
     def _preexec_limits(self):
         try:
             import pwd
