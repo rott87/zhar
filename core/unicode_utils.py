@@ -1,15 +1,21 @@
 """
-Unicode утилити за ЖАР
+Unicode утилити за ЖАР 3.0.2 – Cyrillic Core Hardening
+
 - UTF-8 кодиране
 - NFC нормализация (използва unicodedata.normalize('NFC', s))
 - Unicode-осведомени операции
 - Собствени функции за букви/цифри (не разчита на isalpha/isalnum)
+- XID идентификатори (UAX #31)
+- Confusable detection (UTS #39)
 
 Всички функции използват стандартната unicodedata библиотека на Python
 за правилна обработка на Unicode данни.
+
+Версия: 3.0.2
 """
 
 from unicodedata import normalize, category
+from typing import Set, Tuple, Optional
 import re
 
 # Собствена таблица за Unicode букви и цифри
@@ -422,3 +428,378 @@ def sort_bulgarian(texts: list[str]) -> list[str]:
     except ImportError:
         # Fallback: обикновено сортиране (не е идеално за българска подредба)
         return sorted(texts)
+
+
+# =============================================================================
+# ЖАР 3.0.2 – Cyrillic Core Hardening: Confusable Detection (UTS #39)
+# =============================================================================
+
+# Confusable mappings: Cyrillic -> Latin (визуално идентични символи)
+# Базирано на Unicode Security Mechanisms (UTS #39)
+CYRILLIC_TO_LATIN_CONFUSABLES: dict[str, str] = {
+    # Lowercase
+    'а': 'a',  # U+0430 -> U+0061
+    'с': 'c',  # U+0441 -> U+0063
+    'е': 'e',  # U+0435 -> U+0065
+    'і': 'i',  # U+0456 -> U+0069 (Ukrainian)
+    'о': 'o',  # U+043E -> U+006F
+    'р': 'p',  # U+0440 -> U+0070
+    'х': 'x',  # U+0445 -> U+0078
+    'у': 'y',  # U+0443 -> U+0079
+    'ј': 'j',  # U+0458 -> U+006A (Serbian/Macedonian)
+    'ѕ': 's',  # U+0455 -> U+0073 (Macedonian)
+    
+    # Uppercase
+    'А': 'A',  # U+0410 -> U+0041
+    'В': 'B',  # U+0412 -> U+0042
+    'С': 'C',  # U+0421 -> U+0043
+    'Е': 'E',  # U+0415 -> U+0045
+    'Н': 'H',  # U+041D -> U+0048
+    'І': 'I',  # U+0406 -> U+0049 (Ukrainian)
+    'К': 'K',  # U+041A -> U+004B
+    'М': 'M',  # U+041C -> U+004D
+    'О': 'O',  # U+041E -> U+004F
+    'Р': 'P',  # U+0420 -> U+0050
+    'Т': 'T',  # U+0422 -> U+0054
+    'Х': 'X',  # U+0425 -> U+0058
+    'У': 'Y',  # U+0423 -> U+0059 (визуално подобен)
+}
+
+# Reverse mapping: Latin -> Cyrillic
+LATIN_TO_CYRILLIC_CONFUSABLES: dict[str, str] = {
+    v: k for k, v in CYRILLIC_TO_LATIN_CONFUSABLES.items()
+}
+
+# All confusable characters
+ALL_CONFUSABLES: Set[str] = set(CYRILLIC_TO_LATIN_CONFUSABLES.keys()) | set(LATIN_TO_CYRILLIC_CONFUSABLES.keys())
+
+
+def get_script(char: str) -> str:
+    """
+    Определя скрипта (азбуката) на символ.
+    
+    Args:
+        char: Един символ
+        
+    Returns:
+        Име на скрипта: 'Cyrillic', 'Latin', 'Common', 'Unknown'
+        
+    Example:
+        >>> get_script('а')
+        'Cyrillic'
+        >>> get_script('a')
+        'Latin'
+    """
+    if not char:
+        return 'Unknown'
+    
+    code = ord(char)
+    
+    # Кирилица (основна)
+    if 0x0400 <= code <= 0x04FF:
+        return 'Cyrillic'
+    # Кирилица (допълнителни блокове)
+    if 0x0500 <= code <= 0x052F:  # Cyrillic Supplement
+        return 'Cyrillic'
+    if 0x2DE0 <= code <= 0x2DFF:  # Cyrillic Extended-A
+        return 'Cyrillic'
+    if 0xA640 <= code <= 0xA69F:  # Cyrillic Extended-B
+        return 'Cyrillic'
+    if 0x1C80 <= code <= 0x1C8F:  # Cyrillic Extended-C
+        return 'Cyrillic'
+    
+    # Латиница
+    if 0x0041 <= code <= 0x005A:  # A-Z
+        return 'Latin'
+    if 0x0061 <= code <= 0x007A:  # a-z
+        return 'Latin'
+    if 0x00C0 <= code <= 0x024F:  # Latin Extended
+        return 'Latin'
+    
+    # Common (цифри, препинателни знаци, символи)
+    if 0x0030 <= code <= 0x0039:  # 0-9
+        return 'Common'
+    if char in '_':
+        return 'Common'
+    
+    # Други скриптове
+    cat = category(char)
+    if cat.startswith('L'):
+        return 'Other_Letter'
+    if cat.startswith('N'):
+        return 'Common'
+    if cat.startswith('P') or cat.startswith('S'):
+        return 'Common'
+    
+    return 'Unknown'
+
+
+def get_identifier_scripts(identifier: str) -> Set[str]:
+    """
+    Връща множеството от скриптове, използвани в идентификатор.
+    
+    Args:
+        identifier: Идентификатор за анализ
+        
+    Returns:
+        Множество от имена на скриптове
+        
+    Example:
+        >>> get_identifier_scripts("българска")
+        {'Cyrillic'}
+        >>> get_identifier_scripts("mixed123")
+        {'Latin', 'Common'}
+        >>> get_identifier_scripts("myПроменлива")
+        {'Latin', 'Cyrillic'}
+    """
+    scripts = set()
+    for char in identifier:
+        script = get_script(char)
+        if script not in ('Common', 'Unknown'):
+            scripts.add(script)
+    return scripts
+
+
+def is_mixed_script(identifier: str) -> bool:
+    """
+    Проверява дали идентификаторът смесва различни азбуки.
+    
+    Args:
+        identifier: Идентификатор за проверка
+        
+    Returns:
+        True ако има смесване на азбуки (напр. латиница + кирилица)
+        
+    Example:
+        >>> is_mixed_script("myПроменлива")
+        True
+        >>> is_mixed_script("българска")
+        False
+    """
+    scripts = get_identifier_scripts(identifier)
+    # Игнорираме 'Common' (цифри, _)
+    letter_scripts = scripts - {'Common', 'Unknown'}
+    return len(letter_scripts) > 1
+
+
+def has_confusable_chars(identifier: str) -> bool:
+    """
+    Проверява дали идентификаторът съдържа confusable символи.
+    
+    Confusable символи са подозрителни само когато текстът е със смесени азбуки
+    или съдържа кирилски символи които приличат на латински в предимно латински контекст.
+    
+    Args:
+        identifier: Идентификатор за проверка
+        
+    Returns:
+        True ако съдържа confusable символи в подозрителен контекст
+        
+    Example:
+        >>> has_confusable_chars("dаta")  # кирилско 'а' в латински контекст
+        True
+        >>> has_confusable_chars("data")  # само латиница
+        False
+        >>> has_confusable_chars("дата")  # само кирилица
+        False
+    """
+    # Ако текстът не е със смесени азбуки, няма проблем с confusables
+    if not is_mixed_script(identifier):
+        return False
+    
+    # При смесени азбуки, проверяваме за кирилски confusables
+    for char in identifier:
+        if char in CYRILLIC_TO_LATIN_CONFUSABLES:
+            return True
+    return False
+
+
+def find_confusables(identifier: str) -> list[Tuple[int, str, str, str]]:
+    """
+    Намира confusable символи в идентификатор.
+    
+    Args:
+        identifier: Идентификатор за анализ
+        
+    Returns:
+        Списък от tuple-и: (позиция, символ, скрипт, confusable_equivalent)
+        
+    Example:
+        >>> find_confusables("dаta")  # кирилско 'а'
+        [(1, 'а', 'Cyrillic', 'a')]
+    """
+    result = []
+    for i, char in enumerate(identifier):
+        if char in CYRILLIC_TO_LATIN_CONFUSABLES:
+            result.append((i, char, 'Cyrillic', CYRILLIC_TO_LATIN_CONFUSABLES[char]))
+        elif char in LATIN_TO_CYRILLIC_CONFUSABLES:
+            result.append((i, char, 'Latin', LATIN_TO_CYRILLIC_CONFUSABLES[char]))
+    return result
+
+
+def detect_homoglyph_attack(identifier: str) -> Optional[str]:
+    """
+    Детектира потенциална homoglyph атака.
+    
+    Homoglyph атака е когато визуално идентичен символ от друга азбука
+    се използва за да се маскира различен идентификатор.
+    
+    Args:
+        identifier: Идентификатор за проверка
+        
+    Returns:
+        Съобщение за грешка или None ако няма проблем
+        
+    Example:
+        >>> detect_homoglyph_attack("dаta")  # кирилско 'а'
+        "Внимание: идентификаторът 'dаta' съдържа кирилския символ 'а' (U+0430) на позиция 1, който изглежда като латинското 'a'"
+    """
+    scripts = get_identifier_scripts(identifier)
+    
+    # Ако е само един скрипт, няма проблем
+    if len(scripts) <= 1:
+        return None
+    
+    # Намери confusable символи
+    confusables = find_confusables(identifier)
+    if not confusables:
+        return None
+    
+    # Генерирай предупреждение
+    warnings = []
+    for pos, char, script, equiv in confusables:
+        code_point = f"U+{ord(char):04X}"
+        script_bg = 'кирилския' if script == 'Cyrillic' else 'латинския'
+        equiv_script = 'латинското' if script == 'Cyrillic' else 'кирилското'
+        warnings.append(
+            f"{script_bg} символ '{char}' ({code_point}) на позиция {pos}, "
+            f"който изглежда като {equiv_script} '{equiv}'"
+        )
+    
+    if warnings:
+        return f"Внимание: идентификаторът '{identifier}' съдържа {'; '.join(warnings)}"
+    
+    return None
+
+
+def normalize_confusables_to_ascii(identifier: str) -> str:
+    """
+    Нормализира confusable символи към техните ASCII еквиваленти.
+    
+    Полезно за сравнение на идентификатори за подобни имена.
+    
+    Args:
+        identifier: Идентификатор за нормализиране
+        
+    Returns:
+        Идентификатор с confusables заменени с ASCII
+        
+    Example:
+        >>> normalize_confusables_to_ascii("dаta")  # кирилско 'а'
+        'data'
+    """
+    result = []
+    for char in identifier:
+        if char in CYRILLIC_TO_LATIN_CONFUSABLES:
+            result.append(CYRILLIC_TO_LATIN_CONFUSABLES[char])
+        else:
+            result.append(char)
+    return ''.join(result)
+
+
+def check_identifier_security(identifier: str, strict: bool = False) -> Tuple[bool, Optional[str]]:
+    """
+    Проверява идентификатор за сигурностни проблеми.
+    
+    Args:
+        identifier: Идентификатор за проверка
+        strict: Ако е True, смесване на скриптове е грешка
+        
+    Returns:
+        Tuple (is_valid, error_message)
+        
+    Example:
+        >>> check_identifier_security("българска")
+        (True, None)
+        >>> check_identifier_security("dаta", strict=True)
+        (False, "Идентификаторът смесва различни азбуки")
+    """
+    # Първо провери за валиден идентификатор
+    if not is_valid_identifier(identifier):
+        return False, f"Невалиден идентификатор: '{identifier}'"
+    
+    # Провери за homoglyph атака
+    attack = detect_homoglyph_attack(identifier)
+    if attack:
+        if strict:
+            return False, attack.replace("Внимание:", "Грешка:")
+        # В non-strict режим връщаме предупреждение но е валидно
+        # (caller може да логне warning)
+    
+    # Провери за смесени скриптове
+    if is_mixed_script(identifier):
+        if strict:
+            return False, f"Идентификаторът '{identifier}' смесва различни азбуки (Cyrillic + Latin)"
+    
+    return True, attack  # attack може да е None или warning
+
+
+# =============================================================================
+# XID Identifier Functions (UAX #31 compliance)
+# =============================================================================
+
+def is_xid_start(char: str) -> bool:
+    """
+    Проверява дали символът може да започва XID идентификатор (UAX #31).
+    
+    XID_Start включва:
+    - Lu (Uppercase Letter)
+    - Ll (Lowercase Letter)  
+    - Lt (Titlecase Letter)
+    - Lm (Modifier Letter)
+    - Lo (Other Letter)
+    - Nl (Letter Number)
+    
+    Args:
+        char: Един символ
+        
+    Returns:
+        True ако може да започва идентификатор
+    """
+    if not char:
+        return False
+    if char == '_':
+        return True
+    cat = category(char)
+    return cat in {'Lu', 'Ll', 'Lt', 'Lm', 'Lo', 'Nl'}
+
+
+def is_xid_continue(char: str) -> bool:
+    """
+    Проверява дали символът може да продължава XID идентификатор (UAX #31).
+    
+    XID_Continue включва:
+    - Всички от XID_Start
+    - Nd (Decimal Number)
+    - Mn (Nonspacing Mark)
+    - Mc (Spacing Combining Mark)
+    - Pc (Connector Punctuation)
+    
+    Args:
+        char: Един символ
+        
+    Returns:
+        True ако може да продължава идентификатор
+    """
+    if not char:
+        return False
+    if char == '_':
+        return True
+    cat = category(char)
+    return cat in {'Lu', 'Ll', 'Lt', 'Lm', 'Lo', 'Nl', 'Nd', 'Mn', 'Mc', 'Pc'}
+
+
+# Aliases за съвместимост
+is_identifier_start = is_xid_start
+is_identifier_continue = is_xid_continue
+is_identifier_part = is_xid_continue  # Alias

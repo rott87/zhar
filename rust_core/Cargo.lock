@@ -3382,7 +3382,7 @@ dependencies = [
 
 [[package]]
 name = "zhar_core"
-version = "3.0.0-beta.1"
+version = "3.0.2"
 dependencies = [
  "ahash",
  "anyhow",
@@ -3403,6 +3403,7 @@ dependencies = [
  "crossbeam-channel",
  "crossbeam-utils",
  "dashmap",
+ "lazy_static",
  "libc",
  "mimalloc",
  "num_cpus",
@@ -3427,6 +3428,7 @@ dependencies = [
  "tracing",
  "tracing-error",
  "tracing-subscriber",
+ "unicode-ident",
  "unicode-normalization",
  "unicode-segmentation",
  "unicode-width",

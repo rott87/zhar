@@ -1,0 +1,167 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "ЖАР",
+  "scopeName": "source.zhar",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#numbers" },
+    { "include": "#keywords" },
+    { "include": "#types" },
+    { "include": "#builtins" },
+    { "include": "#operators" },
+    { "include": "#functions" },
+    { "include": "#constants" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.number-sign.zhar",
+          "match": "#.*$"
+        },
+        {
+          "name": "comment.block.zhar",
+          "begin": "/\\*",
+          "end": "\\*/"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.zhar",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.zhar",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.zhar",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.zhar",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.float.zhar",
+          "match": "\\b[0-9]+\\.[0-9]+([eE][+-]?[0-9]+)?\\b"
+        },
+        {
+          "name": "constant.numeric.integer.zhar",
+          "match": "\\b[0-9]+\\b"
+        },
+        {
+          "name": "constant.numeric.hex.zhar",
+          "match": "\\b0[xX][0-9a-fA-F]+\\b"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.zhar",
+          "match": "\\b(ако|когато|щом|иначе|инак|другояче|тогава|докато|повтаряй|за|цикъл|от|до|всеки|в|във|прекъсни|продължи|излез|спри)\\b"
+        },
+        {
+          "name": "keyword.control.flow.zhar",
+          "match": "\\b(опитай|хвани|накрая|хвърли|връщай)\\b"
+        },
+        {
+          "name": "keyword.declaration.zhar",
+          "match": "\\b(функция|процедура|подпрограма|метод|клас|класа|модул|импортирай|експортирай|като|всички|наследи)\\b"
+        },
+        {
+          "name": "keyword.other.zhar",
+          "match": "\\b(нека|стойност|константа|статична|публичен|частен|защитен|видимост|нов|себе_си|край)\\b"
+        },
+        {
+          "name": "keyword.operator.logical.zhar",
+          "match": "\\b(и|или|не)\\b"
+        }
+      ]
+    },
+    "types": {
+      "patterns": [
+        {
+          "name": "storage.type.zhar",
+          "match": "\\b(цяло|реално|низ|булев|списък|речник|множество|кортеж|обект)\\b"
+        },
+        {
+          "name": "support.type.zhar",
+          "match": "\\b(Число|Низ|Булев|Списък|Речник|Множество|Кортеж|Функция|Обект)\\b"
+        }
+      ]
+    },
+    "builtins": {
+      "patterns": [
+        {
+          "name": "support.function.builtin.zhar",
+          "match": "\\b(печат|Печат|изпиши|покажи|прочети|запиши|кажи|провери|валидирай)\\b"
+        },
+        {
+          "name": "support.function.io.zhar",
+          "match": "\\b(Вход|Дължина|Тип|Число|Низ|Булев|СписъкВ|РечникВ)\\b"
+        },
+        {
+          "name": "support.function.math.zhar",
+          "match": "\\b(СинусМат|КосинусМат|ТангенсМат|КоренМат|СтепенМат|Мин|Макс|Сума|Закръгли)\\b"
+        }
+      ]
+    },
+    "constants": {
+      "patterns": [
+        {
+          "name": "constant.language.boolean.true.zhar",
+          "match": "\\b(истина)\\b"
+        },
+        {
+          "name": "constant.language.boolean.false.zhar",
+          "match": "\\b(лъжа)\\b"
+        },
+        {
+          "name": "constant.language.null.zhar",
+          "match": "\\b(неопределено|нищо|празно)\\b"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.comparison.zhar",
+          "match": "==|!=|<=|>=|<|>"
+        },
+        {
+          "name": "keyword.operator.arithmetic.zhar",
+          "match": "\\+|\\-|\\*|/|%|\\*\\*"
+        },
+        {
+          "name": "keyword.operator.assignment.zhar",
+          "match": "="
+        }
+      ]
+    },
+    "functions": {
+      "patterns": [
+        {
+          "name": "entity.name.function.zhar",
+          "match": "\\b([а-яА-Яa-zA-Z_][а-яА-Яa-zA-Z0-9_]*)\\s*(?=\\()"
+        }
+      ]
+    }
+  }
+}
+
+

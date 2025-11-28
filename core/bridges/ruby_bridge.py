@@ -65,7 +65,7 @@ class RubyBridge:
             cmd,
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
-            stderr=open(_LOG_PATH, "a"),
+            stderr=open(_LOG_PATH, "a", encoding="utf-8"),
             text=True,
             bufsize=1,
             env=env,

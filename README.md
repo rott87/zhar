@@ -2,11 +2,19 @@
 
 ![MIT](https://img.shields.io/badge/license-MIT-brightgreen)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
-![Version](https://img.shields.io/static/v1?label=version&message=3.0.0-beta.2&color=blue)
+![Version](https://img.shields.io/static/v1?label=version&message=3.0.2&color=blue)
 ![Status](https://img.shields.io/badge/status-stable-green)
 ![Tests](https://img.shields.io/badge/tests-92%20passing-brightgreen)
+![Unicode](https://img.shields.io/badge/unicode-UAX%2331%20%7C%20NFC-blue)
 
 **ЖАР** е модерен програмен език с българска синтактика. Подходящ за обучение, прототипиране и професионална разработка.
+
+### ✨ Ново в 3.0.2: Cyrillic Core Hardening
+
+- 🔤 **Пълна Unicode поддръжка** - UAX #31 (XID) идентификатори, NFC нормализация
+- 🛡️ **Сигурност** - Homoglyph/confusable detection за предотвратяване на spoofing атаки
+- 🌍 **Multi-core** - Unicode функции в Python, Rust, C++, Go ядрата
+- 📝 **Unicode политика** - `docs/UNICODE_POLICY.md` с правила за идентификатори
 
 ---
 
@@ -307,19 +315,19 @@ timeout 10 zhar run student.zhar
 ```
 Изходен код (.zhar)
         ↓
-    Лексер (UTF-8, NFC)
+    Лексер (UTF-8, NFC, UAX #31)
         ↓
     Парсер (Recursive descent)
         ↓
       AST
         ↓
-  Type Checker
+  Type Checker + Security (UTS #39)
         ↓
       ZIR
         ↓
   ┌────┴────┐
   ▼         ▼
-Python   Rust/C++
+Python   Rust/C++/Go
   VM      Backend
 ```
 
@@ -328,11 +336,22 @@ Python   Rust/C++
 | Компонент | Път | Технология |
 |-----------|-----|------------|
 | Python Core | `core/` | Python 3.11+ |
-| Rust Core | `rust_core/` | Rust + PyO3 |
-| C++ Core | `core/native/cpp/` | C++17 |
+| Rust Core | `rust_core/` | Rust + PyO3 + unicode-ident |
+| C++ Core v3 | `core/native/cpp/v3/` | C++23 + ICU |
+| Go Core | `core/native/go/` | Go 1.21+ |
 | LSP | `lsp/` | Rust + tower-lsp |
 | ZPM | `zpm/` | Python |
 | CLI | `cli/` | Python + Click |
+
+### Unicode поддръжка (3.0.2+)
+
+| Компонент | UAX #31 | NFC | Confusables | Mixed Script |
+|-----------|---------|-----|-------------|--------------|
+| Python | ✅ | ✅ | ✅ | ✅ |
+| Rust | ✅ | ✅ | ✅ | ✅ |
+| C++ v3 | ✅ | ✅ | ⏳ | ⏳ |
+| Go | ✅ | ✅ | ✅ | ✅ |
+| LSP | ✅ | - | - | - |
 
 ---
 
@@ -727,6 +746,8 @@ zhar/
 | [docs/EXAMPLES.md](docs/EXAMPLES.md) | Примери |
 | [docs/ZPM_SPEC.md](docs/ZPM_SPEC.md) | ZPM спецификация |
 | [docs/grammar/grammar.ebnf](docs/grammar/grammar.ebnf) | EBNF граматика |
+| [docs/UNICODE_POLICY.md](docs/UNICODE_POLICY.md) | Unicode политика (UAX #31, NFC, UTS #39) |
+| [docs/CHANGELOG.md](docs/CHANGELOG.md) | История на промените |
 
 ---
 

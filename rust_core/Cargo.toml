@@ -1,6 +1,6 @@
 [package]
 name = "zhar_core"
-version = "3.0.0-beta.1"
+version = "3.0.2"
 edition = "2021"
 description = "Rust-powered core for the ЖАР programming language"
 authors = ["ЖАР Team <dev@zhar.bg>"]
@@ -50,6 +50,7 @@ services = ["dep:tracing", "dep:tracing-subscriber"]  # за services модул
 thiserror = "1"
 anyhow = "1.0"
 once_cell = "1.19"
+lazy_static = "1.4"  # За static HashMaps в confusable detection
 parking_lot = "0.12"
 
 # PyO3 за Python интеграция (опционално)
@@ -106,11 +107,12 @@ bytes = { version = "1.5", optional = true }
 reqwest = { version = "0.12", features = ["json"], optional = true }
 serde_yaml = "0.9"
 
-# Bulgarian language support
+# Bulgarian language support (Cyrillic Core Hardening 3.0.2)
+unicode-ident = "1.0"  # UAX #31 XID identifier validation (always enabled)
 unicode-normalization = { version = "0.1", optional = true }
 unicode-width = { version = "0.1", optional = true }
 unicode-segmentation = { version = "1.11", optional = true }
-unicode-xid = { version = "0.2", optional = true }
+unicode-xid = { version = "0.2", optional = true }  # Legacy, prefer unicode-ident
 
 # Time and dates
 chrono = { version = "0.4", features = ["serde"] }

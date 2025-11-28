@@ -1,16 +1,20 @@
 /**
  * ЖАР C++ Core v3 - Lexer Implementation
+ * Cyrillic Core Hardening 3.0.2
  * 
- * Минимална имплементация за compile_to_zir()
+ * UTF-8 поддръжка и XID идентификатори за кирилица.
  */
 
 #include "zhar/v3/lexer.h"
+#include "zhar/v3/unicode.h"
 #include <cctype>
 #include <algorithm>
 
 namespace zhar {
 namespace v3 {
 namespace frontend {
+
+using namespace zhar::v3::unicode;
 
 Lexer::Lexer(const std::string& source)
     : source(source), pos(0), line(1), col(1) {
@@ -167,11 +171,41 @@ Token Lexer::scan_string(char quote) {
 Token Lexer::scan_identifier(char first) {
     size_t start = pos - 1;
     std::string value;
-    value += first;
     
+    // UTF-8 декодиране: консумирай първия символ като UTF-8
+    // Ако е мултибайтов, трябва да консумираме всички байтове
+    if (static_cast<uint8_t>(first) >= 0x80) {
+        // Мултибайтов UTF-8 символ - върни се назад и декодирай
+        pos = start;
+        auto decoded = decode_utf8(source.data() + pos, source.length() - pos);
+        if (decoded && is_xid_start(decoded->first)) {
+            value = source.substr(pos, decoded->second);
+            pos += decoded->second;
+            col += 1; // UTF-8 символът е 1 колона
+        } else {
+            // Невалиден UTF-8 или не може да започне идентификатор
+            pos = start + 1;
+            return Token(TokenKind::ERROR_TOKEN, std::string(1, first), previous_span());
+        }
+    } else {
+        value += first;
+    }
+    
+    // Продължи да събираш символи
     while (!is_at_end()) {
         char c = current();
-        if (std::isalnum(c) || c == '_' || (c >= 0x80)) {
+        
+        if (static_cast<uint8_t>(c) >= 0x80) {
+            // Мултибайтов UTF-8 символ
+            auto decoded = decode_utf8(source.data() + pos, source.length() - pos);
+            if (decoded && is_xid_continue(decoded->first)) {
+                value += source.substr(pos, decoded->second);
+                pos += decoded->second;
+                col += 1;
+            } else {
+                break;
+            }
+        } else if (std::isalnum(c) || c == '_') {
             value += c;
             advance();
         } else {
@@ -179,21 +213,47 @@ Token Lexer::scan_identifier(char first) {
         }
     }
     
-    // Check for keywords
+    // Проверка за ключови думи (български)
     TokenKind kind = TokenKind::IDENTIFIER;
     if (value == "нека") kind = TokenKind::KW_НЕКА;
     else if (value == "печат") kind = TokenKind::KW_ПЕЧАТ;
+    else if (value == "покажи") kind = TokenKind::KW_ПЕЧАТ;  // Alias
     else if (value == "ако") kind = TokenKind::KW_АКО;
+    else if (value == "когато") kind = TokenKind::KW_АКО;    // Alias
+    else if (value == "тогава") kind = TokenKind::KW_ТОГАВА;
     else if (value == "иначе") kind = TokenKind::KW_ИНАЧЕ;
+    else if (value == "иначе_ако") kind = TokenKind::KW_ИНАЧЕ_АКО;
     else if (value == "докато") kind = TokenKind::KW_ДОКАТО;
+    else if (value == "за") kind = TokenKind::KW_ЗА;
+    else if (value == "в") kind = TokenKind::KW_В;
     else if (value == "функция") kind = TokenKind::KW_ФУНКЦИЯ;
+    else if (value == "процедура") kind = TokenKind::KW_ФУНКЦИЯ;  // Alias
     else if (value == "връщай") kind = TokenKind::KW_ВРЪЩАЙ;
     else if (value == "край") kind = TokenKind::KW_КРАЙ;
+    else if (value == "крайфункция") kind = TokenKind::KW_КРАЙ;
+    else if (value == "крайако") kind = TokenKind::KW_КРАЙ;
     else if (value == "и") kind = TokenKind::KW_И;
     else if (value == "или") kind = TokenKind::KW_ИЛИ;
     else if (value == "не") kind = TokenKind::KW_НЕ;
     else if (value == "истина") kind = TokenKind::BOOLEAN;
+    else if (value == "вярно") kind = TokenKind::BOOLEAN;
     else if (value == "лъжа") kind = TokenKind::BOOLEAN;
+    else if (value == "невярно") kind = TokenKind::BOOLEAN;
+    else if (value == "клас") kind = TokenKind::KW_КЛАС;
+    else if (value == "нов") kind = TokenKind::KW_НОВ;
+    else if (value == "моя") kind = TokenKind::KW_СЕБЕ_СИ;
+    else if (value == "себе_си") kind = TokenKind::KW_СЕБЕ_СИ;
+    else if (value == "константа") kind = TokenKind::KW_КОНСТАНТА;
+    else if (value == "импортирай") kind = TokenKind::KW_ИМПОРТИРАЙ;
+    else if (value == "от") kind = TokenKind::KW_ОТ;
+    else if (value == "до") kind = TokenKind::KW_ДО;
+    else if (value == "прекъсни") kind = TokenKind::KW_ПРЕКЪСНИ;
+    else if (value == "продължи") kind = TokenKind::KW_ПРОДЪЛЖИ;
+    else if (value == "опитай") kind = TokenKind::KW_ОПИТАЙ;
+    else if (value == "хвани") kind = TokenKind::KW_ХВАНИ;
+    else if (value == "накрая") kind = TokenKind::KW_НАКРАЯ;
+    else if (value == "неопределено") kind = TokenKind::KW_НЕОПРЕДЕЛЕНО;
+    else if (value == "нищо") kind = TokenKind::KW_НИЩО;
     
     return Token(kind, value, span_from_to(start, pos));
 }

@@ -12,6 +12,76 @@
 - Нови функции в стандартната библиотека
 - Подобрения на документацията
 
+## [3.0.2] - 2025-11-28
+
+### 🔤 Cyrillic Core Hardening
+
+Версия 3.0.2 въвежда стабилизация на Unicode и кирилична поддръжка във всички компоненти.
+
+#### Unicode политика
+- **`docs/UNICODE_POLICY.md`** - Нормативен документ с правила за идентификатори и кодировка
+  - UTF-8 навсякъде
+  - NFC нормализация на идентификатори
+  - UAX #31 (XID) за идентификатори
+  - UTS #39 за confusable detection
+
+#### Python ядро
+- **`core/unicode_utils.py`** - Разширени Unicode функции
+  - `is_xid_start()` / `is_xid_continue()` за UAX #31 съответствие
+  - `is_identifier_start()` / `is_identifier_part()` aliases
+  - Confusable detection: `has_confusable_chars()`, `find_confusables()`
+  - Script detection: `get_script()`, `is_mixed_script()`
+  - `detect_homoglyph_attack()` за сигурност
+  - `check_identifier_security()` с strict режим
+- **Encoding fixes**: Всички `open()` викания използват `encoding="utf-8"`
+
+#### Rust ядро
+- **`unicode-ident` crate** - Добавен за UAX #31 XID валидация (винаги активен)
+- **`rust_core/src/unicode_utils.rs`** - Разширен с confusable detection
+  - `Script` enum: `Cyrillic`, `Latin`, `Common`, `Other`
+  - `get_script()`, `is_mixed_script()`
+  - `is_confusable()`, `has_confusable_chars()`, `find_confusables()`
+  - `detect_homoglyph_attack()`, `check_identifier_security()`
+  - `SecurityCheckResult` struct за подробна информация
+- **Нови тестове** за кирилични идентификатори и сигурност
+
+#### C++ core v3
+- **`include/zhar/v3/unicode.h`** - Нов Unicode header
+  - UTF-8 декодиране: `decode_utf8()`, `Utf8Iterator`
+  - `is_xid_start()`, `is_xid_continue()` за XID валидация
+  - `is_cyrillic()`, `is_latin_letter()`, `is_unicode_letter()`
+  - `is_valid_identifier()`, `is_mixed_script()`
+- **Lexer обновен** да използва UTF-8 декодиране и XID функции
+- **Разширени ключови думи** с aliases
+
+#### Go core
+- **`core_go/lexer/`** - Нов lexer пакет с Unicode поддръжка
+  - `unicode.go`: XID функции, script detection, confusable detection
+  - `lexer.go`: Rune-базиран лексер с български ключови думи
+  - `lexer_test.go`: Comprehensive тестове
+- **Rune итерация** - Правилна обработка на Unicode символи
+- **Confusable detection** идентичен с Python/Rust имплементациите
+
+#### LSP
+- **`unicode_positions.rs`** - UTF-16 position conversion module
+  - `utf8_offset_to_utf16()`, `utf16_offset_to_utf8()`
+  - `LspPosition`, `LspRange` types с правилно конвертиране
+  - Тестове за кирилични позиции
+
+#### Golden тестове
+- **`tests/golden/cyrillic/`** - Нов пакет golden тестове
+  - `identifiers.zhar` / `.expect` - Кирилични идентификатори
+  - `functions.zhar` / `.expect` - Функции с кирилични имена
+  - `classes.zhar` / `.expect` - Класове с кирилични имена
+  - `strings.zhar` / `.expect` - Кирилични низове
+  - `test_cyrillic_golden.py` - Python тест runner
+
+### 📝 Версия
+- Обновена версия на всички компоненти: `3.0.0-beta.1` → `3.0.2`
+  - `pyproject.toml`
+  - `rust_core/Cargo.toml`
+  - `README.md` badge
+
 ## [2.2.16] - 2025-11-11
 
 ### 🌉 Интеграция с външни езици

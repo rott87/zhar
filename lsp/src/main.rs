@@ -19,6 +19,7 @@ mod symbols;
 mod code_actions;
 mod v3_bridge;
 mod code_analysis;
+mod unicode_positions;  // Cyrillic Core Hardening 3.0.2
 
 pub use handlers::*;
 pub use server::*;
