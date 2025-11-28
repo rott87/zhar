@@ -5,7 +5,7 @@
 import re
 import sys
 from pathlib import Path
-from typing import List
+from typing import Any, List
 
 # Уверяваме се, че локалните модули (ast.py, compiler.py, vm.py) са първи
 sys.path.insert(0, str(Path(__file__).resolve().parent))
