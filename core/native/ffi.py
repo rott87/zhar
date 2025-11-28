@@ -16,8 +16,10 @@ from enum import IntEnum
 from typing import TYPE_CHECKING
 
 # Условен import за NumPy
+HAS_NUMPY = False
 if TYPE_CHECKING:
     import numpy as np
+    HAS_NUMPY = True
 else:
     try:
         import numpy as np
@@ -25,7 +27,7 @@ else:
         HAS_NUMPY = True
     except ImportError:
         HAS_NUMPY = False
-        np = None
+        np = None  # type: ignore[assignment]
 
 logger = logging.getLogger("zhar.ffi")
 

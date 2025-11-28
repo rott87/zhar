@@ -15,7 +15,7 @@ from typing import List, Optional
 from .ast import *
 from .lexer import Tok, tokenize
 from .error_handler import ErrorHandler, ParseErrorCode, Span
-from .parser import Parser as BaseParser
+from .parser import Parser as BaseParser, ParseError
 
 
 class EnhancedParser(BaseParser):
