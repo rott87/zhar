@@ -104,7 +104,7 @@ class BaseBridge(ABC):
                     else:
                         self.logger.error(f"Failed to initialize bridge {self.name}")
                     return result
-                return True
+                return True  # type: ignore[unreachable]  # Race condition safety
         except Exception as e:
             self.logger.error(f"Error initializing bridge {self.name}: {e}")
             raise ZharBridgeError(

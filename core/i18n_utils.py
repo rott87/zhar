@@ -251,7 +251,7 @@ def format_date(date, locale_name: Optional[str] = None, format: str = 'short') 
         return str(babel_format_date(date, locale=locale_name, format=format))
     except ImportError:
         # Fallback ако babel не е инсталиран
-        return date.strftime('%Y-%m-%d')
+        return str(date.strftime('%Y-%m-%d'))
     except Exception:
         # Fallback при грешка
         return str(date)
@@ -280,7 +280,7 @@ def format_datetime(
         return str(babel_format_datetime(dt, locale=locale_name, format=format))
     except ImportError:
         # Fallback ако babel не е инсталиран
-        return dt.strftime('%Y-%m-%d %H:%M:%S')
+        return str(dt.strftime('%Y-%m-%d %H:%M:%S'))
     except Exception:
         # Fallback при грешка
         return str(dt)
@@ -307,7 +307,7 @@ def format_time(time, locale_name: Optional[str] = None, format: str = 'short') 
         return str(babel_format_time(time, locale=locale_name, format=format))
     except ImportError:
         # Fallback ако babel не е инсталиран
-        return time.strftime('%H:%M:%S')
+        return str(time.strftime('%H:%M:%S'))
     except Exception:
         # Fallback при грешка
         return str(time)

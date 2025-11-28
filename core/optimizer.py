@@ -79,8 +79,11 @@ class BytecodeOptimizer:
                 and instr.arg is not None
                 and code.instrs[i + 1].arg is not None
             ):
-                const1 = code.consts[instr.arg]
-                const2 = code.consts[code.instrs[i + 1].arg]
+                arg1 = instr.arg
+                arg2 = code.instrs[i + 1].arg
+                assert arg1 is not None and arg2 is not None  # type narrowing
+                const1 = code.consts[arg1]
+                const2 = code.consts[arg2]
                 op = code.instrs[i + 2].op
 
                 # Опит за изчисляване

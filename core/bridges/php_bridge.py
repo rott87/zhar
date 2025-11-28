@@ -19,7 +19,12 @@ logger = logging.getLogger(__name__)
 class PHPBridge:
     def __init__(self, config: dict | None = None) -> None:
         self.config = config or {}
-        self._proc: subprocess.Popen | None = None
+        self.proc: subprocess.Popen[str] | None = None
+        self._out_q: queue.Queue[str] = queue.Queue()
+        self._reader: threading.Thread | None = None
+        self._lock: threading.Lock = threading.Lock()
+        self._log_file: IO[str] | None = None
+        self._start()
 
     def _preexec_limits(self):
         try:
@@ -39,14 +44,6 @@ class PHPBridge:
                 os.setuid(pw.pw_uid)
         except Exception as exc:  # pragma: no cover - safety net
             logger.exception("Failed to apply PHP bridge limits", exc_info=exc)
-
-    def __init__(self):
-        self.proc: subprocess.Popen[str] | None = None
-        self._out_q: queue.Queue[str] = queue.Queue()
-        self._reader: threading.Thread | None = None
-        self._lock: threading.Lock = threading.Lock()
-        self._log_file: IO[str] | None = None
-        self._start()
 
     def _start(self):
         server = Path(__file__).with_name("php_server.php")

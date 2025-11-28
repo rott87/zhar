@@ -1,3 +1,5 @@
+from typing import Any
+
 from .syntax.ast import (
     Assign,
     AttributeAccess,
@@ -141,8 +143,8 @@ def convert_stmt(stmt):
         return ("RETURN", None)
     if isinstance(stmt, Block):
         # Block statement: конвертираме към BLOCK tuple формат
-        body = [convert_stmt(s) for s in stmt.body] if stmt.body else []
-        return ("BLOCK", body)
+        block_body: list[Any] = [convert_stmt(s) for s in stmt.body] if stmt.body else []
+        return ("BLOCK", block_body)
     if isinstance(stmt, Continue):
         # Continue statement: конвертираме към CONTINUE tuple формат
         return ("CONTINUE",)
