@@ -34,8 +34,12 @@ class TestTypeInferenceErrors(unittest.TestCase):
         prog = parser.parse()
 
         diagnostics = typecheck_v3_diagnostics(prog, strict_mode=True)
-        type_errors = [d for d in diagnostics if d.category == DiagnosticCategory.TYPE
-                      and d.severity == DiagnosticSeverity.ERROR]
+        type_errors = [
+            d
+            for d in diagnostics
+            if d.category == DiagnosticCategory.TYPE
+            and d.severity == DiagnosticSeverity.ERROR
+        ]
 
         # В strict режим трябва да има грешка за смесени типове
         # Забележка: В текущата имплементация може да не открива всички грешки
@@ -75,4 +79,3 @@ class TestTypeInferenceErrors(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

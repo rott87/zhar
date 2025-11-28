@@ -12,7 +12,7 @@ from typing import Optional
 @dataclass
 class SafeVMConfig:
     """Конфигурация за safe VM режим.
-    
+
     Safe режимът активира:
     - Всички VM инварианти и проверки
     - Всички лимити (step, memory, call stack)
@@ -81,7 +81,7 @@ class SafeVMConfig:
     @classmethod
     def default_mode(cls) -> 'SafeVMConfig':
         """Създава конфигурация за default режим (старо поведение).
-        
+
         По подразбиране активира само критичните проверки,
         но запазва възможността за постепенно преминаване към safe режим.
         """
@@ -165,6 +165,7 @@ class SafeVMConfig:
             if vm._memory_tracker is None:
                 try:
                     from .memory_tracker import MemoryTracker
+
                     vm._memory_tracker = MemoryTracker(self.max_memory_bytes)
                 except ImportError:
                     pass
@@ -196,4 +197,3 @@ class SafeVMConfig:
                     vm.ffi.sandbox_config = vm.sandbox_config
             except ImportError:
                 pass
-

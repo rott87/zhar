@@ -6,6 +6,7 @@ from hypothesis import settings, Verbosity
 
 import sys
 import os
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
 
 from core.vm import Frame, VM
@@ -36,8 +37,13 @@ class TestFrameProperties:
         assert len(popped) == len(values)
         assert popped == list(reversed(values))  # LIFO property
 
-    @given(st.lists(st.one_of(st.integers(), st.text(), st.floats(allow_nan=False)),
-                   min_size=1, max_size=15))
+    @given(
+        st.lists(
+            st.one_of(st.integers(), st.text(), st.floats(allow_nan=False)),
+            min_size=1,
+            max_size=15,
+        )
+    )
     @settings(max_examples=25)
     def test_frame_stack_access(self, values):
         """Property: Stack access should work correctly."""
@@ -58,9 +64,14 @@ class TestFrameProperties:
         if len(values) > 0:
             assert frame.stack[-1] == values[-1]
 
-    @given(st.dictionaries(st.text(min_size=1, max_size=10),
-                          st.one_of(st.integers(), st.text(), st.floats(allow_nan=False)),
-                          min_size=0, max_size=10))
+    @given(
+        st.dictionaries(
+            st.text(min_size=1, max_size=10),
+            st.one_of(st.integers(), st.text(), st.floats(allow_nan=False)),
+            min_size=0,
+            max_size=10,
+        )
+    )
     @settings(max_examples=20)
     def test_frame_local_variables(self, local_vars):
         """Property: Frame should preserve local variable mappings."""
@@ -97,7 +108,12 @@ class TestVMProperties:
     @given(st.lists(st.text(min_size=1, max_size=10), min_size=0, max_size=5))
     def test_vm_frame_creation(self, names):
         """Property: VM should handle frame creation with various names."""
-        assume(all('\n' not in name and '\r' not in name and len(name.strip()) > 0 for name in names))
+        assume(
+            all(
+                '\n' not in name and '\r' not in name and len(name.strip()) > 0
+                for name in names
+            )
+        )
         assume(len(set(names)) == len(names))  # Unique names
 
         code = Code(consts=[], names=names, instrs=[])
@@ -118,9 +134,7 @@ class TestVMProperties:
     @given(st.integers(0, 10))
     def test_vm_basic_properties(self, stack_size):
         """Property: VM basic operations should maintain invariants."""
-        code = Code(consts=[42], names=[], instrs=[
-            Instruction(op="LOAD_CONST", arg=0)
-        ])
+        code = Code(consts=[42], names=[], instrs=[Instruction(op="LOAD_CONST", arg=0)])
 
         frame = Frame(code=code, vm_globals={})
 

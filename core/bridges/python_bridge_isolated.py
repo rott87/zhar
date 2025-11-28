@@ -26,6 +26,7 @@ from typing import Any
 try:
     import resource
     import pwd
+
     HAS_RESOURCE = True
 except ImportError:
     HAS_RESOURCE = False  # Windows не поддържа resource/pwd
@@ -42,7 +43,9 @@ _LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
 class IsolatedPythonBridge(BaseBridge):
     """Python Bridge с process isolation и resource limits."""
 
-    def __init__(self, config: BridgeConfig | None = None, profile: SecurityProfile | None = None):
+    def __init__(
+        self, config: BridgeConfig | None = None, profile: SecurityProfile | None = None
+    ):
         # Използваме security profile за конфигурация
         if profile:
             config = profile.to_bridge_config()
@@ -68,7 +71,11 @@ class IsolatedPythonBridge(BaseBridge):
 
         try:
             # CPU limit (секунди)
-            cpu = int(os.getenv("ZHAR_BRIDGE_CPU_SECS", str(int(self._profile.max_execution_time))))
+            cpu = int(
+                os.getenv(
+                    "ZHAR_BRIDGE_CPU_SECS", str(int(self._profile.max_execution_time))
+                )
+            )
             resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu))
 
             # Memory limit (bytes)
@@ -116,7 +123,9 @@ class IsolatedPythonBridge(BaseBridge):
             text=True,
             bufsize=1,
             env=env,
-            preexec_fn=self._preexec_limits if os.name != "nt" else None,  # Windows не поддържа preexec_fn
+            preexec_fn=(
+                self._preexec_limits if os.name != "nt" else None
+            ),  # Windows не поддържа preexec_fn
         )
 
         # Стартираме reader thread
@@ -194,17 +203,11 @@ class IsolatedPythonBridge(BaseBridge):
 
     def _call_impl(self, name: str, args: list[Any]) -> Any:
         """Имплементация на извикването."""
-        return self._request({
-            "method": "call",
-            "args": [name] + args
-        })
+        return self._request({"method": "call", "args": [name] + args})
 
     def _import_impl(self, module_name: str) -> Any:
         """Имплементация на импортирането."""
-        return self._request({
-            "method": "import",
-            "args": [module_name]
-        })
+        return self._request({"method": "import", "args": [module_name]})
 
     def cleanup(self):
         """Почиства ресурсите."""
@@ -229,9 +232,11 @@ class PythonBridge(IsolatedPythonBridge):
             profile = get_default_profile()
         elif safe:
             from .security import STRICT_PROFILE
+
             profile = STRICT_PROFILE
         else:
             from .security import OPEN_PROFILE
+
             profile = OPEN_PROFILE
 
         super().__init__(profile=profile)
@@ -250,6 +255,7 @@ class PythonBridge(IsolatedPythonBridge):
 # Singleton helpers
 _bridge_singleton: PythonBridge | None = None
 
+
 def get_python_bridge() -> PythonBridge:
     """Връща singleton инстанция на Python bridge."""
     global _bridge_singleton
@@ -257,13 +263,21 @@ def get_python_bridge() -> PythonBridge:
         _bridge_singleton = PythonBridge()
     return _bridge_singleton
 
+
 def get_bridge() -> PythonBridge:
     """Backward compatibility функция."""
     return get_python_bridge()
+
 
 def available() -> bool:
     """Проверява дали Python bridge е наличен."""
     return _SERVER.exists() and os.access(_SERVER, os.R_OK)
 
-__all__ = ["PythonBridge", "IsolatedPythonBridge", "get_python_bridge", "get_bridge", "available"]
 
+__all__ = [
+    "PythonBridge",
+    "IsolatedPythonBridge",
+    "get_python_bridge",
+    "get_bridge",
+    "available",
+]

@@ -360,12 +360,16 @@ class Interpreter:
         # Поддръжка и за condition и за cond атрибути
         cond = getattr(node, 'cond', None) or getattr(node, 'condition', None)
         if self.visit(cond):
-            then_body = getattr(node, 'then_body', None) or getattr(node, 'body', None) or []
+            then_body = (
+                getattr(node, 'then_body', None) or getattr(node, 'body', None) or []
+            )
             for stmt in then_body:
                 self.visit(stmt)
-        elif getattr(node, 'else_body', None):
-            for stmt in node.else_body:
-                self.visit(stmt)
+        else:
+            else_body = getattr(node, 'else_body', None)
+            if else_body:
+                for stmt in else_body:
+                    self.visit(stmt)
 
     def visit_while(self, node: While):
         # Поддръжка и за condition и за cond атрибути
@@ -385,6 +389,7 @@ class Interpreter:
     def visit_call(self, node):
         # Проверяваме дали е binop оператор
         from .syntax.ast import Name
+
         if isinstance(node.func, Name) and node.func.id.startswith("__binop__"):
             # Извличаме оператора
             op = node.func.id[9:]  # Премахваме "__binop__" префикса

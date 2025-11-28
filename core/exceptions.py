@@ -242,7 +242,7 @@ class ZharVmError(ZharException):
         error_type: str = "VMError",
         ip: Optional[int] = None,
         opcode: Optional[str] = None,
-        **kwargs
+        **kwargs,
     ):
         super().__init__(message, error_code="E0013", **kwargs)
         self.error_type = error_type  # StackOverflow, TypeMismatch, InvalidOpcode, etc.
@@ -257,19 +257,28 @@ class ZharVmError(ZharException):
 # Подтипове на ZharVmError за различни VM грешки
 class ZharStackOverflowError(ZharVmError):
     """Stack overflow грешка"""
+
     def __init__(self, message: str = "Stack overflow", **kwargs):
         super().__init__(message, error_type="StackOverflow", **kwargs)
 
 
 class ZharStackUnderflowError(ZharVmError):
     """Stack underflow грешка"""
+
     def __init__(self, message: str = "Stack underflow", **kwargs):
         super().__init__(message, error_type="StackUnderflow", **kwargs)
 
 
 class ZharTypeMismatchError(ZharVmError):
     """Type mismatch грешка"""
-    def __init__(self, message: str = "Type mismatch", expected: Optional[str] = None, got: Optional[str] = None, **kwargs):
+
+    def __init__(
+        self,
+        message: str = "Type mismatch",
+        expected: Optional[str] = None,
+        got: Optional[str] = None,
+        **kwargs,
+    ):
         if expected and got:
             message = f"{message}: очаквано {expected}, получено {got}"
         super().__init__(message, error_type="TypeMismatch", **kwargs)
@@ -279,7 +288,10 @@ class ZharTypeMismatchError(ZharVmError):
 
 class ZharInvalidOpcodeError(ZharVmError):
     """Invalid opcode грешка"""
-    def __init__(self, message: str = "Invalid opcode", opcode: Optional[str] = None, **kwargs):
+
+    def __init__(
+        self, message: str = "Invalid opcode", opcode: Optional[str] = None, **kwargs
+    ):
         if opcode:
             message = f"{message}: {opcode}"
         super().__init__(message, error_type="InvalidOpcode", opcode=opcode, **kwargs)
@@ -287,7 +299,14 @@ class ZharInvalidOpcodeError(ZharVmError):
 
 class ZharStepLimitExceededError(ZharVmError):
     """Step limit exceeded грешка"""
-    def __init__(self, message: str = "Step limit exceeded", steps: Optional[int] = None, limit: Optional[int] = None, **kwargs):
+
+    def __init__(
+        self,
+        message: str = "Step limit exceeded",
+        steps: Optional[int] = None,
+        limit: Optional[int] = None,
+        **kwargs,
+    ):
         if steps is not None and limit is not None:
             message = f"{message}: изпълнени {steps} стъпки, лимит {limit}"
         super().__init__(message, error_type="StepLimitExceeded", **kwargs)
@@ -297,7 +316,14 @@ class ZharStepLimitExceededError(ZharVmError):
 
 class ZharCallStackOverflowError(ZharVmError):
     """Call stack overflow грешка"""
-    def __init__(self, message: str = "Call stack overflow", depth: Optional[int] = None, limit: Optional[int] = None, **kwargs):
+
+    def __init__(
+        self,
+        message: str = "Call stack overflow",
+        depth: Optional[int] = None,
+        limit: Optional[int] = None,
+        **kwargs,
+    ):
         if depth is not None and limit is not None:
             message = f"{message}: дълбочина {depth}, лимит {limit}"
         super().__init__(message, error_type="CallStackOverflow", **kwargs)
@@ -307,7 +333,14 @@ class ZharCallStackOverflowError(ZharVmError):
 
 class ZharMemoryLimitExceededError(ZharVmError):
     """Memory limit exceeded грешка"""
-    def __init__(self, message: str = "Memory limit exceeded", used: Optional[int] = None, limit: Optional[int] = None, **kwargs):
+
+    def __init__(
+        self,
+        message: str = "Memory limit exceeded",
+        used: Optional[int] = None,
+        limit: Optional[int] = None,
+        **kwargs,
+    ):
         if used is not None and limit is not None:
             message = f"{message}: използвано {used} байта, лимит {limit}"
         super().__init__(message, error_type="MemoryLimitExceeded", **kwargs)
@@ -317,13 +350,21 @@ class ZharMemoryLimitExceededError(ZharVmError):
 
 class ZharDivisionByZeroError(ZharVmError):
     """Division by zero грешка"""
+
     def __init__(self, message: str = "Division by zero", **kwargs):
         super().__init__(message, error_type="DivisionByZero", **kwargs)
 
 
 class ZharInvalidIPError(ZharVmError):
     """Invalid instruction pointer грешка"""
-    def __init__(self, message: str = "Invalid instruction pointer", ip: Optional[int] = None, code_length: Optional[int] = None, **kwargs):
+
+    def __init__(
+        self,
+        message: str = "Invalid instruction pointer",
+        ip: Optional[int] = None,
+        code_length: Optional[int] = None,
+        **kwargs,
+    ):
         if ip is not None and code_length is not None:
             message = f"{message}: IP={ip}, дължина на кода={code_length}"
         super().__init__(message, error_type="InvalidIP", ip=ip, **kwargs)
@@ -342,7 +383,9 @@ def create_syntax_error(
     return error
 
 
-def create_name_error(name: str, available_names: List[str] | None = None) -> ZharNameError:
+def create_name_error(
+    name: str, available_names: List[str] | None = None
+) -> ZharNameError:
     """Създава грешка за неизвестно име с предложения"""
     error = ZharNameError(name)
     if available_names:

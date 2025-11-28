@@ -13,12 +13,13 @@ vm_logger = logging.getLogger("zhar.vm.profiler")
 @dataclass
 class VMProfiler:
     """Профилиране и трасиране на VM изпълнение.
-    
+
     Предоставя:
     - Профилиране на инструкции
     - Трасиране на изпълнение
     - Статистики за производителност
     """
+
     profiling_enabled: bool = False
     trace_enabled: bool = False
     profile_data: ProfileData | None = None
@@ -70,4 +71,3 @@ class VMProfiler:
         if self.trace_enabled:
             self.trace_instructions += 1
             vm_logger.debug("[TRACE #%04d] %s", self.trace_instructions, message)
-

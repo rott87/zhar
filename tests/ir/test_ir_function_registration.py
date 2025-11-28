@@ -38,8 +38,11 @@ class TestIRFunctionRegistration(unittest.TestCase):
         ir_program = generator.generate(prog)
 
         # Проверка че функцията е регистрирана
-        self.assertIn("сума", ir_program.functions,
-                     "Функцията 'сума' трябва да е регистрирана в program.functions")
+        self.assertIn(
+            "сума",
+            ir_program.functions,
+            "Функцията 'сума' трябва да е регистрирана в program.functions",
+        )
 
         func = ir_program.functions["сума"]
         self.assertEqual(func.name, "сума", "Името на функцията трябва да е 'сума'")
@@ -86,14 +89,21 @@ class TestIRFunctionRegistration(unittest.TestCase):
 
         # Проверка на типовете на параметрите
         self.assertEqual(len(func.params), 2, "Функцията трябва да има 2 параметъра")
-        self.assertEqual(func.params[0].ir_type.kind, IRTypeKind.INT,
-                        "Първият параметър трябва да е INT")
-        self.assertEqual(func.params[1].ir_type.kind, IRTypeKind.FLOAT,
-                        "Вторият параметър трябва да е FLOAT")
+        self.assertEqual(
+            func.params[0].ir_type.kind,
+            IRTypeKind.INT,
+            "Първият параметър трябва да е INT",
+        )
+        self.assertEqual(
+            func.params[1].ir_type.kind,
+            IRTypeKind.FLOAT,
+            "Вторият параметър трябва да е FLOAT",
+        )
 
         # Проверка на return type
-        self.assertEqual(func.return_type.kind, IRTypeKind.FLOAT,
-                        "Return type трябва да е FLOAT")
+        self.assertEqual(
+            func.return_type.kind, IRTypeKind.FLOAT, "Return type трябва да е FLOAT"
+        )
 
     def test_function_call(self):
         """Тест на извикване на функция."""
@@ -117,8 +127,11 @@ class TestIRFunctionRegistration(unittest.TestCase):
         self.assertIsNotNone(main_func, "Main функцията трябва да съществува")
 
         if main_func.entry_block:
-            call_instrs = [instr for instr in main_func.entry_block.instructions
-                          if instr.opcode.value == "CALL"]
+            call_instrs = [
+                instr
+                for instr in main_func.entry_block.instructions
+                if instr.opcode.value == "CALL"
+            ]
             # В текущата имплементация може да не генерира CALL правилно
             # Но поне проверяваме че системата работи
             self.assertIsInstance(main_func.entry_block.instructions, list)
@@ -170,4 +183,3 @@ class TestIRFunctionRegistration(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

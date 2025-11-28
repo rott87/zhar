@@ -29,6 +29,7 @@ logger = logging.getLogger("zhar.bridges.security")
 
 class SecurityLevel(Enum):
     """Нива на сигурност за bridges."""
+
     STRICT = "strict"
     SANDBOXED = "sandboxed"
     OPEN = "open"
@@ -38,6 +39,7 @@ class SecurityLevel(Enum):
 @dataclass
 class SecurityProfile:
     """Security профил за bridges с всички настройки."""
+
     name: str
     level: SecurityLevel
     description: str
@@ -79,7 +81,7 @@ class SecurityProfile:
             max_calls_per_second=self.max_calls_per_second,
             allowed_modules=self.allowed_modules.copy(),
             denied_modules=self.denied_modules.copy(),
-            sandbox_enabled=self.sandbox_enabled
+            sandbox_enabled=self.sandbox_enabled,
         )
 
 
@@ -91,133 +93,166 @@ STRICT_PROFILE = SecurityProfile(
     name="strict",
     level=SecurityLevel.STRICT,
     description="Максимална сигурност - само основни математически операции",
-
     # Минимални timeouts и ресурси
     timeout=2.0,
     max_memory_mb=32,
     max_calls_per_second=10,
     max_execution_time=1.0,
-
     # Много ограничени модули
     allowed_modules=[
-        "math", "random", "datetime", "decimal", "fractions",
-        "statistics", "collections", "itertools", "operator"
+        "math",
+        "random",
+        "datetime",
+        "decimal",
+        "fractions",
+        "statistics",
+        "collections",
+        "itertools",
+        "operator",
     ],
     denied_modules=[
-        "os", "sys", "subprocess", "socket", "urllib", "requests",
-        "pickle", "marshal", "eval", "exec", "compile", "__import__",
-        "open", "file", "input", "raw_input", "execfile"
+        "os",
+        "sys",
+        "subprocess",
+        "socket",
+        "urllib",
+        "requests",
+        "pickle",
+        "marshal",
+        "eval",
+        "exec",
+        "compile",
+        "__import__",
+        "open",
+        "file",
+        "input",
+        "raw_input",
+        "execfile",
     ],
     allow_stdlib_only=True,
-
     # Максимален sandboxing
     sandbox_enabled=True,
     filesystem_access=False,
     network_access=False,
     system_calls_allowed=False,
-
     # Минимални code execution права
     eval_allowed=False,
     import_allowed=False,  # Само predetermined модули
     exec_allowed=False,
     file_operations_allowed=False,
-
     # Пълно logging за audit
     log_all_calls=True,
     log_denied_operations=True,
-    rate_limiting=True
+    rate_limiting=True,
 )
 
 SANDBOXED_PROFILE = SecurityProfile(
     name="sandboxed",
     level=SecurityLevel.SANDBOXED,
     description="Балансиран режим със sandbox - подходящ за production",
-
     # Умерени ограничения
     timeout=5.0,
     max_memory_mb=128,
     max_calls_per_second=50,
     max_execution_time=3.0,
-
     # Разширени модули със ограничения
     allowed_modules=[
-        "math", "random", "datetime", "decimal", "fractions",
-        "statistics", "collections", "itertools", "operator",
-        "json", "csv", "base64", "hashlib", "hmac",
-        "numpy", "pandas", "scipy", "matplotlib", "sklearn"
+        "math",
+        "random",
+        "datetime",
+        "decimal",
+        "fractions",
+        "statistics",
+        "collections",
+        "itertools",
+        "operator",
+        "json",
+        "csv",
+        "base64",
+        "hashlib",
+        "hmac",
+        "numpy",
+        "pandas",
+        "scipy",
+        "matplotlib",
+        "sklearn",
     ],
     denied_modules=[
-        "os.system", "subprocess", "socket", "urllib.request",
-        "pickle", "marshal", "eval", "exec", "compile",
-        "open", "__import__", "input", "raw_input"
+        "os.system",
+        "subprocess",
+        "socket",
+        "urllib.request",
+        "pickle",
+        "marshal",
+        "eval",
+        "exec",
+        "compile",
+        "open",
+        "__import__",
+        "input",
+        "raw_input",
     ],
     allow_stdlib_only=False,
-
     # Контролиран sandboxing
     sandbox_enabled=True,
     filesystem_access=False,  # Само временни файлове
-    network_access=False,     # Блокиран за сигурност
+    network_access=False,  # Блокиран за сигурност
     system_calls_allowed=False,
-
     # Ограничени code execution права
     eval_allowed=False,
-    import_allowed=True,    # Само allowed модули
+    import_allowed=True,  # Само allowed модули
     exec_allowed=False,
     file_operations_allowed=False,
-
     # Moderate logging
     log_all_calls=False,
     log_denied_operations=True,
-    rate_limiting=True
+    rate_limiting=True,
 )
 
 OPEN_PROFILE = SecurityProfile(
     name="open",
     level=SecurityLevel.OPEN,
     description="Development режим - минимални ограничения (НЕ за production!)",
-
     # Generous limits за development
     timeout=30.0,
     max_memory_mb=512,
     max_calls_per_second=1000,
     max_execution_time=15.0,
-
     # Всички модули позволени освен explicit denied
     allowed_modules=[],  # Empty = allow all
     denied_modules=[
-        "subprocess.Popen", "os.system",  # Само най-опасните
+        "subprocess.Popen",
+        "os.system",  # Само най-опасните
     ],
     allow_stdlib_only=False,
-
     # Minimal sandboxing
     sandbox_enabled=False,
     filesystem_access=True,
     network_access=True,
     system_calls_allowed=True,
-
     # Full code execution права
     eval_allowed=True,
     import_allowed=True,
     exec_allowed=True,
     file_operations_allowed=True,
-
     # Minimal logging за performance
     log_all_calls=False,
     log_denied_operations=False,
-    rate_limiting=False
+    rate_limiting=False,
 )
 
 # Registry на всички профили
 SECURITY_PROFILES: dict[str, SecurityProfile] = {
     "strict": STRICT_PROFILE,
     "sandboxed": SANDBOXED_PROFILE,
-    "open": OPEN_PROFILE
+    "open": OPEN_PROFILE,
 }
 
 
 # =============================================================================
 # Profile Management Functions
 # =============================================================================
+
 
 def get_profile(name: str) -> SecurityProfile:
     """Получава security профил по име.
@@ -254,13 +289,14 @@ def get_default_profile() -> SecurityProfile:
         logger.info("Използван security профил: %s", default_name)
         return profile
     except KeyError:
-        logger.warning("Невалиден ZHAR_SECURITY_PROFILE='%s', използва се 'strict'", default_name)
+        logger.warning(
+            "Невалиден ZHAR_SECURITY_PROFILE='%s', използва се 'strict'", default_name
+        )
         return get_profile("strict")
 
 
 def create_custom_profile(
-    base_profile: str = "sandboxed",
-    **overrides
+    base_profile: str = "sandboxed", **overrides
 ) -> SecurityProfile:
     """Създава custom security профил базиран на съществуващ.
 
@@ -277,24 +313,38 @@ def create_custom_profile(
     custom_data = {
         "name": overrides.get("name", f"custom_{base_profile}"),
         "level": SecurityLevel.CUSTOM,
-        "description": overrides.get("description", f"Custom profile based on {base_profile}"),
+        "description": overrides.get(
+            "description", f"Custom profile based on {base_profile}"
+        ),
         "timeout": overrides.get("timeout", base.timeout),
         "max_memory_mb": overrides.get("max_memory_mb", base.max_memory_mb),
-        "max_calls_per_second": overrides.get("max_calls_per_second", base.max_calls_per_second),
-        "max_execution_time": overrides.get("max_execution_time", base.max_execution_time),
-        "allowed_modules": overrides.get("allowed_modules", base.allowed_modules.copy()),
+        "max_calls_per_second": overrides.get(
+            "max_calls_per_second", base.max_calls_per_second
+        ),
+        "max_execution_time": overrides.get(
+            "max_execution_time", base.max_execution_time
+        ),
+        "allowed_modules": overrides.get(
+            "allowed_modules", base.allowed_modules.copy()
+        ),
         "denied_modules": overrides.get("denied_modules", base.denied_modules.copy()),
         "allow_stdlib_only": overrides.get("allow_stdlib_only", base.allow_stdlib_only),
         "sandbox_enabled": overrides.get("sandbox_enabled", base.sandbox_enabled),
         "filesystem_access": overrides.get("filesystem_access", base.filesystem_access),
         "network_access": overrides.get("network_access", base.network_access),
-        "system_calls_allowed": overrides.get("system_calls_allowed", base.system_calls_allowed),
+        "system_calls_allowed": overrides.get(
+            "system_calls_allowed", base.system_calls_allowed
+        ),
         "eval_allowed": overrides.get("eval_allowed", base.eval_allowed),
         "import_allowed": overrides.get("import_allowed", base.import_allowed),
         "exec_allowed": overrides.get("exec_allowed", base.exec_allowed),
-        "file_operations_allowed": overrides.get("file_operations_allowed", base.file_operations_allowed),
+        "file_operations_allowed": overrides.get(
+            "file_operations_allowed", base.file_operations_allowed
+        ),
         "log_all_calls": overrides.get("log_all_calls", base.log_all_calls),
-        "log_denied_operations": overrides.get("log_denied_operations", base.log_denied_operations),
+        "log_denied_operations": overrides.get(
+            "log_denied_operations", base.log_denied_operations
+        ),
         "rate_limiting": overrides.get("rate_limiting", base.rate_limiting),
     }
 
@@ -353,7 +403,7 @@ def get_profile_documentation() -> dict[str, dict[str, Any]]:
             "use_cases": _get_use_cases(profile),
             "security_features": _get_security_features(profile),
             "limitations": _get_limitations(profile),
-            "warnings": validate_profile(profile)
+            "warnings": validate_profile(profile),
         }
 
     return docs
@@ -366,21 +416,21 @@ def _get_use_cases(profile: SecurityProfile) -> list[str]:
             "Production системи с максимална сигурност",
             "Public API endpoints",
             "Обработка на недоверени данни",
-            "Educational sandboxes"
+            "Educational sandboxes",
         ]
     elif profile.level == SecurityLevel.SANDBOXED:
         return [
             "Standard production deployment",
             "ML inference в sandboxed среда",
             "Обработка на semi-trusted код",
-            "Automated data processing"
+            "Automated data processing",
         ]
     elif profile.level == SecurityLevel.OPEN:
         return [
             "Development и testing",
             "Internal tools и scripts",
             "Trusted environments",
-            "Debugging и prototyping"
+            "Debugging и prototyping",
         ]
     else:
         return ["Custom use case"]
@@ -426,7 +476,10 @@ def _get_limitations(profile: SecurityProfile) -> list[str]:
 # Convenience Functions
 # =============================================================================
 
-def apply_security_profile(bridge_class, profile_name: str | None = None, **custom_overrides):
+
+def apply_security_profile(
+    bridge_class, profile_name: str | None = None, **custom_overrides
+):
     """Decorator за прилагане на security профил върху bridge класове.
 
     Args:
@@ -437,6 +490,7 @@ def apply_security_profile(bridge_class, profile_name: str | None = None, **cust
     Returns:
         Конфигуриран bridge клас
     """
+
     def wrapper(*args, **kwargs):
         profile = get_profile(profile_name) if profile_name else get_default_profile()
 
@@ -448,7 +502,9 @@ def apply_security_profile(bridge_class, profile_name: str | None = None, **cust
         bridge_config = profile.to_bridge_config()
         kwargs['config'] = bridge_config
 
-        logger.info("Bridge %s конфигуриран с %s профил", bridge_class.__name__, profile.name)
+        logger.info(
+            "Bridge %s конфигуриран с %s профил", bridge_class.__name__, profile.name
+        )
         return bridge_class(*args, **kwargs)
 
     return wrapper
@@ -466,5 +522,5 @@ __all__ = [
     'get_default_profile',
     'get_profile',
     'get_profile_documentation',
-    'validate_profile'
+    'validate_profile',
 ]

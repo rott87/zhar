@@ -59,6 +59,7 @@ class TestFrameOptimizations:
     def test_frame_stack_limits(self):
         """Тест за ограничение на stack размера."""
         from core.bytecode import Instruction
+
         code = Code(consts=[], names=[], instrs=[], name="test")
         frame = Frame(code, {})
 
@@ -173,7 +174,7 @@ class TestVMFrameManagement:
 
         # Добавяме някои ресурси
         vm.iterators = [iter([1, 2, 3]) for _ in range(5)]
-        vm.loop_stack = [(i, i+10) for i in range(5)]
+        vm.loop_stack = [(i, i + 10) for i in range(5)]
 
         stats = vm.cleanup_memory()
 
@@ -195,6 +196,7 @@ class TestLazyBuiltins:
         """Тест че lazy builtins са налични."""
         try:
             from core.vm_builtins_lazy import LazyBuiltinsDict, LazyBuiltin
+
             assert True
         except ImportError:
             pytest.skip("Lazy builtins не са налични")
@@ -342,7 +344,7 @@ class TestMemoryOptimizerIntegration:
 
         # Добавяме някои ресурси
         vm.iterators = [iter([1, 2, 3]) for _ in range(10)]
-        vm.loop_stack = [(i, i+10) for i in range(10)]
+        vm.loop_stack = [(i, i + 10) for i in range(10)]
 
         stats = vm.cleanup_memory()
 
@@ -413,4 +415,3 @@ class TestMemoryLeaks:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
-

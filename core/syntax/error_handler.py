@@ -71,7 +71,9 @@ class Span:
             start_line=token.line,
             start_col=token.col,
             end_line=token.line,
-            end_col=token.col + len(token.value) if hasattr(token, 'value') else token.col
+            end_col=(
+                token.col + len(token.value) if hasattr(token, 'value') else token.col
+            ),
         )
 
     @classmethod
@@ -81,7 +83,11 @@ class Span:
             start_line=start_token.line,
             start_col=start_token.col,
             end_line=end_token.line,
-            end_col=end_token.col + len(end_token.value) if hasattr(end_token, 'value') else end_token.col
+            end_col=(
+                end_token.col + len(end_token.value)
+                if hasattr(end_token, 'value')
+                else end_token.col
+            ),
         )
 
     def __str__(self) -> str:
@@ -145,7 +151,7 @@ class ErrorHandler:
 
     def __init__(self, source: str):
         """Инициализира error handler.
-        
+
         Args:
             source: Изходният код
         """
@@ -162,10 +168,10 @@ class ErrorHandler:
         message: str,
         expected: Optional[str] = None,
         received: Optional[str] = None,
-        suggestion: Optional[str] = None
+        suggestion: Optional[str] = None,
     ) -> None:
         """Добавя грешка.
-        
+
         Args:
             code: Код на грешката
             span: Позиция на грешката
@@ -181,7 +187,7 @@ class ErrorHandler:
             expected=expected,
             received=received,
             suggestion=suggestion,
-            context=self._get_context(span)
+            context=self._get_context(span),
         )
         self.errors.append(error)
 
@@ -190,10 +196,10 @@ class ErrorHandler:
         code: ParseErrorCode,
         span: Span,
         message: str,
-        suggestion: Optional[str] = None
+        suggestion: Optional[str] = None,
     ) -> None:
         """Добавя предупреждение.
-        
+
         Args:
             code: Код на предупреждението
             span: Позиция
@@ -205,25 +211,26 @@ class ErrorHandler:
             span=span,
             message=message,
             suggestion=suggestion,
-            context=self._get_context(span)
+            context=self._get_context(span),
         )
         self.warnings.append(warning)
 
     def unexpected_token(
-        self,
-        token,
-        expected: Optional[str] = None,
-        suggestion: Optional[str] = None
+        self, token, expected: Optional[str] = None, suggestion: Optional[str] = None
     ) -> None:
         """Добавя грешка за неочакван токен.
-        
+
         Args:
             token: Токенът
             expected: Очакван токен (опционално)
             suggestion: Предложение (опционално)
         """
         span = Span.from_token(token)
-        received = f"{token.kind}('{token.value}')" if hasattr(token, 'value') else str(token.kind)
+        received = (
+            f"{token.kind}('{token.value}')"
+            if hasattr(token, 'value')
+            else str(token.kind)
+        )
 
         message = f"Неочакван токен: {received}"
         if expected:
@@ -235,17 +242,14 @@ class ErrorHandler:
             message=message,
             expected=expected,
             received=received,
-            suggestion=suggestion
+            suggestion=suggestion,
         )
 
     def missing_token(
-        self,
-        position: Tuple[int, int],
-        expected: str,
-        suggestion: Optional[str] = None
+        self, position: Tuple[int, int], expected: str, suggestion: Optional[str] = None
     ) -> None:
         """Добавя грешка за липсващ токен.
-        
+
         Args:
             position: Позиция (line, col)
             expected: Очакван токен
@@ -261,17 +265,17 @@ class ErrorHandler:
             span=span,
             message=message,
             expected=expected,
-            suggestion=suggestion
+            suggestion=suggestion,
         )
 
     def unexpected_eof(
         self,
         position: Tuple[int, int],
         expected: Optional[str] = None,
-        suggestion: Optional[str] = None
+        suggestion: Optional[str] = None,
     ) -> None:
         """Добавя грешка за неочакван край на файла.
-        
+
         Args:
             position: Позиция (line, col)
             expected: Очаквано (опционално)
@@ -289,12 +293,12 @@ class ErrorHandler:
             span=span,
             message=message,
             expected=expected,
-            suggestion=suggestion
+            suggestion=suggestion,
         )
 
     def add_recovery_point(self, token_kind: str, position: int) -> None:
         """Добавя точка за error recovery.
-        
+
         Args:
             token_kind: Вид на токена
             position: Позиция
@@ -323,11 +327,16 @@ class ErrorHandler:
 
     def get_diagnostics(self) -> List:
         """Връща списък от Diagnostic обекти.
-        
+
         Returns:
             Списък от Diagnostic обекти (импортира се динамично за да избегнем circular imports)
         """
-        from ..diagnostics import Diagnostic, DiagnosticCategory, DiagnosticSeverity, from_parse_error
+        from ..diagnostics import (
+            Diagnostic,
+            DiagnosticCategory,
+            DiagnosticSeverity,
+            from_parse_error,
+        )
 
         diagnostics = []
         # Конвертираме грешките
@@ -370,4 +379,3 @@ class ErrorHandler:
         self.errors.clear()
         self.warnings.clear()
         self.recovery_points.clear()
-

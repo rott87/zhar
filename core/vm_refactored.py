@@ -38,19 +38,23 @@ if not vm_logger.handlers:
     handler.setFormatter(logging.Formatter("[%(name)s] %(message)s"))
     vm_logger.addHandler(handler)
 
+
 # Exception classes for BREAK and CONTINUE
 class BreakException(Exception):
     """Exception raised by BREAK statement to exit the innermost loop."""
+
     pass
 
 
 class ContinueException(Exception):
     """Exception raised by CONTINUE statement to jump to the start of the innermost loop."""
+
     pass
 
 
 class Function:
     """Function обект за VM."""
+
     __slots__ = ("code", "globals")
 
     def __init__(self, code: Code, fn_globals: dict[str, Any]):
@@ -61,7 +65,9 @@ class Function:
         return f"<Function {self.code.name}({','.join(self.code.argnames or [])})>"
 
 
-def create_zhar_exception(exc_type: str, message: str = "", **kwargs: Any) -> dict[str, Any]:
+def create_zhar_exception(
+    exc_type: str, message: str = "", **kwargs: Any
+) -> dict[str, Any]:
     """Създава exception като речник за лесен достъп в Zhar."""
     exc = {
         "type": exc_type,
@@ -82,7 +88,9 @@ def create_type_error(expected: str, got: str, obj: Any = None) -> ZharTypeError
     return ZharTypeError(message, expected_type=expected, got_type=got)
 
 
-def create_name_error(name: str, available_names: list[str] | None = None) -> ZharRuntimeError:
+def create_name_error(
+    name: str, available_names: list[str] | None = None
+) -> ZharRuntimeError:
     """Създава NameError с предложения за корекция."""
     message = f"Неопределена променлива: '{name}'"
     error = ZharRuntimeError(message)
@@ -91,7 +99,10 @@ def create_name_error(name: str, available_names: list[str] | None = None) -> Zh
         close_matches = []
         for available in available_names:
             if abs(len(available) - len(name)) <= 2:
-                if available.lower().startswith(name[0].lower()) or name.lower() in available.lower():
+                if (
+                    available.lower().startswith(name[0].lower())
+                    or name.lower() in available.lower()
+                ):
                     close_matches.append(available)
 
         if close_matches:
@@ -102,7 +113,7 @@ def create_name_error(name: str, available_names: list[str] | None = None) -> Zh
 
 class VM:
     """Рефакториран VM с модулна структура.
-    
+
     Използва подсистеми:
     - Frame: Управление на execution frames
     - BuiltinsRegistry: Builtin функции
@@ -111,10 +122,14 @@ class VM:
     - RustBackend: Rust backend интеграция
     """
 
-    def __init__(self, sandbox_mode: Optional[str] = None, explicit_capabilities: Optional[List[str]] = None):
+    def __init__(
+        self,
+        sandbox_mode: Optional[str] = None,
+        explicit_capabilities: Optional[List[str]] = None,
+    ):
         """
         Инициализира VM с sandbox gate.
-        
+
         Args:
             sandbox_mode: Режим на sandbox ("sandbox", "safe", "trusted")
             explicit_capabilities: Експлицитни capabilities като списък от низове
@@ -165,6 +180,7 @@ class VM:
         self._frame_pool = None
         try:
             from .memory_optimizer import get_memory_optimizer
+
             self._memory_optimizer = get_memory_optimizer()
             vm_logger.debug("✅ Memory optimizer интегриран")
         except ImportError:
@@ -176,12 +192,15 @@ class VM:
         # Initialize подсистеми
         self.rust_backend = RustBackend()
         self.profiler = VMProfiler()
-        self.builtins_registry = BuiltinsRegistry(vm=self, rust_backend=self.rust_backend)
+        self.builtins_registry = BuiltinsRegistry(
+            vm=self, rust_backend=self.rust_backend
+        )
         self.imports = VMImports(vm=self)
 
         # Observability
         try:
             from .observability import get_observability
+
             self.observability = get_observability()
         except ImportError:
             self.observability = None
@@ -191,16 +210,18 @@ class VM:
 
     def _register_vm_builtins(self) -> None:
         """Регистрира VM-специфични builtin функции."""
-        self.builtins_registry.update({
-            "ВключиОптимизации": self.enable_optimization,
-            "ИзключиОптимизации": self.disable_optimization,
-            "ВключиПрофилиране": self.enable_profiling,
-            "ИзключиПрофилиране": self.disable_profiling,
-            "ПрофилиращДоклад": self.profiler.get_report,
-            "СтатистикиКеш": self.get_cache_stats,
-            "ИзчистиКешове": self.clear_caches,
-            "Настрой": self._configure_bridge,
-        })
+        self.builtins_registry.update(
+            {
+                "ВключиОптимизации": self.enable_optimization,
+                "ИзключиОптимизации": self.disable_optimization,
+                "ВключиПрофилиране": self.enable_profiling,
+                "ИзключиПрофилиране": self.disable_profiling,
+                "ПрофилиращДоклад": self.profiler.get_report,
+                "СтатистикиКеш": self.get_cache_stats,
+                "ИзчистиКешове": self.clear_caches,
+                "Настрой": self._configure_bridge,
+            }
+        )
 
         # Bridge configuration
         self._bridge_config = {}
@@ -241,7 +262,9 @@ class VM:
     ) -> ZharTypeError | ZharIndexError | ZharKeyError | ZharRuntimeError:
         """Създава runtime грешка с пълен context."""
         if error_type == "type":
-            error: ZharTypeError | ZharIndexError | ZharKeyError | ZharRuntimeError = ZharTypeError(message)
+            error: ZharTypeError | ZharIndexError | ZharKeyError | ZharRuntimeError = (
+                ZharTypeError(message)
+            )
         elif error_type == "index":
             error = ZharIndexError(message)
         elif error_type == "key":
@@ -263,7 +286,9 @@ class VM:
         """Изпълнява код."""
         # Трасинг започва
         if self.profiler.trace_enabled:
-            self.profiler.trace(f"Започвам изпълнение на код с {len(code.instrs)} инструкции")
+            self.profiler.trace(
+                f"Започвам изпълнение на код с {len(code.instrs)} инструкции"
+            )
 
         # Rust acceleration ако е налично
         if self.rust_backend.is_available():
@@ -539,7 +564,9 @@ class VM:
                             )
                         raise
                 else:
-                    call_error: ZharTypeError = create_type_error("function", type(fn).__name__, fn)
+                    call_error: ZharTypeError = create_type_error(
+                        "function", type(fn).__name__, fn
+                    )
                     call_error.message = f"Обектът не е функция: {fn}"
                     call_error.location = fr.get_location()
                     self._add_stack_trace(call_error)
@@ -580,12 +607,15 @@ class VM:
                         fr.stack.append(getattr(obj, attr_name))
                     elif isinstance(obj, dict):
                         key_error: ZharKeyError = ZharKeyError(
-                            f"Атрибутът '{attr_name}' не е намерен в обекта", key=attr_name
+                            f"Атрибутът '{attr_name}' не е намерен в обекта",
+                            key=attr_name,
                         )
                         key_error.location = fr.get_location()
                         if obj:
                             key_error.context["available_keys"] = list(obj.keys())[:10]
-                            key_error.add_hint(f"Налични атрибути: {list(obj.keys())[:5]}")
+                            key_error.add_hint(
+                                f"Налични атрибути: {list(obj.keys())[:5]}"
+                            )
                         self._add_stack_trace(key_error)
                         raise key_error
                     else:
@@ -595,10 +625,14 @@ class VM:
                         attr_error.message = f"Обектът от тип {type(obj).__name__} няма атрибут '{attr_name}'"
                         attr_error.location = fr.get_location()
                         self._add_stack_trace(attr_error)
-                        attr_error.add_hint(f"Проверете дали обектът има атрибут '{attr_name}'")
+                        attr_error.add_hint(
+                            f"Проверете дали обектът има атрибут '{attr_name}'"
+                        )
                         raise attr_error
                 except (AttributeError, KeyError) as e:
-                    runtime_error = self._create_runtime_error(f"Грешка при достъп до атрибут '{attr_name}': {e}")
+                    runtime_error = self._create_runtime_error(
+                        f"Грешка при достъп до атрибут '{attr_name}': {e}"
+                    )
                     runtime_error.location = fr.get_location()
                     self._add_stack_trace(runtime_error)
                     raise runtime_error from e
@@ -619,7 +653,9 @@ class VM:
                             if 0 <= idx < len(obj):
                                 obj[idx] = value
                             else:
-                                raise IndexError(f"Index {idx} out of range for list of length {len(obj)}")
+                                raise IndexError(
+                                    f"Index {idx} out of range for list of length {len(obj)}"
+                                )
                         else:
                             while len(obj) <= idx:
                                 obj.append(None)
@@ -627,7 +663,9 @@ class VM:
                     elif isinstance(obj, dict):
                         obj[index] = value
                     else:
-                        raise RuntimeError(f"Object of type {type(obj).__name__} does not support indexed assignment")
+                        raise RuntimeError(
+                            f"Object of type {type(obj).__name__} does not support indexed assignment"
+                        )
                 except (ValueError, TypeError) as e:
                     raise RuntimeError(f"Invalid index for assignment: {e}")
                 continue
@@ -645,7 +683,9 @@ class VM:
                     else:
                         setattr(obj, attr_name, value)
                 except (AttributeError, TypeError) as e:
-                    runtime_error = self._create_runtime_error(f"Грешка при присвояване на атрибут '{attr_name}': {e}")
+                    runtime_error = self._create_runtime_error(
+                        f"Грешка при присвояване на атрибут '{attr_name}': {e}"
+                    )
                     runtime_error.location = fr.get_location()
                     self._add_stack_trace(runtime_error)
                     raise runtime_error from e
@@ -666,7 +706,9 @@ class VM:
                             )
                             index_error.location = fr.get_location()
                             self._add_stack_trace(index_error)
-                            index_error.add_hint("Проверете дали индексът е в границите на обекта")
+                            index_error.add_hint(
+                                "Проверете дали индексът е в границите на обекта"
+                            )
                             index_error.add_hint(f"Валидни индекси: 0 до {len(obj)-1}")
                             raise index_error
                         fr.stack.append(obj[idx])
@@ -680,7 +722,9 @@ class VM:
                             self._add_stack_trace(key_error)
                             key_error.add_hint("Проверете правописа на ключа")
                             if obj:
-                                key_error.add_hint(f"Налични ключове: {list(obj.keys())[:5]}")
+                                key_error.add_hint(
+                                    f"Налични ключове: {list(obj.keys())[:5]}"
+                                )
                             raise key_error
                         fr.stack.append(obj[index])
                     else:
@@ -690,10 +734,14 @@ class VM:
                         subscr_error.message = f"Обектът от тип {type(obj).__name__} не поддържа индексация"
                         subscr_error.location = fr.get_location()
                         self._add_stack_trace(subscr_error)
-                        subscr_error.add_hint("Използвайте списък, речник или низ за индексация")
+                        subscr_error.add_hint(
+                            "Използвайте списък, речник или низ за индексация"
+                        )
                         raise subscr_error
                 except (ValueError, TypeError) as e:
-                    runtime_error = self._create_runtime_error(f"Грешка при индексация: {e}")
+                    runtime_error = self._create_runtime_error(
+                        f"Грешка при индексация: {e}"
+                    )
                     raise runtime_error from e
                 continue
 
@@ -801,13 +849,17 @@ class VM:
                 return fr.stack.pop() if fr.stack else None
 
             if op == "BREAK":
-                error = ZharRuntimeError("BREAK statement може да се използва само в цикъл")
+                error = ZharRuntimeError(
+                    "BREAK statement може да се използва само в цикъл"
+                )
                 error.location = fr.get_location()
                 self._add_stack_trace(error)
                 raise error
 
             if op == "CONTINUE":
-                error = ZharRuntimeError("CONTINUE statement може да се използва само в цикъл")
+                error = ZharRuntimeError(
+                    "CONTINUE statement може да се използва само в цикъл"
+                )
                 error.location = fr.get_location()
                 self._add_stack_trace(error)
                 raise error
@@ -906,8 +958,8 @@ class VM:
 
         # Force garbage collection
         import gc
+
         collected = gc.collect()
         stats['gc_collected'] = collected
 
         return stats
-

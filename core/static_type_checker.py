@@ -20,6 +20,7 @@ from .enhanced_type_checker import EnhancedTypeChecker
 @dataclass
 class TypeInfo:
     """Информация за тип на израз или променлива."""
+
     type_name: str
     is_generic: bool = False
     generic_params: List[str] = field(default_factory=list)
@@ -30,6 +31,7 @@ class TypeInfo:
 @dataclass
 class InlineCandidate:
     """Кандидат за inline-ване."""
+
     function_name: str
     function_code: Code
     call_site: int  # Позиция на извикването
@@ -43,28 +45,34 @@ class StaticTypeChecker:
     def __init__(self, strict: bool = True):
         """
         Инициализира статичен тип проверяващ.
-        
+
         Args:
             strict: Строг режим (по подразбиране True - типизацията е задължителна)
         """
         self.strict = strict
         self.type_env: Dict[str, TypeInfo] = {}
-        self.function_types: Dict[str, Tuple[List[str], str]] = {}  # name -> (params, return)
+        self.function_types: Dict[str, Tuple[List[str], str]] = (
+            {}
+        )  # name -> (params, return)
         self.inline_candidates: List[InlineCandidate] = []
-        self.generic_instances: Dict[str, Dict[str, str]] = {}  # generic_name -> {param: concrete_type}
+        self.generic_instances: Dict[str, Dict[str, str]] = (
+            {}
+        )  # generic_name -> {param: concrete_type}
         self.errors: List[TypecheckError] = []
         # Интеграция с новата типова система
         self.type_system = get_type_system()
         self.enhanced_checker = EnhancedTypeChecker(self.type_system, strict=strict)
 
-    def check_program(self, prog: Program, file_path: str | None = None) -> List[TypecheckError]:
+    def check_program(
+        self, prog: Program, file_path: str | None = None
+    ) -> List[TypecheckError]:
         """
         Проверява програмата за типови грешки.
-        
+
         Args:
             prog: AST програма
             file_path: Път до файла (за грешки)
-            
+
         Returns:
             Списък от типови грешки (празен ако няма грешки)
         """
@@ -106,11 +114,11 @@ class StaticTypeChecker:
     def can_inline_function(self, func_name: str, arg_types: List[str]) -> bool:
         """
         Проверява дали функция може да се inline-ва.
-        
+
         Args:
             func_name: Име на функцията
             arg_types: Типове на аргументите
-            
+
         Returns:
             True ако функцията може да се inline-ва
         """
@@ -126,14 +134,16 @@ class StaticTypeChecker:
 
         return False
 
-    def expand_generic(self, generic_name: str, type_params: Dict[str, str]) -> Optional[str]:
+    def expand_generic(
+        self, generic_name: str, type_params: Dict[str, str]
+    ) -> Optional[str]:
         """
         Разгръща generic тип без runtime overhead.
-        
+
         Args:
             generic_name: Име на generic типа (напр. "Списък")
             type_params: Параметри на generic типа (напр. {"T": "число"})
-            
+
         Returns:
             Конкретен тип или None ако не може да се разгръща
         """
@@ -153,7 +163,7 @@ class InlineOptimizer:
     def __init__(self, type_checker: StaticTypeChecker):
         """
         Инициализира inline оптимизатор.
-        
+
         Args:
             type_checker: Статичен тип проверяващ
         """
@@ -163,11 +173,11 @@ class InlineOptimizer:
     def optimize(self, code: Code, function_map: Dict[str, Code]) -> Code:
         """
         Оптимизира код чрез inline-ване на функции.
-        
+
         Args:
             code: Код за оптимизация
             function_map: Речник с функции (name -> Code)
-            
+
         Returns:
             Оптимизиран код
         """
@@ -194,9 +204,14 @@ class InlineOptimizer:
                 if i >= nargs + 1:
                     # Проверка за функция
                     func_load_idx = i - nargs - 1
-                    if func_load_idx >= 0 and code.instrs[func_load_idx].op == "LOAD_NAME":
+                    if (
+                        func_load_idx >= 0
+                        and code.instrs[func_load_idx].op == "LOAD_NAME"
+                    ):
                         func_name_idx = code.instrs[func_load_idx].arg
-                        if func_name_idx is not None and func_name_idx < len(code.names):
+                        if func_name_idx is not None and func_name_idx < len(
+                            code.names
+                        ):
                             func_name = code.names[func_name_idx]
 
                             # Проверка дали може да се inline-ва
@@ -205,14 +220,15 @@ class InlineOptimizer:
 
                                 # Малки функции (до 10 инструкции) inline-ваме
                                 # И функции с известни типове
-                                can_inline = (
-                                    len(func_code.instrs) <= 10 or
-                                    self.type_checker.can_inline_function(func_name, [])
+                                can_inline = len(
+                                    func_code.instrs
+                                ) <= 10 or self.type_checker.can_inline_function(
+                                    func_name, []
                                 )
 
                                 if can_inline:
                                     # Премахни LOAD_NAME инструкцията
-                                    optimized_instrs = optimized_instrs[:-(nargs + 1)]
+                                    optimized_instrs = optimized_instrs[: -(nargs + 1)]
 
                                     # Inline-вай функцията
                                     inline_instrs = self._inline_function(
@@ -235,15 +251,17 @@ class InlineOptimizer:
             name=code.name,
         )
 
-    def _inline_function(self, func_code: Code, nargs: int, caller_code: Code) -> List[Instruction]:
+    def _inline_function(
+        self, func_code: Code, nargs: int, caller_code: Code
+    ) -> List[Instruction]:
         """
         Inline-ва функция в мястото на извикването.
-        
+
         Args:
             func_code: Код на функцията
             nargs: Брой аргументи
             caller_code: Код на извикващия
-            
+
         Returns:
             Списък от инструкции за заместване на CALL
         """
@@ -284,7 +302,10 @@ class InlineOptimizer:
                 continue
             # Копирай инструкцията, но актуализирай индексите за consts и names
             new_instr = Instruction(instr.op, instr.arg)
-            if instr.op in ("LOAD_CONST", "LOAD_NAME", "STORE_NAME") and instr.arg is not None:
+            if (
+                instr.op in ("LOAD_CONST", "LOAD_NAME", "STORE_NAME")
+                and instr.arg is not None
+            ):
                 # Актуализирай индексите спрямо caller_code
                 if instr.op == "LOAD_CONST":
                     const_val = func_code.consts[instr.arg]
@@ -311,21 +332,23 @@ class GenericExpander:
     def __init__(self, type_checker: StaticTypeChecker):
         """
         Инициализира generic expander.
-        
+
         Args:
             type_checker: Статичен тип проверяващ
         """
         self.type_checker = type_checker
         self.expanded_types: Dict[str, str] = {}
 
-    def expand_generic_type(self, generic_name: str, type_params: Dict[str, str]) -> str:
+    def expand_generic_type(
+        self, generic_name: str, type_params: Dict[str, str]
+    ) -> str:
         """
         Разгръща generic тип при компилация.
-        
+
         Args:
             generic_name: Име на generic типа
             type_params: Параметри
-            
+
         Returns:
             Конкретен тип
         """
@@ -349,7 +372,7 @@ class RuntimeCheckRemover:
     def __init__(self, type_checker: StaticTypeChecker):
         """
         Инициализира runtime check remover.
-        
+
         Args:
             type_checker: Статичен тип проверяващ
         """
@@ -358,10 +381,10 @@ class RuntimeCheckRemover:
     def optimize(self, code: Code) -> Code:
         """
         Премахва ненужни runtime проверки.
-        
+
         Args:
             code: Код за оптимизация
-            
+
         Returns:
             Оптимизиран код
         """
@@ -403,14 +426,14 @@ def compile_with_static_types(
 ) -> Tuple[Code, List[TypecheckError]]:
     """
     Компилира програма със статична типизация и оптимизации.
-    
+
     Args:
         prog: AST програма
         strict: Строг режим (типизацията е задължителна)
         inline_functions: Inline-вай функции
         expand_generics: Разгръщай generics
         remove_runtime_checks: Премахвай runtime проверки
-        
+
     Returns:
         Tuple от (компилиран код, списък от грешки)
     """
@@ -424,6 +447,7 @@ def compile_with_static_types(
 
     # Компилирай до байткод
     from .compiler_bc import compile_program
+
     code = compile_program(prog)
 
     # Приложи оптимизации
@@ -438,4 +462,3 @@ def compile_with_static_types(
         code = check_remover.optimize(code)
 
     return code, errors
-

@@ -12,6 +12,7 @@ import time
 import random
 import sys
 
+
 def benchmark_numerical():
     """Тест на числени изчисления"""
     print("=" * 60)
@@ -31,6 +32,7 @@ def benchmark_numerical():
     # ЖАР (Rust)
     try:
         import zhar_core
+
         start = time.perf_counter()
         rust_sum = zhar_core.sum_of_squares(n)
         rust_time = time.perf_counter() - start
@@ -39,7 +41,9 @@ def benchmark_numerical():
         print(f"   CPython: {python_time*1000:.2f}ms")
         print(f"   ЖАР:     {rust_time*1000:.2f}ms")
         print(f"   ⚡ Ускорение: {speedup:.2f}x")
-        assert python_sum == rust_sum, f"Резултати не съвпадат: {python_sum} != {rust_sum}"
+        assert (
+            python_sum == rust_sum
+        ), f"Резултати не съвпадат: {python_sum} != {rust_sum}"
     except (ImportError, AttributeError) as e:
         print(f"   ⚠️ ЖАР не е наличен: {e}")
         print(f"   CPython: {python_time*1000:.2f}ms")
@@ -54,7 +58,7 @@ def benchmark_numerical():
     def fib_python(n):
         if n <= 1:
             return n
-        return fib_python(n-1) + fib_python(n-2)
+        return fib_python(n - 1) + fib_python(n - 2)
 
     start = time.perf_counter()
     python_fib = fib_python(n)
@@ -63,6 +67,7 @@ def benchmark_numerical():
     # ЖАР (Rust - итеративен)
     try:
         import zhar_core
+
         start = time.perf_counter()
         rust_fib = zhar_core.fibonacci(n)
         rust_time = time.perf_counter() - start
@@ -71,12 +76,15 @@ def benchmark_numerical():
         print(f"   CPython: {python_time*1000:.2f}ms")
         print(f"   ЖАР:     {rust_time*1000:.2f}ms")
         print(f"   ⚡ Ускорение: {speedup:.2f}x")
-        assert python_fib == rust_fib, f"Резултати не съвпадат: {python_fib} != {rust_fib}"
+        assert (
+            python_fib == rust_fib
+        ), f"Резултати не съвпадат: {python_fib} != {rust_fib}"
     except (ImportError, AttributeError) as e:
         print(f"   ⚠️ ЖАР не е наличен: {e}")
         print(f"   CPython: {python_time*1000:.2f}ms")
 
     print()
+
 
 def benchmark_algorithms():
     """Тест на алгоритми"""
@@ -99,6 +107,7 @@ def benchmark_algorithms():
     # ЖАР (Rust)
     try:
         import zhar_core
+
         arr_rust = arr.copy()
         start = time.perf_counter()
         arr_rust = zhar_core.quicksort(arr_rust)
@@ -129,6 +138,7 @@ def benchmark_algorithms():
     # ЖАР (Rust)
     try:
         import zhar_core
+
         start = time.perf_counter()
         rust_result = zhar_core.binary_search(arr, target) is not None
         rust_time = time.perf_counter() - start
@@ -143,6 +153,7 @@ def benchmark_algorithms():
         print(f"   CPython: {python_time*1000:.2f}ms")
 
     print()
+
 
 def benchmark_data_structures():
     """Тест на структурирани данни"""
@@ -164,6 +175,7 @@ def benchmark_data_structures():
     # ЖАР (Rust)
     try:
         import zhar_core
+
         start = time.perf_counter()
         rust_sum = zhar_core.sum_list(arr)
         rust_time = time.perf_counter() - start
@@ -172,7 +184,9 @@ def benchmark_data_structures():
         print(f"   CPython: {python_time*1000:.2f}ms")
         print(f"   ЖАР:     {rust_time*1000:.2f}ms")
         print(f"   ⚡ Ускорение: {speedup:.2f}x")
-        assert python_sum == rust_sum, f"Резултати не съвпадат: {python_sum} != {rust_sum}"
+        assert (
+            python_sum == rust_sum
+        ), f"Резултати не съвпадат: {python_sum} != {rust_sum}"
     except (ImportError, AttributeError) as e:
         print(f"   ⚠️ ЖАР не е наличен: {e}")
         print(f"   CPython: {python_time*1000:.2f}ms")
@@ -195,6 +209,7 @@ def benchmark_data_structures():
     # ЖАР (Rust)
     try:
         import zhar_core
+
         start = time.perf_counter()
         rust_result = zhar_core.multiple_iterations(arr, iterations)
         rust_time = time.perf_counter() - start
@@ -203,12 +218,15 @@ def benchmark_data_structures():
         print(f"   CPython: {python_time*1000:.2f}ms")
         print(f"   ЖАР:     {rust_time*1000:.2f}ms")
         print(f"   ⚡ Ускорение: {speedup:.2f}x")
-        assert python_result == rust_result, f"Резултати не съвпадат: {python_result} != {rust_result}"
+        assert (
+            python_result == rust_result
+        ), f"Резултати не съвпадат: {python_result} != {rust_result}"
     except (ImportError, AttributeError) as e:
         print(f"   ⚠️ ЖАР не е наличен: {e}")
         print(f"   CPython: {python_time*1000:.2f}ms")
 
     print()
+
 
 def main():
     """Главна функция за изпълнение на всички benchmarks"""
@@ -225,6 +243,6 @@ def main():
     print("=" * 60)
     print()
 
+
 if __name__ == "__main__":
     main()
-

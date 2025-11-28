@@ -291,7 +291,9 @@ class TestSecurityManager:
         assert len(patterns) > 0
         assert any("eval" in p for p in patterns)
         # os.system е в кода, ще намери "os.system"
-        assert any("shell команда" in p.lower() or "os.system" in p.lower() for p in patterns)
+        assert any(
+            "shell команда" in p.lower() or "os.system" in p.lower() for p in patterns
+        )
 
     def test_audit_log(self, security_manager):
         """Тест за audit log."""
@@ -332,4 +334,3 @@ class TestCreateSecurityManager:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
-

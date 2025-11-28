@@ -3,6 +3,7 @@ Property-based and fuzz tests for VM.
 
 Extends existing property tests with fuzz testing capabilities.
 """
+
 import pytest
 from hypothesis import given, strategies as st
 from core.vm import VM
@@ -84,7 +85,9 @@ class TestVMEdgeCases:
         except Exception as e:
             pytest.fail(f"VM crashed on empty/short bytecode. Error: {e}")
 
-    @given(st.lists(st.integers(min_value=0, max_value=255), min_size=1000, max_size=10000))
+    @given(
+        st.lists(st.integers(min_value=0, max_value=255), min_size=1000, max_size=10000)
+    )
     def test_vm_handles_large_bytecode(self, bytecode):
         """VM should handle large bytecode without memory issues."""
         vm = VM()
@@ -98,4 +101,3 @@ class TestVMEdgeCases:
             pass
         except Exception as e:
             pytest.fail(f"VM crashed on large bytecode. Error: {e}")
-

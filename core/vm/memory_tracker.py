@@ -17,10 +17,10 @@ class MemoryTracker:
     def get_total_elements(self) -> int:
         """Връща общия брой логически елементи."""
         return (
-            self._stack_elements +
-            self._locals_elements +
-            self._globals_elements +
-            self._data_structure_elements
+            self._stack_elements
+            + self._locals_elements
+            + self._globals_elements
+            + self._data_structure_elements
         )
 
     def estimate_memory_bytes(self) -> int:
@@ -108,4 +108,3 @@ class MemoryTracker:
             "estimated_bytes": self.estimate_memory_bytes(),
             "max_memory_bytes": self.max_memory_bytes,
         }
-

@@ -14,6 +14,7 @@ from typing import Dict, List, Any
 
 # Add project root to path
 import sys
+
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from core.lexer import lex
@@ -40,7 +41,6 @@ EBNF_TEST_CASES = {
     "null_literal": [
         "нека n = нищо",
     ],
-
     # Declarations
     "let_declaration": [
         "нека x = 10",
@@ -51,14 +51,12 @@ EBNF_TEST_CASES = {
         "константа PI = 3.14159",
         "константа ИМЕ = \"ЖАР\"",
     ],
-
     # Assignments
     "assignment": [
         "x = 10",
         "име = \"Ново\"",
         "сума = x + y",
     ],
-
     # Expressions
     "arithmetic_expression": [
         "нека резултат = 5 + 3",
@@ -90,7 +88,6 @@ EBNF_TEST_CASES = {
         "нека резултат = (5 + 3) * 2",
         "нека резултат = (10 - 4) / 2",
     ],
-
     # Statements
     "if_statement": [
         "ако 5 > 3 тогава печат(\"Голямо\") край",
@@ -122,13 +119,11 @@ EBNF_TEST_CASES = {
         "{ нека x = 10 печат(x) }",
         "{ нека a = 5 нека b = 3 печат(a + b) }",
     ],
-
     # Import (to be implemented)
     "import_statement": [
         'импортирай "математика"',
         'импортирай "структури" като стр',
     ],
-
     # Complex combinations
     "nested_if": [
         "ако x > 0 тогава ако x > 10 тогава печат(\"Голямо\") край край",
@@ -155,14 +150,16 @@ class EBNFCoverageTest:
     def __init__(self):
         self.results: Dict[str, List[Dict[str, Any]]] = {}
 
-    def test_production(self, production_name: str, test_cases: List[str]) -> Dict[str, Any]:
+    def test_production(
+        self, production_name: str, test_cases: List[str]
+    ) -> Dict[str, Any]:
         """Test a specific EBNF production rule."""
         results = {
             "production": production_name,
             "test_cases": [],
             "passed": 0,
             "failed": 0,
-            "errors": []
+            "errors": [],
         }
 
         for test_case in test_cases:
@@ -173,11 +170,13 @@ class EBNFCoverageTest:
                 # Check for lexer errors (if lex returns error info)
                 # For now, assume lex() returns tokens directly
                 if not tokens or len(tokens) == 0:
-                    results["test_cases"].append({
-                        "input": test_case,
-                        "status": "lexer_error",
-                        "errors": ["No tokens generated"]
-                    })
+                    results["test_cases"].append(
+                        {
+                            "input": test_case,
+                            "status": "lexer_error",
+                            "errors": ["No tokens generated"],
+                        }
+                    )
                     results["failed"] += 1
                     continue
 
@@ -186,38 +185,42 @@ class EBNFCoverageTest:
                 ast = parser.parse()
 
                 if parser.has_errors():
-                    results["test_cases"].append({
-                        "input": test_case,
-                        "status": "parser_error",
-                        "errors": [str(e) for e in parser.errors]
-                    })
+                    results["test_cases"].append(
+                        {
+                            "input": test_case,
+                            "status": "parser_error",
+                            "errors": [str(e) for e in parser.errors],
+                        }
+                    )
                     results["failed"] += 1
                     continue
 
                 if ast is None or not isinstance(ast, Program):
-                    results["test_cases"].append({
-                        "input": test_case,
-                        "status": "invalid_ast",
-                        "ast_type": str(type(ast))
-                    })
+                    results["test_cases"].append(
+                        {
+                            "input": test_case,
+                            "status": "invalid_ast",
+                            "ast_type": str(type(ast)),
+                        }
+                    )
                     results["failed"] += 1
                     continue
 
                 # Success
-                results["test_cases"].append({
-                    "input": test_case,
-                    "status": "passed",
-                    "token_count": len(tokens),
-                    "statement_count": len(ast.body) if ast else 0
-                })
+                results["test_cases"].append(
+                    {
+                        "input": test_case,
+                        "status": "passed",
+                        "token_count": len(tokens),
+                        "statement_count": len(ast.body) if ast else 0,
+                    }
+                )
                 results["passed"] += 1
 
             except Exception as e:
-                results["test_cases"].append({
-                    "input": test_case,
-                    "status": "exception",
-                    "error": str(e)
-                })
+                results["test_cases"].append(
+                    {"input": test_case, "status": "exception", "error": str(e)}
+                )
                 results["failed"] += 1
                 results["errors"].append(f"{test_case}: {e}")
 
@@ -262,7 +265,9 @@ class TestEBNFCoverage:
 
         # Assert minimum coverage
         coverage_rate = total_passed / total_tests if total_tests > 0 else 0
-        assert coverage_rate >= 0.80, f"EBNF coverage too low: {coverage_rate*100:.1f}% < 80%"
+        assert (
+            coverage_rate >= 0.80
+        ), f"EBNF coverage too low: {coverage_rate*100:.1f}% < 80%"
 
     @pytest.mark.parametrize("production,test_cases", EBNF_TEST_CASES.items())
     def test_production_individual(self, production, test_cases):
@@ -294,4 +299,3 @@ if __name__ == "__main__":
         json.dump(all_results, f, indent=2, ensure_ascii=False)
 
     print(f"\n📄 Results saved to: {results_file}")
-

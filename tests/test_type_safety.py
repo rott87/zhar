@@ -5,6 +5,7 @@ from typing import Any
 
 import sys
 import os
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
 
 from core.enhanced_types import (
@@ -13,7 +14,7 @@ from core.enhanced_types import (
     TypedZharError,
     ZharValue,
     ZharObject,
-    ZharIterable
+    ZharIterable,
 )
 from core.bytecode import Code, Instruction
 
@@ -69,10 +70,7 @@ class TestTypeSafety:
     def test_typed_error_context(self):
         """Test TypedZharError with context."""
         error = TypedZharError(
-            "Type mismatch",
-            error_type="type",
-            expected_type="int",
-            actual_type="str"
+            "Type mismatch", error_type="type", expected_type="int", actual_type="str"
         )
 
         assert error.error_type == "type"
@@ -89,22 +87,18 @@ class TestTypeSafety:
     def test_zhar_value_types(self):
         """Test ZharValue type checking."""
         valid_values: list[ZharValue] = [
-            42,           # int
-            3.14,         # float
-            "hello",      # str
-            True,         # bool
-            [1, 2, 3],    # list
-            {"x": 1},     # dict
-            None          # None
+            42,  # int
+            3.14,  # float
+            "hello",  # str
+            True,  # bool
+            [1, 2, 3],  # list
+            {"x": 1},  # dict
+            None,  # None
         ]
 
         for value in valid_values:
             # All these should be valid ZharValue types
-            frame = TypedFrame(
-                Code(consts=[], names=[], instrs=[]),
-                {},
-                {}
-            )
+            frame = TypedFrame(Code(consts=[], names=[], instrs=[]), {}, {})
             frame.push(value)
             assert frame.pop() == value
 

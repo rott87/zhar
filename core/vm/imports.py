@@ -8,7 +8,7 @@ vm_logger = logging.getLogger("zhar.vm.imports")
 
 class VMImports:
     """Импорт система за VM с capability-based imports.
-    
+
     Управлява:
     - Регистрация на импорт функции
     - Модулна система интеграция
@@ -17,7 +17,7 @@ class VMImports:
 
     def __init__(self, vm: Any):
         """Инициализира импорт системата.
-        
+
         Args:
             vm: Референция към VM инстанция
         """
@@ -28,6 +28,7 @@ class VMImports:
         """Регистрира импорт функции в VM."""
         try:
             from ..vm_import import register_import_in_vm
+
             register_import_in_vm(self.vm)
         except ImportError:
             # Fallback if vm_import not available
@@ -36,13 +37,13 @@ class VMImports:
 
     def _safe_import(self, module_name: str) -> Any:
         """Безопасен импорт с capability проверка.
-        
+
         Args:
             module_name: Име на модула за импортиране
-            
+
         Returns:
             Импортираният модул
-            
+
         Raises:
             PermissionError: Ако няма capability за импортиране
         """
@@ -58,6 +59,7 @@ class VMImports:
         # Импортирай модула
         try:
             from ..modules import импортирай
+
             return импортирай(module_name, self.vm)
         except Exception as e:
             vm_logger.error(f"Грешка при импортиране на '{module_name}': {e}")
@@ -65,7 +67,7 @@ class VMImports:
 
     def register_builtin_imports(self, builtins: dict[str, Any]) -> None:
         """Регистрира импорт builtin функции с capability проверки.
-        
+
         Args:
             builtins: Речник с builtin функции
         """
@@ -87,4 +89,3 @@ class VMImports:
             )
         except ImportError:
             vm_logger.debug("modules не е наличен - импорт функции не са регистрирани")
-

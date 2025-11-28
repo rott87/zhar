@@ -169,7 +169,7 @@ def main():
         test_vm_creation,
         test_performance_benchmark,
         test_backend_direct,
-        test_stability_manager
+        test_stability_manager,
     ]
 
     passed = 0

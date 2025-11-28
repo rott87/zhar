@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 @dataclass
 class MemorySnapshot:
     """Snapshot на текущото състояние на паметта."""
+
     timestamp: float
     total_size: int
     object_counts: Dict[str, int] = field(default_factory=dict)
@@ -201,18 +202,33 @@ class VMMemoryProfiler:
 
             result = []
             for stat in top_stats[:limit]:
-                result.append((f"{stat.traceback[0].filename}:{stat.traceback[0].lineno}", stat.size))
+                result.append(
+                    (
+                        f"{stat.traceback[0].filename}:{stat.traceback[0].lineno}",
+                        stat.size,
+                    )
+                )
 
             return result
         except Exception:
             return []
 
-    def compare_snapshots(self, snapshot1: MemorySnapshot, snapshot2: MemorySnapshot) -> Dict[str, Any]:
+    def compare_snapshots(
+        self, snapshot1: MemorySnapshot, snapshot2: MemorySnapshot
+    ) -> Dict[str, Any]:
         """Сравнява два snapshot-а."""
         diff = {
             'time_diff': snapshot2.timestamp - snapshot1.timestamp,
             'size_diff': snapshot2.total_size - snapshot1.total_size,
-            'size_diff_percent': ((snapshot2.total_size - snapshot1.total_size) / snapshot1.total_size * 100) if snapshot1.total_size > 0 else 0,
+            'size_diff_percent': (
+                (
+                    (snapshot2.total_size - snapshot1.total_size)
+                    / snapshot1.total_size
+                    * 100
+                )
+                if snapshot1.total_size > 0
+                else 0
+            ),
             'vm_size_diff': snapshot2.vm_size - snapshot1.vm_size,
             'frames_size_diff': snapshot2.frames_size - snapshot1.frames_size,
             'builtins_size_diff': snapshot2.builtins_size - snapshot1.builtins_size,
@@ -221,7 +237,9 @@ class VMMemoryProfiler:
 
         # Сравнение на object counts
         object_diff = {}
-        all_types = set(snapshot1.object_counts.keys()) | set(snapshot2.object_counts.keys())
+        all_types = set(snapshot1.object_counts.keys()) | set(
+            snapshot2.object_counts.keys()
+        )
         for obj_type in all_types:
             count1 = snapshot1.object_counts.get(obj_type, 0)
             count2 = snapshot2.object_counts.get(obj_type, 0)
@@ -277,7 +295,9 @@ class VMMemoryProfiler:
             if last.object_counts:
                 report.append("")
                 report.append("Top 10 обектни типове:")
-                sorted_types = sorted(last.object_counts.items(), key=lambda x: x[1], reverse=True)
+                sorted_types = sorted(
+                    last.object_counts.items(), key=lambda x: x[1], reverse=True
+                )
                 for obj_type, count in sorted_types[:10]:
                     report.append(f"  {obj_type}: {count}")
 
@@ -304,4 +324,3 @@ def get_memory_profiler() -> VMMemoryProfiler:
     if _profiler is None:
         _profiler = VMMemoryProfiler()
     return _profiler
-

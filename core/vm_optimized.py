@@ -29,6 +29,7 @@ from .memory_optimizer import get_memory_optimizer
 
 class ValueType(Enum):
     """Типове на стойности в VM."""
+
     NUMBER = "number"
     INTEGER = "integer"
     FLOAT = "float"
@@ -44,6 +45,7 @@ class ValueType(Enum):
 @dataclass
 class TypedValue:
     """Типизирана стойност с метаданни за оптимизация."""
+
     value: Any
     type: ValueType
     is_const: bool = False  # Дали е константа (compile-time известна)
@@ -56,6 +58,7 @@ class TypedValue:
 @dataclass
 class OptimizedFrame:
     """Оптимизиран frame с type information."""
+
     code: Code
     ip: int = 0
     stack: OptimizedStack = field(default_factory=lambda: OptimizedStack(use_pool=True))
@@ -81,13 +84,15 @@ class InstructionOptimizer:
             "type_specializations": 0,
         }
 
-    def optimize_instruction_sequence(self, instructions: List[Instruction], consts: List[Any]) -> List[Instruction]:
+    def optimize_instruction_sequence(
+        self, instructions: List[Instruction], consts: List[Any]
+    ) -> List[Instruction]:
         """Оптимизира последователност от инструкции.
-        
+
         Args:
             instructions: Списък от инструкции
             consts: Константи
-            
+
         Returns:
             Оптимизиран списък от инструкции
         """
@@ -110,14 +115,16 @@ class InstructionOptimizer:
 
         return optimized
 
-    def _peephole_optimize(self, instructions: List[Instruction], start: int, consts: List[Any]) -> Optional[Tuple[Instruction, int]]:
+    def _peephole_optimize(
+        self, instructions: List[Instruction], start: int, consts: List[Any]
+    ) -> Optional[Tuple[Instruction, int]]:
         """Peephole оптимизация на малък прозорец от инструкции.
-        
+
         Args:
             instructions: Списък от инструкции
             start: Начален индекс
             consts: Константи
-            
+
         Returns:
             Tuple от (оптимизирана инструкция, брой пропуснати инструкции) или None
         """
@@ -125,30 +132,36 @@ class InstructionOptimizer:
             return None
 
         # Pattern 1: LOAD_CONST 0, BINARY_ADD -> NOP (добавяне на 0)
-        if (start + 2 < len(instructions) and
-            instructions[start].op == "LOAD_CONST" and
-            instructions[start].arg is not None and
-            consts[instructions[start].arg] == 0 and
-            instructions[start + 1].op.startswith("LOAD_") and
-            instructions[start + 2].op == "BINARY_ADD"):
+        if (
+            start + 2 < len(instructions)
+            and instructions[start].op == "LOAD_CONST"
+            and instructions[start].arg is not None
+            and consts[instructions[start].arg] == 0
+            and instructions[start + 1].op.startswith("LOAD_")
+            and instructions[start + 2].op == "BINARY_ADD"
+        ):
             # Запазваме само втората стойност
             return (instructions[start + 1], 3)
 
         # Pattern 2: LOAD_CONST 1, BINARY_MUL -> NOP (умножение по 1)
-        if (start + 2 < len(instructions) and
-            instructions[start].op == "LOAD_CONST" and
-            instructions[start].arg is not None and
-            consts[instructions[start].arg] == 1 and
-            instructions[start + 1].op.startswith("LOAD_") and
-            instructions[start + 2].op == "BINARY_MUL"):
+        if (
+            start + 2 < len(instructions)
+            and instructions[start].op == "LOAD_CONST"
+            and instructions[start].arg is not None
+            and consts[instructions[start].arg] == 1
+            and instructions[start + 1].op.startswith("LOAD_")
+            and instructions[start + 2].op == "BINARY_MUL"
+        ):
             return (instructions[start + 1], 3)
 
         # Pattern 3: LOAD_CONST, LOAD_CONST, BINARY_OP -> LOAD_CONST (constant folding)
-        if (start + 2 < len(instructions) and
-            instructions[start].op == "LOAD_CONST" and
-            instructions[start + 1].op == "LOAD_CONST" and
-            instructions[start].arg is not None and
-            instructions[start + 1].arg is not None):
+        if (
+            start + 2 < len(instructions)
+            and instructions[start].op == "LOAD_CONST"
+            and instructions[start + 1].op == "LOAD_CONST"
+            and instructions[start].arg is not None
+            and instructions[start + 1].arg is not None
+        ):
 
             const1 = consts[instructions[start].arg]
             const2 = consts[instructions[start + 1].arg]
@@ -164,10 +177,12 @@ class InstructionOptimizer:
                 return (Instruction("LOAD_CONST", const_idx), 3)
 
         # Pattern 4: STORE_NAME, LOAD_NAME (същото име) -> DUP_TOP, STORE_NAME
-        if (start + 1 < len(instructions) and
-            instructions[start].op == "STORE_NAME" and
-            instructions[start + 1].op == "LOAD_NAME" and
-            instructions[start].arg == instructions[start + 1].arg):
+        if (
+            start + 1 < len(instructions)
+            and instructions[start].op == "STORE_NAME"
+            and instructions[start + 1].op == "LOAD_NAME"
+            and instructions[start].arg == instructions[start + 1].arg
+        ):
             # Можем да оптимизираме, но за сега пропускаме
             pass
 
@@ -175,12 +190,12 @@ class InstructionOptimizer:
 
     def _evaluate_constant_op(self, a: Any, b: Any, op: str) -> Optional[Any]:
         """Изчислява константна операция.
-        
+
         Args:
             a: Първи операнд
             b: Втори операнд
             op: Операция
-            
+
         Returns:
             Резултат или None ако не може да се изчисли
         """
@@ -198,8 +213,12 @@ class InstructionOptimizer:
                 if b != 0:
                     return a % b
             elif op == "BINARY_POW":
-                if isinstance(a, (int, float)) and isinstance(b, (int, float)) and abs(b) <= 100:
-                    return a ** b
+                if (
+                    isinstance(a, (int, float))
+                    and isinstance(b, (int, float))
+                    and abs(b) <= 100
+                ):
+                    return a**b
         except Exception:
             pass
         return None
@@ -213,12 +232,21 @@ class TypeAwareOperations:
         """Бързо събиране с type specialization."""
         # Специализация по типове
         if a.type == ValueType.INTEGER and b.type == ValueType.INTEGER:
-            return TypedValue(a.value + b.value, ValueType.INTEGER, is_const=a.is_const and b.is_const)
-        elif a.type in (ValueType.INTEGER, ValueType.FLOAT) and b.type in (ValueType.INTEGER, ValueType.FLOAT):
+            return TypedValue(
+                a.value + b.value, ValueType.INTEGER, is_const=a.is_const and b.is_const
+            )
+        elif a.type in (ValueType.INTEGER, ValueType.FLOAT) and b.type in (
+            ValueType.INTEGER,
+            ValueType.FLOAT,
+        ):
             result = float(a.value) + float(b.value)
-            return TypedValue(result, ValueType.FLOAT, is_const=a.is_const and b.is_const)
+            return TypedValue(
+                result, ValueType.FLOAT, is_const=a.is_const and b.is_const
+            )
         elif a.type == ValueType.STRING and b.type == ValueType.STRING:
-            return TypedValue(a.value + b.value, ValueType.STRING, is_const=a.is_const and b.is_const)
+            return TypedValue(
+                a.value + b.value, ValueType.STRING, is_const=a.is_const and b.is_const
+            )
         else:
             # Fallback към обща операция
             return TypedValue(a.value + b.value, ValueType.UNKNOWN)
@@ -227,16 +255,27 @@ class TypeAwareOperations:
     def fast_multiply(a: TypedValue, b: TypedValue) -> TypedValue:
         """Бързо умножение с type specialization."""
         if a.type == ValueType.INTEGER and b.type == ValueType.INTEGER:
-            return TypedValue(a.value * b.value, ValueType.INTEGER, is_const=a.is_const and b.is_const)
-        elif a.type in (ValueType.INTEGER, ValueType.FLOAT) and b.type in (ValueType.INTEGER, ValueType.FLOAT):
+            return TypedValue(
+                a.value * b.value, ValueType.INTEGER, is_const=a.is_const and b.is_const
+            )
+        elif a.type in (ValueType.INTEGER, ValueType.FLOAT) and b.type in (
+            ValueType.INTEGER,
+            ValueType.FLOAT,
+        ):
             result = float(a.value) * float(b.value)
-            return TypedValue(result, ValueType.FLOAT, is_const=a.is_const and b.is_const)
+            return TypedValue(
+                result, ValueType.FLOAT, is_const=a.is_const and b.is_const
+            )
         elif a.type == ValueType.STRING and isinstance(b.value, int):
             # Низ * число = повторение
-            return TypedValue(a.value * b.value, ValueType.STRING, is_const=a.is_const and b.is_const)
+            return TypedValue(
+                a.value * b.value, ValueType.STRING, is_const=a.is_const and b.is_const
+            )
         elif isinstance(a.value, int) and b.type == ValueType.STRING:
             # Число * низ = повторение
-            return TypedValue(a.value * b.value, ValueType.STRING, is_const=a.is_const and b.is_const)
+            return TypedValue(
+                a.value * b.value, ValueType.STRING, is_const=a.is_const and b.is_const
+            )
         else:
             return TypedValue(a.value * b.value, ValueType.UNKNOWN)
 
@@ -244,7 +283,10 @@ class TypeAwareOperations:
     def fast_compare(a: TypedValue, b: TypedValue, op: str) -> TypedValue:
         """Бързо сравнение с type specialization."""
         # Специализация за числени типове
-        if a.type in (ValueType.INTEGER, ValueType.FLOAT) and b.type in (ValueType.INTEGER, ValueType.FLOAT):
+        if a.type in (ValueType.INTEGER, ValueType.FLOAT) and b.type in (
+            ValueType.INTEGER,
+            ValueType.FLOAT,
+        ):
             a_val = float(a.value)
             b_val = float(b.value)
             if op == "==":
@@ -348,15 +390,17 @@ class OptimizedVM:
 
     def execute(self, code: Code) -> Any:
         """Изпълнява код с оптимизации.
-        
+
         Args:
             code: Код за изпълнение
-            
+
         Returns:
             Резултат от изпълнението
         """
         # Оптимизирай инструкциите
-        optimized_instrs = self.optimizer.optimize_instruction_sequence(code.instrs, code.consts)
+        optimized_instrs = self.optimizer.optimize_instruction_sequence(
+            code.instrs, code.consts
+        )
         self.stats["optimizations_applied"] += len(code.instrs) - len(optimized_instrs)
 
         # Създай оптимизиран код
@@ -417,8 +461,13 @@ class OptimizedVM:
                 elif a.type == ValueType.INTEGER and b.type == ValueType.INTEGER:
                     result_value = frame.numeric_ops.fast_add_int(a.value, b.value)
                     result = TypedValue(result_value, ValueType.INTEGER)
-                elif a.type in (ValueType.INTEGER, ValueType.FLOAT) and b.type in (ValueType.INTEGER, ValueType.FLOAT):
-                    result_value = frame.numeric_ops.fast_add_float(float(a.value), float(b.value))
+                elif a.type in (ValueType.INTEGER, ValueType.FLOAT) and b.type in (
+                    ValueType.INTEGER,
+                    ValueType.FLOAT,
+                ):
+                    result_value = frame.numeric_ops.fast_add_float(
+                        float(a.value), float(b.value)
+                    )
                     result = TypedValue(result_value, ValueType.FLOAT)
                 else:
                     result = self.type_ops.fast_add(a, b)
@@ -433,8 +482,13 @@ class OptimizedVM:
                 if a.type == ValueType.INTEGER and b.type == ValueType.INTEGER:
                     result_value = frame.numeric_ops.fast_multiply_int(a.value, b.value)
                     result = TypedValue(result_value, ValueType.INTEGER)
-                elif a.type in (ValueType.INTEGER, ValueType.FLOAT) and b.type in (ValueType.INTEGER, ValueType.FLOAT):
-                    result_value = frame.numeric_ops.fast_multiply_float(float(a.value), float(b.value))
+                elif a.type in (ValueType.INTEGER, ValueType.FLOAT) and b.type in (
+                    ValueType.INTEGER,
+                    ValueType.FLOAT,
+                ):
+                    result_value = frame.numeric_ops.fast_multiply_float(
+                        float(a.value), float(b.value)
+                    )
                     result = TypedValue(result_value, ValueType.FLOAT)
                 elif a.type == ValueType.STRING and b.type == ValueType.INTEGER:
                     result_value = frame.string_ops.fast_repeat(a.value, b.value)
@@ -458,7 +512,9 @@ class OptimizedVM:
 
             if op == "UNARY_NOT":
                 a = frame.stack.pop()
-                result_value = frame.logical_ops.fast_not(frame.logical_ops.is_truthy(a.value))
+                result_value = frame.logical_ops.fast_not(
+                    frame.logical_ops.is_truthy(a.value)
+                )
                 result = TypedValue(result_value, ValueType.BOOLEAN)
                 frame.stack.push(result)
                 continue
@@ -497,7 +553,10 @@ class OptimizedVM:
             if op == "BINARY_SUB":
                 b = frame.stack.pop()
                 a = frame.stack.pop()
-                if a.type in (ValueType.INTEGER, ValueType.FLOAT) and b.type in (ValueType.INTEGER, ValueType.FLOAT):
+                if a.type in (ValueType.INTEGER, ValueType.FLOAT) and b.type in (
+                    ValueType.INTEGER,
+                    ValueType.FLOAT,
+                ):
                     if a.type == ValueType.INTEGER and b.type == ValueType.INTEGER:
                         result_value = a.value - b.value
                         result = TypedValue(result_value, ValueType.INTEGER)
@@ -516,7 +575,10 @@ class OptimizedVM:
                 a = frame.stack.pop()
                 if b.type in (ValueType.INTEGER, ValueType.FLOAT) and b.value == 0:
                     raise ZeroDivisionError("Деление на нула")
-                if a.type in (ValueType.INTEGER, ValueType.FLOAT) and b.type in (ValueType.INTEGER, ValueType.FLOAT):
+                if a.type in (ValueType.INTEGER, ValueType.FLOAT) and b.type in (
+                    ValueType.INTEGER,
+                    ValueType.FLOAT,
+                ):
                     result_value = float(a.value) / float(b.value)
                     result = TypedValue(result_value, ValueType.FLOAT)
                     frame.stack.push(result)
@@ -534,7 +596,10 @@ class OptimizedVM:
                 if a.type == ValueType.INTEGER and b.type == ValueType.INTEGER:
                     result_value = a.value % b.value
                     result = TypedValue(result_value, ValueType.INTEGER)
-                elif a.type in (ValueType.INTEGER, ValueType.FLOAT) and b.type in (ValueType.INTEGER, ValueType.FLOAT):
+                elif a.type in (ValueType.INTEGER, ValueType.FLOAT) and b.type in (
+                    ValueType.INTEGER,
+                    ValueType.FLOAT,
+                ):
                     result_value = float(a.value) % float(b.value)
                     result = TypedValue(result_value, ValueType.FLOAT)
                 else:
@@ -546,13 +611,18 @@ class OptimizedVM:
             if op == "BINARY_POW":
                 b = frame.stack.pop()
                 a = frame.stack.pop()
-                if a.type in (ValueType.INTEGER, ValueType.FLOAT) and b.type in (ValueType.INTEGER, ValueType.FLOAT):
-                    result_value = frame.numeric_ops.fast_power(float(a.value), float(b.value))
+                if a.type in (ValueType.INTEGER, ValueType.FLOAT) and b.type in (
+                    ValueType.INTEGER,
+                    ValueType.FLOAT,
+                ):
+                    result_value = frame.numeric_ops.fast_power(
+                        float(a.value), float(b.value)
+                    )
                     result = TypedValue(result_value, ValueType.FLOAT)
                     frame.stack.push(result)
                     self.stats["type_specializations"] += 1
                 else:
-                    result = TypedValue(a.value ** b.value, ValueType.UNKNOWN)
+                    result = TypedValue(a.value**b.value, ValueType.UNKNOWN)
                     frame.stack.push(result)
                 continue
 
@@ -585,10 +655,10 @@ class OptimizedVM:
 
     def _infer_type(self, value: Any) -> ValueType:
         """Инференцира тип на стойност.
-        
+
         Args:
             value: Стойност за инференс
-            
+
         Returns:
             Тип на стойността
         """
@@ -610,4 +680,3 @@ class OptimizedVM:
             return ValueType.FUNCTION
         else:
             return ValueType.UNKNOWN
-

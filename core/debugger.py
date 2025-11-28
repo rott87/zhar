@@ -37,9 +37,7 @@ class Debugger:
         self.watch_expressions: dict[str, str] = {}
         self.command_history: list[str] = []
 
-    def add_breakpoint(
-        self, file: str, line: int, condition: str | None = None
-    ) -> int:
+    def add_breakpoint(self, file: str, line: int, condition: str | None = None) -> int:
         """Добавя breakpoint."""
         bp = Breakpoint(file=file, line=line, condition=condition)
         self.breakpoints.append(bp)
@@ -147,16 +145,12 @@ class Debugger:
                 left_val = (
                     locals_dict.get(left, 0)
                     if left in locals_dict
-                    else int(left)
-                    if left.isdigit()
-                    else 0
+                    else int(left) if left.isdigit() else 0
                 )
                 right_val = (
                     locals_dict.get(right, 0)
                     if right in locals_dict
-                    else int(right)
-                    if right.isdigit()
-                    else 0
+                    else int(right) if right.isdigit() else 0
                 )
                 return left_val + right_val
 

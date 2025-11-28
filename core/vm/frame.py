@@ -10,7 +10,7 @@ from ..exceptions import ZharSourceLocation, ZharStackFrame
 @dataclass
 class Frame:
     """Execution frame за VM stack.
-    
+
     Съдържа:
     - code: Bytecode за изпълнение
     - ip: Instruction pointer
@@ -20,6 +20,7 @@ class Frame:
     - source_file: Име на изходния файл
     - current_line: Текущ ред
     """
+
     code: Code
     vm_globals: dict[str, Any]
     vm_locals: dict[str, Any] | None = None
@@ -56,4 +57,3 @@ class Frame:
         return ZharStackFrame(
             location=location, locals=dict(self.locals), code_snippet=code_snippet
         )
-

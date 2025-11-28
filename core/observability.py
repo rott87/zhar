@@ -66,13 +66,17 @@ class Observability:
             return
 
         # Get OTLP endpoint from environment
-        otlp_endpoint = os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT", "http://localhost:4317")
+        otlp_endpoint = os.getenv(
+            "OTEL_EXPORTER_OTLP_ENDPOINT", "http://localhost:4317"
+        )
 
         # Create resource
-        resource = Resource.create({
-            "service.name": "zhar-vm",
-            "service.version": "2.1.0",
-        })
+        resource = Resource.create(
+            {
+                "service.name": "zhar-vm",
+                "service.version": "2.1.0",
+            }
+        )
 
         # Create tracer provider
         provider = TracerProvider(resource=resource)
@@ -95,37 +99,27 @@ class Observability:
         self.compile_counter = Counter(
             'zhar_vm_compile_total',
             'Total number of compilations',
-            ['module', 'status']
+            ['module', 'status'],
         )
 
         self.compile_latency = Histogram(
-            'zhar_vm_compile_latency_seconds',
-            'Compilation latency',
-            ['module']
+            'zhar_vm_compile_latency_seconds', 'Compilation latency', ['module']
         )
 
         self.run_counter = Counter(
-            'zhar_vm_run_total',
-            'Total number of runs',
-            ['module', 'status']
+            'zhar_vm_run_total', 'Total number of runs', ['module', 'status']
         )
 
         self.run_latency = Histogram(
-            'zhar_vm_run_latency_seconds',
-            'Run latency',
-            ['module']
+            'zhar_vm_run_latency_seconds', 'Run latency', ['module']
         )
 
         self.module_size = Gauge(
-            'zhar_vm_module_size_bytes',
-            'Module size in bytes',
-            ['module']
+            'zhar_vm_module_size_bytes', 'Module size in bytes', ['module']
         )
 
         self.p95_latency = Histogram(
-            'zhar_vm_p95_latency_seconds',
-            'P95 latency',
-            ['operation']
+            'zhar_vm_p95_latency_seconds', 'P95 latency', ['operation']
         )
 
     @contextmanager
@@ -150,14 +144,18 @@ class Observability:
         else:
             yield None
 
-    def record_compile(self, module: str, size: int, latency: float, status: str = "success"):
+    def record_compile(
+        self, module: str, size: int, latency: float, status: str = "success"
+    ):
         """Record compilation metrics."""
         if self.enable_prometheus:
             self.compile_counter.labels(module=module, status=status).inc()
             self.compile_latency.labels(module=module).observe(latency)
             self.module_size.labels(module=module).set(size)
 
-    def record_run(self, module: str, size: int, latency: float, status: str = "success"):
+    def record_run(
+        self, module: str, size: int, latency: float, status: str = "success"
+    ):
         """Record execution metrics."""
         if self.enable_prometheus:
             self.run_counter.labels(module=module, status=status).inc()
@@ -226,7 +224,9 @@ def log(level: str, data: Dict[str, Any]) -> None:
     get_observability().log(level, data)
 
 
-def inc_metric(name: str, labels: Optional[Dict[str, str]] = None, value: float = 1.0) -> None:
+def inc_metric(
+    name: str, labels: Optional[Dict[str, str]] = None, value: float = 1.0
+) -> None:
     """Инкрементира counter метрика."""
     payload = {"labels": labels or {}, "value": value}
     get_observability().inc_metric(name, value)
@@ -249,4 +249,3 @@ def get_observability() -> Observability:
             enable_prometheus=enable_prometheus,
         )
     return _observability
-

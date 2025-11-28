@@ -3,6 +3,7 @@ VM import integration for std loader.
 
 Integrates std loader with VM for import statements.
 """
+
 from __future__ import annotations
 
 from typing import Any, Dict
@@ -17,13 +18,13 @@ from .vm import VM
 def vm_import(vm: VM, module_name: str) -> Dict[str, Any]:
     """
     Import module in VM context.
-    
+
     Supports std/... paths without workarounds.
-    
+
     Args:
         vm: VM instance
         module_name: Module name to import (e.g., "std/math", "std/io")
-        
+
     Returns:
         Module exports dictionary
     """
@@ -80,4 +81,3 @@ def register_import_in_vm(vm: VM):
         vm.builtins = {}
     vm.builtins['импортирай'] = lambda name: vm_import(vm, name)
     vm.builtins['import'] = lambda name: vm_import(vm, name)
-

@@ -15,7 +15,9 @@ class TestLenientMode(unittest.TestCase):
 
     def setUp(self):
         """Проверка че lenient режимът е активиран"""
-        self.assertFalse(STRICT_TYPES, "STRICT_TYPES трябва да е False за lenient режим")
+        self.assertFalse(
+            STRICT_TYPES, "STRICT_TYPES трябва да е False за lenient режим"
+        )
 
     def test_function_without_type_annotations(self):
         """Тест: функция без типови анотации не трябва да хвърля TypecheckError"""
@@ -37,14 +39,16 @@ class TestLenientMode(unittest.TestCase):
         # В lenient режим не трябва да има TypecheckError
         # (може да има други грешки, но не TypecheckError за липса на типове)
         typecheck_errors = [
-            e for e in errors
+            e
+            for e in errors
             if hasattr(e, 'error_type') and 'TYPE_INFERENCE' in str(e.error_type)
         ]
 
         self.assertEqual(
-            len(typecheck_errors), 0,
+            len(typecheck_errors),
+            0,
             f"В lenient режим не трябва да има TypecheckError за липса на типове. "
-            f"Намерени: {typecheck_errors}"
+            f"Намерени: {typecheck_errors}",
         )
 
     def test_assign_without_type_inference(self):
@@ -61,14 +65,16 @@ class TestLenientMode(unittest.TestCase):
 
         # В lenient режим не трябва да има TypecheckError за липса на типова инференция
         typecheck_errors = [
-            e for e in errors
+            e
+            for e in errors
             if hasattr(e, 'error_type') and 'TYPE_INFERENCE' in str(e.error_type)
         ]
 
         self.assertEqual(
-            len(typecheck_errors), 0,
+            len(typecheck_errors),
+            0,
             f"В lenient режим не трябва да има TypecheckError за липса на типова инференция. "
-            f"Намерени: {typecheck_errors}"
+            f"Намерени: {typecheck_errors}",
         )
 
     def test_call_without_type_inference(self):
@@ -84,17 +90,18 @@ class TestLenientMode(unittest.TestCase):
 
         # В lenient режим не трябва да има TypecheckError за липса на типова инференция
         typecheck_errors = [
-            e for e in errors
+            e
+            for e in errors
             if hasattr(e, 'error_type') and 'TYPE_INFERENCE' in str(e.error_type)
         ]
 
         self.assertEqual(
-            len(typecheck_errors), 0,
+            len(typecheck_errors),
+            0,
             f"В lenient режим не трябва да има TypecheckError за липса на типова инференция. "
-            f"Намерени: {typecheck_errors}"
+            f"Намерени: {typecheck_errors}",
         )
 
 
 if __name__ == "__main__":
     unittest.main()
-

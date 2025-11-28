@@ -14,6 +14,7 @@ try:
         get_optimization_status,
         is_rust_available,
     )
+
     RUST_ENABLED = is_rust_available()
 except ImportError:
     RUST_ENABLED = False
@@ -22,13 +23,14 @@ except ImportError:
 @dataclass
 class RustBackend:
     """Rust backend за VM ускорение.
-    
+
     Предоставя интерфейс за:
     - Проверка на наличност
     - Създаване на Rust VM инстанция
     - Benchmark операции
     - Статус информация
     """
+
     enabled: bool = False
     vm_instance: Any = None
 
@@ -61,4 +63,3 @@ class RustBackend:
         if not self.enabled:
             return {"error": "Rust не е наличен"}
         return benchmark_rust_performance(int(iterations))
-

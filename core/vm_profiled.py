@@ -29,11 +29,11 @@ class ProfiledVM(VM):
 
     def run(self, code: Code, globals: Optional[Dict[str, Any]] = None) -> Any:
         """Изпълнява код с профилиране и оптимизация.
-        
+
         Args:
             code: Код за изпълнение
             globals: Глобални променливи
-            
+
         Returns:
             Резултат от изпълнението
         """
@@ -66,20 +66,21 @@ class ProfiledVM(VM):
 
     def _hash_code(self, code: Code) -> str:
         """Хешира код за идентификация.
-        
+
         Args:
             code: Код за хеширане
-            
+
         Returns:
             Хеш на кода
         """
         import hashlib
+
         instr_str = "".join(f"{instr.op}:{instr.arg}" for instr in code.instrs)
         return hashlib.sha256(instr_str.encode('utf-8')).hexdigest()
 
     def get_profile_stats(self) -> Dict[str, Any]:
         """Връща статистики за профилиране.
-        
+
         Returns:
             Статистики
         """
@@ -91,7 +92,7 @@ class ProfiledVM(VM):
             "total_calls": total_calls,
             "average_time_per_call": total_time / total_calls if total_calls > 0 else 0,
             "unique_codes": len(self.execution_times),
-            "optimization_stats": self.adaptive_optimizer.get_optimization_stats()
+            "optimization_stats": self.adaptive_optimizer.get_optimization_stats(),
         }
 
     def enable_profiling(self) -> None:
@@ -108,4 +109,3 @@ class ProfiledVM(VM):
         """Изчиства профилни данни."""
         self.execution_times.clear()
         self.call_counts.clear()
-

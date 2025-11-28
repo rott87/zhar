@@ -31,7 +31,9 @@ def get_phrasal_keywords() -> dict:
     return _normalized_phrasal_keywords
 
 
-def check_phrasal_keyword(tokens: List[Tuple[str, str, int]], start_idx: int) -> Optional[Tuple[str, int]]:
+def check_phrasal_keyword(
+    tokens: List[Tuple[str, str, int]], start_idx: int
+) -> Optional[Tuple[str, int]]:
     """Проверява дали последователност от токени формира фразова ключова дума."""
     phrasal_keywords = get_phrasal_keywords()
 

@@ -6,6 +6,7 @@ from hypothesis import settings, Verbosity
 
 import sys
 import os
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
 
 from core.bytecode import Instruction, Code
@@ -14,8 +15,10 @@ from core.bytecode import Instruction, Code
 class TestInstructionProperties:
     """Property-based tests for Instruction class."""
 
-    @given(op=st.text(min_size=1, max_size=20),
-           arg=st.one_of(st.none(), st.integers(), st.text(), st.floats(allow_nan=False)))
+    @given(
+        op=st.text(min_size=1, max_size=20),
+        arg=st.one_of(st.none(), st.integers(), st.text(), st.floats(allow_nan=False)),
+    )
     @settings(verbosity=Verbosity.verbose, max_examples=50)
     def test_instruction_creation_always_valid(self, op, arg):
         """Property: Any instruction with valid op and arg should be creatable."""
@@ -34,7 +37,9 @@ class TestInstructionProperties:
     @given(st.lists(st.text(min_size=1, max_size=10), min_size=0, max_size=20))
     def test_instruction_list_properties(self, ops):
         """Property: Lists of instructions should maintain ordering and count."""
-        assume(all('\n' not in op and '\r' not in op and len(op.strip()) > 0 for op in ops))
+        assume(
+            all('\n' not in op and '\r' not in op and len(op.strip()) > 0 for op in ops)
+        )
 
         instructions = [Instruction(op=op) for op in ops]
 
@@ -52,12 +57,19 @@ class TestInstructionProperties:
         instr = Instruction(op=op)
         assert instr == instr  # Reflexivity
 
-    @given(op1=st.text(min_size=1, max_size=15),
-           op2=st.text(min_size=1, max_size=15),
-           arg=st.one_of(st.none(), st.integers(-1000, 1000)))
+    @given(
+        op1=st.text(min_size=1, max_size=15),
+        op2=st.text(min_size=1, max_size=15),
+        arg=st.one_of(st.none(), st.integers(-1000, 1000)),
+    )
     def test_instruction_equality_symmetric(self, op1, op2, arg):
         """Property: Instruction equality should be symmetric."""
-        assume(all('\n' not in op and '\r' not in op and len(op.strip()) > 0 for op in [op1, op2]))
+        assume(
+            all(
+                '\n' not in op and '\r' not in op and len(op.strip()) > 0
+                for op in [op1, op2]
+            )
+        )
 
         instr1 = Instruction(op=op1, arg=arg)
         instr2 = Instruction(op=op2, arg=arg)
@@ -73,7 +85,9 @@ class TestCodeProperties:
     @given(st.lists(st.text(min_size=1, max_size=10), min_size=0, max_size=10))
     def test_code_creation_with_instruction_strings(self, ops):
         """Property: Code should handle various instruction lists."""
-        assume(all('\n' not in op and '\r' not in op and len(op.strip()) > 0 for op in ops))
+        assume(
+            all('\n' not in op and '\r' not in op and len(op.strip()) > 0 for op in ops)
+        )
 
         instructions = [Instruction(op=op) for op in ops]
 
@@ -93,18 +107,21 @@ class TestCodeProperties:
             # Just ensure it fails gracefully
             assert isinstance(e, (TypeError, ValueError, AttributeError))
 
-    @given(st.lists(st.integers(-100, 100), min_size=0, max_size=10),
-           st.lists(st.text(min_size=1, max_size=10), min_size=0, max_size=10))
+    @given(
+        st.lists(st.integers(-100, 100), min_size=0, max_size=10),
+        st.lists(st.text(min_size=1, max_size=10), min_size=0, max_size=10),
+    )
     def test_code_constants_and_names_properties(self, constants, names):
         """Property: Code constants and names should be preserved."""
-        assume(all('\n' not in name and '\r' not in name and len(name.strip()) > 0 for name in names))
+        assume(
+            all(
+                '\n' not in name and '\r' not in name and len(name.strip()) > 0
+                for name in names
+            )
+        )
 
         try:
-            code = Code(
-                consts=constants,
-                names=names,
-                instrs=[]
-            )
+            code = Code(consts=constants, names=names, instrs=[])
 
             # Properties
             assert len(code.consts) == len(constants)

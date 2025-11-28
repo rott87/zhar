@@ -21,7 +21,7 @@ class JITCompiler:
 
     def __init__(self, threshold: int = 10):
         """Инициализира JIT компилатор.
-        
+
         Args:
             threshold: Брой изпълнения преди JIT компилация
         """
@@ -33,15 +33,15 @@ class JITCompiler:
             "jit_compilations": 0,
             "jit_cache_hits": 0,
             "jit_cache_misses": 0,
-            "total_calls": 0
+            "total_calls": 0,
         }
 
     def should_compile(self, code: Code) -> bool:
         """Проверява дали кодът трябва да се JIT компилира.
-        
+
         Args:
             code: Код за проверка
-            
+
         Returns:
             True ако трябва да се компилира
         """
@@ -53,11 +53,11 @@ class JITCompiler:
 
     def compile(self, code: Code, vm: VM) -> Optional[Callable]:
         """JIT компилира код.
-        
+
         Args:
             code: Код за компилация
             vm: VM инстанс
-            
+
         Returns:
             Компилирана функция или None
         """
@@ -82,11 +82,11 @@ class JITCompiler:
 
     def _create_optimized_function(self, code: Code, vm: VM) -> Callable:
         """Създава оптимизирана функция от код.
-        
+
         Args:
             code: Код за компилация
             vm: VM инстанс
-            
+
         Returns:
             Оптимизирана функция
         """
@@ -97,6 +97,7 @@ class JITCompiler:
             """Оптимизирана функция."""
             # Използваме оптимизиран VM за изпълнение
             from .vm_optimized import OptimizedVM
+
             opt_vm = OptimizedVM()
             return opt_vm.run(code, {})
 
@@ -104,10 +105,10 @@ class JITCompiler:
 
     def _hash_code(self, code: Code) -> str:
         """Хешира код за идентификация.
-        
+
         Args:
             code: Код за хеширане
-            
+
         Returns:
             Хеш на кода
         """
@@ -117,7 +118,7 @@ class JITCompiler:
 
     def get_stats(self) -> Dict[str, Any]:
         """Връща статистики за JIT компилация.
-        
+
         Returns:
             Статистики
         """
@@ -135,7 +136,7 @@ class HotSpotDetector:
 
     def __init__(self, threshold: float = 0.1):
         """Инициализира hot spot детектор.
-        
+
         Args:
             threshold: Праг за hot spot (процент от общото време)
         """
@@ -145,7 +146,7 @@ class HotSpotDetector:
 
     def record_execution(self, code_hash: str, execution_time: float) -> None:
         """Записва време за изпълнение.
-        
+
         Args:
             code_hash: Хеш на кода
             execution_time: Време за изпълнение
@@ -155,7 +156,7 @@ class HotSpotDetector:
 
     def get_hot_spots(self) -> list[Tuple[str, float]]:
         """Връща hot spots в кода.
-        
+
         Returns:
             Списък от (code_hash, percentage) tuples
         """
@@ -189,11 +190,11 @@ class AdaptiveOptimizer:
 
     def optimize_code(self, code: Code, vm: VM) -> Code:
         """Оптимизира код базирано на профилиране.
-        
+
         Args:
             code: Код за оптимизация
             vm: VM инстанс
-            
+
         Returns:
             Оптимизиран код
         """
@@ -212,6 +213,7 @@ class AdaptiveOptimizer:
 
         # Стандартни оптимизации
         from .optimizer import BytecodeOptimizer
+
         optimizer = BytecodeOptimizer()
         # Изключваме оптимизации ако методите не са налични
         if not hasattr(optimizer, '_inline_functions'):
@@ -224,15 +226,16 @@ class AdaptiveOptimizer:
 
     def _apply_aggressive_optimizations(self, code: Code) -> Code:
         """Прилага агресивни оптимизации.
-        
+
         Args:
             code: Код за оптимизация
-            
+
         Returns:
             Агресивно оптимизиран код
         """
         # Прилагаме всички налични оптимизации
         from .optimizer import BytecodeOptimizer
+
         optimizer = BytecodeOptimizer()
 
         # Включваме всички оптимизации
@@ -260,7 +263,7 @@ class AdaptiveOptimizer:
 
     def record_profile(self, code_hash: str, execution_time: float) -> None:
         """Записва профилни данни.
-        
+
         Args:
             code_hash: Хеш на кода
             execution_time: Време за изпълнение
@@ -269,14 +272,14 @@ class AdaptiveOptimizer:
 
     def get_optimization_stats(self) -> Dict[str, Any]:
         """Връща статистики за оптимизациите.
-        
+
         Returns:
             Статистики
         """
         return {
             "jit_stats": self.jit_compiler.get_stats(),
             "hot_spots": len(self.hot_spot_detector.get_hot_spots()),
-            "optimized_codes": len(self.optimization_history)
+            "optimized_codes": len(self.optimization_history),
         }
 
 
@@ -286,7 +289,7 @@ _adaptive_optimizer: Optional[AdaptiveOptimizer] = None
 
 def get_adaptive_optimizer() -> AdaptiveOptimizer:
     """Връща глобален адаптивен оптимизатор.
-    
+
     Returns:
         AdaptiveOptimizer инстанс
     """
@@ -294,4 +297,3 @@ def get_adaptive_optimizer() -> AdaptiveOptimizer:
     if _adaptive_optimizer is None:
         _adaptive_optimizer = AdaptiveOptimizer()
     return _adaptive_optimizer
-

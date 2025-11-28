@@ -6,6 +6,7 @@ from hypothesis import settings, Verbosity
 
 import sys
 import os
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
 
 from core.lexer import lex
@@ -28,7 +29,13 @@ class TestLexerProperties:
             # If it fails, should be a reasonable exception
             assert isinstance(e, (ValueError, SyntaxError, TypeError))
 
-    @given(st.text(min_size=1, max_size=50, alphabet=st.characters(whitelist_categories=('Lu', 'Ll'))))
+    @given(
+        st.text(
+            min_size=1,
+            max_size=50,
+            alphabet=st.characters(whitelist_categories=('Lu', 'Ll')),
+        )
+    )
     @settings(max_examples=30)
     def test_lex_identifiers(self, identifier):
         """Property: Valid identifiers should tokenize correctly."""
@@ -93,11 +100,26 @@ class TestCompilerProperties:
             assert result is not None
         except Exception as e:
             # Compilation might fail for various reasons
-            assert isinstance(e, (ValueError, TypeError, AttributeError, SyntaxError, NotImplementedError))
+            assert isinstance(
+                e,
+                (
+                    ValueError,
+                    TypeError,
+                    AttributeError,
+                    SyntaxError,
+                    NotImplementedError,
+                ),
+            )
 
     @settings(max_examples=10, deadline=15000)
-    @given(st.text(min_size=1, max_size=15, alphabet=st.characters(whitelist_categories=('Lu', 'Ll'))),
-           st.integers(0, 50))
+    @given(
+        st.text(
+            min_size=1,
+            max_size=15,
+            alphabet=st.characters(whitelist_categories=('Lu', 'Ll')),
+        ),
+        st.integers(0, 50),
+    )
     def test_compile_simple_assignment(self, var_name, value):
         """Property: Simple assignments might compile (if syntax is supported)."""
         assume(var_name.isalpha())
@@ -111,7 +133,16 @@ class TestCompilerProperties:
             assert result is not None
         except Exception as e:
             # Expected for various compilation issues or unsupported syntax
-            assert isinstance(e, (ValueError, TypeError, AttributeError, SyntaxError, NotImplementedError))
+            assert isinstance(
+                e,
+                (
+                    ValueError,
+                    TypeError,
+                    AttributeError,
+                    SyntaxError,
+                    NotImplementedError,
+                ),
+            )
 
 
 class TestIntegrationProperties:
@@ -133,7 +164,16 @@ class TestIntegrationProperties:
 
         except Exception as e:
             # Compilation might not be supported for all values
-            assert isinstance(e, (ValueError, TypeError, AttributeError, SyntaxError, NotImplementedError))
+            assert isinstance(
+                e,
+                (
+                    ValueError,
+                    TypeError,
+                    AttributeError,
+                    SyntaxError,
+                    NotImplementedError,
+                ),
+            )
 
     @settings(max_examples=5, deadline=30000)
     @given(st.lists(st.integers(0, 20), min_size=2, max_size=3))
@@ -150,7 +190,16 @@ class TestIntegrationProperties:
 
         except Exception as e:
             # Arithmetic might not be fully implemented
-            assert isinstance(e, (ValueError, TypeError, AttributeError, SyntaxError, NotImplementedError))
+            assert isinstance(
+                e,
+                (
+                    ValueError,
+                    TypeError,
+                    AttributeError,
+                    SyntaxError,
+                    NotImplementedError,
+                ),
+            )
 
 
 if __name__ == "__main__":

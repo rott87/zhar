@@ -6,6 +6,7 @@ from typing import Any, NamedTuple
 
 class ValueKind(Enum):
     """Типови тагове за VM стойности."""
+
     INT = "int"
     FLOAT = "float"
     STRING = "string"
@@ -21,6 +22,7 @@ class ValueKind(Enum):
 
 class Value(NamedTuple):
     """VM стойност с тип таг за типова безопасност."""
+
     kind: ValueKind
     data: Any
 
@@ -83,4 +85,3 @@ class Value(NamedTuple):
             return len(self.data) > 0
         else:
             return True  # Функции, builtins, etc. са truthy
-

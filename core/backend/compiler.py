@@ -18,7 +18,14 @@ from typing import Optional
 from ..bytecode import Code
 from ..frontend.typed_ir import TypedIR
 from .targets import CompilationTarget, TargetPlatform
-from .result import BackendResult, BackendError, BackendErrorCode, ok_bytecode, ok_native, err
+from .result import (
+    BackendResult,
+    BackendError,
+    BackendErrorCode,
+    ok_bytecode,
+    ok_native,
+    err,
+)
 from .utils import serialize_ir, IR_VERSION
 
 logger = logging.getLogger("zhar.backend")
@@ -36,6 +43,7 @@ class BackendCompiler:
         try:
             # Опитвай се да импортираш Rust AOT функцията
             from ..rust_integration import compile_aot
+
             # Ако успее, Rust бекендът е наличен
             return True
         except ImportError:
@@ -49,20 +57,24 @@ class BackendCompiler:
     ) -> BackendResult:
         """
         Компилира типизиран IR към целева платформа (v2 API).
-        
+
         Това е новият API, който връща BackendResult с подробна информация
         за резултата от компилацията, включително диагностика.
-        
+
         Args:
             typed_ir: Типизиран IR
             target: Целева конфигурация
-            
+
         Returns:
             BackendResult с bytecode, native_code, или error
         """
         start_time = time.time()
-        target_name = target.platform.value if hasattr(target.platform, 'value') else str(target.platform)
-        
+        target_name = (
+            target.platform.value
+            if hasattr(target.platform, 'value')
+            else str(target.platform)
+        )
+
         try:
             if target.platform == TargetPlatform.VM_BYTECODE:
                 # Компилирай към байткод за VM
@@ -85,7 +97,7 @@ class BackendCompiler:
                     target=target_name,
                     duration_ms=(time.time() - start_time) * 1000,
                 )
-                
+
         except Exception as e:
             logger.error(f"Неочаквана грешка при компилация: {e}")
             logger.debug(traceback.format_exc())
@@ -106,20 +118,20 @@ class BackendCompiler:
         try:
             bytecode = typed_ir.to_bytecode()
             duration_ms = (time.time() - start_time) * 1000
-            
+
             result = ok_bytecode(
                 bytecode,
                 ir_version=IR_VERSION,
                 target="vm_bytecode",
                 duration_ms=duration_ms,
             )
-            
+
             # Добави hint ако компилацията е бърза
             if duration_ms < 10:
                 result.add_hint("Компилацията към байткод е бърза - подходящо за REPL")
-            
+
             return result
-            
+
         except Exception as e:
             logger.error(f"Грешка при генериране на байткод: {e}")
             logger.debug(traceback.format_exc())
@@ -137,8 +149,12 @@ class BackendCompiler:
         start_time: float,
     ) -> BackendResult:
         """Компилира към native код (v2 API)."""
-        target_name = target.platform.value if hasattr(target.platform, 'value') else str(target.platform)
-        
+        target_name = (
+            target.platform.value
+            if hasattr(target.platform, 'value')
+            else str(target.platform)
+        )
+
         # Провери дали Rust backend е наличен
         if not self.rust_backend_available:
             return err(
@@ -148,20 +164,20 @@ class BackendCompiler:
                 target=target_name,
                 duration_ms=(time.time() - start_time) * 1000,
             )
-        
+
         try:
             # Сериализирай IR с версия
             ir_json = serialize_ir(typed_ir)
-            
+
             # Опитай v2 API първо
             native_code = self._try_compile_aot_v2(ir_json, target)
-            
+
             if native_code is None:
                 # Fallback към стария API
                 native_code = self._compile_to_native(typed_ir, target)
-            
+
             duration_ms = (time.time() - start_time) * 1000
-            
+
             # Провери резултата
             if native_code is None:
                 return err(
@@ -170,7 +186,7 @@ class BackendCompiler:
                     target=target_name,
                     duration_ms=duration_ms,
                 )
-            
+
             if len(native_code) == 0:
                 return err(
                     "AOT компилацията върна празен резултат - Rust модулът "
@@ -179,21 +195,21 @@ class BackendCompiler:
                     target=target_name,
                     duration_ms=duration_ms,
                 )
-            
+
             result = ok_native(
                 native_code,
                 ir_version=IR_VERSION,
                 target=target_name,
                 duration_ms=duration_ms,
             )
-            
+
             # Добави информация за размера
             size_kb = len(native_code) / 1024
             if size_kb > 1000:
                 result.add_warning(f"Генерираният binary е голям: {size_kb:.1f} KB")
-            
+
             return result
-            
+
         except Exception as e:
             logger.error(f"Грешка при AOT компилация: {e}")
             logger.debug(traceback.format_exc())
@@ -211,13 +227,13 @@ class BackendCompiler:
     ) -> Optional[bytes]:
         """
         Опитва да използва v2 AOT API.
-        
+
         Returns:
             Native код или None ако v2 API не е наличен
         """
         try:
             from ..rust_integration import compile_aot_v2
-            
+
             target_map = {
                 "native_exe": "exe",
                 "native_so": "so",
@@ -226,7 +242,7 @@ class BackendCompiler:
                 "native": "native",
             }
             target_name = target_map.get(target.platform.value, "native")
-            
+
             return compile_aot_v2(
                 ir_json,
                 target=target_name,
@@ -248,14 +264,14 @@ class BackendCompiler:
     ) -> tuple[Optional[Code], Optional[bytes], Optional[str]]:
         """
         Компилира типизиран IR към целева платформа (legacy API).
-        
+
         ЗАБЕЛЕЖКА: Този метод е запазен за обратна съвместимост.
         За нови проекти използвайте compile_with_result().
-        
+
         Args:
             typed_ir: Типизиран IR
             target: Целева конфигурация
-            
+
         Returns:
             Tuple от (bytecode, native_code, error_message)
             - bytecode: Ако target е VM_BYTECODE
@@ -266,14 +282,16 @@ class BackendCompiler:
         result = self.compile_with_result(typed_ir, target)
         return result.to_legacy_tuple()
 
-    def _compile_to_native(self, typed_ir: TypedIR, target: CompilationTarget) -> Optional[bytes]:
+    def _compile_to_native(
+        self, typed_ir: TypedIR, target: CompilationTarget
+    ) -> Optional[bytes]:
         """
         Компилира типизиран IR към native код чрез Rust ядро.
-        
+
         Args:
             typed_ir: Типизиран IR
             target: Целева конфигурация
-            
+
         Returns:
             Native код като bytes или None при грешка
         """
@@ -283,6 +301,7 @@ class BackendCompiler:
 
             # Конвертирай в JSON за предаване на Rust
             import json
+
             ir_json = json.dumps(ir_dict).encode('utf-8')
 
             # Опитвай се да използваш Rust AOT компилатор
@@ -314,6 +333,7 @@ class BackendCompiler:
                 pass
             except Exception as e:
                 import logging
+
                 logger = logging.getLogger("zhar.backend")
                 logger.warning(
                     f"Rust AOT компилация не успее: {e}. Използвам fallback."
@@ -324,16 +344,16 @@ class BackendCompiler:
             # За сега връщаме празен binary (ще се подобри в бъдеще)
             # Това е нормално, ако Rust бекендът не е наличен
             import logging
+
             logger = logging.getLogger("zhar.backend")
-            logger.debug(
-                "Rust AOT не е наличен - използвам fallback (празен binary)"
-            )
+            logger.debug("Rust AOT не е наличен - използвам fallback (празен binary)")
             # Връщаме празен binary, но не хвърляме грешка
             # Caller-ът трябва да провери дали native_code е празен
             return b""
 
         except Exception as e:
             import logging
+
             logging.getLogger("zhar.backend").error(f"Грешка при AOT компилация: {e}")
             return None
 
@@ -341,11 +361,11 @@ class BackendCompiler:
 def compile_ir_to_bytecode(typed_ir: TypedIR, optimize: bool = True) -> Code:
     """
     Компилира типизиран IR към байткод за VM.
-    
+
     Args:
         typed_ir: Типизиран IR
         optimize: Оптимизации включени
-        
+
     Returns:
         Байткод за VM
     """
@@ -368,14 +388,14 @@ def compile_ir_to_native(
 ) -> bytes:
     """
     Компилира типизиран IR към native код (AOT).
-    
+
     Args:
         typed_ir: Типизиран IR
         target: Целева конфигурация
-        
+
     Returns:
         Native код като bytes
-        
+
     Raises:
         RuntimeError: Ако компилацията не успее
     """
@@ -393,7 +413,8 @@ def compile_ir_to_native(
         native_code = bytes(native_code)
 
     if len(native_code) == 0:
-        raise RuntimeError("AOT компилацията върна празен резултат (Rust модулът вероятно не е наличен или има грешка)")
+        raise RuntimeError(
+            "AOT компилацията върна празен резултат (Rust модулът вероятно не е наличен или има грешка)"
+        )
 
     return native_code
-

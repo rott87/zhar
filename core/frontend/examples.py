@@ -75,10 +75,7 @@ def example_aot_compilation():
         return
 
     # Бекенд: типизиран IR → native код
-    target = CompilationTarget.native_so(
-        output_path="example.so",
-        optimize=True
-    )
+    target = CompilationTarget.native_so(output_path="example.so", optimize=True)
 
     try:
         native_code = compile_ir_to_native(typed_ir, target)
@@ -96,4 +93,3 @@ if __name__ == "__main__":
 
     print("\n=== Пример 3: AOT компилация ===")
     example_aot_compilation()
-

@@ -48,8 +48,9 @@ class TestFunctionTypeInference(unittest.TestCase):
 
         # Проверка на return type annotation
         if func.return_type:
-            self.assertEqual(func.return_type.type_name, "цяло",
-                           "Return type трябва да е 'цяло'")
+            self.assertEqual(
+                func.return_type.type_name, "цяло", "Return type трябва да е 'цяло'"
+            )
 
         # Проверка на типовете на параметрите
         self.assertEqual(len(func.params), 2, "Функцията трябва да има 2 параметъра")
@@ -109,11 +110,13 @@ class TestFunctionTypeInference(unittest.TestCase):
                 break
 
         self.assertIsNotNone(inner_func, "Вътрешната функция трябва да съществува")
-        self.assertEqual(len(inner_func.params), 1, "Вътрешната функция трябва да има 1 параметър")
+        self.assertEqual(
+            len(inner_func.params), 1, "Вътрешната функция трябва да има 1 параметър"
+        )
 
     def test_function_returning_function(self):
         """Тест на функция връщаща функция (closure).
-        
+
         Забележка: Парсърът все още не поддържа 'функция' като тип,
         така че тестът проверява само че кодът се парсира без return type annotation.
         """
@@ -143,7 +146,9 @@ class TestFunctionTypeInference(unittest.TestCase):
                 inner_func = stmt
                 break
 
-        self.assertIsNotNone(inner_func, "Вътрешната функция 'суматор' трябва да съществува")
+        self.assertIsNotNone(
+            inner_func, "Вътрешната функция 'суматор' трябва да съществува"
+        )
 
     def test_mixed_types_in_function(self):
         """Тест на смесени типове в функция (числа + низове)."""
@@ -263,10 +268,10 @@ class TestFunctionTypeErrors(unittest.TestCase):
         # Първият параметър няма type annotation
         # В strict режим това трябва да генерира грешка
         if len(func.params) > 0:
-            self.assertIsNone(func.params[0].type_annotation,
-                            "Първият параметър няма type annotation")
+            self.assertIsNone(
+                func.params[0].type_annotation, "Първият параметър няма type annotation"
+            )
 
 
 if __name__ == "__main__":
     unittest.main()
-

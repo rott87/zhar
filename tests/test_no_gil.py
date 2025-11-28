@@ -6,6 +6,7 @@
 import time
 import sys
 
+
 def test_parallel_executor():
     """Тест на паралелен executor"""
     print("=" * 60)
@@ -38,7 +39,9 @@ def test_parallel_executor():
         print(f"   ⚡ Ускорение: {speedup:.2f}x")
         print(f"   Резултат: {result} (разлика: {abs(sequential_result - result)})")
 
-        assert result == sequential_result, f"Резултати не съвпадат: {result} != {sequential_result}"
+        assert (
+            result == sequential_result
+        ), f"Резултати не съвпадат: {result} != {sequential_result}"
 
         print()
         print("✅ Тестът мина успешно!")
@@ -50,9 +53,11 @@ def test_parallel_executor():
         print(f"⚠️ Функцията не е налична: {e}")
         print("   Проверка на налични функции...")
         import zhar_core
+
         funcs = [x for x in dir(zhar_core) if not x.startswith('_')]
         print(f"   Налични: {funcs[:15]}")
         sys.exit(1)
+
 
 def test_benchmark():
     """Тест на benchmark функцията"""
@@ -78,6 +83,7 @@ def test_benchmark():
         print(f"⚠️ Функцията не е налична: {e}")
         sys.exit(1)
 
+
 def main():
     """Главна функция"""
     print()
@@ -94,6 +100,6 @@ def main():
     print("=" * 60)
     print()
 
+
 if __name__ == "__main__":
     main()
-

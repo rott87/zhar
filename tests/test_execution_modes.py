@@ -6,6 +6,7 @@
 import unittest
 import zhar_core
 
+
 class TestExecutionModes(unittest.TestCase):
     """Тестове за режими на изпълнение"""
 
@@ -113,6 +114,6 @@ class TestExecutionModes(unittest.TestCase):
             # VM методите може да не са достъпни от Python
             pass
 
+
 if __name__ == '__main__':
     unittest.main()
-

@@ -69,7 +69,12 @@ DENY = _DEFAULT_DENY | _parse_csv("ZHAR_PY_DENY")
 class PythonBridge(BaseBridge):
     """Python Bridge с интегриран BaseBridge за унифициран API."""
 
-    def __init__(self, config: BridgeConfig | None = None, profile: SecurityProfile | None = None, safe: bool | None = None):
+    def __init__(
+        self,
+        config: BridgeConfig | None = None,
+        profile: SecurityProfile | None = None,
+        safe: bool | None = None,
+    ):
         # Поддръжка за legacy safe параметър
         if safe is not None:
             # Ако е подаден safe, създаваме config от него
@@ -170,10 +175,14 @@ class PythonBridge(BaseBridge):
         if name.startswith("str."):
             method_name = name.split(".", 1)[1]
             if not args:
-                raise RuntimeError(f"PY: str.{method_name} изисква поне един аргумент (string)")
+                raise RuntimeError(
+                    f"PY: str.{method_name} изисква поне един аргумент (string)"
+                )
             string_arg = args[0]
             if not isinstance(string_arg, str):
-                raise RuntimeError(f"PY: str.{method_name} изисква string като първи аргумент")
+                raise RuntimeError(
+                    f"PY: str.{method_name} изисква string като първи аргумент"
+                )
 
             method = getattr(str, method_name, None)
             if not method:

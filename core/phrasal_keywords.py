@@ -26,7 +26,7 @@ _normalized_phrasal_keywords: Optional[dict] = None
 def get_phrasal_keywords() -> dict:
     """
     Връща нормализирани фразови ключови думи.
-    
+
     Returns:
         Речник с ключ: tuple от думи (нормализирани до NFC), стойност: токен
     """
@@ -42,17 +42,19 @@ def get_phrasal_keywords() -> dict:
     return _normalized_phrasal_keywords
 
 
-def check_phrasal_keyword(tokens: List[Tuple[str, str, int]], start_idx: int) -> Optional[Tuple[str, int]]:
+def check_phrasal_keyword(
+    tokens: List[Tuple[str, str, int]], start_idx: int
+) -> Optional[Tuple[str, int]]:
     """
     Проверява дали последователност от токени формира фразова ключова дума.
-    
+
     Фразовите ключови думи могат да съдържат интервали между думите.
     Всички думи се нормализират до NFC преди проверка.
-    
+
     Args:
         tokens: Списък с токени (kind, value, position)
         start_idx: Индекс на първия токен за проверка
-        
+
     Returns:
         Tuple с (токен, брой токени) ако е намерена фразова ключова дума, None иначе
     """

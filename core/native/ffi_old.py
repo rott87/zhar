@@ -30,6 +30,7 @@ ffi_logger.setLevel(getattr(logging, os.environ.get("ZHAR_FFI_LOG", "WARNING").u
 
 class ZharStatus(IntEnum):
     """Унифицирани status кодове за ЖАР native operations."""
+
     SUCCESS = 0
     ERROR_INVALID_ARGS = -1
     ERROR_NULL_POINTER = -2
@@ -42,6 +43,7 @@ class ZharStatus(IntEnum):
 
 class ZharFFIException(Exception):
     """Изключение за FFI грешки."""
+
     def __init__(self, status: ZharStatus, message: str):
         self.status = status
         self.message = message
@@ -110,8 +112,12 @@ if LIB:
         # Основни математически kernels
         # =============================================================================
         LIB.ZharMatmulF32.argtypes = [
-            POINTER(c_float), POINTER(c_float), POINTER(c_float),
-            c_int, c_int, c_int
+            POINTER(c_float),
+            POINTER(c_float),
+            POINTER(c_float),
+            c_int,
+            c_int,
+            c_int,
         ]
         LIB.ZharMatmulF32.restype = c_int  # ZharStatus
 
@@ -121,20 +127,28 @@ if LIB:
         # =============================================================================
         # ML функции (нови в 2.1.0)
         # =============================================================================
-        LIB.ZharSoftmaxF32.argtypes = [
-            POINTER(c_float), POINTER(c_float), c_int, c_int
-        ]
+        LIB.ZharSoftmaxF32.argtypes = [POINTER(c_float), POINTER(c_float), c_int, c_int]
         LIB.ZharSoftmaxF32.restype = c_int
 
         LIB.ZharLayerNormF32.argtypes = [
-            POINTER(c_float), POINTER(c_float), POINTER(c_float),
-            POINTER(c_float), c_int, c_int, c_float
+            POINTER(c_float),
+            POINTER(c_float),
+            POINTER(c_float),
+            POINTER(c_float),
+            c_int,
+            c_int,
+            c_float,
         ]
         LIB.ZharLayerNormF32.restype = c_int
 
         LIB.ZharBatchMatmulF32.argtypes = [
-            POINTER(c_float), POINTER(c_float), POINTER(c_float),
-            c_int, c_int, c_int, c_int
+            POINTER(c_float),
+            POINTER(c_float),
+            POINTER(c_float),
+            c_int,
+            c_int,
+            c_int,
+            c_int,
         ]
         LIB.ZharBatchMatmulF32.restype = c_int
 
@@ -150,7 +164,9 @@ if LIB:
         LIB.ZharGetStatusString.argtypes = [c_int]
         LIB.ZharGetStatusString.restype = c_char_p
 
-        ffi_logger.info("ЖАР Native FFI API успешно инициализиран (%s backend)", BACKEND)
+        ffi_logger.info(
+            "ЖАР Native FFI API успешно инициализиран (%s backend)", BACKEND
+        )
 
     except (ImportError, OSError) as e:
         ffi_logger.warning("Някои advanced функции не са налични: %s", e)
@@ -161,6 +177,7 @@ else:
 # =============================================================================
 # Унифицирани Wrapper Functions със стандартизиран error handling
 # =============================================================================
+
 
 def matmul_f32(A: np.ndarray, B: np.ndarray) -> np.ndarray:
     """Матрично умножение A @ B с error handling.
@@ -177,8 +194,9 @@ def matmul_f32(A: np.ndarray, B: np.ndarray) -> np.ndarray:
         ValueError: При невалидни размери
     """
     if not LIB:
-        raise ZharFFIException(ZharStatus.ERROR_BACKEND_NOT_AVAILABLE,
-                               "Native backend не е наличен")
+        raise ZharFFIException(
+            ZharStatus.ERROR_BACKEND_NOT_AVAILABLE, "Native backend не е наличен"
+        )
 
     # Validation
     A = np.asarray(A, dtype=np.float32)
@@ -201,7 +219,9 @@ def matmul_f32(A: np.ndarray, B: np.ndarray) -> np.ndarray:
         A.ctypes.data_as(POINTER(c_float)),
         B.ctypes.data_as(POINTER(c_float)),
         C.ctypes.data_as(POINTER(c_float)),
-        M, K, N
+        M,
+        K,
+        N,
     )
 
     _check_status(status, f"matmul_f32({M}x{K} @ {K}x{N})")
@@ -228,10 +248,7 @@ def relu_inplace_f32(X: np.ndarray) -> np.ndarray:
 
     X = np.asarray(X, dtype=np.float32)
 
-    status = LIB.ZharReluInplaceF32(
-        X.ctypes.data_as(POINTER(c_float)),
-        X.size
-    )
+    status = LIB.ZharReluInplaceF32(X.ctypes.data_as(POINTER(c_float)), X.size)
 
     _check_status(status, f"relu_inplace_f32(size={X.size})")
     return X
@@ -262,10 +279,14 @@ def softmax_f32(X: np.ndarray) -> np.ndarray:
             X.ctypes.data_as(POINTER(c_float)),
             output.ctypes.data_as(POINTER(c_float)),
             batch_size,
-            features
+            features,
         )
         if status != 0:
-            error_msg = LIB.ZharGetStatusString(status).decode('utf-8') if hasattr(LIB, 'ZharGetStatusString') else f"Error code: {status}"
+            error_msg = (
+                LIB.ZharGetStatusString(status).decode('utf-8')
+                if hasattr(LIB, 'ZharGetStatusString')
+                else f"Error code: {status}"
+            )
             raise RuntimeError(f"ZharSoftmaxF32 failed: {error_msg}")
         return output.squeeze() if X.ndim == 1 else output
 
@@ -275,8 +296,12 @@ def softmax_f32(X: np.ndarray) -> np.ndarray:
     return exp_x / np.sum(exp_x, axis=-1, keepdims=True)
 
 
-def layer_norm_f32(X: np.ndarray, gamma: np.ndarray | None = None,
-                   beta: np.ndarray | None = None, eps: float = 1e-5) -> np.ndarray:
+def layer_norm_f32(
+    X: np.ndarray,
+    gamma: np.ndarray | None = None,
+    beta: np.ndarray | None = None,
+    eps: float = 1e-5,
+) -> np.ndarray:
     """Layer Normalization."""
     X = np.ascontiguousarray(X, dtype=np.float32)
     if X.ndim == 1:
@@ -285,7 +310,9 @@ def layer_norm_f32(X: np.ndarray, gamma: np.ndarray | None = None,
     output = np.empty_like(X)
 
     if LIB and hasattr(LIB, 'ZharLayerNormF32'):
-        gamma_ptr = gamma.ctypes.data_as(POINTER(c_float)) if gamma is not None else None
+        gamma_ptr = (
+            gamma.ctypes.data_as(POINTER(c_float)) if gamma is not None else None
+        )
         beta_ptr = beta.ctypes.data_as(POINTER(c_float)) if beta is not None else None
 
         status = LIB.ZharLayerNormF32(
@@ -295,10 +322,14 @@ def layer_norm_f32(X: np.ndarray, gamma: np.ndarray | None = None,
             output.ctypes.data_as(POINTER(c_float)),
             batch_size,
             features,
-            c_float(eps)
+            c_float(eps),
         )
         if status != 0:
-            error_msg = LIB.ZharGetStatusString(status).decode('utf-8') if hasattr(LIB, 'ZharGetStatusString') else f"Error code: {status}"
+            error_msg = (
+                LIB.ZharGetStatusString(status).decode('utf-8')
+                if hasattr(LIB, 'ZharGetStatusString')
+                else f"Error code: {status}"
+            )
             raise RuntimeError(f"ZharLayerNormF32 failed: {error_msg}")
         return output.squeeze() if X.ndim == 1 else output
 
@@ -339,10 +370,14 @@ def batch_matmul_f32(A: np.ndarray, B: np.ndarray) -> np.ndarray:
             batch_size,
             M,
             K,
-            N
+            N,
         )
         if status != 0:
-            error_msg = LIB.ZharGetStatusString(status).decode('utf-8') if hasattr(LIB, 'ZharGetStatusString') else f"Error code: {status}"
+            error_msg = (
+                LIB.ZharGetStatusString(status).decode('utf-8')
+                if hasattr(LIB, 'ZharGetStatusString')
+                else f"Error code: {status}"
+            )
             raise RuntimeError(f"ZharBatchMatmulF32 failed: {error_msg}")
         return C
 
@@ -357,7 +392,9 @@ def get_version() -> tuple[int, int, int]:
         major = c_int()
         minor = c_int()
         patch = c_int()
-        LIB.ZharGetVersion(ctypes.byref(major), ctypes.byref(minor), ctypes.byref(patch))
+        LIB.ZharGetVersion(
+            ctypes.byref(major), ctypes.byref(minor), ctypes.byref(patch)
+        )
         return (major.value, minor.value, patch.value)
     return (0, 0, 0)
 
@@ -374,6 +411,7 @@ def set_num_threads(num_threads: int) -> bool:
 # ЖАР-specific Integration Functions
 # ================================
 
+
 def process_number_array(numbers: np.ndarray) -> np.ndarray:
     """Процесира ЖАР числа с VM оптимизации."""
     numbers = np.ascontiguousarray(numbers, dtype=np.float32)
@@ -387,10 +425,14 @@ def process_number_array(numbers: np.ndarray) -> np.ndarray:
         status = LIB.ZharProcessNumberArray(
             numbers.ctypes.data_as(ctypes.c_void_p),
             numbers.size,
-            output.ctypes.data_as(ctypes.c_void_p)
+            output.ctypes.data_as(ctypes.c_void_p),
         )
         if status != 0:
-            error_msg = LIB.ZharGetStatusString(status).decode('utf-8') if hasattr(LIB, 'ZharGetStatusString') else f"Error code: {status}"
+            error_msg = (
+                LIB.ZharGetStatusString(status).decode('utf-8')
+                if hasattr(LIB, 'ZharGetStatusString')
+                else f"Error code: {status}"
+            )
             raise RuntimeError(f"ZharProcessNumberArray failed: {error_msg}")
         return output
 
@@ -411,13 +453,13 @@ def string_operations(text: str) -> str:
         input_buffer = ctypes.create_string_buffer(encoded)
         output_buffer = ctypes.create_string_buffer(len(encoded))
 
-        status = LIB.ZharStringOperations(
-            input_buffer,
-            len(encoded),
-            output_buffer
-        )
+        status = LIB.ZharStringOperations(input_buffer, len(encoded), output_buffer)
         if status != 0:
-            error_msg = LIB.ZharGetStatusString(status).decode('utf-8') if hasattr(LIB, 'ZharGetStatusString') else f"Error code: {status}"
+            error_msg = (
+                LIB.ZharGetStatusString(status).decode('utf-8')
+                if hasattr(LIB, 'ZharGetStatusString')
+                else f"Error code: {status}"
+            )
             raise RuntimeError(f"ZharStringOperations failed: {error_msg}")
 
         try:
@@ -450,13 +492,13 @@ def vm_opcode_acceleration(opcodes: bytes) -> int:
     result = ctypes.c_int()
 
     if LIB and hasattr(LIB, 'ZharVMOpcodeAccel'):
-        status = LIB.ZharVMOpcodeAccel(
-            opcodes,
-            len(opcodes),
-            ctypes.byref(result)
-        )
+        status = LIB.ZharVMOpcodeAccel(opcodes, len(opcodes), ctypes.byref(result))
         if status != 0:
-            error_msg = LIB.ZharGetStatusString(status).decode('utf-8') if hasattr(LIB, 'ZharGetStatusString') else f"Error code: {status}"
+            error_msg = (
+                LIB.ZharGetStatusString(status).decode('utf-8')
+                if hasattr(LIB, 'ZharGetStatusString')
+                else f"Error code: {status}"
+            )
             raise RuntimeError(f"ZharVMOpcodeAccel failed: {error_msg}")
         return result.value
 
@@ -467,6 +509,7 @@ def vm_opcode_acceleration(opcodes: bytes) -> int:
 # ================================
 # Performance Profiling Functions
 # ================================
+
 
 class ZharProfiler:
     """Context manager за профилиране на ЖАР операции."""
@@ -495,6 +538,7 @@ def get_performance_stats(operation_name: str) -> float:
 # VM Memory Integration Functions
 # ================================
 
+
 def init_vm_memory_integration(heap_size: int = 1024 * 1024):
     """Инициализира интеграция с ЖАР VM паметта."""
     if LIB and hasattr(LIB, 'ZharInitVMMemoryIntegration'):
@@ -518,7 +562,13 @@ def initialize_zhar_backend(heap_size: int = 1024 * 1024, num_threads: int = 0):
     if LIB:
         version = get_version()
         backend_name = BACKEND if BACKEND else "none"
-        ffi_logger.info("ЖАР Native Backend: %s v%d.%d.%d", backend_name, version[0], version[1], version[2])
+        ffi_logger.info(
+            "ЖАР Native Backend: %s v%d.%d.%d",
+            backend_name,
+            version[0],
+            version[1],
+            version[2],
+        )
         return True
 
     ffi_logger.warning("ЖАР Native Backend: не е зареден, използва се fallback")

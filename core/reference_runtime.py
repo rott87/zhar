@@ -139,9 +139,7 @@ def _diagnostic_from_exception(
         "line": line,
         "column": column,
         "length": 0,
-        "suggestion": (exc.hints[0] if isinstance(exc, ZharException) and exc.hints else None),
+        "suggestion": (
+            exc.hints[0] if isinstance(exc, ZharException) and exc.hints else None
+        ),
     }
-
-
-
-

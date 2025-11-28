@@ -15,17 +15,24 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 try:
     from ffi import (
-        BACKEND, LIB, ZharStatus, ZharFFIException,
-        matmul_f32, relu_inplace_f32, softmax_f32,
-        batch_matmul_f32, get_backend_info, configure_backend
+        BACKEND,
+        LIB,
+        ZharStatus,
+        ZharFFIException,
+        matmul_f32,
+        relu_inplace_f32,
+        softmax_f32,
+        batch_matmul_f32,
+        get_backend_info,
+        configure_backend,
     )
+
     HAS_FFI = True
 except ImportError:
     HAS_FFI = False
 
 pytestmark = pytest.mark.skipif(
-    not HAS_FFI or BACKEND != "go",
-    reason="Go backend не е наличен или не е избран"
+    not HAS_FFI or BACKEND != "go", reason="Go backend не е наличен или не е избран"
 )
 
 
@@ -190,4 +197,3 @@ class TestCompatibility:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v", "--tb=short"])
-

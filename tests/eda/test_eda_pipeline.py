@@ -3,6 +3,7 @@ EDA test stand: mini-pipeline (Kafka/NATS) + replay events through Rust Core.
 
 Tests event-driven architecture with backpressure and circuit breaker.
 """
+
 import pytest
 import json
 import time
@@ -192,4 +193,3 @@ class TestCircuitBreaker:
             circuit_breaker_closed = False
 
         assert circuit_breaker_closed, "Circuit breaker should be closed"
-

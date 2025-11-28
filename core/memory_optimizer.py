@@ -16,9 +16,11 @@ import gc
 class MemoryPool:
     """Memory pool за по-ефективно управление на памет."""
 
-    def __init__(self, item_factory: callable, initial_size: int = 100, max_size: int = 1000):
+    def __init__(
+        self, item_factory: callable, initial_size: int = 100, max_size: int = 1000
+    ):
         """Инициализира memory pool.
-        
+
         Args:
             item_factory: Функция за създаване на нови обекти
             initial_size: Начален размер на pool-а
@@ -33,7 +35,7 @@ class MemoryPool:
 
     def acquire(self) -> Any:
         """Взема обект от pool-а.
-        
+
         Returns:
             Обект от pool-а
         """
@@ -53,7 +55,7 @@ class MemoryPool:
 
     def release(self, item: Any) -> None:
         """Освобождава обект обратно в pool-а.
-        
+
         Args:
             item: Обект за освобождаване
         """
@@ -66,7 +68,7 @@ class MemoryPool:
 
     def get_stats(self) -> Dict[str, Any]:
         """Връща статистики за pool-а.
-        
+
         Returns:
             Статистики
         """
@@ -75,7 +77,11 @@ class MemoryPool:
             "in_use": self.in_use,
             "total_allocated": self.total_allocated,
             "total_reused": self.total_reused,
-            "reuse_rate": self.total_reused / (self.total_allocated + self.total_reused) if (self.total_allocated + self.total_reused) > 0 else 0
+            "reuse_rate": (
+                self.total_reused / (self.total_allocated + self.total_reused)
+                if (self.total_allocated + self.total_reused) > 0
+                else 0
+            ),
         }
 
 
@@ -84,7 +90,7 @@ class ObjectCache:
 
     def __init__(self, max_size: int = 1000):
         """Инициализира object cache.
-        
+
         Args:
             max_size: Максимален размер на кеша
         """
@@ -94,10 +100,10 @@ class ObjectCache:
 
     def get(self, key: str) -> Optional[Any]:
         """Връща обект от кеша.
-        
+
         Args:
             key: Ключ за обекта
-            
+
         Returns:
             Обект или None
         """
@@ -119,7 +125,7 @@ class ObjectCache:
 
     def put(self, key: str, obj: Any) -> None:
         """Добавя обект в кеша.
-        
+
         Args:
             key: Ключ за обекта
             obj: Обект за кеширане
@@ -150,15 +156,21 @@ class MemoryOptimizer:
         self.gc_threshold = (700, 10, 10)  # Стандартни GC прагове
         self.gc_enabled = True
 
-    def create_pool(self, name: str, item_factory: callable, initial_size: int = 100, max_size: int = 1000) -> MemoryPool:
+    def create_pool(
+        self,
+        name: str,
+        item_factory: callable,
+        initial_size: int = 100,
+        max_size: int = 1000,
+    ) -> MemoryPool:
         """Създава memory pool.
-        
+
         Args:
             name: Име на pool-а
             item_factory: Функция за създаване на обекти
             initial_size: Начален размер
             max_size: Максимален размер
-            
+
         Returns:
             MemoryPool инстанс
         """
@@ -168,10 +180,10 @@ class MemoryOptimizer:
 
     def get_pool(self, name: str) -> Optional[MemoryPool]:
         """Връща memory pool.
-        
+
         Args:
             name: Име на pool-а
-            
+
         Returns:
             MemoryPool или None
         """
@@ -179,14 +191,14 @@ class MemoryOptimizer:
 
     def optimize_memory(self) -> Dict[str, Any]:
         """Оптимизира паметта.
-        
+
         Returns:
             Статистики за оптимизацията
         """
         stats = {
             "pools": {},
             "cache_size": len(self.object_cache.cache),
-            "gc_collections": 0
+            "gc_collections": 0,
         }
 
         # Събираме статистики от pools
@@ -212,14 +224,14 @@ class MemoryOptimizer:
 
     def get_stats(self) -> Dict[str, Any]:
         """Връща статистики за memory optimizer.
-        
+
         Returns:
             Статистики
         """
         return {
             "pools": {name: pool.get_stats() for name, pool in self.pools.items()},
             "cache_size": len(self.object_cache.cache),
-            "gc_enabled": self.gc_enabled
+            "gc_enabled": self.gc_enabled,
         }
 
 
@@ -229,7 +241,7 @@ _memory_optimizer: Optional[MemoryOptimizer] = None
 
 def get_memory_optimizer() -> MemoryOptimizer:
     """Връща глобален memory optimizer.
-    
+
     Returns:
         MemoryOptimizer инстанс
     """
@@ -237,4 +249,3 @@ def get_memory_optimizer() -> MemoryOptimizer:
     if _memory_optimizer is None:
         _memory_optimizer = MemoryOptimizer()
     return _memory_optimizer
-

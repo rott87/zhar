@@ -3,6 +3,7 @@ Contract tests for bridges (Python/Ruby/PHP) under three security profiles.
 
 Golden expected results are stored in tests/contracts/golden/.
 """
+
 import pytest
 import json
 import os
@@ -39,12 +40,16 @@ class TestPythonBridgeContracts:
             # Test math.sqrt
             result = bridge.call("math.sqrt", [16])
             expected = golden_results.get(f"python_{profile}_math_sqrt_16", 4.0)
-            assert result == expected, f"Profile {profile}: math.sqrt(16) = {result}, expected {expected}"
+            assert (
+                result == expected
+            ), f"Profile {profile}: math.sqrt(16) = {result}, expected {expected}"
 
             # Test math.pow
             result = bridge.call("math.pow", [2, 3])
             expected = golden_results.get(f"python_{profile}_math_pow_2_3", 8.0)
-            assert result == expected, f"Profile {profile}: math.pow(2, 3) = {result}, expected {expected}"
+            assert (
+                result == expected
+            ), f"Profile {profile}: math.pow(2, 3) = {result}, expected {expected}"
 
         except ImportError:
             pytest.skip("Python bridge not available")
@@ -62,7 +67,9 @@ class TestPythonBridgeContracts:
             # Test str.upper
             result = bridge.call("str.upper", ["hello"])
             expected = golden_results.get(f"python_{profile}_str_upper_hello", "HELLO")
-            assert result == expected, f"Profile {profile}: str.upper('hello') = {result}, expected {expected}"
+            assert (
+                result == expected
+            ), f"Profile {profile}: str.upper('hello') = {result}, expected {expected}"
 
         except ImportError:
             pytest.skip("Python bridge not available")
@@ -111,8 +118,12 @@ class TestRubyBridgeContracts:
 
             # Test String#upcase
             result = bridge.call("String#upcase", ["hello"])
-            expected = golden_results.get(f"ruby_{profile}_string_upcase_hello", "HELLO")
-            assert result == expected, f"Profile {profile}: String#upcase('hello') = {result}, expected {expected}"
+            expected = golden_results.get(
+                f"ruby_{profile}_string_upcase_hello", "HELLO"
+            )
+            assert (
+                result == expected
+            ), f"Profile {profile}: String#upcase('hello') = {result}, expected {expected}"
 
         except ImportError:
             pytest.skip("Ruby bridge not available")
@@ -135,7 +146,9 @@ class TestPHPBridgeContracts:
             # Test strtoupper
             result = bridge.call("strtoupper", ["hello"])
             expected = golden_results.get(f"php_{profile}_strtoupper_hello", "HELLO")
-            assert result == expected, f"Profile {profile}: strtoupper('hello') = {result}, expected {expected}"
+            assert (
+                result == expected
+            ), f"Profile {profile}: strtoupper('hello') = {result}, expected {expected}"
 
         except ImportError:
             pytest.skip("PHP bridge not available")
@@ -156,11 +169,17 @@ class TestBridgeSecurityProfiles:
 
             # Verify timeout settings
             if profile == "strict":
-                assert config.timeout <= 2.0, "Strict profile should have timeout <= 2.0s"
+                assert (
+                    config.timeout <= 2.0
+                ), "Strict profile should have timeout <= 2.0s"
             elif profile == "sandboxed":
-                assert config.timeout <= 5.0, "Sandboxed profile should have timeout <= 5.0s"
+                assert (
+                    config.timeout <= 5.0
+                ), "Sandboxed profile should have timeout <= 5.0s"
             elif profile == "open":
-                assert config.timeout <= 30.0, "Open profile should have timeout <= 30.0s"
+                assert (
+                    config.timeout <= 30.0
+                ), "Open profile should have timeout <= 30.0s"
 
         except ImportError:
             pytest.skip("Bridge security not available")
@@ -176,12 +195,17 @@ class TestBridgeSecurityProfiles:
 
             # Verify memory limits
             if profile == "strict":
-                assert config.max_memory_mb <= 32, "Strict profile should have memory <= 32MB"
+                assert (
+                    config.max_memory_mb <= 32
+                ), "Strict profile should have memory <= 32MB"
             elif profile == "sandboxed":
-                assert config.max_memory_mb <= 128, "Sandboxed profile should have memory <= 128MB"
+                assert (
+                    config.max_memory_mb <= 128
+                ), "Sandboxed profile should have memory <= 128MB"
             elif profile == "open":
-                assert config.max_memory_mb <= 512, "Open profile should have memory <= 512MB"
+                assert (
+                    config.max_memory_mb <= 512
+                ), "Open profile should have memory <= 512MB"
 
         except ImportError:
             pytest.skip("Bridge security not available")
-

@@ -23,9 +23,9 @@ class EnhancedParser(BaseParser):
 
     def parse_function(self) -> Function:
         """Парсира дефиниция на функция с подобрена обработка на грешки.
-        
+
         Синтаксис: функция име([параметри]) [-> тип] { тело }
-        
+
         Returns:
             Function AST node
         """
@@ -40,12 +40,14 @@ class EnhancedParser(BaseParser):
                 self.error_handler.missing_token(
                     (self.cur().line, self.cur().col),
                     "IDENT (име на функция)",
-                    suggestion="Добавете име на функцията след 'функция'"
+                    suggestion="Добавете име на функцията след 'функция'",
                 )
                 # Опитваме се да продължим с dummy име
                 name = "_unknown_function"
             else:
-                raise ParseError(f"Очаква се име на функция на ред {func_line}, колона {func_col}")
+                raise ParseError(
+                    f"Очаква се име на функция на ред {func_line}, колона {func_col}"
+                )
         else:
             name_tok = self.expect("IDENT")
             name = name_tok.value
@@ -59,10 +61,12 @@ class EnhancedParser(BaseParser):
                 self.error_handler.missing_token(
                     (self.cur().line, self.cur().col),
                     "(",
-                    suggestion="Добавете '(' след името на функцията"
+                    suggestion="Добавете '(' след името на функцията",
                 )
             else:
-                raise ParseError(f"Очаква се '(' след името на функцията на ред {func_line}, колона {func_col}")
+                raise ParseError(
+                    f"Очаква се '(' след името на функцията на ред {func_line}, колона {func_col}"
+                )
         else:
             self.expect("(")
 
@@ -76,11 +80,13 @@ class EnhancedParser(BaseParser):
                         self.error_handler.missing_token(
                             (self.cur().line, self.cur().col),
                             "IDENT (име на параметър)",
-                            suggestion="Добавете име на параметър"
+                            suggestion="Добавете име на параметър",
                         )
                         break
                     else:
-                        raise ParseError(f"Очаква се име на параметър на ред {self.cur().line}, колона {self.cur().col}")
+                        raise ParseError(
+                            f"Очаква се име на параметър на ред {self.cur().line}, колона {self.cur().col}"
+                        )
 
                 param_name_tok = self.expect("IDENT")
                 param_name = param_name_tok.value
@@ -91,7 +97,11 @@ class EnhancedParser(BaseParser):
                     self.expect(":")
                     param_type = self._parse_type_annotation()
 
-                params.append(Parameter(param_name_tok.line, param_name_tok.col, param_name, param_type))
+                params.append(
+                    Parameter(
+                        param_name_tok.line, param_name_tok.col, param_name, param_type
+                    )
+                )
 
                 # Проверка за следващ параметър
                 if self.cur().kind == ",":
@@ -104,11 +114,13 @@ class EnhancedParser(BaseParser):
                         self.error_handler.unexpected_token(
                             self.cur(),
                             expected=", или )",
-                            suggestion="Добавете ',' за следващ параметър или ')' за край на параметрите"
+                            suggestion="Добавете ',' за следващ параметър или ')' за край на параметрите",
                         )
                         break
                     else:
-                        raise ParseError(f"Очаква се ',' или ')' на ред {self.cur().line}, колона {self.cur().col}")
+                        raise ParseError(
+                            f"Очаква се ',' или ')' на ред {self.cur().line}, колона {self.cur().col}"
+                        )
 
         # Затваряща скоба
         if self.cur().kind != ")":
@@ -117,10 +129,12 @@ class EnhancedParser(BaseParser):
                 self.error_handler.missing_token(
                     (self.cur().line, self.cur().col),
                     ")",
-                    suggestion="Добавете ')' след параметрите"
+                    suggestion="Добавете ')' след параметрите",
                 )
             else:
-                raise ParseError(f"Очаква се ')' на ред {self.cur().line}, колона {self.cur().col}")
+                raise ParseError(
+                    f"Очаква се ')' на ред {self.cur().line}, колона {self.cur().col}"
+                )
         else:
             self.expect(")")
 
@@ -159,23 +173,32 @@ class EnhancedParser(BaseParser):
                     self.error_handler.missing_token(
                         (self.cur().line, self.cur().col),
                         "}",
-                        suggestion="Добавете '}' за затваряне на тялото на функцията"
+                        suggestion="Добавете '}' за затваряне на тялото на функцията",
                     )
                 else:
-                    raise ParseError(f"Очаква се '}}' на ред {self.cur().line}, колона {self.cur().col}")
+                    raise ParseError(
+                        f"Очаква се '}}' на ред {self.cur().line}, колона {self.cur().col}"
+                    )
             else:
                 self.expect("}")
         else:
             # Без скоби - парсираме до END или "край"
             while self.cur().kind != "END" and self.cur().kind != "EOF":
-                if self.cur().kind == "IDENT" and self.cur().value in ("end", "край", "край функция"):
+                if self.cur().kind == "IDENT" and self.cur().value in (
+                    "end",
+                    "край",
+                    "край функция",
+                ):
                     break
                 try:
                     stmt = self.statement()
                     if stmt:
                         body.append(stmt)
                 except ParseError:
-                    if self.cur().kind == "END" or (self.cur().kind == "IDENT" and self.cur().value in ("end", "край", "край функция")):
+                    if self.cur().kind == "END" or (
+                        self.cur().kind == "IDENT"
+                        and self.cur().value in ("end", "край", "край функция")
+                    ):
                         break
                     if self.error_handler:
                         self._recover_from_error()
@@ -187,7 +210,11 @@ class EnhancedParser(BaseParser):
             # Пропускаме END или "край"
             if self.cur().kind == "END":
                 self.expect("END")
-            elif self.cur().kind == "IDENT" and self.cur().value in ("end", "край", "край функция"):
+            elif self.cur().kind == "IDENT" and self.cur().value in (
+                "end",
+                "край",
+                "край функция",
+            ):
                 self.expect("IDENT")
 
         # Създаваме Function node
@@ -200,14 +227,14 @@ class EnhancedParser(BaseParser):
                 start_line=func_line,
                 start_col=func_col,
                 end_line=last_stmt.line,
-                end_col=last_stmt.col
+                end_col=last_stmt.col,
             )
 
         return func
 
     def _parse_type_annotation(self) -> TypeAnnotation:
         """Парсира type annotation.
-        
+
         Returns:
             TypeAnnotation AST node
         """
@@ -219,12 +246,14 @@ class EnhancedParser(BaseParser):
                     span,
                     "Невалидна type annotation",
                     expected="IDENT (име на тип)",
-                    suggestion="Добавете име на тип (например 'цяло', 'низ', 'списък')"
+                    suggestion="Добавете име на тип (например 'цяло', 'низ', 'списък')",
                 )
                 # Връщаме dummy тип
                 return TypeAnnotation(self.cur().line, self.cur().col, "неизвестен")
             else:
-                raise ParseError(f"Очаква се име на тип на ред {self.cur().line}, колона {self.cur().col}")
+                raise ParseError(
+                    f"Очаква се име на тип на ред {self.cur().line}, колона {self.cur().col}"
+                )
 
         type_name_tok = self.expect("IDENT")
         type_name = type_name_tok.value
@@ -252,10 +281,12 @@ class EnhancedParser(BaseParser):
                         self.error_handler.missing_token(
                             (self.cur().line, self.cur().col),
                             ",",
-                            suggestion="Добавете ',' и типа на стойността за речник"
+                            suggestion="Добавете ',' и типа на стойността за речник",
                         )
                     else:
-                        raise ParseError(f"Очаква се ',' на ред {self.cur().line}, колона {self.cur().col}")
+                        raise ParseError(
+                            f"Очаква се ',' на ред {self.cur().line}, колона {self.cur().col}"
+                        )
             else:
                 # Generic тип (списък<тип>)
                 generic_args = [self._parse_type_annotation()]
@@ -266,10 +297,12 @@ class EnhancedParser(BaseParser):
                     self.error_handler.missing_token(
                         (self.cur().line, self.cur().col),
                         ">",
-                        suggestion="Добавете '>' за затваряне на generic тип"
+                        suggestion="Добавете '>' за затваряне на generic тип",
                     )
                 else:
-                    raise ParseError(f"Очаква се '>' на ред {self.cur().line}, колона {self.cur().col}")
+                    raise ParseError(
+                        f"Очаква се '>' на ред {self.cur().line}, колона {self.cur().col}"
+                    )
             else:
                 self.expect(">")
 
@@ -280,6 +313,5 @@ class EnhancedParser(BaseParser):
             generic_args=generic_args,
             is_dict=is_dict,
             key_type=key_type,
-            value_type=value_type
+            value_type=value_type,
         )
-

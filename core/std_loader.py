@@ -3,6 +3,7 @@ Standard library loader for ЖАР.
 
 Integrated std loader with import functionality for better DX.
 """
+
 from __future__ import annotations
 
 import os
@@ -16,7 +17,7 @@ from .runtime.loader import StdLoader as RuntimeStdLoader
 class StdLoader:
     """
     Enhanced standard library loader with import functionality.
-    
+
     Integrates with VM and CLI for dynamic module loading.
     """
 
@@ -50,13 +51,13 @@ class StdLoader:
     def load_module(self, name: str) -> Dict[str, Any]:
         """
         Load module from standard library.
-        
+
         Args:
             name: Module name (e.g., "math", "io", "async")
-            
+
         Returns:
             Module exports dictionary
-            
+
         Raises:
             FileNotFoundError: If module not found
         """
@@ -101,10 +102,10 @@ class StdLoader:
     def import_module(self, name: str) -> Dict[str, Any]:
         """
         Import module (alias for load_module).
-        
+
         Args:
             name: Module name
-            
+
         Returns:
             Module exports dictionary
         """
@@ -113,7 +114,7 @@ class StdLoader:
     def list_modules(self) -> list[str]:
         """
         List available modules in standard library.
-        
+
         Returns:
             List of module names
         """
@@ -152,12 +153,11 @@ def get_std_loader() -> StdLoader:
 def import_std_module(name: str) -> Dict[str, Any]:
     """
     Import standard library module.
-    
+
     Args:
         name: Module name
-        
+
     Returns:
         Module exports dictionary
     """
     return get_std_loader().import_module(name)
-

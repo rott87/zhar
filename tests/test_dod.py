@@ -8,6 +8,7 @@ import sys
 # Skip if psutil is not compatible with current Python version
 try:
     from zhar_lib import DoDChecker, get_metrics_collector
+
     PSUTIL_AVAILABLE = True
 except ImportError:
     PSUTIL_AVAILABLE = False
@@ -16,8 +17,6 @@ except ImportError:
 
 
 @unittest.skipUnless(PSUTIL_AVAILABLE, "psutil not compatible with Python 3.14")
-
-
 class TestDoDChecker(unittest.TestCase):
     """Тестове за DoD checker"""
 
@@ -112,4 +111,3 @@ class TestMetricsCollector(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

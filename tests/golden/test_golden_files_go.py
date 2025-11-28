@@ -3,6 +3,7 @@ Golden file tests с Go ядрото - тестване с ограничени�
 
 Тестове за golden файлове използвайки Go backend с минимална консумация на памет.
 """
+
 import pytest
 import os
 import resource
@@ -51,6 +52,7 @@ def get_memory_usage():
     """Връща текущото използване на памет в MB."""
     try:
         import psutil
+
         process = psutil.Process(os.getpid())
         return process.memory_info().rss / (1024 * 1024)
     except ImportError:
@@ -84,13 +86,17 @@ class TestGoldenFilesGo:
         lexer = Lexer(source)
         tokens = lexer.tokenize()
 
-        assert not lexer.has_errors(), f"Lexer errors in {golden_file.name}: {lexer.errors}"
+        assert (
+            not lexer.has_errors()
+        ), f"Lexer errors in {golden_file.name}: {lexer.errors}"
 
         parser = Parser(tokens)
         ast = parser.parse()
 
         assert ast is not None, f"Parse returned None for {golden_file.name}"
-        assert isinstance(ast, Program), f"Parse did not return Program for {golden_file.name}"
+        assert isinstance(
+            ast, Program
+        ), f"Parse did not return Program for {golden_file.name}"
         # Parser няма has_errors() метод, но ако има грешки, ast ще е None или ще има errors в parser
         if hasattr(parser, 'errors') and parser.errors:
             pytest.fail(f"Parser errors in {golden_file.name}: {parser.errors}")
@@ -117,6 +123,7 @@ class TestGoldenFilesGo:
         # TODO: Интегрирай Go backend за изпълнение
         try:
             from core.compiler import compile_to_vm
+
             bytecode = compile_to_vm(source)
             assert bytecode is not None
         except Exception as e:
@@ -175,4 +182,3 @@ class TestGoldenFilesGo:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v", "-m", "golden and go"])
-

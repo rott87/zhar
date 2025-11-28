@@ -108,6 +108,7 @@ class DeterministicConfig:
         if locale:
             try:
                 import locale as locale_module
+
                 locale_module.setlocale(locale_module.LC_ALL, locale)
             except Exception:
                 # Ако locale не може да се зададе, продължаваме с default
@@ -118,4 +119,3 @@ class DeterministicConfig:
         if self.random_seed is not None:
             self.random.seed(self.random_seed)
         self.time.reset()
-

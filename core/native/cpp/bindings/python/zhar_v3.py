@@ -25,6 +25,7 @@ if _lib_path is None:
 
 _lib = ctypes.CDLL(_lib_path)
 
+
 # C types
 class ZharV3Error(ctypes.Structure):
     _fields_ = [
@@ -117,7 +118,9 @@ class Compiler:
                 return ZirProgram(result.zir_program)
             else:
                 error = result.error
-                message = error.message.decode("utf-8") if error.message else "Unknown error"
+                message = (
+                    error.message.decode("utf-8") if error.message else "Unknown error"
+                )
                 span = Span(
                     error.start_line,
                     error.start_col,
@@ -164,5 +167,3 @@ if __name__ == "__main__":
         print("Execution successful!")
     except CompileError as e:
         print(f"Compilation error: {e}")
-
-

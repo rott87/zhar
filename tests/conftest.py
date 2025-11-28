@@ -7,14 +7,3 @@ def pytest_collection_modifyitems(items):
         if "stable" in item.keywords or "unstable" in item.keywords:
             continue
         item.add_marker(pytest.mark.stable)
-
-
-
-
-
-
-
-
-
-
-

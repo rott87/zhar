@@ -3,6 +3,7 @@ Crash-free rate tests for smoke tests and REPL.
 
 Tests ensure crash-free rate ≥99.9% on smoke tests and REPL.
 """
+
 import pytest
 import subprocess
 import sys
@@ -45,8 +46,9 @@ class TestCrashFreeRate:
         crash_free_rate = (total - crashes) / total if total > 0 else 0.0
 
         # Assert crash-free rate ≥99.9%
-        assert crash_free_rate >= 0.999, \
-            f"Crash-free rate {crash_free_rate:.3f} < 99.9% (crashes: {crashes}/{total})"
+        assert (
+            crash_free_rate >= 0.999
+        ), f"Crash-free rate {crash_free_rate:.3f} < 99.9% (crashes: {crashes}/{total})"
 
     def test_repl_crash_free(self):
         """Test REPL crash-free rate."""
@@ -88,8 +90,9 @@ class TestCrashFreeRate:
         crash_free_rate = (total - crashes) / total if total > 0 else 0.0
 
         # Assert crash-free rate ≥99.9%
-        assert crash_free_rate >= 0.999, \
-            f"REPL crash-free rate {crash_free_rate:.3f} < 99.9% (crashes: {crashes}/{total})"
+        assert (
+            crash_free_rate >= 0.999
+        ), f"REPL crash-free rate {crash_free_rate:.3f} < 99.9% (crashes: {crashes}/{total})"
 
     def test_parser_crash_free(self):
         """Test parser crash-free rate."""
@@ -129,8 +132,9 @@ class TestCrashFreeRate:
         crash_free_rate = (total - crashes) / total if total > 0 else 0.0
 
         # Assert crash-free rate ≥99.9%
-        assert crash_free_rate >= 0.999, \
-            f"Parser crash-free rate {crash_free_rate:.3f} < 99.9% (crashes: {crashes}/{total})"
+        assert (
+            crash_free_rate >= 0.999
+        ), f"Parser crash-free rate {crash_free_rate:.3f} < 99.9% (crashes: {crashes}/{total})"
 
     def test_vm_crash_free(self):
         """Test VM crash-free rate."""
@@ -169,6 +173,6 @@ class TestCrashFreeRate:
         crash_free_rate = (total - crashes) / total if total > 0 else 0.0
 
         # Assert crash-free rate ≥99.9%
-        assert crash_free_rate >= 0.999, \
-            f"VM crash-free rate {crash_free_rate:.3f} < 99.9% (crashes: {crashes}/{total})"
-
+        assert (
+            crash_free_rate >= 0.999
+        ), f"VM crash-free rate {crash_free_rate:.3f} < 99.9% (crashes: {crashes}/{total})"

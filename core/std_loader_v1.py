@@ -4,6 +4,7 @@ Standard library loader v1 with deterministic loader order.
 Loader order: cwd → std → zharlibs
 Caching of resolved paths and smoke tests.
 """
+
 from __future__ import annotations
 
 import os
@@ -17,19 +18,24 @@ from .runtime.loader import StdLoader as RuntimeStdLoader
 class StdLoaderV1:
     """
     Enhanced standard library loader v1 with deterministic loader order.
-    
+
     Loader order:
     1. cwd (current working directory)
     2. std (standard library)
     3. zharlibs (vendored dependencies)
-    
+
     Features:
     - Deterministic loader order
     - Caching of resolved paths
     - Smoke tests
     """
 
-    def __init__(self, std_path: Optional[Path] = None, zharlibs_path: Optional[Path] = None, root_path: Optional[Path] = None):
+    def __init__(
+        self,
+        std_path: Optional[Path] = None,
+        zharlibs_path: Optional[Path] = None,
+        root_path: Optional[Path] = None,
+    ):
         """Initialize std loader v1."""
         # Find paths automatically if not provided
         if std_path is None:
@@ -86,12 +92,12 @@ class StdLoaderV1:
     def _resolve_module_path(self, name: str) -> Optional[Path]:
         """
         Resolve module path using deterministic loader order.
-        
+
         Order: cwd → std → zharlibs → zpm vendor
-        
+
         Args:
             name: Module name
-            
+
         Returns:
             Resolved path or None if not found
         """
@@ -153,13 +159,13 @@ class StdLoaderV1:
     def load_module(self, name: str) -> Dict[str, Any]:
         """
         Load module using deterministic loader order.
-        
+
         Args:
             name: Module name
-            
+
         Returns:
             Module exports dictionary
-            
+
         Raises:
             FileNotFoundError: If module not found
         """
@@ -198,17 +204,15 @@ class StdLoaderV1:
             self.cache[name] = module_exports
             return module_exports
         except Exception as e:
-            raise FileNotFoundError(
-                f"Failed to load module '{name}': {e}"
-            ) from e
+            raise FileNotFoundError(f"Failed to load module '{name}': {e}") from e
 
     def import_module(self, name: str) -> Dict[str, Any]:
         """
         Import module (alias for load_module).
-        
+
         Args:
             name: Module name
-            
+
         Returns:
             Module exports dictionary
         """
@@ -217,7 +221,7 @@ class StdLoaderV1:
     def list_modules(self) -> list[str]:
         """
         List available modules in all search paths.
-        
+
         Returns:
             List of module names
         """
@@ -259,7 +263,7 @@ class StdLoaderV1:
     def get_loader_order(self) -> list[str]:
         """
         Get loader order.
-        
+
         Returns:
             List of loader paths in order
         """
@@ -288,12 +292,11 @@ def get_std_loader_v1() -> StdLoaderV1:
 def import_std_module_v1(name: str) -> Dict[str, Any]:
     """
     Import standard library module using v1 loader.
-    
+
     Args:
         name: Module name
-        
+
     Returns:
         Module exports dictionary
     """
     return get_std_loader_v1().import_module(name)
-

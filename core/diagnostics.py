@@ -31,20 +31,20 @@ class DiagnosticSeverity(Enum):
 class DiagnosticCategory(Enum):
     """Категория на диагностиката."""
 
-    SYNTAX = "syntax"           # Синтактични грешки (parser)
-    SEMANTIC = "semantic"       # Семантични грешки (semantic analyzer)
-    TYPE = "type"               # Типови грешки (type checker)
-    IR = "ir"                   # IR грешки (IR generator)
-    RUNTIME = "runtime"         # Runtime грешки (VM)
+    SYNTAX = "syntax"  # Синтактични грешки (parser)
+    SEMANTIC = "semantic"  # Семантични грешки (semantic analyzer)
+    TYPE = "type"  # Типови грешки (type checker)
+    IR = "ir"  # IR грешки (IR generator)
+    RUNTIME = "runtime"  # Runtime грешки (VM)
 
 
 @dataclass
 class Diagnostic:
     """Единен тип за диагностика (грешка/предупреждение) от всички слоеве.
-    
+
     Този клас предоставя стабилен формат за грешки, който може да се използва
     от tooling, LSP и тестове без да зависи от конкретния слой на компилатора.
-    
+
     Атрибути:
         message: Съобщение за грешката
         category: Категория на грешката (SYNTAX, SEMANTIC, TYPE, IR, RUNTIME)
@@ -77,7 +77,7 @@ class Diagnostic:
 
     def format(self) -> str:
         """Форматира диагностиката за изход.
-        
+
         Returns:
             Форматиран низ с диагностиката
         """
@@ -114,7 +114,7 @@ class Diagnostic:
 
     def _format_location(self) -> str:
         """Форматира позицията на диагностиката.
-        
+
         Returns:
             Форматиран низ с позицията
         """
@@ -127,7 +127,9 @@ class Diagnostic:
             if self.end_line is not None and self.end_line != self.line:
                 # Диапазон от редове
                 if self.column is not None and self.end_column is not None:
-                    parts.append(f"{self.line}:{self.column}-{self.end_line}:{self.end_column}")
+                    parts.append(
+                        f"{self.line}:{self.column}-{self.end_line}:{self.end_column}"
+                    )
                 else:
                     parts.append(f"{self.line}-{self.end_line}")
             elif self.column is not None:
@@ -144,7 +146,7 @@ class Diagnostic:
 
     def to_dict(self) -> dict:
         """Конвертира диагностиката към dict формат (за JSON сериализация).
-        
+
         Returns:
             Dictionary с данните на диагностиката
         """
@@ -165,10 +167,10 @@ class Diagnostic:
     @classmethod
     def from_dict(cls, data: dict) -> Diagnostic:
         """Създава Diagnostic от dict формат.
-        
+
         Args:
             data: Dictionary с данните на диагностиката
-            
+
         Returns:
             Diagnostic обект
         """
@@ -189,12 +191,13 @@ class Diagnostic:
 
 # Helper функции за конвертиране от стари типове към Diagnostic
 
+
 def from_semantic_error(error) -> Diagnostic:
     """Конвертира SemanticError към Diagnostic.
-    
+
     Args:
         error: SemanticError обект
-        
+
     Returns:
         Diagnostic обект
     """
@@ -212,10 +215,10 @@ def from_semantic_error(error) -> Diagnostic:
 
 def from_parse_error(error) -> Diagnostic:
     """Конвертира ParseError към Diagnostic.
-    
+
     Args:
         error: ParseError обект
-        
+
     Returns:
         Diagnostic обект
     """
@@ -235,10 +238,10 @@ def from_parse_error(error) -> Diagnostic:
 
 def from_typecheck_error(error) -> Diagnostic:
     """Конвертира TypecheckError към Diagnostic.
-    
+
     Args:
         error: TypecheckError обект
-        
+
     Returns:
         Diagnostic обект
     """
@@ -256,10 +259,10 @@ def from_typecheck_error(error) -> Diagnostic:
 
 def convert_to_diagnostics(errors: List) -> List[Diagnostic]:
     """Конвертира списък от различни типове грешки към списък от Diagnostic.
-    
+
     Args:
         errors: Списък от грешки (SemanticError, ParseError, TypecheckError, или Diagnostic)
-        
+
     Returns:
         Списък от Diagnostic обекти
     """
@@ -279,19 +282,22 @@ def convert_to_diagnostics(errors: List) -> List[Diagnostic]:
             else:
                 # Fallback: създаваме Diagnostic от низ или dict
                 if isinstance(error, str):
-                    result.append(Diagnostic(
-                        message=error,
-                        category=DiagnosticCategory.SEMANTIC,
-                        severity=DiagnosticSeverity.ERROR,
-                    ))
+                    result.append(
+                        Diagnostic(
+                            message=error,
+                            category=DiagnosticCategory.SEMANTIC,
+                            severity=DiagnosticSeverity.ERROR,
+                        )
+                    )
                 elif isinstance(error, dict):
                     result.append(Diagnostic.from_dict(error))
                 else:
                     # Последен опит: конвертираме към низ
-                    result.append(Diagnostic(
-                        message=str(error),
-                        category=DiagnosticCategory.SEMANTIC,
-                        severity=DiagnosticSeverity.ERROR,
-                    ))
+                    result.append(
+                        Diagnostic(
+                            message=str(error),
+                            category=DiagnosticCategory.SEMANTIC,
+                            severity=DiagnosticSeverity.ERROR,
+                        )
+                    )
     return result
-

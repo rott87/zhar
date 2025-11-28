@@ -47,12 +47,20 @@ def compile_program(prog: List[Tuple]) -> Code:
     return Code(em.consts, em.names, em.code, name="<module>")
 
 
-def emit_block(em: Emitter, block, loop_start=None, loop_end=None, break_positions=None):
+def emit_block(
+    em: Emitter, block, loop_start=None, loop_end=None, break_positions=None
+):
     assert block[0] == "BLOCK"
     if break_positions is None:
         break_positions = []
     for st in block[1]:
-        emit_stmt(em, st, loop_start=loop_start, loop_end=loop_end, break_positions=break_positions)
+        emit_stmt(
+            em,
+            st,
+            loop_start=loop_start,
+            loop_end=loop_end,
+            break_positions=break_positions,
+        )
 
 
 def emit_stmt(em: Emitter, s, loop_start=None, loop_end=None, break_positions=None):
@@ -65,7 +73,11 @@ def emit_stmt(em: Emitter, s, loop_start=None, loop_end=None, break_positions=No
     if tag == "CALL":
         # Проверяваме дали func_expr е VAR_REF с име Печат/Print/покажи
         func_expr = s[1]
-        if isinstance(func_expr, tuple) and func_expr[0] == "VAR_REF" and func_expr[1] in ("Печат", "Print", "Печати", "покажи"):
+        if (
+            isinstance(func_expr, tuple)
+            and func_expr[0] == "VAR_REF"
+            and func_expr[1] in ("Печат", "Print", "Печати", "покажи")
+        ):
             emit_expr(em, s)
             em.emit("POP_TOP")  # Премахваме None резултата от стека
             return
@@ -89,11 +101,23 @@ def emit_stmt(em: Emitter, s, loop_start=None, loop_end=None, break_positions=No
         cond, then_blk, else_blk = s[1], s[2], s[3]
         emit_expr(em, cond)
         jfalse = em.emit("JUMP_IF_FALSE", None)
-        emit_block(em, then_blk, loop_start=loop_start, loop_end=loop_end, break_positions=break_positions)
+        emit_block(
+            em,
+            then_blk,
+            loop_start=loop_start,
+            loop_end=loop_end,
+            break_positions=break_positions,
+        )
         jend = em.emit("JUMP", None)
         em.patch(jfalse, len(em.code))
         if else_blk:
-            emit_block(em, else_blk, loop_start=loop_start, loop_end=loop_end, break_positions=break_positions)
+            emit_block(
+                em,
+                else_blk,
+                loop_start=loop_start,
+                loop_end=loop_end,
+                break_positions=break_positions,
+            )
         em.patch(jend, len(em.code))
         return
     if tag == "WHILE":
@@ -104,7 +128,13 @@ def emit_stmt(em: Emitter, s, loop_start=None, loop_end=None, break_positions=No
         jexit = em.emit("JUMP_IF_FALSE", None)
         # Компилираме тялото на цикъла с loop_start и loop_end=None (ще се патчне)
         # Събираме позициите на BREAK инструкциите
-        emit_block(em, s[2], loop_start=current_loop_start, loop_end=None, break_positions=break_positions)
+        emit_block(
+            em,
+            s[2],
+            loop_start=current_loop_start,
+            loop_end=None,
+            break_positions=break_positions,
+        )
         em.emit("JUMP", current_loop_start)
         current_loop_end = len(em.code)  # Адрес след цикъла
         em.patch(jexit, current_loop_end)
@@ -127,7 +157,13 @@ def emit_stmt(em: Emitter, s, loop_start=None, loop_end=None, break_positions=No
         em.emit(
             "STORE_NAME", em.add_name(var)
         )  # Стекът: iterator (запаметява next_item)
-        emit_block(em, body, loop_start=for_loop_start, loop_end=None, break_positions=for_break_positions)  # Стекът: iterator
+        emit_block(
+            em,
+            body,
+            loop_start=for_loop_start,
+            loop_end=None,
+            break_positions=for_break_positions,
+        )  # Стекът: iterator
         em.emit("JUMP", for_loop_start)
         for_loop_end = len(em.code)  # Адрес след цикъла
         # Патчваме всички BREAK инструкции да скачат до loop_end
@@ -154,7 +190,13 @@ def emit_stmt(em: Emitter, s, loop_start=None, loop_end=None, break_positions=No
         em.emit("RETURN")
         return
     if tag == "BLOCK":
-        emit_block(em, s, loop_start=loop_start, loop_end=loop_end, break_positions=break_positions)
+        emit_block(
+            em,
+            s,
+            loop_start=loop_start,
+            loop_end=loop_end,
+            break_positions=break_positions,
+        )
         return
     if tag == "CONTINUE":
         # Continue statement: скача до началото на цикъла
@@ -199,16 +241,16 @@ def emit_stmt(em: Emitter, s, loop_start=None, loop_end=None, break_positions=No
     if tag == "INDEX_ASSIGN":
         # Indexed assignment: obj[index] = value
         obj, index, value = s[1], s[2], s[3]
-        emit_expr(em, obj)   # obj на стека
-        emit_expr(em, index) # obj, index на стека
-        emit_expr(em, value) # obj, index, value на стека
+        emit_expr(em, obj)  # obj на стека
+        emit_expr(em, index)  # obj, index на стека
+        emit_expr(em, value)  # obj, index, value на стека
         em.emit("STORE_SUBSCR")  # Присвоява value към obj[index]
         return
     if tag == "ATTR_ASSIGN":
         # Attribute assignment: obj.attr = value
         obj, attr, value = s[1], s[2], s[3]
-        emit_expr(em, obj)   # obj на стека
-        emit_expr(em, value) # obj, value на стека
+        emit_expr(em, obj)  # obj на стека
+        emit_expr(em, value)  # obj, value на стека
         em.emit("STORE_ATTR", em.add_name(attr))  # Присвоява value към obj.attr
         return
     emit_expr(em, s)
@@ -295,7 +337,9 @@ def emit_expr(em: Emitter, e):
         elif op == "=":
             # Assignment operator не се поддържа в expressions
             # Трябва да се използва Assign statement, не BIN_OP
-            raise RuntimeError(f"Операторът '=' не може да се използва в израз. Използвайте Assign statement вместо това.")
+            raise RuntimeError(
+                f"Операторът '=' не може да се използва в израз. Използвайте Assign statement вместо това."
+            )
         else:
             raise RuntimeError(f"Неподдържан оператор {op}")
         return

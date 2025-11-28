@@ -38,27 +38,25 @@ _UNICODE_NUMBER_CATEGORIES = {
 _UNICODE_IDENTIFIER_START_CATEGORIES = _UNICODE_LETTER_CATEGORIES | {'Nl'}
 
 _UNICODE_IDENTIFIER_CONTINUE_CATEGORIES = (
-    _UNICODE_LETTER_CATEGORIES |
-    _UNICODE_NUMBER_CATEGORIES |
-    {'Mn',  # Nonspacing Mark
-     'Mc',  # Spacing Mark
-     'Pc'}  # Connector Punctuation
+    _UNICODE_LETTER_CATEGORIES
+    | _UNICODE_NUMBER_CATEGORIES
+    | {'Mn', 'Mc', 'Pc'}  # Nonspacing Mark  # Spacing Mark  # Connector Punctuation
 )
 
 
 def normalize_to_nfc(text: str) -> str:
     """
     Нормализира текст до NFC форма.
-    
+
     NFC (Canonical Composition) е стандартната форма за Unicode текст,
     която комбинира комбиниращи се знаци с базовите им знаци.
-    
+
     Args:
         text: Входен текст (може да е в NFD, NFKC, NFKD форма)
-        
+
     Returns:
         Текст в NFC форма
-        
+
     Example:
         >>> normalize_to_nfc("ако")  # Винаги в NFC
         'ако'
@@ -71,9 +69,9 @@ def normalize_to_nfc(text: str) -> str:
 def is_unicode_letter(char: str) -> bool:
     """
     Проверява дали символът е Unicode буква.
-    
+
     Не разчита на isalpha(), използва собствени Unicode категории.
-    
+
     Включва:
     - Lu (Uppercase Letter)
     - Ll (Lowercase Letter)
@@ -81,10 +79,10 @@ def is_unicode_letter(char: str) -> bool:
     - Lm (Modifier Letter)
     - Lo (Other Letter)
     - Nl (Letter Number)
-    
+
     Args:
         char: Един символ (дължина 1)
-        
+
     Returns:
         True ако е буква, False иначе
     """
@@ -97,17 +95,17 @@ def is_unicode_letter(char: str) -> bool:
 def is_unicode_digit(char: str) -> bool:
     """
     Проверява дали символът е Unicode цифра.
-    
+
     Не разчита на isdigit(), използва собствени Unicode категории.
-    
+
     Включва:
     - Nd (Decimal Number)
     - Nl (Letter Number)
     - No (Other Number)
-    
+
     Args:
         char: Един символ (дължина 1)
-        
+
     Returns:
         True ако е цифра, False иначе
     """
@@ -120,12 +118,12 @@ def is_unicode_digit(char: str) -> bool:
 def is_unicode_alnum(char: str) -> bool:
     """
     Проверява дали символът е Unicode буква или цифра.
-    
+
     Не разчита на isalnum(), използва собствени Unicode категории.
-    
+
     Args:
         char: Един символ (дължина 1)
-        
+
     Returns:
         True ако е буква или цифра, False иначе
     """
@@ -135,14 +133,14 @@ def is_unicode_alnum(char: str) -> bool:
 def is_unicode_identifier_start(char: str) -> bool:
     """
     Проверява дали символът може да започва идентификатор.
-    
+
     Не разчита на isalpha(), използва собствени Unicode категории.
-    
+
     Включва букви, буквени числа и долна черта.
-    
+
     Args:
         char: Един символ
-        
+
     Returns:
         True ако може да започва идентификатор
     """
@@ -157,14 +155,14 @@ def is_unicode_identifier_start(char: str) -> bool:
 def is_unicode_identifier_continue(char: str) -> bool:
     """
     Проверява дали символът може да продължава идентификатор.
-    
+
     Не разчита на isalnum(), използва собствени Unicode категории.
-    
+
     Включва букви, цифри, долна черта и комбиниращи се знаци.
-    
+
     Args:
         char: Един символ
-        
+
     Returns:
         True ако може да продължава идентификатор
     """
@@ -179,13 +177,13 @@ def is_unicode_identifier_continue(char: str) -> bool:
 def normalize_keyword(keyword: str) -> str:
     """
     Нормализира ключова дума до NFC форма.
-    
+
     Това е критично за правилното разпознаване на ключовите думи,
     тъй като Unicode текст може да бъде представен в различни форми.
-    
+
     Args:
         keyword: Ключова дума (може да е в различна Unicode форма)
-        
+
     Returns:
         Ключова дума в NFC форма
     """
@@ -195,13 +193,13 @@ def normalize_keyword(keyword: str) -> str:
 def ensure_utf8(text: bytes) -> str:
     """
     Конвертира bytes до UTF-8 низ.
-    
+
     Args:
         text: Bytes данни
-        
+
     Returns:
         UTF-8 низ
-        
+
     Raises:
         UnicodeDecodeError: Ако данните не са валиден UTF-8
     """
@@ -213,10 +211,10 @@ def ensure_utf8(text: bytes) -> str:
 def ensure_utf8_bytes(text: str) -> bytes:
     """
     Конвертира низ до UTF-8 bytes.
-    
+
     Args:
         text: Unicode низ
-        
+
     Returns:
         UTF-8 bytes
     """
@@ -228,12 +226,12 @@ def ensure_utf8_bytes(text: str) -> bytes:
 def is_valid_identifier(name: str) -> bool:
     """
     Проверява дали низът е валиден идентификатор.
-    
+
     Не разчита на isalpha/isalnum, използва собствени функции базирани на Unicode категории.
-    
+
     Args:
         name: Низ за проверка
-        
+
     Returns:
         True ако е валиден идентификатор
     """
@@ -254,10 +252,10 @@ def is_valid_identifier(name: str) -> bool:
 def get_unicode_category(char: str) -> str:
     """
     Връща Unicode категорията на символ.
-    
+
     Args:
         char: Един символ
-        
+
     Returns:
         Unicode категория (например 'Lu', 'Ll', 'Nd')
     """
@@ -269,17 +267,17 @@ def get_unicode_category(char: str) -> str:
 def case_fold(text: str) -> str:
     """
     Case-fold текст за безопасно сравнение без регистър.
-    
+
     Case-fold е по-агресивно от tolower() и е предназначено за
     сравнения без регистър. Винаги използвай case-fold за сравнения
     на идентификатори, не tolower() или upper().
-    
+
     Args:
         text: Текст за case-fold
-        
+
     Returns:
         Case-folded текст
-        
+
     Example:
         >>> case_fold("АКО") == case_fold("ако")
         True
@@ -294,17 +292,17 @@ def case_fold(text: str) -> str:
 def case_fold_compare(a: str, b: str) -> bool:
     """
     Сравнява два низа case-insensitively използвайки case-fold.
-    
+
     Винаги използвай case-fold за сравнения на идентификатори,
     не tolower() или upper().
-    
+
     Args:
         a: Първи низ
         b: Втори низ
-        
+
     Returns:
         True ако низовете са равни (case-insensitively)
-        
+
     Example:
         >>> case_fold_compare("АКО", "ако")
         True
@@ -317,17 +315,17 @@ def case_fold_compare(a: str, b: str) -> bool:
 def grapheme_clusters(text: str) -> list[str]:
     """
     Разделя текст на графемни клъстери.
-    
+
     Графемните клъстери са визуални единици в Unicode,
     които могат да съдържат множество кодови точки.
     Използвай ги за курсор в IDE, рязане на низове и т.н.
-    
+
     Args:
         text: Текст за разделяне
-        
+
     Returns:
         Списък от графемни клъстери
-        
+
     Example:
         >>> clusters = grapheme_clusters("е\u0301")  # e + combining acute
         >>> len(clusters)
@@ -342,6 +340,7 @@ def grapheme_clusters(text: str) -> list[str]:
     # Python не има вградена поддръжка, използваме regex с \X pattern
     try:
         import regex
+
         # \X matches one grapheme cluster
         pattern = regex.compile(r'\X', regex.UNICODE)
         return pattern.findall(text)
@@ -354,13 +353,13 @@ def grapheme_clusters(text: str) -> list[str]:
 def grapheme_length(text: str) -> int:
     """
     Връща дължината на текста в графемни клъстери.
-    
+
     Args:
         text: Текст за измерване
-        
+
     Returns:
         Брой графемни клъстери
-        
+
     Example:
         >>> grapheme_length("е\u0301")  # e + combining acute
         1
@@ -373,15 +372,15 @@ def grapheme_length(text: str) -> int:
 def grapheme_slice(text: str, start: int, end: int | None = None) -> str:
     """
     Взима срез от текст по графемни клъстери.
-    
+
     Args:
         text: Текст за рязане
         start: Начален индекс (в графемни клъстери)
         end: Краен индекс (в графемни клъстери, опционално)
-        
+
     Returns:
         Срез от текста
-        
+
     Example:
         >>> grapheme_slice("ако", 0, 2)
         'ак'
@@ -397,22 +396,23 @@ def grapheme_slice(text: str, start: int, end: int | None = None) -> str:
 def sort_bulgarian(texts: list[str]) -> list[str]:
     """
     Сортира списък от низове по българска азбучна подредба.
-    
+
     Използва locale.strxfrm за българска подредба.
     Трябва да имаш инсталиран babel или настройка на locale.
-    
+
     Args:
         texts: Списък от низове за сортиране
-        
+
     Returns:
         Сортиран списък
-        
+
     Example:
         >>> sort_bulgarian(["я", "а", "б"])
         ['а', 'б', 'я']
     """
     try:
         import locale
+
         # Опитай се да зададеш българска локализация
         try:
             locale.setlocale(locale.LC_ALL, 'bg_BG.UTF-8')
@@ -448,7 +448,6 @@ CYRILLIC_TO_LATIN_CONFUSABLES: dict[str, str] = {
     'у': 'y',  # U+0443 -> U+0079
     'ј': 'j',  # U+0458 -> U+006A (Serbian/Macedonian)
     'ѕ': 's',  # U+0455 -> U+0073 (Macedonian)
-    
     # Uppercase
     'А': 'A',  # U+0410 -> U+0041
     'В': 'B',  # U+0412 -> U+0042
@@ -471,19 +470,21 @@ LATIN_TO_CYRILLIC_CONFUSABLES: dict[str, str] = {
 }
 
 # All confusable characters
-ALL_CONFUSABLES: Set[str] = set(CYRILLIC_TO_LATIN_CONFUSABLES.keys()) | set(LATIN_TO_CYRILLIC_CONFUSABLES.keys())
+ALL_CONFUSABLES: Set[str] = set(CYRILLIC_TO_LATIN_CONFUSABLES.keys()) | set(
+    LATIN_TO_CYRILLIC_CONFUSABLES.keys()
+)
 
 
 def get_script(char: str) -> str:
     """
     Определя скрипта (азбуката) на символ.
-    
+
     Args:
         char: Един символ
-        
+
     Returns:
         Име на скрипта: 'Cyrillic', 'Latin', 'Common', 'Unknown'
-        
+
     Example:
         >>> get_script('а')
         'Cyrillic'
@@ -492,9 +493,9 @@ def get_script(char: str) -> str:
     """
     if not char:
         return 'Unknown'
-    
+
     code = ord(char)
-    
+
     # Кирилица (основна)
     if 0x0400 <= code <= 0x04FF:
         return 'Cyrillic'
@@ -507,7 +508,7 @@ def get_script(char: str) -> str:
         return 'Cyrillic'
     if 0x1C80 <= code <= 0x1C8F:  # Cyrillic Extended-C
         return 'Cyrillic'
-    
+
     # Латиница
     if 0x0041 <= code <= 0x005A:  # A-Z
         return 'Latin'
@@ -515,13 +516,13 @@ def get_script(char: str) -> str:
         return 'Latin'
     if 0x00C0 <= code <= 0x024F:  # Latin Extended
         return 'Latin'
-    
+
     # Common (цифри, препинателни знаци, символи)
     if 0x0030 <= code <= 0x0039:  # 0-9
         return 'Common'
     if char in '_':
         return 'Common'
-    
+
     # Други скриптове
     cat = category(char)
     if cat.startswith('L'):
@@ -530,20 +531,20 @@ def get_script(char: str) -> str:
         return 'Common'
     if cat.startswith('P') or cat.startswith('S'):
         return 'Common'
-    
+
     return 'Unknown'
 
 
 def get_identifier_scripts(identifier: str) -> Set[str]:
     """
     Връща множеството от скриптове, използвани в идентификатор.
-    
+
     Args:
         identifier: Идентификатор за анализ
-        
+
     Returns:
         Множество от имена на скриптове
-        
+
     Example:
         >>> get_identifier_scripts("българска")
         {'Cyrillic'}
@@ -563,13 +564,13 @@ def get_identifier_scripts(identifier: str) -> Set[str]:
 def is_mixed_script(identifier: str) -> bool:
     """
     Проверява дали идентификаторът смесва различни азбуки.
-    
+
     Args:
         identifier: Идентификатор за проверка
-        
+
     Returns:
         True ако има смесване на азбуки (напр. латиница + кирилица)
-        
+
     Example:
         >>> is_mixed_script("myПроменлива")
         True
@@ -585,16 +586,16 @@ def is_mixed_script(identifier: str) -> bool:
 def has_confusable_chars(identifier: str) -> bool:
     """
     Проверява дали идентификаторът съдържа confusable символи.
-    
+
     Confusable символи са подозрителни само когато текстът е със смесени азбуки
     или съдържа кирилски символи които приличат на латински в предимно латински контекст.
-    
+
     Args:
         identifier: Идентификатор за проверка
-        
+
     Returns:
         True ако съдържа confusable символи в подозрителен контекст
-        
+
     Example:
         >>> has_confusable_chars("dаta")  # кирилско 'а' в латински контекст
         True
@@ -606,7 +607,7 @@ def has_confusable_chars(identifier: str) -> bool:
     # Ако текстът не е със смесени азбуки, няма проблем с confusables
     if not is_mixed_script(identifier):
         return False
-    
+
     # При смесени азбуки, проверяваме за кирилски confusables
     for char in identifier:
         if char in CYRILLIC_TO_LATIN_CONFUSABLES:
@@ -617,13 +618,13 @@ def has_confusable_chars(identifier: str) -> bool:
 def find_confusables(identifier: str) -> list[Tuple[int, str, str, str]]:
     """
     Намира confusable символи в идентификатор.
-    
+
     Args:
         identifier: Идентификатор за анализ
-        
+
     Returns:
         Списък от tuple-и: (позиция, символ, скрипт, confusable_equivalent)
-        
+
     Example:
         >>> find_confusables("dаta")  # кирилско 'а'
         [(1, 'а', 'Cyrillic', 'a')]
@@ -640,31 +641,31 @@ def find_confusables(identifier: str) -> list[Tuple[int, str, str, str]]:
 def detect_homoglyph_attack(identifier: str) -> Optional[str]:
     """
     Детектира потенциална homoglyph атака.
-    
+
     Homoglyph атака е когато визуално идентичен символ от друга азбука
     се използва за да се маскира различен идентификатор.
-    
+
     Args:
         identifier: Идентификатор за проверка
-        
+
     Returns:
         Съобщение за грешка или None ако няма проблем
-        
+
     Example:
         >>> detect_homoglyph_attack("dаta")  # кирилско 'а'
         "Внимание: идентификаторът 'dаta' съдържа кирилския символ 'а' (U+0430) на позиция 1, който изглежда като латинското 'a'"
     """
     scripts = get_identifier_scripts(identifier)
-    
+
     # Ако е само един скрипт, няма проблем
     if len(scripts) <= 1:
         return None
-    
+
     # Намери confusable символи
     confusables = find_confusables(identifier)
     if not confusables:
         return None
-    
+
     # Генерирай предупреждение
     warnings = []
     for pos, char, script, equiv in confusables:
@@ -675,25 +676,25 @@ def detect_homoglyph_attack(identifier: str) -> Optional[str]:
             f"{script_bg} символ '{char}' ({code_point}) на позиция {pos}, "
             f"който изглежда като {equiv_script} '{equiv}'"
         )
-    
+
     if warnings:
         return f"Внимание: идентификаторът '{identifier}' съдържа {'; '.join(warnings)}"
-    
+
     return None
 
 
 def normalize_confusables_to_ascii(identifier: str) -> str:
     """
     Нормализира confusable символи към техните ASCII еквиваленти.
-    
+
     Полезно за сравнение на идентификатори за подобни имена.
-    
+
     Args:
         identifier: Идентификатор за нормализиране
-        
+
     Returns:
         Идентификатор с confusables заменени с ASCII
-        
+
     Example:
         >>> normalize_confusables_to_ascii("dаta")  # кирилско 'а'
         'data'
@@ -707,17 +708,19 @@ def normalize_confusables_to_ascii(identifier: str) -> str:
     return ''.join(result)
 
 
-def check_identifier_security(identifier: str, strict: bool = False) -> Tuple[bool, Optional[str]]:
+def check_identifier_security(
+    identifier: str, strict: bool = False
+) -> Tuple[bool, Optional[str]]:
     """
     Проверява идентификатор за сигурностни проблеми.
-    
+
     Args:
         identifier: Идентификатор за проверка
         strict: Ако е True, смесване на скриптове е грешка
-        
+
     Returns:
         Tuple (is_valid, error_message)
-        
+
     Example:
         >>> check_identifier_security("българска")
         (True, None)
@@ -727,7 +730,7 @@ def check_identifier_security(identifier: str, strict: bool = False) -> Tuple[bo
     # Първо провери за валиден идентификатор
     if not is_valid_identifier(identifier):
         return False, f"Невалиден идентификатор: '{identifier}'"
-    
+
     # Провери за homoglyph атака
     attack = detect_homoglyph_attack(identifier)
     if attack:
@@ -735,12 +738,15 @@ def check_identifier_security(identifier: str, strict: bool = False) -> Tuple[bo
             return False, attack.replace("Внимание:", "Грешка:")
         # В non-strict режим връщаме предупреждение но е валидно
         # (caller може да логне warning)
-    
+
     # Провери за смесени скриптове
     if is_mixed_script(identifier):
         if strict:
-            return False, f"Идентификаторът '{identifier}' смесва различни азбуки (Cyrillic + Latin)"
-    
+            return (
+                False,
+                f"Идентификаторът '{identifier}' смесва различни азбуки (Cyrillic + Latin)",
+            )
+
     return True, attack  # attack може да е None или warning
 
 
@@ -748,21 +754,22 @@ def check_identifier_security(identifier: str, strict: bool = False) -> Tuple[bo
 # XID Identifier Functions (UAX #31 compliance)
 # =============================================================================
 
+
 def is_xid_start(char: str) -> bool:
     """
     Проверява дали символът може да започва XID идентификатор (UAX #31).
-    
+
     XID_Start включва:
     - Lu (Uppercase Letter)
-    - Ll (Lowercase Letter)  
+    - Ll (Lowercase Letter)
     - Lt (Titlecase Letter)
     - Lm (Modifier Letter)
     - Lo (Other Letter)
     - Nl (Letter Number)
-    
+
     Args:
         char: Един символ
-        
+
     Returns:
         True ако може да започва идентификатор
     """
@@ -777,17 +784,17 @@ def is_xid_start(char: str) -> bool:
 def is_xid_continue(char: str) -> bool:
     """
     Проверява дали символът може да продължава XID идентификатор (UAX #31).
-    
+
     XID_Continue включва:
     - Всички от XID_Start
     - Nd (Decimal Number)
     - Mn (Nonspacing Mark)
     - Mc (Spacing Combining Mark)
     - Pc (Connector Punctuation)
-    
+
     Args:
         char: Един символ
-        
+
     Returns:
         True ако може да продължава идентификатор
     """

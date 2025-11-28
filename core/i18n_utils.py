@@ -21,7 +21,7 @@ _translation: Optional[gettext.NullTranslations] = None
 def get_locale_dir() -> Path:
     """
     Връща пътя към директорията с локали.
-    
+
     Returns:
         Path към locales/ директорията
     """
@@ -34,7 +34,7 @@ def get_locale_dir() -> Path:
 def get_system_locale() -> str:
     """
     Определя системната локала.
-    
+
     Returns:
         Локаль в формат 'bg_BG' или 'en_US' (fallback)
     """
@@ -62,14 +62,16 @@ def get_system_locale() -> str:
     return 'bg_BG'
 
 
-def setup_i18n(locale_name: Optional[str] = None, domain: str = 'zhar') -> gettext.NullTranslations:
+def setup_i18n(
+    locale_name: Optional[str] = None, domain: str = 'zhar'
+) -> gettext.NullTranslations:
     """
     Настройва i18n системата за превод на съобщения.
-    
+
     Args:
         locale_name: Име на локалата (например 'bg_BG', 'en_US'). Ако е None, използва системната локала.
         domain: Име на gettext домейна (по подразбиране: 'zhar')
-        
+
     Returns:
         gettext translation обект
     """
@@ -86,7 +88,7 @@ def setup_i18n(locale_name: Optional[str] = None, domain: str = 'zhar') -> gette
             domain=domain,
             localedir=str(locale_dir),
             languages=[locale_name],
-            fallback=True  # Fallback към оригиналния текст ако преводът не е наличен
+            fallback=True,  # Fallback към оригиналния текст ако преводът не е наличен
         )
         # Активирай превода
         _translation.install()
@@ -102,7 +104,7 @@ def setup_i18n(locale_name: Optional[str] = None, domain: str = 'zhar') -> gette
 def get_translation() -> gettext.NullTranslations:
     """
     Връща текущия translation обект.
-    
+
     Returns:
         gettext translation обект
     """
@@ -115,10 +117,10 @@ def get_translation() -> gettext.NullTranslations:
 def _(message: str) -> str:
     """
     Превежда съобщение (gettext alias).
-    
+
     Args:
         message: Съобщение за превод
-        
+
     Returns:
         Преведено съобщение или оригиналното ако няма превод
     """
@@ -129,12 +131,12 @@ def _(message: str) -> str:
 def _n(singular: str, plural: str, count: int) -> str:
     """
     Превежда съобщение в единствено/множествено число (gettext ngettext).
-    
+
     Args:
         singular: Съобщение в единствено число
         plural: Съобщение в множествено число
         count: Брой (използва се за определяне на формата)
-        
+
     Returns:
         Преведено съобщение в правилната форма
     """
@@ -145,11 +147,11 @@ def _n(singular: str, plural: str, count: int) -> str:
 def format_number(number: float, locale_name: Optional[str] = None) -> str:
     """
     Форматира число според локалата.
-    
+
     Args:
         number: Число за форматиране
         locale_name: Име на локалата (по подразбиране: системната локала)
-        
+
     Returns:
         Форматирано число като низ
     """
@@ -158,6 +160,7 @@ def format_number(number: float, locale_name: Optional[str] = None) -> str:
 
     try:
         from babel.numbers import format_number as babel_format_number
+
         return babel_format_number(number, locale=locale_name)
     except ImportError:
         # Fallback ако babel не е инсталиран
@@ -167,15 +170,17 @@ def format_number(number: float, locale_name: Optional[str] = None) -> str:
         return str(number)
 
 
-def format_decimal(number: float, locale_name: Optional[str] = None, format: Optional[str] = None) -> str:
+def format_decimal(
+    number: float, locale_name: Optional[str] = None, format: Optional[str] = None
+) -> str:
     """
     Форматира десетично число според локалата.
-    
+
     Args:
         number: Десетично число
         locale_name: Име на локалата (по подразбиране: системната локала)
         format: Формат за форматиране (например '#,##0.00')
-        
+
     Returns:
         Форматирано число като низ
     """
@@ -184,6 +189,7 @@ def format_decimal(number: float, locale_name: Optional[str] = None, format: Opt
 
     try:
         from babel.numbers import format_decimal as babel_format_decimal
+
         return babel_format_decimal(number, locale=locale_name, format=format)
     except ImportError:
         # Fallback ако babel не е инсталиран
@@ -193,15 +199,17 @@ def format_decimal(number: float, locale_name: Optional[str] = None, format: Opt
         return str(number)
 
 
-def format_currency(amount: float, currency: str = 'BGN', locale_name: Optional[str] = None) -> str:
+def format_currency(
+    amount: float, currency: str = 'BGN', locale_name: Optional[str] = None
+) -> str:
     """
     Форматира парична сума според локалата.
-    
+
     Args:
         amount: Сума
         currency: Валута (по подразбиране: 'BGN')
         locale_name: Име на локалата (по подразбиране: системната локала)
-        
+
     Returns:
         Форматирана парична сума като низ
     """
@@ -210,6 +218,7 @@ def format_currency(amount: float, currency: str = 'BGN', locale_name: Optional[
 
     try:
         from babel.numbers import format_currency as babel_format_currency
+
         return babel_format_currency(amount, currency, locale=locale_name)
     except ImportError:
         # Fallback ако babel не е инсталиран
@@ -222,12 +231,12 @@ def format_currency(amount: float, currency: str = 'BGN', locale_name: Optional[
 def format_date(date, locale_name: Optional[str] = None, format: str = 'short') -> str:
     """
     Форматира дата според локалата.
-    
+
     Args:
         date: Дата (datetime обект)
         locale_name: Име на локалата (по подразбиране: системната локала)
         format: Формат ('short', 'medium', 'long', 'full' или custom format)
-        
+
     Returns:
         Форматирана дата като низ
     """
@@ -236,6 +245,7 @@ def format_date(date, locale_name: Optional[str] = None, format: str = 'short') 
 
     try:
         from babel.dates import format_date as babel_format_date
+
         return babel_format_date(date, locale=locale_name, format=format)
     except ImportError:
         # Fallback ако babel не е инсталиран
@@ -245,15 +255,17 @@ def format_date(date, locale_name: Optional[str] = None, format: str = 'short') 
         return str(date)
 
 
-def format_datetime(dt, locale_name: Optional[str] = None, format: str = 'short') -> str:
+def format_datetime(
+    dt, locale_name: Optional[str] = None, format: str = 'short'
+) -> str:
     """
     Форматира дата и време според локалата.
-    
+
     Args:
         dt: Дата и време (datetime обект)
         locale_name: Име на локалата (по подразбиране: системната локала)
         format: Формат ('short', 'medium', 'long', 'full' или custom format)
-        
+
     Returns:
         Форматирана дата и време като низ
     """
@@ -262,6 +274,7 @@ def format_datetime(dt, locale_name: Optional[str] = None, format: str = 'short'
 
     try:
         from babel.dates import format_datetime as babel_format_datetime
+
         return babel_format_datetime(dt, locale=locale_name, format=format)
     except ImportError:
         # Fallback ако babel не е инсталиран
@@ -274,12 +287,12 @@ def format_datetime(dt, locale_name: Optional[str] = None, format: str = 'short'
 def format_time(time, locale_name: Optional[str] = None, format: str = 'short') -> str:
     """
     Форматира време според локалата.
-    
+
     Args:
         time: Време (time или datetime обект)
         locale_name: Име на локалата (по подразбиране: системната локала)
         format: Формат ('short', 'medium', 'long', 'full' или custom format)
-        
+
     Returns:
         Форматирано време като низ
     """
@@ -288,6 +301,7 @@ def format_time(time, locale_name: Optional[str] = None, format: str = 'short') 
 
     try:
         from babel.dates import format_time as babel_format_time
+
         return babel_format_time(time, locale=locale_name, format=format)
     except ImportError:
         # Fallback ако babel не е инсталиран
@@ -304,4 +318,3 @@ try:
 except Exception:
     # Fallback ако има проблем с инициализацията
     pass
-

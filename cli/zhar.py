@@ -7,6 +7,7 @@ from importlib.metadata import PackageNotFoundError, version
 # Реконфигуриране на stdout/stderr/stdin за UTF-8 (Python 3.7+)
 # Това гарантира правилно извеждане на Unicode текст, дори когато локала не е настроена правилно
 from core.utf8_init import ensure_utf8_io
+
 ensure_utf8_io()
 
 from core.bridges.php_bridge import get_php_bridge
@@ -70,9 +71,19 @@ def _is_strict_from_env() -> bool:
     return val in ("strict", "on", "1", "true")
 
 
-def run_source(src, engine="vm", verbose=False, strict_types=True, filename=None,
-               sandbox_config=None, safe_vm=False, no_step_limit=False,
-               vm_trace=False, vm_checks="default", unsafe_vm=False):
+def run_source(
+    src,
+    engine="vm",
+    verbose=False,
+    strict_types=True,
+    filename=None,
+    sandbox_config=None,
+    safe_vm=False,
+    no_step_limit=False,
+    vm_trace=False,
+    vm_checks="default",
+    unsafe_vm=False,
+):
     result = None  # Initialize result
     try:
         if verbose:
@@ -81,6 +92,7 @@ def run_source(src, engine="vm", verbose=False, strict_types=True, filename=None
         # Initialize std loader if available
         try:
             from core.vm_import import get_std_loader
+
             get_std_loader()  # Initialize std loader
         except ImportError:
             pass
@@ -88,6 +100,7 @@ def run_source(src, engine="vm", verbose=False, strict_types=True, filename=None
         # Initialize observability
         try:
             from core.observability import get_observability
+
             observability = get_observability()
         except ImportError:
             observability = None
@@ -97,12 +110,15 @@ def run_source(src, engine="vm", verbose=False, strict_types=True, filename=None
 
         # Compile with observability
         import time
+
         if observability:
             compile_start = time.perf_counter()
             with observability.compile_span(filename or "source", len(src)):
                 prog = parse(src)
                 compile_latency = time.perf_counter() - compile_start
-                observability.record_compile(filename or "source", len(src), compile_latency)
+                observability.record_compile(
+                    filename or "source", len(src), compile_latency
+                )
         else:
             prog = parse(src)
 
@@ -113,7 +129,11 @@ def run_source(src, engine="vm", verbose=False, strict_types=True, filename=None
             is_strict = _is_strict_from_env()
 
         # Семантика + типове (v3)
-        from core.diagnostics import Diagnostic, DiagnosticSeverity, convert_to_diagnostics
+        from core.diagnostics import (
+            Diagnostic,
+            DiagnosticSeverity,
+            convert_to_diagnostics,
+        )
 
         sem_diagnostics = semantic_check(prog)
         typ_errs = typecheck_v3(prog, strict_mode=is_strict, file_path=filename)
@@ -127,7 +147,9 @@ def run_source(src, engine="vm", verbose=False, strict_types=True, filename=None
             print_warning(formatted_errors)
 
         # Обединени диагностики за проверка (филтрираме само ERROR severity)
-        all_diagnostics = sem_diagnostics + [d for d in typ_diagnostics if d.severity == DiagnosticSeverity.ERROR]
+        all_diagnostics = sem_diagnostics + [
+            d for d in typ_diagnostics if d.severity == DiagnosticSeverity.ERROR
+        ]
         if all_diagnostics and is_strict:
             # Показваме диагностиките
             for diag in all_diagnostics:
@@ -145,14 +167,18 @@ def run_source(src, engine="vm", verbose=False, strict_types=True, filename=None
                 from core.native.cpp_adapter import run_v3, is_v3_available
 
                 if not is_v3_available():
-                    print_warning("v3 engine не е наличен. Използва се fallback към VM.")
+                    print_warning(
+                        "v3 engine не е наличен. Използва се fallback към VM."
+                    )
                     raise RuntimeError("v3 не е наличен")
 
                 result = run_v3(src, verbose=verbose, filename=filename)
             except (ImportError, RuntimeError) as e:
                 # Fallback към VM
                 if verbose:
-                    print_warning(f"v3 engine недостъпен ({e}). Fallback към VM engine.")
+                    print_warning(
+                        f"v3 engine недостъпен ({e}). Fallback към VM engine."
+                    )
                 tuple_ast = convert_to_vm_tuple(prog)
                 quick_errs = typecheck_quick(tuple_ast)
                 if quick_errs:
@@ -179,7 +205,9 @@ def run_source(src, engine="vm", verbose=False, strict_types=True, filename=None
                 print_info("Компилиране до байткод...")
 
             # Опитваме се да използваме новия фронтенд/бекенд pipeline
-            use_new_pipeline = os.environ.get("ZHAR_USE_FRONTEND_BACKEND", "true").lower() in ("true", "1", "yes")
+            use_new_pipeline = os.environ.get(
+                "ZHAR_USE_FRONTEND_BACKEND", "true"
+            ).lower() in ("true", "1", "yes")
 
             if use_new_pipeline:
                 try:
@@ -195,7 +223,9 @@ def run_source(src, engine="vm", verbose=False, strict_types=True, filename=None
                         print_info("✅ Използван новия фронтенд/бекенд pipeline")
                 except Exception as e:
                     if verbose:
-                        print_warning(f"Новият pipeline не успее, използвам fallback: {e}")
+                        print_warning(
+                            f"Новият pipeline не успее, използвам fallback: {e}"
+                        )
                     # Fallback към стария pipeline
                     tuple_ast = convert_to_vm_tuple(prog)
                     quick_errs = typecheck_quick(tuple_ast)
@@ -220,6 +250,7 @@ def run_source(src, engine="vm", verbose=False, strict_types=True, filename=None
                 if safe_vm:
                     try:
                         from core.vm.safe_config import SafeVMConfig
+
                         safe_config = SafeVMConfig.safe_mode()
                         safe_config.vm_trace = vm_trace
                         safe_config.vm_checks = vm_checks
@@ -432,9 +463,11 @@ def _cmd_run(args):
     sandbox_config = None
     if getattr(args, 'sandbox', False):
         from core.vm.ffi import SandboxConfig
+
         sandbox_config = SandboxConfig.sandbox_mode()
     elif getattr(args, 'no_fs', False) or getattr(args, 'no_net', False):
         from core.vm.ffi import SandboxConfig
+
         sandbox_config = SandboxConfig(
             no_fs=getattr(args, 'no_fs', False),
             no_net=getattr(args, 'no_net', False),
@@ -452,11 +485,11 @@ def _cmd_run(args):
             strict_types=strict,
             filename="<eval>",
             sandbox_config=sandbox_config,
-                safe_vm=getattr(args, 'safe_vm', False),
-                no_step_limit=getattr(args, 'no_step_limit', False),
-                vm_trace=getattr(args, 'vm_trace', False),
-                vm_checks=getattr(args, 'vm_checks', 'default'),
-                unsafe_vm=getattr(args, 'unsafe_vm', False)
+            safe_vm=getattr(args, 'safe_vm', False),
+            no_step_limit=getattr(args, 'no_step_limit', False),
+            vm_trace=getattr(args, 'vm_trace', False),
+            vm_checks=getattr(args, 'vm_checks', 'default'),
+            unsafe_vm=getattr(args, 'unsafe_vm', False),
         )
     if args.file:
         file_path = os.path.abspath(args.file)
@@ -474,7 +507,7 @@ def _cmd_run(args):
                 no_step_limit=getattr(args, 'no_step_limit', False),
                 vm_trace=getattr(args, 'vm_trace', False),
                 vm_checks=getattr(args, 'vm_checks', 'default'),
-                unsafe_vm=getattr(args, 'unsafe_vm', False)
+                unsafe_vm=getattr(args, 'unsafe_vm', False),
             )
         except FileNotFoundError:
             print(_("File not found: %s") % file_path)
@@ -543,6 +576,7 @@ def _cmd_repl(args):
         uptime = current - start_time
         now = datetime.datetime.now()
         from core.i18n_utils import format_datetime
+
         print(f"═══ {_('Time')} ═══")
         print(_("Current time: %s") % format_datetime(now))
         print(_("REPL active: %.2f seconds") % uptime)
@@ -642,7 +676,9 @@ def _cmd_check(args):
                 src = f.read()
 
             # Проверка за strict режим
-            is_strict = bool(getattr(args, "strict_types", False)) or _is_strict_from_env()
+            is_strict = (
+                bool(getattr(args, "strict_types", False)) or _is_strict_from_env()
+            )
 
             # Парсване
             prog = parse(src)
@@ -652,10 +688,16 @@ def _cmd_check(args):
                 from core.semantic import semantic_check
                 from core.typecheck_v3 import typecheck_v3, format_typecheck_errors
 
-                from core.diagnostics import Diagnostic, DiagnosticSeverity, convert_to_diagnostics
+                from core.diagnostics import (
+                    Diagnostic,
+                    DiagnosticSeverity,
+                    convert_to_diagnostics,
+                )
 
                 sem_diagnostics = semantic_check(prog)
-                typ_errs = typecheck_v3(prog, strict_mode=True, file_path=str(args.file))
+                typ_errs = typecheck_v3(
+                    prog, strict_mode=True, file_path=str(args.file)
+                )
 
                 # Конвертираме типовите грешки към Diagnostic
                 typ_diagnostics = convert_to_diagnostics(typ_errs)
@@ -666,9 +708,13 @@ def _cmd_check(args):
                     print_warning(formatted_errors)
 
                 # Обединени диагностики за проверка (филтрираме само ERROR severity)
-                all_diagnostics = sem_diagnostics + [d for d in typ_diagnostics if d.severity == DiagnosticSeverity.ERROR]
+                all_diagnostics = sem_diagnostics + [
+                    d for d in typ_diagnostics if d.severity == DiagnosticSeverity.ERROR
+                ]
                 if all_diagnostics:
-                    print_error(f"Открити {len(all_diagnostics)} грешки в strict режим:")
+                    print_error(
+                        f"Открити {len(all_diagnostics)} грешки в strict режим:"
+                    )
                     for diag in all_diagnostics:
                         print_error(diag.format())
                     return 2
@@ -699,7 +745,9 @@ def _cmd_compile(args):
                 src = f.read()
 
             # Опитваме се да използваме новия pipeline
-            use_new_pipeline = os.environ.get("ZHAR_USE_FRONTEND_BACKEND", "true").lower() in ("true", "1", "yes")
+            use_new_pipeline = os.environ.get(
+                "ZHAR_USE_FRONTEND_BACKEND", "true"
+            ).lower() in ("true", "1", "yes")
 
             if use_new_pipeline:
                 try:
@@ -714,7 +762,9 @@ def _cmd_compile(args):
                         print_info("✅ Използван новия фронтенд/бекенд pipeline")
                 except Exception as e:
                     if getattr(args, "verbose", False):
-                        print_warning(f"Новият pipeline не успее, използвам fallback: {e}")
+                        print_warning(
+                            f"Новият pipeline не успее, използвам fallback: {e}"
+                        )
                     # Fallback към стария pipeline
                     prog = parse(src)
                     tuple_ast = convert_to_vm_tuple(prog)
@@ -736,19 +786,26 @@ def _cmd_compile(args):
                 with open(outfile, "w", encoding="utf-8") as f:
                     # Запазваме байткода като текстово представяне
                     print(f"# Компилиран байткод от {args.file}", file=f)
-                    print(f"# Създаден на: {__import__('datetime').datetime.now()}", file=f)
+                    print(
+                        f"# Създаден на: {__import__('datetime').datetime.now()}",
+                        file=f,
+                    )
                     print("", file=f)
 
                     # Форматираме и записваме инструкциите
                     if hasattr(bytecode, "co_code"):
                         from dis import dis
                         from types import CodeType
+
                         try:
                             # Опит да използваме dis само ако е Python CodeType
                             if isinstance(bytecode, CodeType):
                                 dis(bytecode, file=f)
                             else:
-                                print("ЖАР bytecode (не може да се дизасемблира с Python dis):", file=f)
+                                print(
+                                    "ЖАР bytecode (не може да се дизасемблира с Python dis):",
+                                    file=f,
+                                )
                                 print(str(bytecode), file=f)
                         except (TypeError, AttributeError):
                             print("ЖАР bytecode:", file=f)
@@ -826,6 +883,7 @@ def _cmd_build(args):
             else:
                 # По подразбиране използваме native за текущата платформа
                 import platform
+
                 if platform.system() == "Windows":
                     target = CompilationTarget.native_exe(
                         output_path=args.output,
@@ -846,11 +904,14 @@ def _cmd_build(args):
                 native_code = compile_ir_to_native(typed_ir, target)
 
                 # Запиши native код
-                output_path = args.output or (args.file.rsplit(".", 1)[0] + {
-                    "exe": ".exe",
-                    "so": ".so",
-                    "dll": ".dll",
-                }.get(args.platform or "", ".so"))
+                output_path = args.output or (
+                    args.file.rsplit(".", 1)[0]
+                    + {
+                        "exe": ".exe",
+                        "so": ".so",
+                        "dll": ".dll",
+                    }.get(args.platform or "", ".so")
+                )
 
                 with open(output_path, "wb") as f:
                     f.write(native_code)
@@ -861,6 +922,7 @@ def _cmd_build(args):
                 print_error(f"Грешка при AOT компилация: {e}")
                 if getattr(args, "verbose", False):
                     import traceback
+
                     traceback.print_exc()
                 return 1
 
@@ -878,7 +940,7 @@ def _cmd_build(args):
 def _cmd_backend_compile(args):
     """
     Backend v2 компилация с подробна диагностика.
-    
+
     Това е новата команда за компилация, която използва v2 API
     с BackendResult за по-добра информация за грешки.
     """
@@ -891,40 +953,40 @@ def _cmd_backend_compile(args):
     from core.frontend import compile_to_typed_ir
     from core.typecheck_v3 import format_typecheck_errors
     import json
-    
+
     if not args.file:
         print_error("Необходим е път до файл за компилация.")
         return 1
-    
+
     try:
         # Прочети изходния код
         with open(args.file, encoding="utf-8") as f:
             src = f.read()
-        
+
         if args.verbose:
             print_info("🔧 Backend v2 компилация...")
-            
+
             # Покажи информация за налични backend-и
             info = get_backend_info()
             print_info(f"   Python VM: {'✅' if info.get('python_vm') else '❌'}")
             print_info(f"   Rust AOT: {'✅' if info.get('rust_aot') else '❌'}")
             print_info(f"   IR версия: {info.get('ir_version', 'unknown')}")
-        
+
         # 1. Фронтенд: source → типизиран IR
         if args.verbose:
             print_info("📝 Генериране на типизиран IR...")
-        
+
         typed_ir, errors = compile_to_typed_ir(
             src,
             filename=args.file,
             strict_types=args.strict_types,
         )
-        
+
         if errors:
             formatted_errors = format_typecheck_errors(errors)
             print_error(f"Грешки при компилация:\n{formatted_errors}")
             return 1
-        
+
         # 2. Определи целевата платформа
         if args.target == "bytecode":
             target = CompilationTarget.vm_bytecode(optimize=not args.no_optimize)
@@ -946,42 +1008,46 @@ def _cmd_backend_compile(args):
         else:
             # По подразбиране - bytecode
             target = CompilationTarget.vm_bytecode(optimize=not args.no_optimize)
-        
+
         # 3. Бекенд: типизиран IR → байткод/native
         if args.verbose:
             print_info(f"⚙️ Компилиране към {args.target}...")
-        
+
         compiler = BackendCompiler()
         result: BackendResult = compiler.compile_with_result(typed_ir, target)
-        
+
         # 4. Покажи резултата
         if args.json:
             # JSON изход за автоматизация
             print(json.dumps(result.to_dict(), indent=2, ensure_ascii=False))
             return 0 if result.success else 1
-        
+
         if result.success:
             # Запиши резултата
             if result.has_bytecode:
                 output_path = args.output or (args.file + ".zbc")
                 # Байткодът се сериализира
                 import pickle
+
                 with open(output_path, "wb") as f:
                     pickle.dump(result.bytecode, f)
                 print_success(f"✅ Байткод записан в: {output_path}")
-                
+
             elif result.has_native_code:
-                output_path = args.output or (args.file.rsplit(".", 1)[0] + {
-                    "native-exe": ".exe",
-                    "native-so": ".so",
-                    "native-dll": ".dll",
-                }.get(args.target, ""))
-                
+                output_path = args.output or (
+                    args.file.rsplit(".", 1)[0]
+                    + {
+                        "native-exe": ".exe",
+                        "native-so": ".so",
+                        "native-dll": ".dll",
+                    }.get(args.target, "")
+                )
+
                 with open(output_path, "wb") as f:
                     f.write(result.native_code)
                 print_success(f"✅ Native код записан в: {output_path}")
                 print_info(f"   Размер: {len(result.native_code) / 1024:.1f} KB")
-            
+
             # Покажи диагностики (warnings, hints)
             if result.diagnostics:
                 for diag in result.diagnostics:
@@ -989,24 +1055,24 @@ def _cmd_backend_compile(args):
                         print_warning(diag.message)
                     elif diag.level == "hint":
                         print_info(f"💡 {diag.message}")
-            
+
             if result.duration_ms:
                 print_info(f"   Време: {result.duration_ms:.1f} ms")
-            
+
             return 0
         else:
             # Грешка
             print_error(f"Компилацията неуспешна: {result.error}")
             if result.error_code:
                 print_error(f"   Код: {result.error_code.value}")
-            
+
             # Покажи диагностики
             for diag in result.diagnostics:
                 if diag.level == "error":
                     print_error(f"   {diag.message}")
-            
+
             return 1
-            
+
     except FileNotFoundError:
         print_error(f"Файлът '{args.file}' не е намерен")
         return 1
@@ -1014,6 +1080,7 @@ def _cmd_backend_compile(args):
         print_error(f"Грешка: {e}")
         if args.verbose:
             import traceback
+
             traceback.print_exc()
         return 1
 
@@ -1069,7 +1136,13 @@ def _cmd_fmt(args):
             elif args.verbose:
                 print(_("No changes: %s") % file_path)
 
-        except (SyntaxError, FileNotFoundError, PermissionError, UnicodeDecodeError, OSError) as e:
+        except (
+            SyntaxError,
+            FileNotFoundError,
+            PermissionError,
+            UnicodeDecodeError,
+            OSError,
+        ) as e:
             print(_("Error formatting '%s': %s") % (file_path, str(e)))
             return 1
 
@@ -1095,7 +1168,11 @@ def _cmd_test(args):
 
     if args.coverage:
         if not shutil.which("pytest-cov"):
-            print(_("pytest-cov is not installed for coverage. Install with: pip install pytest-cov"))
+            print(
+                _(
+                    "pytest-cov is not installed for coverage. Install with: pip install pytest-cov"
+                )
+            )
             return 2
         cmd.extend(["--cov=core", "--cov=cli", "--cov-report=term-missing"])
 
@@ -1114,7 +1191,11 @@ def _cmd_test(args):
     if args.parallel and shutil.which("pytest-xdist"):
         cmd.extend(["-n", "auto"])
     elif args.parallel:
-        print(_("pytest-xdist is not installed for parallel execution. Install with: pip install pytest-xdist"))
+        print(
+            _(
+                "pytest-xdist is not installed for parallel execution. Install with: pip install pytest-xdist"
+            )
+        )
 
     if args.stop_on_first:
         cmd.append("-x")
@@ -1167,7 +1248,7 @@ def _cmd_profile(args):
             engine=getattr(args, 'engine', 'vm'),
             verbose=getattr(args, 'verbose', False),
             strict_types=getattr(args, 'strict_types', False),
-            filename=filename
+            filename=filename,
         )
 
         # Get profiling results
@@ -1187,9 +1268,16 @@ def _cmd_profile(args):
         # Save to file if requested
         if args.output:
             import json
+
             report_data = {
-                "memory": profiler.get_report() if args.memory and not args.cpp and profiler else None,
-                "performance": performance_profiler.get_report() if not args.cpp else None
+                "memory": (
+                    profiler.get_report()
+                    if args.memory and not args.cpp and profiler
+                    else None
+                ),
+                "performance": (
+                    performance_profiler.get_report() if not args.cpp else None
+                ),
             }
             with open(args.output, "w", encoding="utf-8") as f:
                 json.dump(report_data, f, indent=2, ensure_ascii=False)
@@ -1264,9 +1352,10 @@ def _cmd_memory(args):
         # Save to file if requested
         if args.output:
             import json
+
             report_data = {
                 "file": args.file,
-                "report": profiler.get_report() if not args.compare else None
+                "report": profiler.get_report() if not args.compare else None,
             }
             with open(args.output, "w", encoding="utf-8") as f:
                 json.dump(report_data, f, indent=2, ensure_ascii=False)
@@ -1286,25 +1375,47 @@ def _cmd_builtins(args):
         # Python core builtins
         if not args.cpp:
             python_builtins = [
-                "Печат", "Вход", "Дължина", "Тип", "Число", "Низ", "Булев",
-                "ВключиПрофилиранеПамет", "ИзключиПрофилиранеПамет",
-                "СнимкаПамет", "ДокладПамет"
+                "Печат",
+                "Вход",
+                "Дължина",
+                "Тип",
+                "Число",
+                "Низ",
+                "Булев",
+                "ВключиПрофилиранеПамет",
+                "ИзключиПрофилиранеПамет",
+                "СнимкаПамет",
+                "ДокладПамет",
             ]
             builtins_list.extend([("Python Core", b) for b in python_builtins])
 
         # C++ core builtins
         if args.cpp or not args.parallel:
             cpp_builtins = [
-                "spawn", "await", "channel", "send", "receive",
-                "close_channel", "wait_all", "parallel_map", "parallel_reduce"
+                "spawn",
+                "await",
+                "channel",
+                "send",
+                "receive",
+                "close_channel",
+                "wait_all",
+                "parallel_map",
+                "parallel_reduce",
             ]
             builtins_list.extend([("C++ Core", b) for b in cpp_builtins])
 
         # Filter by parallel if requested
         if args.parallel:
             parallel_builtins = [
-                "spawn", "await", "channel", "send", "receive",
-                "close_channel", "wait_all", "parallel_map", "parallel_reduce"
+                "spawn",
+                "await",
+                "channel",
+                "send",
+                "receive",
+                "close_channel",
+                "wait_all",
+                "parallel_map",
+                "parallel_reduce",
             ]
             builtins_list = [b for b in builtins_list if b[1] in parallel_builtins]
 
@@ -1418,7 +1529,9 @@ def _cmd_cpp(args):
                 finally:
                     os.chdir(original_dir)
             else:
-                print_warning("Build директорията не е намерена. Компилирайте тестовете първо:")
+                print_warning(
+                    "Build директорията не е намерена. Компилирайте тестовете първо:"
+                )
                 print("  cd core/native/cpp")
                 print("  mkdir build && cd build")
                 print("  cmake .. -DZHAR_ENABLE_TESTS=ON")
@@ -1451,7 +1564,7 @@ def _cmd_cpp(args):
                 source,
                 engine="vm",
                 verbose=getattr(args, 'verbose', False),
-                filename=args.file
+                filename=args.file,
             )
 
         elif action == "compile":
@@ -1463,17 +1576,16 @@ def _cmd_cpp(args):
             print_warning("C++ core компилация изисква пълна интеграция")
 
             # Use regular compile for now
-            compile_args = type('args', (), {
-                'file': args.file,
-                'output': None,
-                'check_only': False
-            })()
+            compile_args = type(
+                'args', (), {'file': args.file, 'output': None, 'check_only': False}
+            )()
             return _cmd_compile(compile_args)
 
         return 0
     except Exception as e:
         print_error(f"Грешка: {str(e)}")
         import traceback
+
         traceback.print_exc()
         return 1
 
@@ -1620,29 +1732,27 @@ def main() -> int:
     )
     # Sandbox опции
     sp.add_argument(
-        "--no-fs",
-        action="store_true",
-        help="Забрана за файлов достъп (sandbox режим)"
+        "--no-fs", action="store_true", help="Забрана за файлов достъп (sandbox режим)"
     )
     sp.add_argument(
         "--no-net",
         action="store_true",
-        help="Забрана за мрежови операции (sandbox режим)"
+        help="Забрана за мрежови операции (sandbox режим)",
     )
     sp.add_argument(
         "--sandbox",
         action="store_true",
-        help="Пълен sandbox режим (всички забрани + ограничени ресурси)"
+        help="Пълен sandbox режим (всички забрани + ограничени ресурси)",
     )
     sp.add_argument(
         "--safe-vm",
         action="store_true",
-        help="Safe VM режим с по-строги лимити (по-малък step limit)"
+        help="Safe VM режим с по-строги лимити (по-малък step limit)",
     )
     sp.add_argument(
         "--no-step-limit",
         action="store_true",
-        help="Деактивира step limit (за доверен код/тестове)"
+        help="Деактивира step limit (за доверен код/тестове)",
     )
     sp.set_defaults(func=_cmd_run)
 
@@ -1705,13 +1815,12 @@ def main() -> int:
     )
     sp.add_argument("file", help="Път до .zhar файл за компилация")
     sp.add_argument(
-        "-o", "--output",
-        help="Изходен файл (по подразбиране: input.zhar.bytecode)"
+        "-o", "--output", help="Изходен файл (по подразбиране: input.zhar.bytecode)"
     )
     sp.add_argument(
         "--check-only",
         action="store_true",
-        help="Само проверява за компилационни грешки без да запазва байткод"
+        help="Само проверява за компилационни грешки без да запазва байткод",
     )
     sp.set_defaults(func=_cmd_compile)
 
@@ -1734,29 +1843,19 @@ def main() -> int:
     )
     sp.add_argument("file", help="Път до .zhar файл за компилация")
     sp.add_argument(
-        "-p", "--platform",
+        "-p",
+        "--platform",
         choices=["exe", "so", "dll"],
-        help="Целева платформа (по подразбиране: автоматично за текущата платформа)"
+        help="Целева платформа (по подразбиране: автоматично за текущата платформа)",
     )
     sp.add_argument(
-        "-o", "--output",
-        help="Изходен файл (по подразбиране: input.exe/.so/.dll)"
+        "-o", "--output", help="Изходен файл (по подразбиране: input.exe/.so/.dll)"
     )
+    sp.add_argument("--no-optimize", action="store_true", help="Изключи оптимизации")
     sp.add_argument(
-        "--no-optimize",
-        action="store_true",
-        help="Изключи оптимизации"
+        "--strict-types", action="store_true", help="Строга типова проверка"
     )
-    sp.add_argument(
-        "--strict-types",
-        action="store_true",
-        help="Строга типова проверка"
-    )
-    sp.add_argument(
-        "-v", "--verbose",
-        action="store_true",
-        help="Verbose извеждане"
-    )
+    sp.add_argument("-v", "--verbose", action="store_true", help="Verbose извеждане")
     sp.set_defaults(func=_cmd_build)
 
     # Команда backend-compile (v2 API)
@@ -1780,35 +1879,23 @@ Backend v2 компилация с подробна диагностика.
     )
     sp.add_argument("file", help="Път до .zhar файл за компилация")
     sp.add_argument(
-        "-t", "--target",
+        "-t",
+        "--target",
         choices=["bytecode", "native-exe", "native-so", "native-dll"],
         default="bytecode",
-        help="Целева платформа (по подразбиране: bytecode)"
+        help="Целева платформа (по подразбиране: bytecode)",
     )
+    sp.add_argument("-o", "--output", help="Изходен файл")
+    sp.add_argument("--no-optimize", action="store_true", help="Изключи оптимизации")
     sp.add_argument(
-        "-o", "--output",
-        help="Изходен файл"
-    )
-    sp.add_argument(
-        "--no-optimize",
-        action="store_true",
-        help="Изключи оптимизации"
-    )
-    sp.add_argument(
-        "--strict-types",
-        action="store_true",
-        help="Строга типова проверка"
+        "--strict-types", action="store_true", help="Строга типова проверка"
     )
     sp.add_argument(
         "--json",
         action="store_true",
-        help="Изведи резултата като JSON (за автоматизация)"
+        help="Изведи резултата като JSON (за автоматизация)",
     )
-    sp.add_argument(
-        "-v", "--verbose",
-        action="store_true",
-        help="Verbose извеждане"
-    )
+    sp.add_argument("-v", "--verbose", action="store_true", help="Verbose извеждане")
     sp.set_defaults(func=_cmd_backend_compile)
 
     # Команда debug
@@ -1861,22 +1948,20 @@ Backend v2 компилация с подробна диагностика.
     sp.add_argument(
         "--check",
         action="store_true",
-        help="Проверява дали файловете са форматирани без да ги променя"
+        help="Проверява дали файловете са форматирани без да ги променя",
     )
     sp.add_argument(
         "--dry-run",
         action="store_true",
-        help="Показва какво ще се промени без да записва файловете"
+        help="Показва какво ще се промени без да записва файловете",
     )
     sp.add_argument(
         "--verbose",
         action="store_true",
-        help="Показва подробна информация за обработените файлове"
+        help="Показва подробна информация за обработените файлове",
     )
     sp.add_argument(
-        "--quiet",
-        action="store_true",
-        help="Потиска съобщенията за грешки при --check"
+        "--quiet", action="store_true", help="Потиска съобщенията за грешки при --check"
     )
     sp.set_defaults(func=_cmd_fmt)
 
@@ -1900,40 +1985,37 @@ Backend v2 компилация с подробна диагностика.
     sp.add_argument(
         "files",
         nargs="*",
-        help="Конкретни тест файлове за изпълнение (по подразбиране: tests/)"
+        help="Конкретни тест файлове за изпълнение (по подразбиране: tests/)",
     )
     sp.add_argument(
-        "-k", "--pattern",
-        help="Изпълнява тестове съдържащи това ключово име/израз"
+        "-k", "--pattern", help="Изпълнява тестове съдържащи това ключово име/израз"
     )
     sp.add_argument(
-        "-m", "--markers",
-        help="Изпълнява тестове с конкретни pytest markers"
+        "-m", "--markers", help="Изпълнява тестове с конкретни pytest markers"
     )
     sp.add_argument(
         "--coverage",
         action="store_true",
-        help="Включва code coverage анализ (изисква pytest-cov)"
+        help="Включва code coverage анализ (изисква pytest-cov)",
     )
     sp.add_argument(
         "--parallel",
         action="store_true",
-        help="Паралелно изпълнение на тестовете (изисква pytest-xdist)"
+        help="Паралелно изпълнение на тестовете (изисква pytest-xdist)",
     )
     sp.add_argument(
-        "-x", "--stop-on-first",
+        "-x",
+        "--stop-on-first",
         action="store_true",
-        help="Спира при първа неуспешна проверка"
+        help="Спира при първа неуспешна проверка",
     )
     sp.add_argument(
         "--dry-run",
         action="store_true",
-        help="Показва командата която ще се изпълни без да я стартира"
+        help="Показва командата която ще се изпълни без да я стартира",
     )
     sp.add_argument(
-        "-v", "--verbose",
-        action="store_true",
-        help="Подробен изход от тестовете"
+        "-v", "--verbose", action="store_true", help="Подробен изход от тестовете"
     )
     sp.set_defaults(func=_cmd_test)
 
@@ -1960,17 +2042,12 @@ Backend v2 компилация с подробна диагностика.
     sp.add_argument(
         "--memory",
         action="store_true",
-        help="Включи memory profiling (показва използване на RAM)"
+        help="Включи memory profiling (показва използване на RAM)",
     )
     sp.add_argument(
-        "--cpp",
-        action="store_true",
-        help="Използвай C++ core за profiling (по-бързо)"
+        "--cpp", action="store_true", help="Използвай C++ core за profiling (по-бързо)"
     )
-    sp.add_argument(
-        "--output",
-        help="Запази резултатите в файл (JSON формат)"
-    )
+    sp.add_argument("--output", help="Запази резултатите в файл (JSON формат)")
     sp.set_defaults(func=_cmd_profile)
 
     # Команда memory (memory analysis)
@@ -1992,17 +2069,12 @@ Backend v2 компилация с подробна диагностика.
         "--compare",
         nargs=2,
         metavar=("FILE1", "FILE2"),
-        help="Сравнява използването на памет между два файла"
+        help="Сравнява използването на памет между два файла",
     )
     sp.add_argument(
-        "--optimize",
-        action="store_true",
-        help="Показва препоръки за оптимизация"
+        "--optimize", action="store_true", help="Показва препоръки за оптимизация"
     )
-    sp.add_argument(
-        "--output",
-        help="Запази резултатите в файл (JSON формат)"
-    )
+    sp.add_argument("--output", help="Запази резултатите в файл (JSON формат)")
     sp.set_defaults(func=_cmd_memory)
 
     # Команда builtins (list builtin functions)
@@ -2021,19 +2093,15 @@ Backend v2 компилация с подробна диагностика.
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     sp.add_argument(
-        "--cpp",
-        action="store_true",
-        help="Показва C++ core builtin функции"
+        "--cpp", action="store_true", help="Показва C++ core builtin функции"
     )
     sp.add_argument(
-        "--parallel",
-        action="store_true",
-        help="Показва само parallel функции"
+        "--parallel", action="store_true", help="Показва само parallel функции"
     )
     sp.add_argument(
         "--help-function",
         metavar="FUNC",
-        help="Показва детайлна помощ за конкретна функция"
+        help="Показва детайлна помощ за конкретна функция",
     )
     sp.set_defaults(func=_cmd_builtins)
 
@@ -2055,32 +2123,22 @@ Backend v2 компилация с подробна диагностика.
     sp.add_argument(
         "action",
         choices=["run", "compile", "test", "examples", "info"],
-        help="Действие: run (изпълнение), compile (компилация), test (тестове), examples (примери), info (информация)"
+        help="Действие: run (изпълнение), compile (компилация), test (тестове), examples (примери), info (информация)",
     )
     sp.add_argument(
-        "file",
-        nargs="?",
-        help="Файл за изпълнение/компилация (за run/compile)"
+        "file", nargs="?", help="Файл за изпълнение/компилация (за run/compile)"
     )
     sp.add_argument(
-        "--parallel",
-        action="store_true",
-        help="Използвай ParallelVM за изпълнение"
+        "--parallel", action="store_true", help="Използвай ParallelVM за изпълнение"
     )
     sp.add_argument(
         "--workers",
         type=int,
-        help="Брой worker threads за ParallelVM (по подразбиране: автоматично)"
+        help="Брой worker threads за ParallelVM (по подразбиране: автоматично)",
     )
+    sp.add_argument("--debug", action="store_true", help="Включи debug режим")
     sp.add_argument(
-        "--debug",
-        action="store_true",
-        help="Включи debug режим"
-    )
-    sp.add_argument(
-        "--profiling",
-        action="store_true",
-        help="Включи performance profiling"
+        "--profiling", action="store_true", help="Включи performance profiling"
     )
     sp.set_defaults(func=_cmd_cpp)
 
@@ -2117,7 +2175,7 @@ Backend v2 компилация с подробна диагностика.
     sp.add_argument(
         "action",
         choices=["init", "add", "lock", "vendor"],
-        help="Действие: init (иницализация), add (добавяне), lock (заключване), vendor (вендориране)"
+        help="Действие: init (иницализация), add (добавяне), lock (заключване), vendor (вендориране)",
     )
     sp.add_argument(
         "spec",
@@ -2213,7 +2271,9 @@ Backend v2 компилация с подробна диагностика.
             else:
                 m = re.match(r"^([A-Za-z0-9_\-\.]+)@(.+)$", spec)
                 if not m:
-                    print(_("Invalid specification. Expected NAME=PATH or NAME@VERSION"))
+                    print(
+                        _("Invalid specification. Expected NAME=PATH or NAME@VERSION")
+                    )
                     return 2
                 name, val = m.group(1), m.group(2)
             txt = _load_text(toml_path)

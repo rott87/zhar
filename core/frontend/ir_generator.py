@@ -5,14 +5,35 @@ IR Generator - генерира типизиран IR от AST
 from typing import Optional, Any
 
 from ..syntax.ast import (
-    Program, Stmt, Expr, ExprStmt, Assign, If, While, For, Function, Return,
-    Number, String, Name, UnaryOp, Call, ListExpr, DictExpr, AttributeAccess,
-    Index, ObservedBlock,
+    Program,
+    Stmt,
+    Expr,
+    ExprStmt,
+    Assign,
+    If,
+    While,
+    For,
+    Function,
+    Return,
+    Number,
+    String,
+    Name,
+    UnaryOp,
+    Call,
+    ListExpr,
+    DictExpr,
+    AttributeAccess,
+    Index,
+    ObservedBlock,
 )
 from ..static_type_checker import StaticTypeChecker
 from .typed_ir import (
-    TypedIR, TypedIRProgram, TypedIRInstruction, TypedIRFunction,
-    IRType, TypeAnnotation,
+    TypedIR,
+    TypedIRProgram,
+    TypedIRInstruction,
+    TypedIRFunction,
+    IRType,
+    TypeAnnotation,
 )
 
 
@@ -22,7 +43,7 @@ class TypedIRGenerator:
     def __init__(self, type_checker: StaticTypeChecker):
         """
         Инициализира IR generator.
-        
+
         Args:
             type_checker: Статичен тип проверяващ (за типова информация)
         """
@@ -33,10 +54,10 @@ class TypedIRGenerator:
     def generate(self, ast: Program) -> TypedIR:
         """
         Генерира типизиран IR от AST програма.
-        
+
         Args:
             ast: AST програма
-            
+
         Returns:
             Типизиран IR
         """
@@ -196,9 +217,20 @@ class TypedIRGenerator:
                     return TypeAnnotation("булев")
                 elif op_name in ("+", "-", "*", "/", "%"):
                     # Аритметични операции - типът зависи от операндите
-                    if left_type and left_type.type_name == "число" and right_type and right_type.type_name == "число":
+                    if (
+                        left_type
+                        and left_type.type_name == "число"
+                        and right_type
+                        and right_type.type_name == "число"
+                    ):
                         return TypeAnnotation("число")
-                    elif left_type and left_type.type_name == "низ" and right_type and right_type.type_name == "низ" and op_name == "+":
+                    elif (
+                        left_type
+                        and left_type.type_name == "низ"
+                        and right_type
+                        and right_type.type_name == "низ"
+                        and op_name == "+"
+                    ):
                         return TypeAnnotation("низ")
                     # По подразбиране връщаме число
                     return TypeAnnotation("число")
@@ -249,7 +281,9 @@ class TypedIRGenerator:
 
         return TypeAnnotation("речник")
 
-    def _generate_attribute_access(self, expr: AttributeAccess) -> Optional[TypeAnnotation]:
+    def _generate_attribute_access(
+        self, expr: AttributeAccess
+    ) -> Optional[TypeAnnotation]:
         """Генерира IR за attribute access."""
         self._generate_expr(expr.obj)
         # GET_ATTR инструкция (ще трябва да се добави в IRType)
@@ -393,7 +427,9 @@ class TypedIRGenerator:
         self._emit(IRType.LOAD_CONST, f"__FUNCTION__{stmt.name}", source_line=stmt.line)
         self._emit(IRType.STORE_VAR, name_idx, source_line=stmt.line)
 
-    def _emit(self, op: IRType, arg: Optional[Any] = None, source_line: Optional[int] = None) -> None:
+    def _emit(
+        self, op: IRType, arg: Optional[Any] = None, source_line: Optional[int] = None
+    ) -> None:
         """Добавя IR инструкция."""
         instr = TypedIRInstruction(op, arg, source_line=source_line)
         self.program.main_chunk.append(instr)
@@ -419,9 +455,14 @@ class TypedIRGenerator:
             return self.program.global_types[name]
 
         # Проверка в type_checker
-        if hasattr(self.type_checker, 'type_env') and name in self.type_checker.type_env:
+        if (
+            hasattr(self.type_checker, 'type_env')
+            and name in self.type_checker.type_env
+        ):
             type_info = self.type_checker.type_env[name]
-            return TypeAnnotation(type_info.type_name, is_inferred=type_info.is_inferred)
+            return TypeAnnotation(
+                type_info.type_name, is_inferred=type_info.is_inferred
+            )
 
         # По подразбиране неизвестен тип
         return TypeAnnotation("неизвестен")
@@ -430,4 +471,3 @@ class TypedIRGenerator:
         """Конвертира AST type annotation към TypeAnnotation."""
         # TODO: Имплементирай пълна конверсия
         return TypeAnnotation("число")
-

@@ -154,25 +154,31 @@ def test_diagnostics_validation():
                 parser = Parser(test_case["code"])
                 parser.parse()
             except ParseError as e:
-                errors.append({
-                    "code": "PARSE_ERROR",
-                    "message": str(e),
-                })
+                errors.append(
+                    {
+                        "code": "PARSE_ERROR",
+                        "message": str(e),
+                    }
+                )
             except LexError as e:
-                errors.append({
-                    "code": "LEX_ERROR",
-                    "message": str(e),
-                })
+                errors.append(
+                    {
+                        "code": "LEX_ERROR",
+                        "message": str(e),
+                    }
+                )
             except Exception as e:
-                errors.append({
-                    "code": "UNKNOWN_ERROR",
-                    "message": str(e),
-                })
+                errors.append(
+                    {
+                        "code": "UNKNOWN_ERROR",
+                        "message": str(e),
+                    }
+                )
 
             # Проверка за unknown construct грешки
             has_unknown = any(
-                "UNKNOWN" in err.get("code", "") or
-                "unknown construct" in err.get("message", "").lower()
+                "UNKNOWN" in err.get("code", "")
+                or "unknown construct" in err.get("message", "").lower()
                 for err in errors
             )
 
@@ -221,4 +227,3 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
-

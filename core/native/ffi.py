@@ -21,6 +21,7 @@ if TYPE_CHECKING:
 else:
     try:
         import numpy as np
+
         HAS_NUMPY = True
     except ImportError:
         HAS_NUMPY = False
@@ -31,6 +32,7 @@ logger = logging.getLogger("zhar.ffi")
 
 class ZharStatus(IntEnum):
     """Унифицирани status кодове за ЖАР native operations."""
+
     SUCCESS = 0
     ERROR_INVALID_ARGS = -1
     ERROR_NULL_POINTER = -2
@@ -43,6 +45,7 @@ class ZharStatus(IntEnum):
 
 class ZharFFIException(Exception):
     """Изключение за FFI грешки."""
+
     def __init__(self, status: ZharStatus, message: str):
         self.status = status
         self.message = message
@@ -111,8 +114,12 @@ if LIB:
         # Основни математически kernels
         # =============================================================================
         LIB.ZharMatmulF32.argtypes = [
-            POINTER(c_float), POINTER(c_float), POINTER(c_float),
-            c_int, c_int, c_int
+            POINTER(c_float),
+            POINTER(c_float),
+            POINTER(c_float),
+            c_int,
+            c_int,
+            c_int,
         ]
         LIB.ZharMatmulF32.restype = c_int  # ZharStatus
 
@@ -122,20 +129,28 @@ if LIB:
         # =============================================================================
         # ML функции (нови в 2.1.0)
         # =============================================================================
-        LIB.ZharSoftmaxF32.argtypes = [
-            POINTER(c_float), POINTER(c_float), c_int, c_int
-        ]
+        LIB.ZharSoftmaxF32.argtypes = [POINTER(c_float), POINTER(c_float), c_int, c_int]
         LIB.ZharSoftmaxF32.restype = c_int
 
         LIB.ZharLayerNormF32.argtypes = [
-            POINTER(c_float), POINTER(c_float), POINTER(c_float),
-            POINTER(c_float), c_int, c_int, c_float
+            POINTER(c_float),
+            POINTER(c_float),
+            POINTER(c_float),
+            POINTER(c_float),
+            c_int,
+            c_int,
+            c_float,
         ]
         LIB.ZharLayerNormF32.restype = c_int
 
         LIB.ZharBatchMatmulF32.argtypes = [
-            POINTER(c_float), POINTER(c_float), POINTER(c_float),
-            c_int, c_int, c_int, c_int
+            POINTER(c_float),
+            POINTER(c_float),
+            POINTER(c_float),
+            c_int,
+            c_int,
+            c_int,
+            c_int,
         ]
         LIB.ZharBatchMatmulF32.restype = c_int
 
@@ -163,6 +178,7 @@ else:
 # Унифицирани Wrapper Functions със стандартизиран error handling
 # =============================================================================
 
+
 def matmul_f32(A: np.ndarray, B: np.ndarray) -> np.ndarray:
     """Матрично умножение A @ B с error handling.
 
@@ -178,12 +194,15 @@ def matmul_f32(A: np.ndarray, B: np.ndarray) -> np.ndarray:
         ValueError: При невалидни размери
     """
     if not HAS_NUMPY or np is None:
-        raise ZharFFIException(ZharStatus.ERROR_BACKEND_NOT_AVAILABLE,
-                               "NumPy не е наличен. Инсталирайте с: pip install numpy")
+        raise ZharFFIException(
+            ZharStatus.ERROR_BACKEND_NOT_AVAILABLE,
+            "NumPy не е наличен. Инсталирайте с: pip install numpy",
+        )
 
     if not LIB:
-        raise ZharFFIException(ZharStatus.ERROR_BACKEND_NOT_AVAILABLE,
-                               "Native backend не е наличен")
+        raise ZharFFIException(
+            ZharStatus.ERROR_BACKEND_NOT_AVAILABLE, "Native backend не е наличен"
+        )
 
     # Validation
     A = np.asarray(A, dtype=np.float32)
@@ -205,7 +224,9 @@ def matmul_f32(A: np.ndarray, B: np.ndarray) -> np.ndarray:
         A.ctypes.data_as(POINTER(c_float)),
         B.ctypes.data_as(POINTER(c_float)),
         C.ctypes.data_as(POINTER(c_float)),
-        M, K, N
+        M,
+        K,
+        N,
     )
 
     _check_status(status, f"matmul_f32({M}x{K} @ {K}x{N})")
@@ -225,8 +246,10 @@ def relu_inplace_f32(X: np.ndarray) -> np.ndarray:
         ZharFFIException: При native backend грешки
     """
     if not HAS_NUMPY or np is None:
-        raise ZharFFIException(ZharStatus.ERROR_BACKEND_NOT_AVAILABLE,
-                               "NumPy не е наличен. Инсталирайте с: pip install numpy")
+        raise ZharFFIException(
+            ZharStatus.ERROR_BACKEND_NOT_AVAILABLE,
+            "NumPy не е наличен. Инсталирайте с: pip install numpy",
+        )
     if not LIB:
         # Python fallback
         X = np.asarray(X, dtype=np.float32)
@@ -235,10 +258,7 @@ def relu_inplace_f32(X: np.ndarray) -> np.ndarray:
 
     X = np.asarray(X, dtype=np.float32)
 
-    status = LIB.ZharReluInplaceF32(
-        X.ctypes.data_as(POINTER(c_float)),
-        X.size
-    )
+    status = LIB.ZharReluInplaceF32(X.ctypes.data_as(POINTER(c_float)), X.size)
 
     _check_status(status, f"relu_inplace_f32(size={X.size})")
     return X
@@ -254,8 +274,10 @@ def softmax_f32(X: np.ndarray) -> np.ndarray:
         Softmax probabilities
     """
     if not HAS_NUMPY or np is None:
-        raise ZharFFIException(ZharStatus.ERROR_BACKEND_NOT_AVAILABLE,
-                               "NumPy не е наличен. Инсталирайте с: pip install numpy")
+        raise ZharFFIException(
+            ZharStatus.ERROR_BACKEND_NOT_AVAILABLE,
+            "NumPy не е наличен. Инсталирайте с: pip install numpy",
+        )
 
     if not LIB or not hasattr(LIB, 'ZharSoftmaxF32'):
         # Python fallback
@@ -279,7 +301,8 @@ def softmax_f32(X: np.ndarray) -> np.ndarray:
     status = LIB.ZharSoftmaxF32(
         X.ctypes.data_as(POINTER(c_float)),
         Y.ctypes.data_as(POINTER(c_float)),
-        batch_size, features
+        batch_size,
+        features,
     )
 
     _check_status(status, f"softmax_f32({batch_size}x{features})")
@@ -301,8 +324,10 @@ def batch_matmul_f32(A: np.ndarray, B: np.ndarray) -> np.ndarray:
         ValueError: При невалидни размери
     """
     if not HAS_NUMPY or np is None:
-        raise ZharFFIException(ZharStatus.ERROR_BACKEND_NOT_AVAILABLE,
-                               "NumPy не е наличен. Инсталирайте с: pip install numpy")
+        raise ZharFFIException(
+            ZharStatus.ERROR_BACKEND_NOT_AVAILABLE,
+            "NumPy не е наличен. Инсталирайте с: pip install numpy",
+        )
     if not LIB or not hasattr(LIB, 'ZharBatchMatmulF32'):
         # Python fallback
         return np.matmul(A, B)
@@ -324,10 +349,15 @@ def batch_matmul_f32(A: np.ndarray, B: np.ndarray) -> np.ndarray:
         A.ctypes.data_as(POINTER(c_float)),
         B.ctypes.data_as(POINTER(c_float)),
         C.ctypes.data_as(POINTER(c_float)),
-        batch_size, M, K, N
+        batch_size,
+        M,
+        K,
+        N,
     )
 
-    _check_status(status, f"batch_matmul_f32({batch_size}x{M}x{K} @ {batch_size}x{K}x{N})")
+    _check_status(
+        status, f"batch_matmul_f32({batch_size}x{M}x{K} @ {batch_size}x{K}x{N})"
+    )
     return C
 
 
@@ -341,7 +371,7 @@ def get_backend_info() -> dict:
         "backend": BACKEND or "python",
         "available": LIB is not None,
         "functions": [],
-        "version": None
+        "version": None,
     }
 
     if LIB:
@@ -360,9 +390,7 @@ def get_backend_info() -> dict:
                 minor = c_int()
                 patch = c_int()
                 status = LIB.ZharGetVersion(
-                    ctypes.byref(major),
-                    ctypes.byref(minor),
-                    ctypes.byref(patch)
+                    ctypes.byref(major), ctypes.byref(minor), ctypes.byref(patch)
                 )
                 if status == 0:
                     info["version"] = f"{major.value}.{minor.value}.{patch.value}"
@@ -406,5 +434,5 @@ __all__ = [
     'get_backend_info',
     'matmul_f32',
     'relu_inplace_f32',
-    'softmax_f32'
+    'softmax_f32',
 ]

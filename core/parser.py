@@ -136,7 +136,7 @@ except ImportError:
 class Parser:
     """
     Legacy Parser - Backward compatibility wrapper.
-    
+
     This parser accepts tokens (old API) and converts them to work with
     the new parser implementation. It maintains backward compatibility
     for tests that use the old API.
@@ -145,13 +145,14 @@ class Parser:
     def __init__(self, tokens: list[Tok] | str):
         """
         Initialize parser with tokens (old API) or source code (new API).
-        
+
         Args:
             tokens: List of Tok objects (old API) or source code string (new API)
         """
         if isinstance(tokens, str):
             # New API: source code string
             from .syntax.parser import Parser as NewParser
+
             self._parser = NewParser(tokens)
             self._use_new = True
         else:

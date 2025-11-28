@@ -4,10 +4,12 @@
 Този модул предоставя helper функции за безопасна работа с NumPy.
 """
 
+
 def safe_numpy_call(func, *args, **kwargs):
     """Безопасно извикване на NumPy функция с проверка за None."""
     try:
         import numpy as np
+
         if np is None:
             raise RuntimeError("NumPy не е наличен. Инсталирайте с: pip install numpy")
 
@@ -27,4 +29,3 @@ def safe_numpy_call(func, *args, **kwargs):
                 f"Възможно е обектът да е None или да не е валиден NumPy array."
             )
         raise
-

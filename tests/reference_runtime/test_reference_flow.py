@@ -23,4 +23,3 @@ def test_reference_runtime_capabilities():
     caps = get_core_capabilities()
     assert caps["core_api_version"] == CORE_API_VERSION
     assert caps["engine_name"] == "reference-runtime"
-

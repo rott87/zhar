@@ -10,12 +10,17 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Optional
 
-from .type_utils import bulgarian_to_internal, internal_to_bulgarian, normalize_type_name
+from .type_utils import (
+    bulgarian_to_internal,
+    internal_to_bulgarian,
+    normalize_type_name,
+)
 
 
 @dataclass
 class TypeVar:
     """Type variable за унификация."""
+
     id: int
     name: Optional[str] = None
 
@@ -28,6 +33,7 @@ class TypeVar:
 @dataclass
 class GenericType:
     """Generic тип (Списък<T>, Речник<K, V>)."""
+
     base: str  # "списък", "речник", и т.н.
     params: list[Type]  # Generic параметри
 
@@ -61,11 +67,11 @@ class TypeUnifier:
 
     def unify(self, t1: Type, t2: Type) -> Optional[Type]:
         """Унифицира два типа.
-        
+
         Args:
             t1: Първи тип
             t2: Втори тип
-        
+
         Returns:
             Унифициран тип или None ако не могат да се унифицират
         """
@@ -123,7 +129,11 @@ class TypeUnifier:
             t1_internal = bulgarian_to_internal(t1_bg)
             t2_internal = bulgarian_to_internal(t2_bg)
 
-            if t1_internal in ("int", "float", "number") and t2_internal in ("int", "float", "number"):
+            if t1_internal in ("int", "float", "number") and t2_internal in (
+                "int",
+                "float",
+                "number",
+            ):
                 # Върни по-общия тип (float)
                 return "реално"
 
@@ -150,13 +160,13 @@ class TypeUnifier:
 
 def parse_generic_type(type_str: str) -> Type:
     """Парсва generic тип от низ.
-    
+
     Args:
         type_str: Тип като низ (например "списък<цяло>", "речник<низ, число>")
-    
+
     Returns:
         Parsed тип (GenericType или str)
-    
+
     Examples:
         >>> parse_generic_type("списък<цяло>")
         GenericType(base='списък', params=['цяло'])
@@ -187,11 +197,11 @@ def parse_generic_type(type_str: str) -> Type:
 
 def format_type(t: Type, use_bulgarian: bool = True) -> str:
     """Форматира тип за показване.
-    
+
     Args:
         t: Тип за форматиране
         use_bulgarian: Използвай български имена
-    
+
     Returns:
         Форматиран тип като низ
     """
@@ -227,4 +237,3 @@ def format_type(t: Type, use_bulgarian: bool = True) -> str:
             return bulgarian_to_internal(normalize_type_name(t))
 
     return str(t)
-

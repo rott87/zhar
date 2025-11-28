@@ -10,8 +10,12 @@ from __future__ import annotations
 from typing import Any, Dict, List, Optional
 
 from .zir_v3 import (
-    ProgramIR, FunctionIR, BasicBlockIR, IRInstruction,
-    IROpcode, IROperand
+    ProgramIR,
+    FunctionIR,
+    BasicBlockIR,
+    IRInstruction,
+    IROpcode,
+    IROperand,
 )
 from .bytecode import Code, Instruction
 
@@ -21,7 +25,7 @@ class BytecodeCompilerV3:
 
     def __init__(self, program: ProgramIR):
         """Инициализира bytecode компилатор.
-        
+
         Args:
             program: ProgramIR за компилация
         """
@@ -37,7 +41,7 @@ class BytecodeCompilerV3:
 
     def compile_all(self) -> Code:
         """Компилира цялата програма.
-        
+
         Returns:
             Code обект за главната функция (entrypoint)
         """
@@ -59,7 +63,10 @@ class BytecodeCompilerV3:
 
         self.code_objects = new_code_objects
 
-        if self.program.entrypoint and self.program.entrypoint in self.program.functions:
+        if (
+            self.program.entrypoint
+            and self.program.entrypoint in self.program.functions
+        ):
             entry_idx = self.function_index[self.program.entrypoint]
             return self.code_objects[entry_idx]
 
@@ -68,8 +75,9 @@ class BytecodeCompilerV3:
 
         return Code([], [], [], name="<empty>")
 
-    def _compile_function_with_codes(self, func: FunctionIR,
-                                     function_codes: Dict[str, Code]) -> Code:
+    def _compile_function_with_codes(
+        self, func: FunctionIR, function_codes: Dict[str, Code]
+    ) -> Code:
         """Компилира функция с правилните function_codes за MAKE_FUNCTION."""
         constants: List[Any] = []
         names: List[str] = []
@@ -96,7 +104,7 @@ class BytecodeCompilerV3:
             names=names,
             instrs=instructions,
             argnames=param_names,
-            name=func.name
+            name=func.name,
         )
 
     def get_function_code(self, func_name: str) -> Optional[Code]:
@@ -139,14 +147,17 @@ class BytecodeCompilerV3:
             names=names,
             instrs=instructions,
             argnames=param_names,
-            name=func.name
+            name=func.name,
         )
 
-    def compile_instruction(self, instr: IRInstruction,
-                           constants: List[Any],
-                           names: List[str],
-                           local_names: List[str],
-                           function_codes: Optional[Dict[str, Code]] = None) -> List[Instruction]:
+    def compile_instruction(
+        self,
+        instr: IRInstruction,
+        constants: List[Any],
+        names: List[str],
+        local_names: List[str],
+        function_codes: Optional[Dict[str, Code]] = None,
+    ) -> List[Instruction]:
         """Компилира IR инструкция към bytecode."""
         result: List[Instruction] = []
 
@@ -257,26 +268,30 @@ class BytecodeCompilerV3:
 
         elif instr.opcode == IROpcode.BINARY_ADD:
             if len(instr.args) >= 2:
-                self._compile_binary_op(instr.args[0], instr.args[1],
-                                      constants, names, local_names, result)
+                self._compile_binary_op(
+                    instr.args[0], instr.args[1], constants, names, local_names, result
+                )
                 result.append(Instruction("BINARY_ADD", None))
 
         elif instr.opcode == IROpcode.BINARY_SUB:
             if len(instr.args) >= 2:
-                self._compile_binary_op(instr.args[0], instr.args[1],
-                                      constants, names, local_names, result)
+                self._compile_binary_op(
+                    instr.args[0], instr.args[1], constants, names, local_names, result
+                )
                 result.append(Instruction("BINARY_SUB", None))
 
         elif instr.opcode == IROpcode.BINARY_MUL:
             if len(instr.args) >= 2:
-                self._compile_binary_op(instr.args[0], instr.args[1],
-                                      constants, names, local_names, result)
+                self._compile_binary_op(
+                    instr.args[0], instr.args[1], constants, names, local_names, result
+                )
                 result.append(Instruction("BINARY_MUL", None))
 
         elif instr.opcode == IROpcode.BINARY_DIV:
             if len(instr.args) >= 2:
-                self._compile_binary_op(instr.args[0], instr.args[1],
-                                      constants, names, local_names, result)
+                self._compile_binary_op(
+                    instr.args[0], instr.args[1], constants, names, local_names, result
+                )
                 result.append(Instruction("BINARY_DIV", None))
 
         elif instr.opcode == IROpcode.JUMP:
@@ -297,16 +312,27 @@ class BytecodeCompilerV3:
 
         return result
 
-    def _compile_binary_op(self, left_op: IROperand, right_op: IROperand,
-                          constants: List[Any], names: List[str],
-                          local_names: List[str], result: List[Instruction]) -> None:
+    def _compile_binary_op(
+        self,
+        left_op: IROperand,
+        right_op: IROperand,
+        constants: List[Any],
+        names: List[str],
+        local_names: List[str],
+        result: List[Instruction],
+    ) -> None:
         """Компилира бинарна операция - зарежда операндите на стека."""
         self._load_operand(right_op, constants, names, local_names, result)
         self._load_operand(left_op, constants, names, local_names, result)
 
-    def _load_operand(self, operand: IROperand, constants: List[Any],
-                     names: List[str], local_names: List[str],
-                     result: List[Instruction]) -> None:
+    def _load_operand(
+        self,
+        operand: IROperand,
+        constants: List[Any],
+        names: List[str],
+        local_names: List[str],
+        result: List[Instruction],
+    ) -> None:
         """Зарежда операнд на стека."""
         if operand.kind == "const":
             const_idx = self._add_const(constants, operand.value)

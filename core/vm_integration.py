@@ -18,7 +18,7 @@ class UnifiedVM:
 
     def __init__(self, prefer_optimized: bool = True):
         """Инициализира unified VM.
-        
+
         Args:
             prefer_optimized: Предпочитай оптимизирания VM
         """
@@ -35,10 +35,10 @@ class UnifiedVM:
 
     def run(self, code: Code) -> Any:
         """Изпълнява код с автоматичен избор на VM.
-        
+
         Args:
             code: Код за изпълнение
-            
+
         Returns:
             Резултат от изпълнението
         """
@@ -55,7 +55,7 @@ class UnifiedVM:
 
     def get_stats(self) -> dict[str, Any]:
         """Връща статистика за използване на VM.
-        
+
         Returns:
             Статистика
         """
@@ -67,4 +67,3 @@ class UnifiedVM:
             stats["optimized_vm"] = self.optimized_vm.stats.copy()
 
         return stats
-

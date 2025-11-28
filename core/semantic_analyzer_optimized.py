@@ -18,12 +18,30 @@ from functools import lru_cache
 import weakref
 
 from .syntax.ast import (
-    Program, Stmt, Expr, Assign, Function, If, While, For,
-    Return, Call, Name, Number, String, ListExpr, DictExpr,
-    TypeAnnotation
+    Program,
+    Stmt,
+    Expr,
+    Assign,
+    Function,
+    If,
+    While,
+    For,
+    Return,
+    Call,
+    Name,
+    Number,
+    String,
+    ListExpr,
+    DictExpr,
+    TypeAnnotation,
 )
 from .syntax.error_handler import ErrorHandler, ParseErrorCode, Span
-from .semantic_analyzer import SemanticResult, SemanticError, SymbolTable, TypeEnvironment
+from .semantic_analyzer import (
+    SemanticResult,
+    SemanticError,
+    SymbolTable,
+    TypeEnvironment,
+)
 from .diagnostics import Diagnostic, DiagnosticCategory, DiagnosticSeverity
 
 
@@ -96,7 +114,7 @@ class OptimizedSemanticAnalyzer:
 
     def __init__(self, error_handler: Optional[ErrorHandler] = None):
         """Инициализира оптимизиран semantic analyzer.
-        
+
         Args:
             error_handler: Error handler за грешки
         """
@@ -118,10 +136,10 @@ class OptimizedSemanticAnalyzer:
 
     def analyze(self, ast: Program) -> SemanticResult:
         """Анализира AST програма (оптимизирано).
-        
+
         Args:
             ast: Program AST node
-            
+
         Returns:
             SemanticResult с резултатите от анализа
         """
@@ -162,7 +180,7 @@ class OptimizedSemanticAnalyzer:
             type_env=self.type_env,
             warnings=self.warnings.copy(),
             symbols=symbols_dict,
-            scope_count=len(self.scope_stack)
+            scope_count=len(self.scope_stack),
         )
 
     def _get_expr_id(self, expr: Expr) -> int:
@@ -175,7 +193,7 @@ class OptimizedSemanticAnalyzer:
 
     def _analyze_statement(self, stmt: Stmt) -> None:
         """Анализира statement (оптимизирано).
-        
+
         Args:
             stmt: Statement AST node
         """
@@ -197,7 +215,7 @@ class OptimizedSemanticAnalyzer:
 
     def _analyze_assign(self, assign: Assign) -> None:
         """Анализира присвояване (оптимизирано).
-        
+
         Args:
             assign: Assign AST node
         """
@@ -211,7 +229,7 @@ class OptimizedSemanticAnalyzer:
                 name=assign.name,
                 kind=SymbolKind.VARIABLE,
                 type=expr_type,
-                defined_at=assign.get_span() if hasattr(assign, 'get_span') else None
+                defined_at=assign.get_span() if hasattr(assign, 'get_span') else None,
             )
             self.current_scope.add_symbol(symbol)
         else:
@@ -221,12 +239,12 @@ class OptimizedSemanticAnalyzer:
                 self._add_error(
                     f"Типова несъвместимост: променливата '{assign.name}' е от тип '{symbol.type}', "
                     f"но се опитва да се присвои стойност от тип '{expr_type}'",
-                    assign.get_span() if hasattr(assign, 'get_span') else None
+                    assign.get_span() if hasattr(assign, 'get_span') else None,
                 )
 
     def _analyze_function(self, func: Function) -> None:
         """Анализира функция (оптимизирано).
-        
+
         Args:
             func: Function AST node
         """
@@ -235,12 +253,14 @@ class OptimizedSemanticAnalyzer:
             name=func.name,
             kind=SymbolKind.FUNCTION,
             type=func.return_type.type_name if func.return_type else None,
-            defined_at=func.get_span() if hasattr(func, 'get_span') else None
+            defined_at=func.get_span() if hasattr(func, 'get_span') else None,
         )
         self.current_scope.add_symbol(symbol)
 
         # Създаваме нов обхват за функцията
-        function_scope = Scope(level=self.current_scope.level + 1, parent=self.current_scope)
+        function_scope = Scope(
+            level=self.current_scope.level + 1, parent=self.current_scope
+        )
         self.scope_stack.append(function_scope)
         old_scope = self.current_scope
         self.current_scope = function_scope
@@ -259,7 +279,7 @@ class OptimizedSemanticAnalyzer:
                 name=param.name,
                 kind=SymbolKind.PARAMETER,
                 type=param_type,
-                defined_at=param.get_span() if hasattr(param, 'get_span') else None
+                defined_at=param.get_span() if hasattr(param, 'get_span') else None,
             )
             function_scope.add_symbol(param_symbol)
 
@@ -273,7 +293,7 @@ class OptimizedSemanticAnalyzer:
 
     def _analyze_if(self, if_stmt: If) -> None:
         """Анализира if statement (оптимизирано).
-        
+
         Args:
             if_stmt: If AST node
         """
@@ -284,7 +304,7 @@ class OptimizedSemanticAnalyzer:
         if condition_type and condition_type != "булев":
             self._add_warning(
                 f"Условието в 'ако' не е булево, а '{condition_type}'",
-                if_stmt.get_span() if hasattr(if_stmt, 'get_span') else None
+                if_stmt.get_span() if hasattr(if_stmt, 'get_span') else None,
             )
 
         # Анализираме then body (batch)
@@ -297,7 +317,7 @@ class OptimizedSemanticAnalyzer:
 
     def _analyze_while(self, while_stmt: While) -> None:
         """Анализира while statement (оптимизирано).
-        
+
         Args:
             while_stmt: While AST node
         """
@@ -308,7 +328,7 @@ class OptimizedSemanticAnalyzer:
         if condition_type and condition_type != "булев":
             self._add_warning(
                 f"Условието в 'докато' не е булево, а '{condition_type}'",
-                while_stmt.get_span() if hasattr(while_stmt, 'get_span') else None
+                while_stmt.get_span() if hasattr(while_stmt, 'get_span') else None,
             )
 
         # Анализираме тялото (batch)
@@ -317,7 +337,7 @@ class OptimizedSemanticAnalyzer:
 
     def _analyze_for(self, for_stmt: For) -> None:
         """Анализира for statement (оптимизирано).
-        
+
         Args:
             for_stmt: For AST node
         """
@@ -328,11 +348,13 @@ class OptimizedSemanticAnalyzer:
         if iterable_type and iterable_type not in ("списък", "речник", "низ"):
             self._add_error(
                 f"Обектът '{iterable_type}' не е итерируем (очаква се списък, речник или низ)",
-                for_stmt.get_span() if hasattr(for_stmt, 'get_span') else None
+                for_stmt.get_span() if hasattr(for_stmt, 'get_span') else None,
             )
 
         # Създаваме нов обхват за цикъла
-        loop_scope = Scope(level=self.current_scope.level + 1, parent=self.current_scope)
+        loop_scope = Scope(
+            level=self.current_scope.level + 1, parent=self.current_scope
+        )
         self.scope_stack.append(loop_scope)
         old_scope = self.current_scope
         self.current_scope = loop_scope
@@ -343,7 +365,7 @@ class OptimizedSemanticAnalyzer:
             name=for_stmt.variable,
             kind=SymbolKind.VARIABLE,
             type=element_type,
-            defined_at=for_stmt.get_span() if hasattr(for_stmt, 'get_span') else None
+            defined_at=for_stmt.get_span() if hasattr(for_stmt, 'get_span') else None,
         )
         loop_scope.add_symbol(var_symbol)
 
@@ -357,7 +379,7 @@ class OptimizedSemanticAnalyzer:
 
     def _analyze_return(self, return_stmt: Return) -> None:
         """Анализира return statement (оптимизирано).
-        
+
         Args:
             return_stmt: Return AST node
         """
@@ -366,10 +388,10 @@ class OptimizedSemanticAnalyzer:
 
     def _analyze_expression_cached(self, expr: Expr) -> Optional[str]:
         """Анализира expression с кеширане.
-        
+
         Args:
             expr: Expression AST node
-            
+
         Returns:
             Тип на expression-а или None
         """
@@ -393,10 +415,10 @@ class OptimizedSemanticAnalyzer:
 
     def _analyze_expression(self, expr: Expr) -> Optional[str]:
         """Анализира expression и връща типа му (оптимизирано).
-        
+
         Args:
             expr: Expression AST node
-            
+
         Returns:
             Тип на expression-а или None
         """
@@ -417,7 +439,7 @@ class OptimizedSemanticAnalyzer:
             if not symbol:
                 self._add_error(
                     f"Недефинирана променлива: '{expr.id}'",
-                    expr.get_span() if hasattr(expr, 'get_span') else None
+                    expr.get_span() if hasattr(expr, 'get_span') else None,
                 )
                 return None
             return symbol.type
@@ -479,7 +501,10 @@ class OptimizedSemanticAnalyzer:
                     return "низ"  # Конкатенация
                 elif left_type == "цяло" and right_type == "цяло":
                     return "цяло"
-                elif left_type in ("цяло", "реално") and right_type in ("цяло", "реално"):
+                elif left_type in ("цяло", "реално") and right_type in (
+                    "цяло",
+                    "реално",
+                ):
                     return "реално"
             elif expr.op in ("==", "!=", "<", "<=", ">", ">="):
                 # Сравнения - винаги връщат булев
@@ -514,10 +539,10 @@ class OptimizedSemanticAnalyzer:
 
     def _get_element_type(self, iterable_type: Optional[str]) -> Optional[str]:
         """Връща типа на елементите на итерируем обект (кеширано).
-        
+
         Args:
             iterable_type: Тип на итерируемия обект
-            
+
         Returns:
             Тип на елементите
         """
@@ -547,7 +572,7 @@ class OptimizedSemanticAnalyzer:
 
     def _collect_symbols(self) -> List[Dict[str, Any]]:
         """Събира всички символи от всички обхвати (оптимизирано).
-        
+
         Returns:
             Списък от символи
         """
@@ -559,17 +584,19 @@ class OptimizedSemanticAnalyzer:
                 key = (symbol.name, symbol.scope_level)
                 if key not in seen:
                     seen.add(key)
-                    symbols.append({
-                        "name": symbol.name,
-                        "kind": symbol.kind.value,
-                        "type": symbol.type,
-                        "scope_level": symbol.scope_level
-                    })
+                    symbols.append(
+                        {
+                            "name": symbol.name,
+                            "kind": symbol.kind.value,
+                            "type": symbol.type,
+                            "scope_level": symbol.scope_level,
+                        }
+                    )
         return symbols
 
     def _add_error(self, message: str, span: Optional[Span] = None) -> None:
         """Добавя грешка като Diagnostic обект.
-        
+
         Args:
             message: Съобщение за грешката
             span: Позиция на грешката
@@ -583,7 +610,7 @@ class OptimizedSemanticAnalyzer:
             column=span.start_col if span else None,
             end_line=span.end_line if span else None,
             end_column=span.end_col if span else None,
-            code="SEMANTIC_ERROR"
+            code="SEMANTIC_ERROR",
         )
         self.diagnostics.append(diagnostic)
 
@@ -592,19 +619,17 @@ class OptimizedSemanticAnalyzer:
             message=message,
             line=span.start_line if span else None,
             column=span.start_col if span else None,
-            error_type="SEMANTIC_ERROR"
+            error_type="SEMANTIC_ERROR",
         )
         self.errors.append(error)
         if self.error_handler and span:
             self.error_handler.add_error(
-                ParseErrorCode.INVALID_EXPRESSION,
-                span,
-                message
+                ParseErrorCode.INVALID_EXPRESSION, span, message
             )
 
     def _add_warning(self, message: str, span: Optional[Span] = None) -> None:
         """Добавя предупреждение.
-        
+
         Args:
             message: Съобщение за предупреждението
             span: Позиция на предупреждението
@@ -612,8 +637,5 @@ class OptimizedSemanticAnalyzer:
         self.warnings.append(message)
         if self.error_handler and span:
             self.error_handler.add_warning(
-                ParseErrorCode.INVALID_EXPRESSION,
-                span,
-                message
+                ParseErrorCode.INVALID_EXPRESSION, span, message
             )
-

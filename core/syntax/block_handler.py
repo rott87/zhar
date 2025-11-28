@@ -21,7 +21,7 @@ class BlockHandler:
 
     def __init__(self, parser: Parser):
         """Инициализира block handler.
-        
+
         Args:
             parser: Парсерът
         """
@@ -30,10 +30,10 @@ class BlockHandler:
 
     def parse_block(self, require_braces: bool = False) -> Block:
         """Парсира блок от statements.
-        
+
         Args:
             require_braces: Дали скобите са задължителни
-            
+
         Returns:
             Block AST node
         """
@@ -51,7 +51,7 @@ class BlockHandler:
                 self.error_handler.missing_token(
                     (self.parser.cur().line, self.parser.cur().col),
                     "{",
-                    suggestion="Добавете '{' за начало на блок"
+                    suggestion="Добавете '{' за начало на блок",
                 )
             else:
                 raise ParseError(
@@ -72,7 +72,14 @@ class BlockHandler:
                 if self.parser.cur().kind == "END":
                     break
                 if self.parser.cur().kind == "IDENT":
-                    end_keywords = ("end", "край", "край ако", "край функция", "край докато", "край за")
+                    end_keywords = (
+                        "end",
+                        "край",
+                        "край ако",
+                        "край функция",
+                        "край докато",
+                        "край за",
+                    )
                     if self.parser.cur().value in end_keywords:
                         break
 
@@ -85,7 +92,7 @@ class BlockHandler:
                             ParseErrorCode.MISSING_BLOCK_END,
                             span,
                             "Липсва затваряща скоба '}'",
-                            suggestion="Добавете '}' за затваряне на блока"
+                            suggestion="Добавете '}' за затваряне на блока",
                         )
                     else:
                         raise ParseError(
@@ -116,7 +123,7 @@ class BlockHandler:
                     self.error_handler.missing_token(
                         (self.parser.cur().line, self.parser.cur().col),
                         "}",
-                        suggestion="Добавете '}' за затваряне на блока"
+                        suggestion="Добавете '}' за затваряне на блока",
                     )
                 else:
                     raise ParseError(
@@ -129,7 +136,14 @@ class BlockHandler:
             if self.parser.cur().kind == "END":
                 self.parser.expect("END")
             elif self.parser.cur().kind == "IDENT":
-                end_keywords = ("end", "край", "край ако", "край функция", "край докато", "край за")
+                end_keywords = (
+                    "end",
+                    "край",
+                    "край ако",
+                    "край функция",
+                    "край докато",
+                    "край за",
+                )
                 if self.parser.cur().value in end_keywords:
                     self.parser.expect("IDENT")
 
@@ -144,10 +158,10 @@ class BlockHandler:
 
     def parse_nested_blocks(self, depth: int = 0) -> List[Block]:
         """Парсира вложени блокове.
-        
+
         Args:
             depth: Дълбочина на вложеност
-            
+
         Returns:
             Списък от блокове
         """
@@ -165,4 +179,3 @@ class BlockHandler:
                 break
 
         return blocks
-

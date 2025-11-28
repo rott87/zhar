@@ -42,13 +42,13 @@ VALID_BULGARIAN_TYPES: set[str] = set(BULGARIAN_TO_INTERNAL.keys())
 
 def bulgarian_to_internal(bg_type: str) -> str:
     """Конвертира български тип към вътрешен тип.
-    
+
     Args:
         bg_type: Български тип (например "цяло", "низ", "списък<цяло>")
-    
+
     Returns:
         Вътрешен тип (например "int", "str", "list[int]")
-    
+
     Examples:
         >>> bulgarian_to_internal("цяло")
         'int'
@@ -88,13 +88,13 @@ def bulgarian_to_internal(bg_type: str) -> str:
 
 def internal_to_bulgarian(internal_type: str) -> str:
     """Конвертира вътрешен тип към български тип.
-    
+
     Args:
         internal_type: Вътрешен тип (например "int", "str", "list[int]")
-    
+
     Returns:
         Български тип (например "цяло", "низ", "списък<цяло>")
-    
+
     Examples:
         >>> internal_to_bulgarian("int")
         'цяло'
@@ -134,10 +134,10 @@ def internal_to_bulgarian(internal_type: str) -> str:
 
 def is_valid_bulgarian_type(bg_type: str) -> bool:
     """Проверява дали българският тип е валиден.
-    
+
     Args:
         bg_type: Български тип за проверка
-    
+
     Returns:
         True ако типът е валиден, False иначе
     """
@@ -152,10 +152,10 @@ def is_valid_bulgarian_type(bg_type: str) -> bool:
 
 def normalize_type_name(type_name: str) -> str:
     """Нормализира име на тип (български или вътрешен) към български.
-    
+
     Args:
         type_name: Име на тип (може да е български или вътрешен)
-    
+
     Returns:
         Нормализиран български тип
     """
@@ -179,4 +179,3 @@ def normalize_type_name(type_name: str) -> str:
 
     # Неизвестен тип - върни го както е
     return type_name
-

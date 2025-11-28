@@ -64,4 +64,3 @@ __all__ = [
     "IR_VERSION",
     "SerializedIR",
 ]
-

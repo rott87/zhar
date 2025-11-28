@@ -146,10 +146,10 @@ class CodeTranspiler:
     def transpile(self, zhar_code: str) -> str:
         """
         Преобразува ЖАР код към целевия език.
-        
+
         Args:
             zhar_code: ЖАР код за преобразуване
-            
+
         Returns:
             Преобразуван код на целевия език
         """
@@ -247,4 +247,3 @@ if __name__ == "__main__":
 
     print("\n=== Ruby ===")
     print(transpile_to_ruby(zhar_code))
-

@@ -14,20 +14,22 @@ from .syntax.error_handler import ErrorHandler
 from .diagnostics import Diagnostic, convert_to_diagnostics
 
 
-def get_semantic_errors(result_or_list: Union[SemanticResult, Dict[str, Any], List[Any]]) -> List[Any]:
+def get_semantic_errors(
+    result_or_list: Union[SemanticResult, Dict[str, Any], List[Any]],
+) -> List[Any]:
     """Извлича списък от грешки от semantic анализ резултат.
-    
+
     Този helper функция предоставя обратна съвместимост между:
     - Новия SemanticResult тип
     - Стария dict формат
     - Директен списък от грешки
-    
+
     Args:
         result_or_list: SemanticResult, dict с ключ "errors", или списък от грешки
-        
+
     Returns:
         Списък от грешки (SemanticError обекти, низове, или други формати)
-        
+
     Examples:
         >>> result = analyzer.analyze(ast)
         >>> errors = get_semantic_errors(result)
@@ -43,15 +45,17 @@ def get_semantic_errors(result_or_list: Union[SemanticResult, Dict[str, Any], Li
         return result_or_list if isinstance(result_or_list, list) else []
 
 
-def get_semantic_error_messages(result_or_list: Union[SemanticResult, Dict[str, Any], List[Any]]) -> List[str]:
+def get_semantic_error_messages(
+    result_or_list: Union[SemanticResult, Dict[str, Any], List[Any]],
+) -> List[str]:
     """Извлича списък от съобщения за грешки от semantic анализ резултат.
-    
+
     Args:
         result_or_list: SemanticResult, dict с ключ "errors", или списък от грешки
-        
+
     Returns:
         Списък от съобщения за грешки (низове)
-        
+
     Examples:
         >>> result = analyzer.analyze(ast)
         >>> error_messages = get_semantic_error_messages(result)
@@ -74,15 +78,17 @@ def get_semantic_error_messages(result_or_list: Union[SemanticResult, Dict[str, 
     return messages
 
 
-def has_semantic_errors(result_or_list: Union[SemanticResult, Dict[str, Any], List[Any]]) -> bool:
+def has_semantic_errors(
+    result_or_list: Union[SemanticResult, Dict[str, Any], List[Any]],
+) -> bool:
     """Проверява дали има semantic грешки.
-    
+
     Args:
         result_or_list: SemanticResult, dict с ключ "errors", или списък от грешки
-        
+
     Returns:
         True ако има грешки, False иначе
-        
+
     Examples:
         >>> result = analyzer.analyze(ast)
         >>> if has_semantic_errors(result):
@@ -95,23 +101,31 @@ def has_semantic_errors(result_or_list: Union[SemanticResult, Dict[str, Any], Li
         return len(errors) > 0 if isinstance(errors, list) else bool(errors)
     else:
         # Приемаме, че е списък
-        return len(result_or_list) > 0 if isinstance(result_or_list, list) else bool(result_or_list)
+        return (
+            len(result_or_list) > 0
+            if isinstance(result_or_list, list)
+            else bool(result_or_list)
+        )
 
 
-def semantic_check(program: Program, error_handler: Optional[ErrorHandler] = None, source: Optional[str] = None) -> List[Diagnostic]:
+def semantic_check(
+    program: Program,
+    error_handler: Optional[ErrorHandler] = None,
+    source: Optional[str] = None,
+) -> List[Diagnostic]:
     """Извършва semantic анализ на програма и връща списък от диагностики.
-    
+
     Това е основната функция за semantic проверка, използвана от CLI.
     Тя обвива SemanticAnalyzer и предоставя прост интерфейс за получаване на диагностики.
-    
+
     Args:
         program: AST Program обект за анализ
         error_handler: Опционален ErrorHandler за по-добри грешки (ако None, създава нов)
         source: Изходен код (използва се за ErrorHandler, ако error_handler е None)
-        
+
     Returns:
         Списък от диагностики (Diagnostic обекти)
-        
+
     Examples:
         >>> from core.syntax.parser import Parser
         >>> parser = Parser("нека x = 10")
@@ -122,6 +136,7 @@ def semantic_check(program: Program, error_handler: Optional[ErrorHandler] = Non
     """
     if error_handler is None:
         from .syntax.error_handler import ErrorHandler
+
         # ErrorHandler изисква source, използваме празен низ ако не е предоставен
         error_handler = ErrorHandler(source or "")
 

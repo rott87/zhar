@@ -202,7 +202,7 @@ def test_performance():
             print("   ✅ Performance тест успешен!")
             print("   Go backend: {go_time:.4f}s")
             print("   NumPy: {numpy_time:.4f}s")
-            numpy_time/go_time if go_time > 0 else float('inf')
+            numpy_time / go_time if go_time > 0 else float('inf')
             print("   Speedup: {speedup:.2f}x")
             return True
         else:
@@ -228,7 +228,7 @@ def main():
         test_relu,
         test_softmax,
         test_layer_norm,
-        test_performance
+        test_performance,
     ]
 
     passed = 0

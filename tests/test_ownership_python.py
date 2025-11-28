@@ -7,12 +7,7 @@ import zhar_core
 def test_ownership_stats():
     """Тест за OwnershipStats"""
     stats = zhar_core.OwnershipStats(
-        owned_values=10,
-        borrowed_values=15,
-        arc_usage=2,
-        rc_usage=0,
-        clones=3,
-        moves=20
+        owned_values=10, borrowed_values=15, arc_usage=2, rc_usage=0, clones=3, moves=20
     )
 
     assert stats.owned_values == 10
@@ -55,4 +50,3 @@ def test_demonstrate_ownership_analysis():
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
-

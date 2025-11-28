@@ -32,7 +32,7 @@ class TestSemanticPipeline(unittest.TestCase):
 
     def test_minimal_print_statement(self):
         """Тест на минимална програма: печат "Здравей"
-        
+
         Очакване:
         - Semantic analyzer връща SemanticResult
         - errors е празен списък
@@ -47,46 +47,60 @@ class TestSemanticPipeline(unittest.TestCase):
         # Проверка: парсирането е успешно
         self.assertIsInstance(program, Program)
         self.assertIsNotNone(program.body)
-        self.assertGreaterEqual(len(program.body), 1,
-                               "Програмата трябва да има поне един statement")
+        self.assertGreaterEqual(
+            len(program.body), 1, "Програмата трябва да има поне един statement"
+        )
 
         # Стъпка 2: Semantic анализ
         analyzer = SemanticAnalyzer(error_handler=parser.error_handler)
         semantic_result = analyzer.analyze(program)
 
         # Проверка: semantic analyzer връща SemanticResult
-        self.assertIsInstance(semantic_result, SemanticResult,
-                            "Semantic analyzer трябва да връща SemanticResult")
+        self.assertIsInstance(
+            semantic_result,
+            SemanticResult,
+            "Semantic analyzer трябва да връща SemanticResult",
+        )
 
         # Проверка: diagnostics е празен списък (основен формат)
-        self.assertIsInstance(semantic_result.diagnostics, list,
-                            "diagnostics трябва да е списък")
-        self.assertEqual(len(semantic_result.diagnostics), 0,
-                        f"diagnostics трябва да е празен списък, но има {len(semantic_result.diagnostics)} диагностики")
+        self.assertIsInstance(
+            semantic_result.diagnostics, list, "diagnostics трябва да е списък"
+        )
+        self.assertEqual(
+            len(semantic_result.diagnostics),
+            0,
+            f"diagnostics трябва да е празен списък, но има {len(semantic_result.diagnostics)} диагностики",
+        )
 
         # Проверка: errors е празен списък (за обратна съвместимост)
         errors = get_semantic_errors(semantic_result)
-        self.assertIsInstance(errors, list,
-                            "errors трябва да е списък")
-        self.assertEqual(len(errors), 0,
-                        f"errors трябва да е празен списък, но има {len(errors)} грешки: {errors}")
+        self.assertIsInstance(errors, list, "errors трябва да е списък")
+        self.assertEqual(
+            len(errors),
+            0,
+            f"errors трябва да е празен списък, но има {len(errors)} грешки: {errors}",
+        )
 
         # Проверка: has_semantic_errors връща False
-        self.assertFalse(has_semantic_errors(semantic_result),
-                        "has_semantic_errors() трябва да връща False за валиден код")
+        self.assertFalse(
+            has_semantic_errors(semantic_result),
+            "has_semantic_errors() трябва да връща False за валиден код",
+        )
 
         # Стъпка 3: IR генерация (проверка че pipeline минава до IR)
         try:
             typed_ir, typecheck_errors = compile_to_typed_ir(source, strict_types=False)
 
             # Проверка: IR е генериран успешно
-            self.assertIsInstance(typed_ir, TypedIR,
-                                "compile_to_typed_ir трябва да връща TypedIR")
+            self.assertIsInstance(
+                typed_ir, TypedIR, "compile_to_typed_ir трябва да връща TypedIR"
+            )
 
             # Проверка: няма typecheck грешки (или са игнорирани в non-strict режим)
             # В non-strict режим може да има предупреждения, но не критични грешки
-            self.assertIsInstance(typecheck_errors, list,
-                                "typecheck_errors трябва да е списък")
+            self.assertIsInstance(
+                typecheck_errors, list, "typecheck_errors трябва да е списък"
+            )
 
         except Exception as e:
             self.fail(f"Pipeline не трябва да хвърля изключение до IR: {e}")
@@ -117,7 +131,7 @@ class TestSemanticPipeline(unittest.TestCase):
 
     def test_semantic_result_with_error(self):
         """Тест на SemanticResult с грешка (недефинирана променлива).
-        
+
         Забележка: Semantic analyzer може да не открива грешки в изразите на печат statements
         в текущата имплементация. Този тест проверява структурата на SemanticResult
         дори когато няма грешки.
@@ -139,12 +153,12 @@ class TestSemanticPipeline(unittest.TestCase):
         if len(errors) > 0:
             # Ако има грешки, проверяваме че са правилния тип
             from core.semantic_analyzer import SemanticError
+
             self.assertTrue(
                 isinstance(errors[0], SemanticError) or isinstance(errors[0], str),
-                "Грешките трябва да са SemanticError обекти или низове"
+                "Грешките трябва да са SemanticError обекти или низове",
             )
 
 
 if __name__ == "__main__":
     unittest.main()
-

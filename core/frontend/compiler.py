@@ -13,7 +13,13 @@ from ..syntax.ast import Program
 from ..syntax.parser import parse
 from ..typecheck_v3 import typecheck_v3, TypecheckError
 from ..static_type_checker import StaticTypeChecker
-from .typed_ir import TypedIR, TypedIRProgram, TypedIRInstruction, IRType, TypeAnnotation
+from .typed_ir import (
+    TypedIR,
+    TypedIRProgram,
+    TypedIRInstruction,
+    IRType,
+    TypeAnnotation,
+)
 from .ir_generator import TypedIRGenerator
 
 
@@ -23,21 +29,23 @@ class FrontendCompiler:
     def __init__(self, strict_types: bool = True):
         """
         Инициализира фронтенд компилатор.
-        
+
         Args:
             strict_types: Строг режим (типизацията е задължителна)
         """
         self.strict_types = strict_types
         self.type_checker = StaticTypeChecker(strict=strict_types)
 
-    def compile(self, source: str, filename: Optional[str] = None) -> tuple[TypedIR, list[TypecheckError]]:
+    def compile(
+        self, source: str, filename: Optional[str] = None
+    ) -> tuple[TypedIR, list[TypecheckError]]:
         """
         Компилира ЖАР код до типизиран IR.
-        
+
         Args:
             source: Изходен код
             filename: Име на файла (за грешки)
-            
+
         Returns:
             Tuple от (типизиран IR, списък от грешки)
         """
@@ -68,10 +76,10 @@ class FrontendCompiler:
     def _generate_typed_ir(self, ast: Program) -> TypedIR:
         """
         Генерира типизиран IR от AST.
-        
+
         Args:
             ast: AST програма
-            
+
         Returns:
             Типизиран IR
         """
@@ -86,15 +94,14 @@ def compile_to_typed_ir(
 ) -> tuple[TypedIR, list[TypecheckError]]:
     """
     Компилира ЖАР код до типизиран IR (удобна функция).
-    
+
     Args:
         source: Изходен код
         filename: Име на файла (за грешки)
         strict_types: Строг режим
-        
+
     Returns:
         Tuple от (типизиран IR, списък от грешки)
     """
     compiler = FrontendCompiler(strict_types=strict_types)
     return compiler.compile(source, filename)
-

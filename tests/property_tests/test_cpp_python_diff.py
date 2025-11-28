@@ -22,6 +22,7 @@ from core.zhar_ast import Program as PyProgram
 # Try to import C++ frontend adapter
 try:
     from core.native.cpp_adapter import lex_v3, parse_v3, is_v3_available
+
     CPP_AVAILABLE = is_v3_available()
 except ImportError:
     CPP_AVAILABLE = False
@@ -34,7 +35,13 @@ except ImportError:
 class TestLexerDiff:
     """Compare lexer output between Python and C++."""
 
-    @given(st.text(min_size=1, max_size=200, alphabet="абвгдежзийклмнопрстуфхцчшщъьюяАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЬЮЯ0123456789+-*/=()[]{}.,;: \n\t\"'"))
+    @given(
+        st.text(
+            min_size=1,
+            max_size=200,
+            alphabet="абвгдежзийклмнопрстуфхцчшщъьюяАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЬЮЯ0123456789+-*/=()[]{}.,;: \n\t\"'",
+        )
+    )
     @settings(max_examples=50, deadline=5000)
     def test_lexer_token_count_similar(self, code: str):
         """Python and C++ lexers should produce similar number of tokens."""
@@ -83,7 +90,13 @@ class TestLexerDiff:
 class TestParserDiff:
     """Compare parser output between Python and C++."""
 
-    @given(st.text(min_size=1, max_size=100, alphabet="абвгдежзийклмнопрстуфхцчшщъьюяАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЬЮЯ0123456789+-*/=()[]{}.,;: \n\t"))
+    @given(
+        st.text(
+            min_size=1,
+            max_size=100,
+            alphabet="абвгдежзийклмнопрстуфхцчшщъьюяАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЬЮЯ0123456789+-*/=()[]{}.,;: \n\t",
+        )
+    )
     @settings(max_examples=30, deadline=5000)
     def test_parser_consistency(self, code: str):
         """Python and C++ parsers should either both succeed or both fail."""
@@ -113,7 +126,7 @@ class TestParserDiff:
 
     @given(
         st.integers(min_value=-100, max_value=100),
-        st.integers(min_value=-100, max_value=100)
+        st.integers(min_value=-100, max_value=100),
     )
     def test_parse_arithmetic_expressions(self, a: int, b: int):
         """Both parsers should handle arithmetic expressions."""
@@ -176,4 +189,3 @@ class TestErrorHandlingDiff:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
-

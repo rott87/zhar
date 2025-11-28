@@ -15,17 +15,25 @@ from .syntax.ast import Assign, Call, Expr, ExprStmt, Name, Program
 from .typecheck_v3 import TypecheckError, _infer_type
 from .type_system import TypeSystem, get_type_system, TypeDefinition
 from .type_unification import TypeUnifier, Type, GenericType, format_type
-from .diagnostics import Diagnostic, DiagnosticCategory, DiagnosticSeverity, convert_to_diagnostics
+from .diagnostics import (
+    Diagnostic,
+    DiagnosticCategory,
+    DiagnosticSeverity,
+    convert_to_diagnostics,
+)
 
 # Глобална настройка за строг режим на типизация
 # За release/3.0 използваме lenient режим (False)
 # В бъдеще може да се активира strict режим (True)
-STRICT_TYPES = False  # Lenient режим - не спира компилацията при липса на типова инференция
+STRICT_TYPES = (
+    False  # Lenient режим - не спира компилацията при липса на типова инференция
+)
 
 
 @dataclass
 class TypeContext:
     """Контекст за типова проверка."""
+
     variables: Dict[str, Type]  # Променливи и техните типове
     functions: Dict[str, Type]  # Функции и техните типове
     current_scope: int  # Текущ scope level
@@ -37,7 +45,7 @@ class EnhancedTypeChecker:
 
     def __init__(self, type_system: Optional[TypeSystem] = None, strict: bool = True):
         """Инициализира подобрен тип проверяващ.
-        
+
         Args:
             type_system: Типова система (ако None, използва глобалната)
             strict: Строг режим за проверка
@@ -47,28 +55,24 @@ class EnhancedTypeChecker:
         self.errors: List[TypecheckError] = []
         self.unifier = TypeUnifier()
         self.context = TypeContext(
-            variables={},
-            functions={},
-            current_scope=0,
-            type_system=self.type_system
+            variables={}, functions={}, current_scope=0, type_system=self.type_system
         )
 
-    def check_program(self, prog: Program, file_path: Optional[str] = None) -> List[TypecheckError]:
+    def check_program(
+        self, prog: Program, file_path: Optional[str] = None
+    ) -> List[TypecheckError]:
         """Проверява програмата за типови грешки.
-        
+
         Args:
             prog: AST програма
             file_path: Път до файла (за грешки)
-            
+
         Returns:
             Списък от типови грешки
         """
         self.errors = []
         self.context = TypeContext(
-            variables={},
-            functions={},
-            current_scope=0,
-            type_system=self.type_system
+            variables={}, functions={}, current_scope=0, type_system=self.type_system
         )
 
         # Проверка на всички statements
@@ -77,13 +81,15 @@ class EnhancedTypeChecker:
 
         return self.errors
 
-    def check_program_diagnostics(self, prog: Program, file_path: Optional[str] = None) -> List[Diagnostic]:
+    def check_program_diagnostics(
+        self, prog: Program, file_path: Optional[str] = None
+    ) -> List[Diagnostic]:
         """Проверява програмата за типови грешки и връща Diagnostic обекти.
-        
+
         Args:
             prog: AST програма
             file_path: Път до файла (за грешки)
-            
+
         Returns:
             Списък от Diagnostic обекти
         """
@@ -102,10 +108,7 @@ class EnhancedTypeChecker:
         """Проверява присвояване за типови грешки."""
         # Инференс на типа на стойността
         value_type = _infer_type(
-            assign.value,
-            self.strict,
-            use_bulgarian=True,
-            unifier=self.unifier
+            assign.value, self.strict, use_bulgarian=True, unifier=self.unifier
         )
 
         if value_type is None:
@@ -116,7 +119,7 @@ class EnhancedTypeChecker:
                     file_path,
                     getattr(assign, 'line', None),
                     getattr(assign, 'col', None),
-                    "TYPE_INFERENCE_FAILED"
+                    "TYPE_INFERENCE_FAILED",
                 )
                 return
             # Fallback към "обект" тип в lenient режим
@@ -144,7 +147,7 @@ class EnhancedTypeChecker:
                         getattr(assign, 'line', None),
                         getattr(assign, 'col', None),
                         "TYPE_MISMATCH",
-                        suggestion
+                        suggestion,
                     )
                 else:
                     # Запази типа на променливата
@@ -157,10 +160,7 @@ class EnhancedTypeChecker:
         """Проверява израз за типови грешки."""
         # Инференс на типа
         expr_type = _infer_type(
-            expr,
-            self.strict,
-            use_bulgarian=True,
-            unifier=self.unifier
+            expr, self.strict, use_bulgarian=True, unifier=self.unifier
         )
 
         # Проверка за binary операции
@@ -187,7 +187,7 @@ class EnhancedTypeChecker:
                     file_path,
                     getattr(call, 'line', None),
                     getattr(call, 'col', None),
-                    "TYPE_ERROR"
+                    "TYPE_ERROR",
                 )
                 return
 
@@ -202,7 +202,7 @@ class EnhancedTypeChecker:
                         file_path,
                         getattr(call, 'line', None),
                         getattr(call, 'col', None),
-                        "TYPE_INFERENCE_FAILED"
+                        "TYPE_INFERENCE_FAILED",
                     )
                     return
                 # Fallback към "обект" тип в lenient режим
@@ -227,7 +227,7 @@ class EnhancedTypeChecker:
                     getattr(call, 'line', None),
                     getattr(call, 'col', None),
                     "TYPE_MISMATCH",
-                    suggestion
+                    suggestion,
                 )
 
     def _suggest_type_conversion(self, t1: Type, t2: Type, op: str) -> Optional[str]:
@@ -250,6 +250,7 @@ class EnhancedTypeChecker:
     def _parse_type(self, type_str: str) -> Type:
         """Парсва тип от низ."""
         from .type_unification import parse_generic_type
+
         return parse_generic_type(type_str)
 
     def _error(
@@ -259,15 +260,16 @@ class EnhancedTypeChecker:
         line: Optional[int],
         column: Optional[int],
         error_type: str = "TYPE_ERROR",
-        suggestion: Optional[str] = None
+        suggestion: Optional[str] = None,
     ):
         """Добавя грешка."""
-        self.errors.append(TypecheckError(
-            message=message,
-            file_path=file_path,
-            line=line,
-            column=column,
-            error_type=error_type,
-            suggestion=suggestion
-        ))
-
+        self.errors.append(
+            TypecheckError(
+                message=message,
+                file_path=file_path,
+                line=line,
+                column=column,
+                error_type=error_type,
+                suggestion=suggestion,
+            )
+        )

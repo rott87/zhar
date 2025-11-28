@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 @dataclass
 class StabilizationResult:
     """Резултат от тест"""
+
     name: str
     success: bool
     error: Optional[str] = None
@@ -27,6 +28,7 @@ class StabilizationResult:
 @dataclass
 class CoreTestSuite:
     """Тестова сюита за ядро"""
+
     core_name: str
     tests: List[StabilizationResult] = field(default_factory=list)
     total: int = 0
@@ -47,7 +49,7 @@ class CoreTestSuite:
             "total": self.total,
             "passed": self.passed,
             "failed": self.failed,
-            "success_rate": (self.passed / self.total * 100) if self.total > 0 else 0
+            "success_rate": (self.passed / self.total * 100) if self.total > 0 else 0,
         }
 
 
@@ -61,7 +63,7 @@ class SystemTester:
             "total_passed": 0,
             "total_failed": 0,
             "cores_tested": 0,
-            "cores_passed": 0
+            "cores_passed": 0,
         }
 
     def test_core_simple_runtime(self) -> CoreTestSuite:
@@ -72,6 +74,7 @@ class SystemTester:
         # Тест 1: Базов импорт
         try:
             from core.reference_runtime import compile_and_run, get_core_capabilities
+
             result = StabilizationResult("import", True)
         except Exception as e:
             result = StabilizationResult("import", False, str(e))
@@ -80,16 +83,25 @@ class SystemTester:
         # Тест 2: Базов израз
         try:
             from core.reference_runtime import compile_and_run
+
             start = time.time()
             result_dict = compile_and_run("нека x = 5")
             duration = time.time() - start
 
             if result_dict.get("success"):
-                result = StabilizationResult("basic_expression", True, None, result_dict, duration)
+                result = StabilizationResult(
+                    "basic_expression", True, None, result_dict, duration
+                )
             else:
                 diagnostics = result_dict.get("diagnostics", [])
-                error_msg = diagnostics[0].get("message", "Unknown error") if diagnostics else "Unknown error"
-                result = StabilizationResult("basic_expression", False, error_msg, result_dict)
+                error_msg = (
+                    diagnostics[0].get("message", "Unknown error")
+                    if diagnostics
+                    else "Unknown error"
+                )
+                result = StabilizationResult(
+                    "basic_expression", False, error_msg, result_dict
+                )
         except Exception as e:
             result = StabilizationResult("basic_expression", False, str(e))
             result.output = traceback.format_exc()
@@ -98,16 +110,25 @@ class SystemTester:
         # Тест 3: Аритметика
         try:
             from core.reference_runtime import compile_and_run
+
             start = time.time()
             result_dict = compile_and_run("нека резултат = 10 + 20")
             duration = time.time() - start
 
             if result_dict.get("success"):
-                result = StabilizationResult("arithmetic", True, None, result_dict, duration)
+                result = StabilizationResult(
+                    "arithmetic", True, None, result_dict, duration
+                )
             else:
                 diagnostics = result_dict.get("diagnostics", [])
-                error_msg = diagnostics[0].get("message", "Unknown error") if diagnostics else "Unknown error"
-                result = StabilizationResult("arithmetic", False, error_msg, result_dict)
+                error_msg = (
+                    diagnostics[0].get("message", "Unknown error")
+                    if diagnostics
+                    else "Unknown error"
+                )
+                result = StabilizationResult(
+                    "arithmetic", False, error_msg, result_dict
+                )
         except Exception as e:
             result = StabilizationResult("arithmetic", False, str(e))
             result.output = traceback.format_exc()
@@ -116,6 +137,7 @@ class SystemTester:
         # Тест 4: Функция
         try:
             from core.reference_runtime import compile_and_run
+
             code = """
 нека функция сума = функция(а, б) {
     връщай а + б
@@ -127,10 +149,16 @@ class SystemTester:
             duration = time.time() - start
 
             if result_dict.get("success"):
-                result = StabilizationResult("function", True, None, result_dict, duration)
+                result = StabilizationResult(
+                    "function", True, None, result_dict, duration
+                )
             else:
                 diagnostics = result_dict.get("diagnostics", [])
-                error_msg = diagnostics[0].get("message", "Unknown error") if diagnostics else "Unknown error"
+                error_msg = (
+                    diagnostics[0].get("message", "Unknown error")
+                    if diagnostics
+                    else "Unknown error"
+                )
                 result = StabilizationResult("function", False, error_msg, result_dict)
         except Exception as e:
             result = StabilizationResult("function", False, str(e))
@@ -140,11 +168,17 @@ class SystemTester:
         # Тест 5: Capabilities
         try:
             from core.reference_runtime import get_core_capabilities
+
             caps = get_core_capabilities()
             if caps.get("engine_name") == "reference-runtime":
                 result = StabilizationResult("capabilities", True, None, caps)
             else:
-                result = StabilizationResult("capabilities", False, f"Wrong engine: {caps.get('engine_name')}", caps)
+                result = StabilizationResult(
+                    "capabilities",
+                    False,
+                    f"Wrong engine: {caps.get('engine_name')}",
+                    caps,
+                )
         except Exception as e:
             result = StabilizationResult("capabilities", False, str(e))
         suite.add_test(result)
@@ -159,6 +193,7 @@ class SystemTester:
         # Тест 1: Импорт
         try:
             from core.optimized_runtime import OptimizedRuntime
+
             result = StabilizationResult("import", True)
         except Exception as e:
             result = StabilizationResult("import", False, str(e))
@@ -167,11 +202,12 @@ class SystemTester:
         # Тест 2: Инициализация
         try:
             from core.optimized_runtime import OptimizedRuntime
+
             runtime = OptimizedRuntime(
                 use_cache=True,
                 use_profiling=False,
                 use_jit=False,
-                use_memory_optimization=False
+                use_memory_optimization=False,
             )
             result = StabilizationResult("initialization", True)
         except Exception as e:
@@ -181,15 +217,29 @@ class SystemTester:
         # Тест 3: Базов compile_and_run
         try:
             from core.optimized_runtime import OptimizedRuntime
-            runtime = OptimizedRuntime(use_cache=False, use_profiling=False, use_jit=False, use_memory_optimization=False)
+
+            runtime = OptimizedRuntime(
+                use_cache=False,
+                use_profiling=False,
+                use_jit=False,
+                use_memory_optimization=False,
+            )
             start = time.time()
             result_val, stats = runtime.compile_and_run("нека x = 42")
             duration = time.time() - start
 
             if result_val is not None or stats:
-                result = StabilizationResult("compile_and_run", True, None, {"result": result_val, "stats": stats}, duration)
+                result = StabilizationResult(
+                    "compile_and_run",
+                    True,
+                    None,
+                    {"result": result_val, "stats": stats},
+                    duration,
+                )
             else:
-                result = StabilizationResult("compile_and_run", False, "No result returned")
+                result = StabilizationResult(
+                    "compile_and_run", False, "No result returned"
+                )
         except Exception as e:
             result = StabilizationResult("compile_and_run", False, str(e))
             result.output = traceback.format_exc()
@@ -204,6 +254,7 @@ class SystemTester:
         # Тест 1: Импорт
         try:
             from core.sandbox import SandboxManager, ExecutionMode, Permission
+
             result = StabilizationResult("import", True)
         except Exception as e:
             result = StabilizationResult("import", False, str(e))
@@ -212,6 +263,7 @@ class SystemTester:
         # Тест 2: Инициализация
         try:
             from core.sandbox import SandboxManager, ExecutionMode
+
             manager = SandboxManager(mode=ExecutionMode.SANDBOX)
             result = StabilizationResult("initialization", True)
         except Exception as e:
@@ -221,12 +273,17 @@ class SystemTester:
         # Тест 3: Permission проверка
         try:
             from core.sandbox import SandboxManager, ExecutionMode, Permission
+
             manager = SandboxManager(mode=ExecutionMode.SANDBOX)
             has_memory = manager.провери_разрешение("памет")
             if has_memory:
                 result = StabilizationResult("permission_check", True)
             else:
-                result = StabilizationResult("permission_check", False, "Memory permission should be available in SANDBOX mode")
+                result = StabilizationResult(
+                    "permission_check",
+                    False,
+                    "Memory permission should be available in SANDBOX mode",
+                )
         except Exception as e:
             result = StabilizationResult("permission_check", False, str(e))
         suite.add_test(result)
@@ -240,6 +297,7 @@ class SystemTester:
         # Тест 1: Импорт
         try:
             from core import repl
+
             result = StabilizationResult("import", True)
         except Exception as e:
             result = StabilizationResult("import", False, str(e))
@@ -248,6 +306,7 @@ class SystemTester:
         # Тест 2: ExecutionContext
         try:
             from core.repl import ExecutionContext
+
             ctx = ExecutionContext()
             result = StabilizationResult("execution_context", True)
         except Exception as e:
@@ -263,6 +322,7 @@ class SystemTester:
         # Тест 1: FFI импорт
         try:
             from core.native import ffi
+
             result = StabilizationResult("ffi_import", True)
         except Exception as e:
             result = StabilizationResult("ffi_import", False, str(e))
@@ -271,6 +331,7 @@ class SystemTester:
         # Тест 2: C++ adapter
         try:
             from core.native import cpp_adapter
+
             result = StabilizationResult("cpp_adapter_import", True)
         except Exception as e:
             result = StabilizationResult("cpp_adapter_import", False, str(e))
@@ -280,9 +341,13 @@ class SystemTester:
         try:
             cpp_path = Path("core/native/cpp")
             if cpp_path.exists():
-                result = StabilizationResult("cpp_directory_exists", True, None, str(cpp_path))
+                result = StabilizationResult(
+                    "cpp_directory_exists", True, None, str(cpp_path)
+                )
             else:
-                result = StabilizationResult("cpp_directory_exists", False, f"Directory not found: {cpp_path}")
+                result = StabilizationResult(
+                    "cpp_directory_exists", False, f"Directory not found: {cpp_path}"
+                )
         except Exception as e:
             result = StabilizationResult("cpp_directory_exists", False, str(e))
         suite.add_test(result)
@@ -332,7 +397,9 @@ class SystemTester:
                 if summary["failed"] == 0:
                     self.overall_stats["cores_passed"] += 1
 
-                print(f"\n  Статистика: {summary['passed']}/{summary['total']} passed ({summary['success_rate']:.1f}%)")
+                print(
+                    f"\n  Статистика: {summary['passed']}/{summary['total']} passed ({summary['success_rate']:.1f}%)"
+                )
 
             except Exception as e:
                 print(f"  ❌ CRITICAL: Грешка при тестване на {core_name}: {e}")
@@ -347,7 +414,9 @@ class SystemTester:
 
         print(f"Ядра тествани: {self.overall_stats['cores_tested']}")
         print(f"Ядра успешни: {self.overall_stats['cores_passed']}")
-        print(f"Ядра с проблеми: {self.overall_stats['cores_tested'] - self.overall_stats['cores_passed']}")
+        print(
+            f"Ядра с проблеми: {self.overall_stats['cores_tested'] - self.overall_stats['cores_passed']}"
+        )
         print()
 
         print(f"Общо тестове: {self.overall_stats['total_tests']}")
@@ -355,7 +424,9 @@ class SystemTester:
         print(f"Неуспешни: {self.overall_stats['total_failed']}")
 
         if self.overall_stats['total_tests'] > 0:
-            success_rate = (self.overall_stats['total_passed'] / self.overall_stats['total_tests']) * 100
+            success_rate = (
+                self.overall_stats['total_passed'] / self.overall_stats['total_tests']
+            ) * 100
             print(f"Процент успех: {success_rate:.1f}%")
 
         print("\n" + "=" * 70)
@@ -366,7 +437,9 @@ class SystemTester:
             summary = suite.summary()
             status = "✅" if summary["failed"] == 0 else "⚠️"
             print(f"\n{status} {core_name}")
-            print(f"  Тестове: {summary['passed']}/{summary['total']} passed ({summary['success_rate']:.1f}%)")
+            print(
+                f"  Тестове: {summary['passed']}/{summary['total']} passed ({summary['success_rate']:.1f}%)"
+            )
 
             # Показване на неуспешни тестове
             failed_tests = [t for t in suite.tests if not t.success]
@@ -393,6 +466,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-

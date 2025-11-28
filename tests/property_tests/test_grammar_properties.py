@@ -7,6 +7,7 @@ Tests grammar constructions (expressions, statements, programs) for:
 - Error handling
 - Edge cases
 """
+
 from hypothesis import given, strategies as st, assume, settings
 import pytest
 from core.lexer import Lexer
@@ -18,7 +19,13 @@ from core.zhar_ast import Program
 class TestGrammarProperties:
     """Property-based tests for grammar constructions."""
 
-    @given(st.text(min_size=1, max_size=100, alphabet="абвгдежзийклмнопрстуфхцчшщъьюяАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЬЮЯ0123456789+-*/=()[]{}.,;: "))
+    @given(
+        st.text(
+            min_size=1,
+            max_size=100,
+            alphabet="абвгдежзийклмнопрстуфхцчшщъьюяАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЬЮЯ0123456789+-*/=()[]{}.,;: ",
+        )
+    )
     @settings(max_examples=100, deadline=5000)
     def test_parser_does_not_crash(self, code: str):
         """Parser should not crash on any input."""
@@ -37,7 +44,7 @@ class TestGrammarProperties:
 
     @given(
         st.integers(min_value=-1000, max_value=1000),
-        st.integers(min_value=-1000, max_value=1000)
+        st.integers(min_value=-1000, max_value=1000),
     )
     def test_arithmetic_expressions(self, a: int, b: int):
         """Test arithmetic expressions parse correctly."""
@@ -51,7 +58,13 @@ class TestGrammarProperties:
         except SyntaxError:
             pytest.fail(f"Failed to parse: {code}")
 
-    @given(st.text(min_size=1, max_size=50, alphabet="абвгдежзийклмнопрстуфхцчшщъьюяАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЬЮЯ"))
+    @given(
+        st.text(
+            min_size=1,
+            max_size=50,
+            alphabet="абвгдежзийклмнопрстуфхцчшщъьюяАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЬЮЯ",
+        )
+    )
     def test_identifier_expressions(self, name: str):
         """Test identifier expressions parse correctly."""
         assume(name and not name[0].isdigit())
@@ -65,7 +78,9 @@ class TestGrammarProperties:
         except SyntaxError:
             pytest.fail(f"Failed to parse: {code}")
 
-    @given(st.lists(st.integers(min_value=-100, max_value=100), min_size=1, max_size=10))
+    @given(
+        st.lists(st.integers(min_value=-100, max_value=100), min_size=1, max_size=10)
+    )
     def test_list_expressions(self, values: list[int]):
         """Test list expressions parse correctly."""
         code = f"нека x = [{', '.join(map(str, values))}]"
@@ -94,8 +109,7 @@ class TestGrammarProperties:
             pytest.fail(f"Failed to parse: {code}")
 
     @given(
-        st.integers(min_value=0, max_value=100),
-        st.integers(min_value=0, max_value=100)
+        st.integers(min_value=0, max_value=100), st.integers(min_value=0, max_value=100)
     )
     def test_nested_expressions(self, a: int, b: int):
         """Test nested expressions parse correctly."""
@@ -190,4 +204,3 @@ class TestParserErrorHandling:
             pass
         except Exception as e:
             pytest.fail(f"Unexpected exception type: {type(e).__name__}: {e}")
-

@@ -3,6 +3,7 @@ Fuzz tests for parser using Hypothesis.
 
 Tests parser with valid and invalid programs.
 """
+
 import pytest
 from hypothesis import given, strategies as st, assume, settings
 from core.lexer import Lexer
@@ -13,7 +14,13 @@ from core.parser import Parser
 class TestParserFuzzValid:
     """Fuzz tests for valid parser programs."""
 
-    @given(st.text(min_size=1, max_size=1000, alphabet="абвгдежзийклмнопрстуфхцчшщъьюяАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЬЮЯ0123456789+-*/=()[]{}.,;: \n\t"))
+    @given(
+        st.text(
+            min_size=1,
+            max_size=1000,
+            alphabet="абвгдежзийклмнопрстуфхцчшщъьюяАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЬЮЯ0123456789+-*/=()[]{}.,;: \n\t",
+        )
+    )
     @settings(max_examples=1000, deadline=5000)
     def test_parser_valid_programs(self, code: str):
         """Test parser with valid programs."""
@@ -98,4 +105,3 @@ class TestParserFuzzEdgeCases:
         except Exception as e:
             # Other exceptions should not occur
             pytest.fail(f"Parser crashed with {type(e).__name__}: {e}")
-

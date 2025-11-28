@@ -3,6 +3,7 @@ Tests for Parser/Optimizer None access safety.
 
 Ensures no None access errors in compilation pipeline.
 """
+
 import pytest
 from core.parser import Parser
 from core.lexer import Lexer
@@ -87,8 +88,9 @@ class TestOptimizerNoneAccess:
             assert optimized is not None
         except (IndexError, TypeError, AttributeError) as e:
             # These are acceptable, but should be handled gracefully
-            assert "None" not in str(e) or "arg" in str(e).lower(), \
-                f"Unexpected None access: {e}"
+            assert (
+                "None" not in str(e) or "arg" in str(e).lower()
+            ), f"Unexpected None access: {e}"
 
     def test_optimizer_empty_code(self):
         """Test optimizer handles empty code."""
@@ -134,4 +136,3 @@ class TestTypeErrors:
         except Exception as e:
             # Type errors should be caught, not cause None access
             assert "None" not in str(e), f"None access error: {e}"
-

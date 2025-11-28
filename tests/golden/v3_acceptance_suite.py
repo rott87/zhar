@@ -45,7 +45,9 @@ class TestV3GrammarAcceptance:
 
         # Should not have lexer errors
         if hasattr(lexer, 'has_errors'):
-            assert not lexer.has_errors(), f"Lexer errors in {golden_file.name}: {getattr(lexer, 'errors', [])}"
+            assert (
+                not lexer.has_errors()
+            ), f"Lexer errors in {golden_file.name}: {getattr(lexer, 'errors', [])}"
 
         parser = Parser(tokens)
         try:
@@ -57,7 +59,10 @@ class TestV3GrammarAcceptance:
         assert ast is not None, f"Parse returned None for {golden_file.name}"
         # Program може да е от zhar_ast или syntax.ast
         from core.zhar_ast import Program as ZharProgram
-        assert isinstance(ast, (Program, ZharProgram)), f"Parse did not return Program for {golden_file.name}"
+
+        assert isinstance(
+            ast, (Program, ZharProgram)
+        ), f"Parse did not return Program for {golden_file.name}"
 
     @pytest.mark.parametrize("golden_file", GOLDEN_FILES)
     def test_golden_file_has_statements(self, golden_file):
@@ -71,12 +76,18 @@ class TestV3GrammarAcceptance:
 
         if ast:
             # Program може да има body или statements атрибут
-            statements = getattr(ast, 'body', None) or getattr(ast, 'statements', None) or []
+            statements = (
+                getattr(ast, 'body', None) or getattr(ast, 'statements', None) or []
+            )
             # Някои файлове може да са празни или да имат проблеми с парсирането
             # За Level 0, пропускаме тестовете за празни файлове
             if len(statements) == 0:
-                pytest.skip(f"{golden_file.name} has no statements (may be empty or parse issue)")
-            assert len(statements) > 0, f"{golden_file.name} should have at least one statement"
+                pytest.skip(
+                    f"{golden_file.name} has no statements (may be empty or parse issue)"
+                )
+            assert (
+                len(statements) > 0
+            ), f"{golden_file.name} should have at least one statement"
 
 
 @pytest.mark.acceptance
@@ -113,7 +124,9 @@ class TestV3TypeSystemAcceptance:
         assert unified is not None, "Generic types should unify"
         assert isinstance(unified, GenericType), "Unified type should be GenericType"
         assert unified.base == "списък", "Base should be 'списък'"
-        assert unified.params == ["реално"], f"Expected ['реално'], got {unified.params}"
+        assert unified.params == [
+            "реално"
+        ], f"Expected ['реално'], got {unified.params}"
 
     def test_type_inference_literals(self):
         """Критерий 3.2: Type inference трябва да работи правилно за литерали."""
@@ -125,11 +138,20 @@ class TestV3TypeSystemAcceptance:
         unifier = TypeUnifier()
 
         # Number literal - Number(line, col, value)
-        inferred = _infer_type(Number(1, 1, 10), strict_mode=False, use_bulgarian=True, unifier=unifier)
-        assert inferred == "реално" or inferred == "число", f"Expected 'реално' or 'число', got {inferred}"
+        inferred = _infer_type(
+            Number(1, 1, 10), strict_mode=False, use_bulgarian=True, unifier=unifier
+        )
+        assert (
+            inferred == "реално" or inferred == "число"
+        ), f"Expected 'реално' or 'число', got {inferred}"
 
         # String literal - String(line, col, value)
-        inferred = _infer_type(String(1, 1, "hello"), strict_mode=False, use_bulgarian=True, unifier=unifier)
+        inferred = _infer_type(
+            String(1, 1, "hello"),
+            strict_mode=False,
+            use_bulgarian=True,
+            unifier=unifier,
+        )
         assert inferred == "низ", f"Expected 'низ', got {inferred}"
 
     def test_generics_parsing(self):
@@ -149,11 +171,15 @@ class TestV3TypeSystemAcceptance:
 
         # Create a program with type mismatch
         # Program(line, col, statements)
-        prog = Program(1, 1, [
-            Assign(1, 1, "x", Number(1, 1, 10)),
-            Assign(1, 1, "y", String(1, 1, "hello")),
-            # This should cause a type error in strict mode
-        ])
+        prog = Program(
+            1,
+            1,
+            [
+                Assign(1, 1, "x", Number(1, 1, 10)),
+                Assign(1, 1, "y", String(1, 1, "hello")),
+                # This should cause a type error in strict mode
+            ],
+        )
 
         # Soft mode - should allow some flexibility
         errors_soft = typecheck_v3(prog, strict_mode=False, file_path="test.zhar")
@@ -181,16 +207,22 @@ class TestV3FrontendAcceptance:
         lexer = Lexer(source)
         tokens = lexer.tokenize()
 
-        assert not lexer.has_errors(), f"Lexer errors in {golden_file.name}: {lexer.errors}"
+        assert (
+            not lexer.has_errors()
+        ), f"Lexer errors in {golden_file.name}: {lexer.errors}"
 
         parser = Parser(tokens)
         ast = parser.parse()
 
         assert ast is not None, f"Parse returned None for {golden_file.name}"
-        assert isinstance(ast, Program), f"Parse did not return Program for {golden_file.name}"
+        assert isinstance(
+            ast, Program
+        ), f"Parse did not return Program for {golden_file.name}"
         # Parser може да няма has_errors метод - проверяваме чрез exception handling
         if hasattr(parser, 'has_errors'):
-            assert not parser.has_errors(), f"Parser errors in {golden_file.name}: {getattr(parser, 'errors', [])}"
+            assert (
+                not parser.has_errors()
+            ), f"Parser errors in {golden_file.name}: {getattr(parser, 'errors', [])}"
 
     @pytest.mark.skipif(True, reason="C++ frontend integration pending")
     @pytest.mark.parametrize("golden_file", GOLDEN_FILES)
@@ -205,7 +237,9 @@ class TestV3FrontendAcceptance:
                 pytest.skip("C++ frontend not available")
 
             cpp_ast = parse_v3(source)
-            assert cpp_ast is not None, f"C++ parse returned None for {golden_file.name}"
+            assert (
+                cpp_ast is not None
+            ), f"C++ parse returned None for {golden_file.name}"
         except ImportError:
             pytest.skip("C++ adapter not available")
 
@@ -232,7 +266,9 @@ class TestV3RuntimeAcceptance:
         # For now, we just check that the file exists and can be parsed
         lexer = Lexer(source)
         tokens = lexer.tokenize()
-        assert not lexer.has_errors(), f"Lexer errors in {basic_file.name}: {lexer.errors}"
+        assert (
+            not lexer.has_errors()
+        ), f"Lexer errors in {basic_file.name}: {lexer.errors}"
 
         parser = Parser(tokens)
         ast = parser.parse()
@@ -270,7 +306,9 @@ class TestV3IntegrationAcceptance:
             # Type check (should not error on valid code)
             # typecheck_v3 може да очаква Program с body или statements
             try:
-                errors = typecheck_v3(ast, strict_mode=False, file_path=str(golden_file))
+                errors = typecheck_v3(
+                    ast, strict_mode=False, file_path=str(golden_file)
+                )
             except AttributeError as e:
                 # Пропускаме ако има проблем с AST структурата
                 if 'body' in str(e) or 'statements' in str(e):
@@ -282,4 +320,3 @@ class TestV3IntegrationAcceptance:
 if __name__ == "__main__":
     # Run acceptance tests
     pytest.main([__file__, "-v", "-m", "acceptance"])
-

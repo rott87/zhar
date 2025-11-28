@@ -17,10 +17,10 @@ from .syntax.ast import TypeAnnotation as ASTTypeAnnotation
 
 def ast_type_to_system_type(ast_annotation: ASTTypeAnnotation) -> Type:
     """Конвертира AST type annotation към типова система тип.
-    
+
     Args:
         ast_annotation: AST type annotation
-        
+
     Returns:
         Тип от типовата система
     """
@@ -41,17 +41,15 @@ def ast_type_to_system_type(ast_annotation: ASTTypeAnnotation) -> Type:
 
 
 def system_type_to_ast_annotation(
-    system_type: Type,
-    line: int = 0,
-    col: int = 0
+    system_type: Type, line: int = 0, col: int = 0
 ) -> ASTTypeAnnotation:
     """Конвертира типова система тип към AST type annotation.
-    
+
     Args:
         system_type: Тип от типовата система
         line: Номер на ред (за AST)
         col: Номер на колона (за AST)
-        
+
     Returns:
         AST type annotation
     """
@@ -62,8 +60,12 @@ def system_type_to_ast_annotation(
                 col=col,
                 type_name="речник",
                 is_dict=True,
-                key_type=system_type_to_ast_annotation(system_type.params[0], line, col),
-                value_type=system_type_to_ast_annotation(system_type.params[1], line, col)
+                key_type=system_type_to_ast_annotation(
+                    system_type.params[0], line, col
+                ),
+                value_type=system_type_to_ast_annotation(
+                    system_type.params[1], line, col
+                ),
             )
         else:
             generic_args = [
@@ -74,29 +76,23 @@ def system_type_to_ast_annotation(
                 line=line,
                 col=col,
                 type_name=system_type.base,
-                generic_args=generic_args
+                generic_args=generic_args,
             )
 
     # Базов тип
-    return ASTTypeAnnotation(
-        line=line,
-        col=col,
-        type_name=str(system_type)
-    )
+    return ASTTypeAnnotation(line=line, col=col, type_name=str(system_type))
 
 
 def register_record_from_ast(
-    type_system: TypeSystem,
-    name: str,
-    fields: Dict[str, ASTTypeAnnotation]
+    type_system: TypeSystem, name: str, fields: Dict[str, ASTTypeAnnotation]
 ) -> bool:
     """Регистрира запис от AST дефиниция.
-    
+
     Args:
         type_system: Типова система
         name: Име на записа
         fields: Полета на записа (име -> AST type annotation)
-        
+
     Returns:
         True ако регистрацията е успешна
     """
@@ -109,16 +105,13 @@ def register_record_from_ast(
     return type_system.define_record(name, system_fields)
 
 
-def resolve_type_alias(
-    type_system: TypeSystem,
-    type_name: str
-) -> Optional[Type]:
+def resolve_type_alias(type_system: TypeSystem, type_name: str) -> Optional[Type]:
     """Разрешава типови alias.
-    
+
     Args:
         type_system: Типова система
         type_name: Име на типа (може да е alias)
-        
+
     Returns:
         Разрешен тип или None ако не съществува
     """
@@ -139,17 +132,15 @@ def resolve_type_alias(
 
 
 def validate_type_compatibility(
-    type_system: TypeSystem,
-    expected: Type,
-    actual: Type
+    type_system: TypeSystem, expected: Type, actual: Type
 ) -> tuple[bool, Optional[str]]:
     """Проверява съвместимост на типове.
-    
+
     Args:
         type_system: Типова система
         expected: Очакван тип
         actual: Действителен тип
-        
+
     Returns:
         Tuple от (валиден, съобщение за грешка)
     """
@@ -160,4 +151,3 @@ def validate_type_compatibility(
     actual_str = format_type(actual, True)
 
     return False, f"Типова несъвместимост: очаквах {expected_str}, получих {actual_str}"
-

@@ -12,12 +12,29 @@ from __future__ import annotations
 from typing import Any, List, Optional, Tuple
 
 from .syntax.ast import (
-    Program, Stmt, Expr, ExprStmt, Assign, Function, Call, Name,
-    Number, String, If, While, For, Return
+    Program,
+    Stmt,
+    Expr,
+    ExprStmt,
+    Assign,
+    Function,
+    Call,
+    Name,
+    Number,
+    String,
+    If,
+    While,
+    For,
+    Return,
 )
 from .zir_v3 import (
-    IRType, IRTypeKind, IROpcode, IROperand,
-    FunctionIR, BasicBlockIR, ProgramIR
+    IRType,
+    IRTypeKind,
+    IROpcode,
+    IROperand,
+    FunctionIR,
+    BasicBlockIR,
+    ProgramIR,
 )
 from .zir_v3_builder import IRBuilder
 from .semantic_analyzer import SemanticResult
@@ -27,11 +44,14 @@ from .diagnostics import Diagnostic, DiagnosticCategory, DiagnosticSeverity
 class IRGeneratorV3:
     """Генератор на IR v3 от AST."""
 
-    def __init__(self, builder: Optional[IRBuilder] = None,
-                 semantic_result: Optional[SemanticResult] = None):
+    def __init__(
+        self,
+        builder: Optional[IRBuilder] = None,
+        semantic_result: Optional[SemanticResult] = None,
+    ):
         """
         Инициализира IR генератор.
-        
+
         Args:
             builder: IRBuilder (ако None, създава нов)
             semantic_result: Semantic резултат (за типове и символи)
@@ -46,10 +66,10 @@ class IRGeneratorV3:
     def generate(self, ast: Program) -> ProgramIR:
         """
         Генерира IR v3 от AST програма.
-        
+
         Args:
             ast: AST програма
-            
+
         Returns:
             ProgramIR
         """
@@ -68,17 +88,22 @@ class IRGeneratorV3:
 
     def get_diagnostics(self) -> List[Diagnostic]:
         """Връща списък от диагностики от IR генерацията.
-        
+
         Returns:
             Списък от Diagnostic обекти
         """
         return self.diagnostics.copy()
 
-    def _add_diagnostic(self, message: str, line: Optional[int] = None,
-                       column: Optional[int] = None, code: Optional[str] = None,
-                       suggestion: Optional[str] = None) -> None:
+    def _add_diagnostic(
+        self,
+        message: str,
+        line: Optional[int] = None,
+        column: Optional[int] = None,
+        code: Optional[str] = None,
+        suggestion: Optional[str] = None,
+    ) -> None:
         """Добавя диагностика от IR генерацията.
-        
+
         Args:
             message: Съобщение за диагностиката
             line: Номер на ред (опционално)
@@ -93,7 +118,7 @@ class IRGeneratorV3:
             line=line,
             column=column,
             code=code or "IR_ERROR",
-            suggestion=suggestion
+            suggestion=suggestion,
         )
         self.diagnostics.append(diagnostic)
 
@@ -136,7 +161,7 @@ class IRGeneratorV3:
 
     def visit_function(self, stmt: Function) -> None:
         """Обхожда Function дефиниция.
-        
+
         Гарантира:
         - Уникално име/ID на функцията
         - Правилна типова сигнатура (параметри + return type)
@@ -149,7 +174,7 @@ class IRGeneratorV3:
                 stmt.line,
                 stmt.col,
                 "DUPLICATE_FUNCTION",
-                f"Променете името на функцията или премахнете дублиращата дефиниция"
+                f"Променете името на функцията или премахнете дублиращата дефиниция",
             )
             return  # Пропускаме дублиращата функция
 
@@ -190,7 +215,7 @@ class IRGeneratorV3:
                 f"Функция '{stmt.name}' не беше регистрирана правилно",
                 stmt.line,
                 stmt.col,
-                "FUNCTION_REGISTRATION_ERROR"
+                "FUNCTION_REGISTRATION_ERROR",
             )
 
     def visit_if(self, stmt: If) -> None:
@@ -267,7 +292,11 @@ class IRGeneratorV3:
 
         if self._symbol_table:
             # SymbolTable използва get_symbol метод
-            symbol = self._symbol_table.get_symbol(expr.id) if hasattr(self._symbol_table, 'get_symbol') else None
+            symbol = (
+                self._symbol_table.get_symbol(expr.id)
+                if hasattr(self._symbol_table, 'get_symbol')
+                else None
+            )
             if symbol and hasattr(symbol, 'type'):
                 # Конвертираме типа от semantic към IRType
                 ir_type = self._semantic_type_to_ir_type(symbol.type)
@@ -277,12 +306,16 @@ class IRGeneratorV3:
             for param in self.builder.current_function.params:
                 if param.name == expr.id:
                     # Локален параметър
-                    return IROperand(kind="param", value=param.index, ir_type=param.ir_type)
+                    return IROperand(
+                        kind="param", value=param.index, ir_type=param.ir_type
+                    )
 
             # Проверяваме дали е локална променлива
             for local in self.builder.current_function.locals:
                 if local.name == expr.id:
-                    return IROperand(kind="local", value=local.index, ir_type=local.ir_type)
+                    return IROperand(
+                        kind="local", value=local.index, ir_type=local.ir_type
+                    )
 
         # Глобална променлива
         global_op = IROperand(kind="global", value=expr.id, ir_type=ir_type)
@@ -290,7 +323,7 @@ class IRGeneratorV3:
 
     def visit_call(self, expr: Call) -> IROperand:
         """Обхожда Call израз (напр. печат "Здравей" или сума(1, 2)).
-        
+
         Гарантира правилно извикване на функции от program.functions.
         """
         # Оценяваме аргументите
@@ -333,10 +366,12 @@ class IRGeneratorV3:
                 expr.line if hasattr(expr, 'line') else None,
                 expr.col if hasattr(expr, 'col') else None,
                 "UNDEFINED_FUNCTION",
-                f"Декларирайте функцията '{func_name}' преди извикването"
+                f"Декларирайте функцията '{func_name}' преди извикването",
             )
             # Все пак генерираме CALL за да не спрем компилацията
-            func_op = IROperand(kind="global", value=func_name, ir_type=IRType(IRTypeKind.FUNCTION))
+            func_op = IROperand(
+                kind="global", value=func_name, ir_type=IRType(IRTypeKind.FUNCTION)
+            )
             result_type = IRType(IRTypeKind.ANY)
             result_op = self.builder.new_temp(result_type)
             call_args = [func_op] + args
@@ -353,11 +388,13 @@ class IRGeneratorV3:
                 f"очаквани {len(func_ir.params)}, получени {len(args)}",
                 expr.line if hasattr(expr, 'line') else None,
                 expr.col if hasattr(expr, 'col') else None,
-                "ARGUMENT_COUNT_MISMATCH"
+                "ARGUMENT_COUNT_MISMATCH",
             )
 
         # Създаваме операнд за функцията
-        func_op = IROperand(kind="func", value=func_name, ir_type=IRType(IRTypeKind.FUNCTION))
+        func_op = IROperand(
+            kind="func", value=func_name, ir_type=IRType(IRTypeKind.FUNCTION)
+        )
 
         # Използваме return type от функцията
         result_type = func_ir.return_type
@@ -371,14 +408,16 @@ class IRGeneratorV3:
 
         return result_op
 
-    def _visit_binary_op(self, expr: Call, func_name: str, args: List[IROperand]) -> IROperand:
+    def _visit_binary_op(
+        self, expr: Call, func_name: str, args: List[IROperand]
+    ) -> IROperand:
         """Обработва binary операция (напр. __binop__+).
-        
+
         Args:
             expr: Call израз
             func_name: Име на функцията (напр. "__binop__+")
             args: Аргументи (трябва да са 2)
-            
+
         Returns:
             IROperand с резултата от операцията
         """
@@ -387,7 +426,7 @@ class IRGeneratorV3:
                 f"Binary операция изисква 2 аргумента, получени {len(args)}",
                 expr.line if hasattr(expr, 'line') else None,
                 expr.col if hasattr(expr, 'col') else None,
-                "INVALID_BINARY_OP"
+                "INVALID_BINARY_OP",
             )
             return self.builder.new_temp(IRType(IRTypeKind.ANY))
 
@@ -415,7 +454,7 @@ class IRGeneratorV3:
                 f"Неподдържан binary оператор: {op_name}",
                 expr.line if hasattr(expr, 'line') else None,
                 expr.col if hasattr(expr, 'col') else None,
-                "UNSUPPORTED_OPERATOR"
+                "UNSUPPORTED_OPERATOR",
             )
             return self.builder.new_temp(IRType(IRTypeKind.ANY))
 
@@ -424,15 +463,23 @@ class IRGeneratorV3:
         right_type = args[1].ir_type
 
         # За сравнения резултатът е bool
-        if opcode in (IROpcode.COMPARE_EQ, IROpcode.COMPARE_NE, IROpcode.COMPARE_LT,
-                      IROpcode.COMPARE_LE, IROpcode.COMPARE_GT, IROpcode.COMPARE_GE):
+        if opcode in (
+            IROpcode.COMPARE_EQ,
+            IROpcode.COMPARE_NE,
+            IROpcode.COMPARE_LT,
+            IROpcode.COMPARE_LE,
+            IROpcode.COMPARE_GT,
+            IROpcode.COMPARE_GE,
+        ):
             result_type = IRType(IRTypeKind.BOOL)
         else:
             # За аритметични операции - опитваме се да унифицираме типовете
             if left_type.kind == right_type.kind:
                 result_type = left_type
-            elif left_type.kind in (IRTypeKind.INT, IRTypeKind.FLOAT) and \
-                 right_type.kind in (IRTypeKind.INT, IRTypeKind.FLOAT):
+            elif left_type.kind in (
+                IRTypeKind.INT,
+                IRTypeKind.FLOAT,
+            ) and right_type.kind in (IRTypeKind.INT, IRTypeKind.FLOAT):
                 # Ако единият е float, резултатът е float
                 result_type = IRType(IRTypeKind.FLOAT)
             else:
@@ -474,10 +521,10 @@ class IRGeneratorV3:
 
     def _semantic_type_to_ir_type(self, type_name: str) -> IRType:
         """Конвертира тип от semantic системата към IRType.
-        
+
         Args:
             type_name: Име на типа от semantic системата (напр. "цяло", "реално")
-            
+
         Returns:
             IRType обект
         """
@@ -495,10 +542,10 @@ class IRGeneratorV3:
 
     def _get_return_type(self, func: Function) -> IRType:
         """Връща return type на функция.
-        
+
         Args:
             func: Function AST node
-            
+
         Returns:
             IRType за return type
         """
@@ -519,10 +566,10 @@ class IRGeneratorV3:
 
     def _bulgarian_type_to_ir_type(self, type_name: str) -> IRType:
         """Конвертира българско име на тип към IRType.
-        
+
         Args:
             type_name: Българско име на тип (напр. "цяло", "реално", "низ")
-            
+
         Returns:
             IRType обект
         """
@@ -543,4 +590,3 @@ class IRGeneratorV3:
         }
         kind = type_map.get(type_name, IRTypeKind.ANY)
         return IRType(kind)
-

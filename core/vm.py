@@ -10,7 +10,11 @@ from typing import Any
 
 # Детерминистични операции
 try:
-    from .vm.deterministic import DeterministicConfig, DeterministicRandom, DeterministicTime
+    from .vm.deterministic import (
+        DeterministicConfig,
+        DeterministicRandom,
+        DeterministicTime,
+    )
 except ImportError:
     # Fallback ако модулът не е наличен
     DeterministicConfig = None
@@ -33,6 +37,7 @@ try:
         get_optimization_status,
         is_rust_available,
     )
+
     RUST_ENABLED = is_rust_available()
     if RUST_ENABLED:
         vm_logger.info("🦀 ЖАР Rust Core активиран за повишена производителност")
@@ -58,6 +63,7 @@ from .optimizer import ProfileData, bytecode_optimizer, instruction_cache
 # VM Invariants - импорт с fallback за съвместимост
 try:
     from .vm import invariants
+
     DEBUG_MODE = invariants.DEBUG_MODE
     MAX_STACK_SIZE = invariants.MAX_STACK_SIZE
     assert_stack_non_negative = invariants.assert_stack_non_negative
@@ -74,38 +80,62 @@ try:
 except ImportError:
     # Fallback ако invariants модулът не е наличен
     import os
+
     DEBUG_MODE = os.environ.get("ZHAR_VM_DEBUG", "0").lower() in ("1", "true", "yes")
     MAX_STACK_SIZE = 10000
 
-    def assert_stack_non_negative(stack, context=""): pass
+    def assert_stack_non_negative(stack, context=""):
+        pass
+
     def assert_stack_size_limit(stack, max_size=MAX_STACK_SIZE, context=""):
         if len(stack) > max_size:
             raise RuntimeError(f"Stack overflow: {max_size} elements. {context}")
+
     def assert_stack_can_pop(stack, count=1, operation="", context=""):
         if len(stack) < count:
-            raise RuntimeError(f"Stack underflow: need {count}, have {len(stack)}. {context}")
+            raise RuntimeError(
+                f"Stack underflow: need {count}, have {len(stack)}. {context}"
+            )
+
     def assert_stack_can_peek(stack, offset, operation="", context=""):
         if offset >= len(stack):
             raise IndexError(f"Stack peek out of range: offset {offset}. {context}")
+
     def assert_call_stack_depth_limit(frames, max_depth, context=""):
         if len(frames) > max_depth:
             raise RuntimeError(f"Call stack overflow: {max_depth} frames. {context}")
-    def assert_type_match(value, expected_types, operation="", context=""): pass
-    def assert_types_match_binary(left, right, allowed_combinations, operation="", context=""): pass
-    def assert_callable(value, operation="", context=""): pass
-    def assert_ip_in_bounds(ip, code_length, context=""): pass
-    def get_type_tag(value): return type(value).__name__
-    def format_context(frame=None, ip=None, operation=""): return ""
+
+    def assert_type_match(value, expected_types, operation="", context=""):
+        pass
+
+    def assert_types_match_binary(
+        left, right, allowed_combinations, operation="", context=""
+    ):
+        pass
+
+    def assert_callable(value, operation="", context=""):
+        pass
+
+    def assert_ip_in_bounds(ip, code_length, context=""):
+        pass
+
+    def get_type_tag(value):
+        return type(value).__name__
+
+    def format_context(frame=None, ip=None, operation=""):
+        return ""
 
 
 # Exception classes for BREAK and CONTINUE
 class BreakException(Exception):
     """Exception raised by BREAK statement to exit the innermost loop."""
+
     pass
 
 
 class ContinueException(Exception):
     """Exception raised by CONTINUE statement to jump to the start of the innermost loop."""
+
     pass
 
 
@@ -149,7 +179,9 @@ class Frame:
         self.locals = vm_locals if vm_locals is not None else {}
         self.source_file = getattr(code, "filename", "<unknown>")
         self.current_line = 1
-        self._max_stack_size = max_stack_size if max_stack_size is not None else MAX_STACK_SIZE
+        self._max_stack_size = (
+            max_stack_size if max_stack_size is not None else MAX_STACK_SIZE
+        )
 
         # Call stack информация
         self.return_ip = return_ip  # IP където да се върнем след RETURN
@@ -173,7 +205,12 @@ class Frame:
         self.stack.append(value)
 
         # Memory tracking (ако е наличен)
-        if hasattr(self, '_vm') and self._vm and hasattr(self._vm, '_memory_tracker') and self._vm._memory_tracker:
+        if (
+            hasattr(self, '_vm')
+            and self._vm
+            and hasattr(self._vm, '_memory_tracker')
+            and self._vm._memory_tracker
+        ):
             self._vm._memory_tracker.track_stack_push(1)
 
     def pop(self) -> Any:
@@ -234,7 +271,9 @@ class Function:
         return f"<Function {self.code.name}({','.join(self.code.argnames or [])})>"
 
 
-def create_zhar_exception(exc_type: str, message: str = "", **kwargs: Any) -> dict[str, Any]:
+def create_zhar_exception(
+    exc_type: str, message: str = "", **kwargs: Any
+) -> dict[str, Any]:
     """Създава exception като речник за лесен достъп в Zhar."""
     exc = {
         "type": exc_type,
@@ -255,7 +294,9 @@ def create_type_error(expected: str, got: str, obj: Any = None) -> ZharTypeError
     return ZharTypeError(message, expected_type=expected, got_type=got)
 
 
-def create_name_error(name: str, available_names: list[str] | None = None) -> ZharRuntimeError:
+def create_name_error(
+    name: str, available_names: list[str] | None = None
+) -> ZharRuntimeError:
     """Създава NameError с предложения за корекция."""
     message = f"Неопределена променлива: '{name}'"
     error = ZharRuntimeError(message)
@@ -266,7 +307,10 @@ def create_name_error(name: str, available_names: list[str] | None = None) -> Zh
         for available in available_names:
             if abs(len(available) - len(name)) <= 2:
                 # Проста проверка за близки имена
-                if available.lower().startswith(name[0].lower()) or name.lower() in available.lower():
+                if (
+                    available.lower().startswith(name[0].lower())
+                    or name.lower() in available.lower()
+                ):
                     close_matches.append(available)
 
         if close_matches:
@@ -315,6 +359,7 @@ class VM:
         # Initialize std loader integration
         try:
             from .vm_import import register_import_in_vm
+
             register_import_in_vm(self)
         except ImportError:
             # Fallback if vm_import not available
@@ -323,12 +368,15 @@ class VM:
         # Initialize observability
         try:
             from .observability import get_observability
+
             self.observability = get_observability()
         except ImportError:
             self.observability = None
 
         self.iterators: list = []  # Stack за итератори
-        self.loop_stack: list[tuple[int, int]] = []  # Stack за цикли: (loop_start, loop_end)
+        self.loop_stack: list[tuple[int, int]] = (
+            []
+        )  # Stack за цикли: (loop_start, loop_end)
         self.debug_mode = False
         self.optimization_enabled = True
         self.profiling_enabled = False
@@ -337,7 +385,11 @@ class VM:
         self.trace_instructions = 0  # Брояч на изпълнени инструкции
 
         # VM debug режими
-        self.vm_trace = os.environ.get("ZHAR_VM_TRACE", "0").lower() in ("1", "true", "yes")
+        self.vm_trace = os.environ.get("ZHAR_VM_TRACE", "0").lower() in (
+            "1",
+            "true",
+            "yes",
+        )
         vm_checks_env = os.environ.get("ZHAR_VM_CHECKS", "default")
         self.vm_checks = vm_checks_env.lower() if vm_checks_env else "default"
 
@@ -347,15 +399,19 @@ class VM:
         self._profiled_vm = None
         try:
             from .vm_optimized import OptimizedVM
+
             self._optimized_vm = OptimizedVM()
             vm_logger.debug("✅ Оптимизиран VM активиран")
         except ImportError:
             self.use_optimized_vm = False
-            vm_logger.debug("ℹ️ Оптимизиран VM не е наличен - използва се стандартния VM")
+            vm_logger.debug(
+                "ℹ️ Оптимизиран VM не е наличен - използва се стандартния VM"
+            )
 
         # Интеграция с профилирания VM (ако е наличен)
         try:
             from .vm_profiled import ProfiledVM
+
             self._profiled_vm = ProfiledVM()
             self._profiled_vm.enable_profiling()
             vm_logger.debug("✅ Профилиран VM активиран")
@@ -376,62 +432,78 @@ class VM:
 
         # Проверяваме дали да използваме lazy builtins
         import os
-        use_lazy_builtins = os.environ.get("ZHAR_LAZY_BUILTINS", "1").lower() in ("1", "true", "yes")
+
+        use_lazy_builtins = os.environ.get("ZHAR_LAZY_BUILTINS", "1").lower() in (
+            "1",
+            "true",
+            "yes",
+        )
 
         if use_lazy_builtins:
             try:
                 from .vm_builtins_lazy import LazyBuiltinsDict
+
                 self.builtins = LazyBuiltinsDict(self)
                 vm_logger.debug("✅ Lazy builtins активирани")
             except ImportError:
-                vm_logger.debug("ℹ️ Lazy builtins не са налични - използва се стандартния подход")
+                vm_logger.debug(
+                    "ℹ️ Lazy builtins не са налични - използва се стандартния подход"
+                )
                 use_lazy_builtins = False
 
         if not use_lazy_builtins:
             # Стандартен подход - зареждаме всички builtins веднага
             self.builtins = {
-            "sin": math.sin,
-            "cos": math.cos,
-            "tan": math.tan,
-            "sqrt": math.sqrt,
-            "abs": abs,
-            "log": math.log,
-            "ln": math.log,
-            "log10": math.log10,
-            "exp": math.exp,
-            "pow": pow,
-            "корен": math.sqrt,
-            "Print": print,
-            "Печат": print,
-            "Печати": print,
-            "печат": print,  # lowercase variant
-            "покажи": print,
-            "четене": input,  # Вход от потребителя
-            "вход": input,  # Алтернативно име
-            "истина": True,
-            "лъжа": False,
-            "Цяло": int,
-            "Закръгли": round,
-            "Случайно": self._random_func,
-            "СлучайноЦяло": lambda a, b: int(self._randint_func(int(a), int(b))),
-            "Дължина": lambda s: (len(s) if hasattr(s, "__len__") else len(str(s))),
-            "Подниз": lambda s, a, b=None: str(s)[
-                int(a) : int(a) + int(b) if b is not None else None
-            ],
-            "Индекс": lambda s, x: (
-                str(s).find(str(x)) if isinstance(x, str) else str(s)[int(x)]
-            ),
-            "Диапазон": self._range_like,
-            "Сега": lambda: int(self._time_func_ms()),
-            "Спи": lambda ms: time.sleep(float(ms) / 1000.0),
-            "pi": math.pi,
-            "e": math.e,
-            "π": math.pi,
-            "ℯ": math.e,
-            # Rust integration builtin functions
-            "_rust_info": lambda: get_optimization_status() if self.rust_enabled else {"error": "Rust не е наличен"},
-            "_rust_benchmark": lambda iters=10000: benchmark_rust_performance(int(iters)) if self.rust_enabled else {"error": "Rust не е наличен"},
-        }
+                "sin": math.sin,
+                "cos": math.cos,
+                "tan": math.tan,
+                "sqrt": math.sqrt,
+                "abs": abs,
+                "log": math.log,
+                "ln": math.log,
+                "log10": math.log10,
+                "exp": math.exp,
+                "pow": pow,
+                "корен": math.sqrt,
+                "Print": print,
+                "Печат": print,
+                "Печати": print,
+                "печат": print,  # lowercase variant
+                "покажи": print,
+                "четене": input,  # Вход от потребителя
+                "вход": input,  # Алтернативно име
+                "истина": True,
+                "лъжа": False,
+                "Цяло": int,
+                "Закръгли": round,
+                "Случайно": self._random_func,
+                "СлучайноЦяло": lambda a, b: int(self._randint_func(int(a), int(b))),
+                "Дължина": lambda s: (len(s) if hasattr(s, "__len__") else len(str(s))),
+                "Подниз": lambda s, a, b=None: str(s)[
+                    int(a) : int(a) + int(b) if b is not None else None
+                ],
+                "Индекс": lambda s, x: (
+                    str(s).find(str(x)) if isinstance(x, str) else str(s)[int(x)]
+                ),
+                "Диапазон": self._range_like,
+                "Сега": lambda: int(self._time_func_ms()),
+                "Спи": lambda ms: time.sleep(float(ms) / 1000.0),
+                "pi": math.pi,
+                "e": math.e,
+                "π": math.pi,
+                "ℯ": math.e,
+                # Rust integration builtin functions
+                "_rust_info": lambda: (
+                    get_optimization_status()
+                    if self.rust_enabled
+                    else {"error": "Rust не е наличен"}
+                ),
+                "_rust_benchmark": lambda iters=10000: (
+                    benchmark_rust_performance(int(iters))
+                    if self.rust_enabled
+                    else {"error": "Rust не е наличен"}
+                ),
+            }
 
         # ---- Native Kernels ускорение ----
         try:
@@ -446,20 +518,26 @@ class VM:
                 def matmul(self, A: Any, B: Any) -> Any:
                     try:
                         import numpy as np
+
                         return np.asarray(A, dtype=np.float32) @ np.asarray(
                             B, dtype=np.float32
                         )
                     except ImportError as exc:
-                        raise RuntimeError("NumPy не е налично за матрично умножение") from exc
+                        raise RuntimeError(
+                            "NumPy не е налично за матрично умножение"
+                        ) from exc
 
                 def relu(self, X: Any) -> Any:
                     try:
                         import numpy as np
+
                         X = np.asarray(X, dtype=np.float32)
                         X[X < 0] = 0
                         return X
                     except ImportError as exc:
-                        raise RuntimeError("NumPy не е налично за ReLU операция") from exc
+                        raise RuntimeError(
+                            "NumPy не е налично за ReLU операция"
+                        ) from exc
 
                 def info(self) -> dict[str, Any]:
                     return {"backend": "python", "native_available": False}
@@ -525,7 +603,8 @@ class VM:
             self.builtins.setdefault(
                 "ФорматирайДата",
                 lambda ms: __import__("time").strftime(
-                    "%Y-%m-%d %H:%M:%S", __import__("time").localtime(float(ms) / 1000.0)
+                    "%Y-%m-%d %H:%M:%S",
+                    __import__("time").localtime(float(ms) / 1000.0),
                 ),
             )
 
@@ -627,9 +706,7 @@ class VM:
         self.builtins.update(
             {
                 # Основни time функции
-                "СегаТочно": lambda: int(
-                    self._time_func_ms()
-                ),  # милисекунди от epoch
+                "СегаТочно": lambda: int(self._time_func_ms()),  # милисекунди от epoch
                 "УниксВреме": lambda: int(self._time_func_s()),  # секунди от epoch
                 "ФорматирайВреме": lambda timestamp, fmt="%Y-%m-%d %H:%M:%S": (
                     datetime.datetime.fromtimestamp(
@@ -651,8 +728,7 @@ class VM:
                 "СекундиВМилисекунди": lambda s: int(float(s) * 1000),
                 # Хронометър функции
                 "НовХронометър": lambda: {"начало": int(self._time_func_ms())},
-                "ИзмериХронометър": lambda хр: int(self._time_func_ms())
-                - хр["начало"],
+                "ИзмериХронометър": lambda хр: int(self._time_func_ms()) - хр["начало"],
                 "РестартирайХронометър": lambda хр: (
                     хр.update({"начало": int(self._time_func_ms())}) or хр
                 ),
@@ -867,10 +943,16 @@ class VM:
         self._memory_profiling_enabled = False
         try:
             from .vm_memory_profiler import get_memory_profiler
+
             self._memory_profiler = get_memory_profiler()
             # Проверяваме environment variable за автоматично включване
             import os
-            if os.environ.get("ZHAR_MEMORY_PROFILING", "").lower() in ("1", "true", "yes"):
+
+            if os.environ.get("ZHAR_MEMORY_PROFILING", "").lower() in (
+                "1",
+                "true",
+                "yes",
+            ):
                 self.enable_memory_profiling()
         except ImportError:
             self._memory_profiler = None
@@ -881,13 +963,19 @@ class VM:
         self._frame_pool = None
         try:
             from .memory_optimizer import get_memory_optimizer
+
             self._memory_optimizer = get_memory_optimizer()
+
             # Създаваме pool за frames
             def create_frame():
                 from .bytecode import Code
+
                 code = Code([], [], name="pooled")
                 return Frame(code, self.builtins, max_stack_size=self.max_stack_size)
-            self._frame_pool = self._memory_optimizer.create_pool("frames", create_frame, initial_size=10, max_size=100)
+
+            self._frame_pool = self._memory_optimizer.create_pool(
+                "frames", create_frame, initial_size=10, max_size=100
+            )
             vm_logger.debug("✅ Memory optimizer интегриран")
         except ImportError:
             vm_logger.debug("ℹ️ Memory optimizer не е наличен")
@@ -896,6 +984,7 @@ class VM:
         # Използваме константата от invariants модула
         try:
             from .vm import invariants
+
             self.max_call_depth = invariants.MAX_CALL_STACK_DEPTH
         except (ImportError, AttributeError):
             self.max_call_depth = 10000  # Default стойност според спецификацията
@@ -906,6 +995,7 @@ class VM:
         # Конфигурация за максимален размер на stack (по подразбиране 1e6 или по-малко според RAM)
         # Може да се променя чрез environment variable или runtime конфигурация
         import os
+
         max_stack_size_env = os.environ.get("ZHAR_MAX_STACK_SIZE")
         if max_stack_size_env:
             try:
@@ -918,7 +1008,11 @@ class VM:
         # Step limit (лимит на изпълнените инструкции) - защита от безкрайни цикли
         step_limit_env = os.environ.get("ZHAR_STEP_LIMIT")
         safe_vm = os.environ.get("ZHAR_SAFE_VM", "0").lower() in ("1", "true", "yes")
-        no_step_limit = os.environ.get("ZHAR_NO_STEP_LIMIT", "0").lower() in ("1", "true", "yes")
+        no_step_limit = os.environ.get("ZHAR_NO_STEP_LIMIT", "0").lower() in (
+            "1",
+            "true",
+            "yes",
+        )
 
         if no_step_limit:
             self.step_limit = None  # Без лимит
@@ -942,28 +1036,38 @@ class VM:
             except ValueError:
                 self.max_memory_bytes = None  # Без лимит по подразбиране
         else:
-            self.max_memory_bytes = None  # По подразбиране без лимит (може да се зададе по-късно)
+            self.max_memory_bytes = (
+                None  # По подразбиране без лимит (може да се зададе по-късно)
+            )
 
         # Memory tracking
         self._memory_tracker = None
         try:
             from .vm.memory_tracker import MemoryTracker
+
             self._memory_tracker = MemoryTracker(self.max_memory_bytes)
         except ImportError:
             vm_logger.debug("ℹ️ Memory tracker не е наличен")
 
         # FFI и Sandbox конфигурация
         import os
+
         no_fs = os.environ.get("ZHAR_NO_FS", "0").lower() in ("1", "true", "yes")
         no_net = os.environ.get("ZHAR_NO_NET", "0").lower() in ("1", "true", "yes")
-        sandbox_mode = os.environ.get("ZHAR_SANDBOX", "0").lower() in ("1", "true", "yes")
+        sandbox_mode = os.environ.get("ZHAR_SANDBOX", "0").lower() in (
+            "1",
+            "true",
+            "yes",
+        )
 
         if sandbox_mode:
             # Пълен sandbox режим
             from .vm.ffi import SandboxConfig
+
             self.sandbox_config = SandboxConfig.sandbox_mode()
         else:
             from .vm.ffi import SandboxConfig
+
             self.sandbox_config = SandboxConfig(
                 no_fs=no_fs,
                 no_net=no_net,
@@ -974,6 +1078,7 @@ class VM:
         # Инициализиране на FFI
         try:
             from .vm.ffi import FFI
+
             self.ffi = FFI(self.sandbox_config)
             vm_logger.debug("✅ FFI слой активиран")
         except ImportError:
@@ -983,6 +1088,7 @@ class VM:
         # Safe VM конфигурация (може да се override от CLI)
         try:
             from .vm.safe_config import SafeVMConfig
+
             safe_config = SafeVMConfig.from_env()
             # Не прилагаме автоматично safe режим, само ако е изрично зададен
             # Конфигурацията може да се приложи по-късно от CLI
@@ -1011,9 +1117,7 @@ class VM:
 
         if DeterministicConfig:
             self.deterministic_config = DeterministicConfig(
-                random_seed=random_seed,
-                fixed_time=fixed_time,
-                locale=locale_env
+                random_seed=random_seed, fixed_time=fixed_time, locale=locale_env
             )
             # Използваме детерминистичния random вместо системния
             self._deterministic_random = self.deterministic_config.random
@@ -1027,6 +1131,7 @@ class VM:
         _np = None
         try:
             import numpy as _np
+
             # have_numpy = True  # Removed unused variable
             self.builtins.update(
                 {
@@ -1049,7 +1154,9 @@ class VM:
                     "СумаЕл": lambda a: float(_np.sum(a)),
                     "МаксЕл": lambda a: float(_np.max(a)),
                     "МинЕл": lambda a: float(_np.min(a)),
-                    "СлучайноНормално": lambda mu=0.0, sigma=1.0: self._numpy_random_normal(float(mu), float(sigma)),
+                    "СлучайноНормално": lambda mu=0.0, sigma=1.0: self._numpy_random_normal(
+                        float(mu), float(sigma)
+                    ),
                 }
             )
         except ImportError:
@@ -1181,7 +1288,9 @@ class VM:
     ) -> ZharTypeError | ZharIndexError | ZharKeyError | ZharRuntimeError:
         """Създава runtime грешка с пълен context."""
         if error_type == "type":
-            error: ZharTypeError | ZharIndexError | ZharKeyError | ZharRuntimeError = ZharTypeError(message)
+            error: ZharTypeError | ZharIndexError | ZharKeyError | ZharRuntimeError = (
+                ZharTypeError(message)
+            )
         elif error_type == "index":
             error = ZharIndexError(message)
         elif error_type == "key":
@@ -1218,7 +1327,9 @@ class VM:
             return int(self._deterministic_time.time())
         return int(time.time())
 
-    def _vm_trace_instruction(self, fr: Frame, ip: int, op: str, arg: Any, stack_before: list) -> None:
+    def _vm_trace_instruction(
+        self, fr: Frame, ip: int, op: str, arg: Any, stack_before: list
+    ) -> None:
         """Печата VM trace информация за инструкция."""
         if self.vm_trace:
             stack_after = list(fr.stack) if fr.stack else []
@@ -1230,6 +1341,7 @@ class VM:
         """Детерминистична NumPy random.normal функция."""
         try:
             import numpy as np
+
             if self._deterministic_random:
                 # Използваме детерминистичен random за seed на NumPy
                 np_state = np.random.get_state()
@@ -1301,6 +1413,7 @@ class VM:
         # Верифицирай bytecode преди изпълнение
         try:
             from .vm.verifier import verify_bytecode, VerificationError
+
             verification_errors = verify_bytecode(code)
             if verification_errors:
                 # Ако има verification грешки, не стартираме VM
@@ -1310,25 +1423,28 @@ class VM:
                     error_messages.append(error_msg)
 
                 error = ZharVmError(
-                    f"Compile/verification error: {len(verification_errors)} грешки намерени:\n" +
-                    "\n".join(f"  - {msg}" for msg in error_messages)
+                    f"Compile/verification error: {len(verification_errors)} грешки намерени:\n"
+                    + "\n".join(f"  - {msg}" for msg in error_messages)
                 )
                 if self.frames:
                     error.location = self.frames[-1].get_location()
                 else:
                     # Създаваме location от code
                     from .exceptions import ZharSourceLocation
+
                     error.location = ZharSourceLocation(
                         file=getattr(code, "filename", "<unknown>"),
                         line=0,
                         column=0,
-                        function=getattr(code, "name", "<module>")
+                        function=getattr(code, "name", "<module>"),
                     )
                 self._add_stack_trace(error)
                 raise error
         except ImportError:
             # Ако verifier модулът не е наличен, пропускаме verification
-            vm_logger.debug("ℹ️ Bytecode verifier не е наличен - пропускаме verification")
+            vm_logger.debug(
+                "ℹ️ Bytecode verifier не е наличен - пропускаме verification"
+            )
 
         # Rust acceleration ако е налично
         if self.rust_enabled and self.rust_vm:
@@ -1355,7 +1471,9 @@ class VM:
                     result = self._optimized_vm.execute(code)
                     if self.profiling_enabled and start_time:
                         elapsed = time.time() - start_time
-                        vm_logger.debug("⏱️ Изпълнение завършено за %.4f секунди", elapsed)
+                        vm_logger.debug(
+                            "⏱️ Изпълнение завършено за %.4f секунди", elapsed
+                        )
                     return result
                 except (RuntimeError, NotImplementedError) as e:
                     # Fallback към стандартния VM ако оптимизираният не поддържа операция
@@ -1370,7 +1488,7 @@ class VM:
             exec_globals,
             max_stack_size=self.max_stack_size,
             return_ip=None,  # Първият frame няма return_ip
-            function_name=getattr(code, "name", "<module>")
+            function_name=getattr(code, "name", "<module>"),
         )
         frame._vm = self  # Референция към VM за memory tracking
         self.frames.append(frame)
@@ -1425,7 +1543,7 @@ class VM:
             module_globals,
             max_stack_size=self.max_stack_size,
             return_ip=None,  # Първият frame няма return_ip
-            function_name=getattr(code, "name", "<module>")
+            function_name=getattr(code, "name", "<module>"),
         )
         frame._vm = self  # Референция към VM за memory tracking
         self.frames.append(frame)
@@ -1479,7 +1597,9 @@ class VM:
             # VM trace режим: печата IP, opcode, стек преди
             if self.vm_trace:
                 stack_before = list(fr.stack) if fr.stack else []
-                print(f"[VM-TRACE] IP={current_ip} OPCODE={op} ARG={arg} STACK_BEFORE={stack_before}")
+                print(
+                    f"[VM-TRACE] IP={current_ip} OPCODE={op} ARG={arg} STACK_BEFORE={stack_before}"
+                )
 
             # Трасинг (ЖАР 1.9)
             if self.trace_enabled:
@@ -1531,7 +1651,7 @@ class VM:
                 continue
 
             if op == "BINARY_ADD":
-                context = format_context(frame=fr, ip=fr.ip-1, operation="BINARY_ADD")
+                context = format_context(frame=fr, ip=fr.ip - 1, operation="BINARY_ADD")
                 # Проверка: достатъчно елементи в стека
                 assert_stack_can_pop(fr.stack, 2, "BINARY_ADD", context)
 
@@ -1551,7 +1671,9 @@ class VM:
                     result = Value(ValueKind.FLOAT, a_val.data + b_val.data)
                 elif a_val.is_numeric() and b_val.is_numeric():
                     # Смесени числови типове - конвертираме към float
-                    result = Value(ValueKind.FLOAT, float(a_val.data) + float(b_val.data))
+                    result = Value(
+                        ValueKind.FLOAT, float(a_val.data) + float(b_val.data)
+                    )
                 elif a_val.kind == ValueKind.STRING and b_val.kind == ValueKind.STRING:
                     result = Value(ValueKind.STRING, a_val.data + b_val.data)
                 elif a_val.kind == ValueKind.LIST and b_val.kind == ValueKind.LIST:
@@ -1612,11 +1734,16 @@ class VM:
                     if a_val.kind == ValueKind.INT and b_val.kind == ValueKind.INT:
                         result = Value(ValueKind.INT, a_val.data * b_val.data)
                     else:
-                        result = Value(ValueKind.FLOAT, float(a_val.data) * float(b_val.data))
-                elif (a_val.kind == ValueKind.STRING and b_val.kind == ValueKind.INT) or \
-                     (a_val.kind == ValueKind.INT and b_val.kind == ValueKind.STRING):
+                        result = Value(
+                            ValueKind.FLOAT, float(a_val.data) * float(b_val.data)
+                        )
+                elif (
+                    a_val.kind == ValueKind.STRING and b_val.kind == ValueKind.INT
+                ) or (a_val.kind == ValueKind.INT and b_val.kind == ValueKind.STRING):
                     # String repetition: str * int или int * str
-                    str_val = a_val.data if a_val.kind == ValueKind.STRING else b_val.data
+                    str_val = (
+                        a_val.data if a_val.kind == ValueKind.STRING else b_val.data
+                    )
                     int_val = b_val.data if b_val.kind == ValueKind.INT else a_val.data
                     result = Value(ValueKind.STRING, str_val * int_val)
                 elif a_val.kind == ValueKind.LIST and b_val.kind == ValueKind.INT:
@@ -1689,8 +1816,14 @@ class VM:
                     self._add_stack_trace(error)
                     raise error
 
-                result = Value(ValueKind.INT if a_val.kind == ValueKind.INT and b_val.kind == ValueKind.INT else ValueKind.FLOAT,
-                              a_val.data % b_val.data)
+                result = Value(
+                    (
+                        ValueKind.INT
+                        if a_val.kind == ValueKind.INT and b_val.kind == ValueKind.INT
+                        else ValueKind.FLOAT
+                    ),
+                    a_val.data % b_val.data,
+                )
                 fr.push(result)
                 continue
             if op == "BINARY_POW":
@@ -1772,7 +1905,9 @@ class VM:
                 if arg is None:
                     raise RuntimeError("CALL: arg не може да бъде None")
                 nargs = int(arg)
-                context = format_context(frame=fr, ip=fr.ip-1, operation=f"CALL({nargs})")
+                context = format_context(
+                    frame=fr, ip=fr.ip - 1, operation=f"CALL({nargs})"
+                )
 
                 # Проверка: достатъчно елементи в стека (nargs + функцията)
                 assert_stack_can_pop(fr.stack, nargs + 1, f"CALL({nargs})", context)
@@ -1800,7 +1935,9 @@ class VM:
                             lcls[name] = args[i]
 
                     # Запазване на текущия IP като return_ip
-                    current_ip = fr.ip - 1  # Върни се към CALL инструкцията (или след нея)
+                    current_ip = (
+                        fr.ip - 1
+                    )  # Върни се към CALL инструкцията (или след нея)
 
                     # Създаване на нов frame с return_ip
                     nfr = Frame(
@@ -1812,7 +1949,7 @@ class VM:
                         function_id=getattr(fn.code, "name", "<unknown>"),
                         function_name=getattr(fn.code, "name", "<function>"),
                         closure=getattr(fn, "closure", None),
-                        upvalues=getattr(fn, "upvalues", None)
+                        upvalues=getattr(fn, "upvalues", None),
                     )
                     nfr._vm = self  # Референция към VM за memory tracking
 
@@ -1873,7 +2010,9 @@ class VM:
                             )
                         raise
                 else:
-                    call_error: ZharTypeError = create_type_error("function", type(fn).__name__, fn)
+                    call_error: ZharTypeError = create_type_error(
+                        "function", type(fn).__name__, fn
+                    )
                     call_error.message = f"Обектът не е функция: {fn}"
                     call_error.location = fr.get_location()
                     self._add_stack_trace(call_error)
@@ -1919,12 +2058,15 @@ class VM:
                     elif isinstance(obj, dict):
                         # Ако е dict и няма ключ, хвърляме KeyError
                         key_error: ZharKeyError = ZharKeyError(
-                            f"Атрибутът '{attr_name}' не е намерен в обекта", key=attr_name
+                            f"Атрибутът '{attr_name}' не е намерен в обекта",
+                            key=attr_name,
                         )
                         key_error.location = fr.get_location()
                         if obj:
                             key_error.context["available_keys"] = list(obj.keys())[:10]
-                            key_error.add_hint(f"Налични атрибути: {list(obj.keys())[:5]}")
+                            key_error.add_hint(
+                                f"Налични атрибути: {list(obj.keys())[:5]}"
+                            )
                         self._add_stack_trace(key_error)
                         raise key_error
                     else:
@@ -1934,10 +2076,14 @@ class VM:
                         attr_error.message = f"Обектът от тип {type(obj).__name__} няма атрибут '{attr_name}'"
                         attr_error.location = fr.get_location()
                         self._add_stack_trace(attr_error)
-                        attr_error.add_hint(f"Проверете дали обектът има атрибут '{attr_name}'")
+                        attr_error.add_hint(
+                            f"Проверете дали обектът има атрибут '{attr_name}'"
+                        )
                         raise attr_error
                 except (AttributeError, KeyError) as e:
-                    runtime_error = self._create_runtime_error(f"Грешка при достъп до атрибут '{attr_name}': {e}")
+                    runtime_error = self._create_runtime_error(
+                        f"Грешка при достъп до атрибут '{attr_name}': {e}"
+                    )
                     runtime_error.location = fr.get_location()
                     self._add_stack_trace(runtime_error)
                     raise runtime_error from e
@@ -1959,7 +2105,9 @@ class VM:
                             if 0 <= idx < len(obj):
                                 obj[idx] = value
                             else:
-                                raise IndexError(f"Index {idx} out of range for list of length {len(obj)}")
+                                raise IndexError(
+                                    f"Index {idx} out of range for list of length {len(obj)}"
+                                )
                         else:
                             # Extend list if index is beyond current length
                             while len(obj) <= idx:
@@ -1968,7 +2116,9 @@ class VM:
                     elif isinstance(obj, dict):
                         obj[index] = value
                     else:
-                        raise RuntimeError(f"Object of type {type(obj).__name__} does not support indexed assignment")
+                        raise RuntimeError(
+                            f"Object of type {type(obj).__name__} does not support indexed assignment"
+                        )
                 except (ValueError, TypeError) as e:
                     raise RuntimeError(f"Invalid index for assignment: {e}")
                 continue
@@ -1988,7 +2138,9 @@ class VM:
                         # Опитваме стандартен Python setattr
                         setattr(obj, attr_name, value)
                 except (AttributeError, TypeError) as e:
-                    runtime_error = self._create_runtime_error(f"Грешка при присвояване на атрибут '{attr_name}': {e}")
+                    runtime_error = self._create_runtime_error(
+                        f"Грешка при присвояване на атрибут '{attr_name}': {e}"
+                    )
                     runtime_error.location = fr.get_location()
                     self._add_stack_trace(runtime_error)
                     raise runtime_error from e
@@ -2044,7 +2196,9 @@ class VM:
                         )
                         raise subscr_error
                 except (ValueError, TypeError) as e:
-                    runtime_error = self._create_runtime_error(f"Грешка при индексация: {e}")
+                    runtime_error = self._create_runtime_error(
+                        f"Грешка при индексация: {e}"
+                    )
                     raise runtime_error from e
                 continue
 
@@ -2187,7 +2341,9 @@ class VM:
                 # BREAK трябва да бъде компилиран като JUMP до loop_end
                 # Ако все още се срещне BREAK инструкция (не е компилиран като JUMP),
                 # значи BREAK е извън цикъл - хвърляме грешка
-                error = ZharRuntimeError("BREAK statement може да се използва само в цикъл")
+                error = ZharRuntimeError(
+                    "BREAK statement може да се използва само в цикъл"
+                )
                 error.location = fr.get_location()
                 self._add_stack_trace(error)
                 raise error
@@ -2197,7 +2353,9 @@ class VM:
                 # CONTINUE трябва да бъде компилиран като JUMP до loop_start
                 # Ако все още се срещне CONTINUE инструкция (не е компилиран като JUMP),
                 # значи CONTINUE е извън цикъл - хвърляме грешка
-                error = ZharRuntimeError("CONTINUE statement може да се използва само в цикъл")
+                error = ZharRuntimeError(
+                    "CONTINUE statement може да се използва само в цикъл"
+                )
                 error.location = fr.get_location()
                 self._add_stack_trace(error)
                 raise error
@@ -2331,7 +2489,9 @@ class VM:
     def _pop_frame(self) -> Frame:
         """Премахва и връща последния frame от stack."""
         if not self.frames:
-            raise RuntimeError("Frame stack underflow: опит за изваждане от празен stack")
+            raise RuntimeError(
+                "Frame stack underflow: опит за изваждане от празен stack"
+            )
         frame = self.frames.pop()
         # Автоматичен cleanup на iterators и loop_stack при излизане от frame
         self._cleanup_frame_resources(frame)
@@ -2344,7 +2504,7 @@ class VM:
         # Почистваме loop_stack (ще се почисти автоматично при излизане от цикли)
         # Но ако има останали записи, ги почистваме
         if len(self.loop_stack) > len(self.frames):
-            self.loop_stack = self.loop_stack[:len(self.frames)]
+            self.loop_stack = self.loop_stack[: len(self.frames)]
 
     def cleanup_memory(self) -> dict[str, Any]:
         """Почиства паметта и връща статистики."""
@@ -2367,6 +2527,7 @@ class VM:
 
         # Force garbage collection
         import gc
+
         collected = gc.collect()
         stats['gc_collected'] = collected
 

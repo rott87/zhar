@@ -16,7 +16,9 @@ def test_basic_type_annotation():
     parser = Parser(code)
     prog = parser.parse()
     errors = typecheck_v3(prog, strict_mode=False, use_bulgarian=True)
-    assert len(errors) == 0, f"Очаквах 0 грешки, получих {len(errors)}: {format_typecheck_errors(errors)}"
+    assert (
+        len(errors) == 0
+    ), f"Очаквах 0 грешки, получих {len(errors)}: {format_typecheck_errors(errors)}"
 
 
 def test_generic_type_annotation():
@@ -29,7 +31,9 @@ def test_generic_type_annotation():
     prog = parser.parse()
     errors = typecheck_v3(prog, strict_mode=False, use_bulgarian=True)
     # За сега не проверяваме generic типове, само че кодът се парсира
-    assert parser.errors == [], f"Очаквах 0 парсинг грешки, получих {len(parser.errors)}"
+    assert (
+        parser.errors == []
+    ), f"Очаквах 0 парсинг грешки, получих {len(parser.errors)}"
 
 
 def test_type_mismatch_error():
@@ -43,7 +47,9 @@ def test_type_mismatch_error():
     # В строг режим трябва да има грешка
     assert len(errors) > 0, "Очаквах грешка за типова несъвместимост"
     error_msg = errors[0].message
-    assert "цяло" in error_msg or "низ" in error_msg, f"Очаквах български типове в грешката: {error_msg}"
+    assert (
+        "цяло" in error_msg or "низ" in error_msg
+    ), f"Очаквах български типове в грешката: {error_msg}"
 
 
 def test_type_mismatch_warning():
@@ -77,4 +83,3 @@ def test_bulgarian_error_messages():
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
-

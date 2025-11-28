@@ -22,11 +22,11 @@ class ThreadLocalStorage:
 
     def get(self, key: str, default: Any = None) -> Any:
         """Връща стойност от thread-local storage.
-        
+
         Args:
             key: Ключ
             default: Стойност по подразбиране
-            
+
         Returns:
             Стойност или default
         """
@@ -36,7 +36,7 @@ class ThreadLocalStorage:
 
     def set(self, key: str, value: Any) -> None:
         """Задава стойност в thread-local storage.
-        
+
         Args:
             key: Ключ
             value: Стойност
@@ -54,6 +54,7 @@ class ThreadLocalStorage:
 @dataclass
 class ThreadSafeFrame:
     """Thread-safe frame за паралелно изпълнение."""
+
     frame_id: int
     thread_id: int
     code: Any  # Code object
@@ -101,11 +102,11 @@ class ThreadSafeVM:
     @contextmanager
     def create_frame(self, code: Any, globals_dict: Optional[Dict[str, Any]] = None):
         """Създава нов frame в thread-safe контекст.
-        
+
         Args:
             code: Код за изпълнение
             globals_dict: Глобални променливи
-            
+
         Yields:
             ThreadSafeFrame
         """
@@ -142,10 +143,10 @@ class ThreadSafeVM:
 
     def get_thread_stats(self, thread_id: Optional[int] = None) -> Dict[str, int]:
         """Връща статистика за нишка.
-        
+
         Args:
             thread_id: ID на нишката (ако None, текущата нишка)
-            
+
         Returns:
             Статистика за нишката
         """
@@ -155,13 +156,15 @@ class ThreadSafeVM:
         with self._lock:
             return self._thread_stats.get(thread_id, {}).copy()
 
-    def execute_in_thread(self, code: Any, globals_dict: Optional[Dict[str, Any]] = None) -> Any:
+    def execute_in_thread(
+        self, code: Any, globals_dict: Optional[Dict[str, Any]] = None
+    ) -> Any:
         """Изпълнява код в thread-safe контекст.
-        
+
         Args:
             code: Код за изпълнение
             globals_dict: Глобални променливи
-            
+
         Returns:
             Резултат от изпълнението
         """
@@ -173,7 +176,7 @@ class ThreadSafeVM:
 
 class LockFreeStack:
     """Lock-free стек за високопроизводителни операции (бъдещо).
-    
+
     Забележка: Това е placeholder за lock-free структури.
     В production би използвал atomic операции или lock-free алгоритми.
     """
@@ -206,11 +209,12 @@ class ConcurrentExecutionManager:
 
     def __init__(self, max_workers: Optional[int] = None):
         """Инициализира мениджър за паралелно изпълнение.
-        
+
         Args:
             max_workers: Максимален брой работни нишки (ако None, използва CPU count)
         """
         import os
+
         self.max_workers = max_workers or os.cpu_count() or 1
         self._thread_pool: List[threading.Thread] = []
         self._task_queue: deque = deque()
@@ -220,7 +224,7 @@ class ConcurrentExecutionManager:
 
     def submit(self, task: Any, *args, **kwargs) -> None:
         """Изпраща задача за изпълнение.
-        
+
         Args:
             task: Задача за изпълнение
             *args: Позиционни аргументи
@@ -232,7 +236,7 @@ class ConcurrentExecutionManager:
 
     def get_result(self) -> Optional[Any]:
         """Връща резултат от изпълнена задача.
-        
+
         Returns:
             Резултат или None ако няма резултати
         """
@@ -248,4 +252,3 @@ class ConcurrentExecutionManager:
             # Изчакване на всички нишки да завършат
             for thread in self._thread_pool:
                 thread.join()
-

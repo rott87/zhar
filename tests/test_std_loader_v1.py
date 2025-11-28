@@ -3,6 +3,7 @@ Smoke tests for std loader v1.
 
 Tests deterministic loader order, path caching, and module loading.
 """
+
 import pytest
 from pathlib import Path
 from core.std_loader_v1 import StdLoaderV1, get_std_loader_v1
@@ -100,4 +101,3 @@ class TestStdLoaderV1Integration:
 
         # Order should be consistent
         assert order1 == order2
-

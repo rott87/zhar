@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 try:
     import numpy as np
+
     HAS_NUMPY = True
 except ImportError:
     HAS_NUMPY = False
@@ -131,7 +132,7 @@ def compile_kernels():
                 cwd=base_dir,
                 capture_output=True,
                 text=True,
-                timeout=300  # 5 минути timeout
+                timeout=300,  # 5 минути timeout
             )
 
             if result.returncode == 0:
@@ -158,21 +159,23 @@ def compile_kernels():
     try:
         compile_cmd = [
             "g++",
-            "-O3", "-DNDEBUG", "-fPIC", "-shared",
-            "-march=native", "-fopenmp",
+            "-O3",
+            "-DNDEBUG",
+            "-fPIC",
+            "-shared",
+            "-march=native",
+            "-fopenmp",
             "-I" + str(cpp_dir),
             "-std=c++14",
             str(kernels_cpp),
             str(safe_kernels_cpp),
-            "-o", str(kernels_so),
-            "-lm"  # Link math library
+            "-o",
+            str(kernels_so),
+            "-lm",  # Link math library
         ]
 
         result = subprocess.run(
-            compile_cmd,
-            capture_output=True,
-            text=True,
-            timeout=300
+            compile_cmd, capture_output=True, text=True, timeout=300
         )
 
         if result.returncode == 0:
@@ -195,7 +198,9 @@ def compile_kernels():
         print_error("Компилацията отне твърде много време (>5 минути)")
         return False
     except FileNotFoundError:
-        print_error("g++ не е наличен. Инсталирайте build-essential (Ubuntu) или gcc-c++ (Fedora)")
+        print_error(
+            "g++ не е наличен. Инсталирайте build-essential (Ubuntu) или gcc-c++ (Fedora)"
+        )
         return False
 
 
@@ -285,6 +290,7 @@ def test_matmul():
     except Exception as e:
         print_error(f"Грешка при матрично умножение: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 
@@ -321,6 +327,7 @@ def test_relu():
     except Exception as e:
         print_error(f"Грешка при ReLU: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 
@@ -358,6 +365,7 @@ def test_softmax():
     except Exception as e:
         print_error(f"Грешка при Softmax: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 
@@ -389,7 +397,7 @@ def test_layer_norm():
             output.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
             batch_size,
             features,
-            eps
+            eps,
         )
 
         if status != 0:
@@ -458,12 +466,15 @@ def test_performance():
             print_success("Performance тест успешен!")
             return True
         else:
-            print_warning(f"Performance тест - неточен резултат (rel_diff {rel_diff:.6f})")
+            print_warning(
+                f"Performance тест - неточен резултат (rel_diff {rel_diff:.6f})"
+            )
             return True  # Не е критично
 
     except Exception as e:
         print_error(f"Грешка при performance тест: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 
@@ -502,6 +513,7 @@ def main():
         except Exception as e:
             print_error(f"Неочаквана грешка в тест '{test_name}': {e}")
             import traceback
+
             traceback.print_exc()
 
     # Резултати
@@ -519,4 +531,3 @@ def main():
 if __name__ == "__main__":
     success = main()
     sys.exit(0 if success else 1)
-

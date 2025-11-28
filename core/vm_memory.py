@@ -24,7 +24,7 @@ class MemoryPool:
 
     def __init__(self, pool_size: int = 1000):
         """Инициализира memory pool.
-        
+
         Args:
             pool_size: Размер на pool-а
         """
@@ -34,10 +34,10 @@ class MemoryPool:
 
     def get(self, obj_type: type) -> Optional[Any]:
         """Връща обект от pool-а ако е наличен.
-        
+
         Args:
             obj_type: Тип на обекта
-            
+
         Returns:
             Обект от pool-а или None
         """
@@ -48,7 +48,7 @@ class MemoryPool:
 
     def put(self, obj: Any) -> None:
         """Връща обект в pool-а за преизползване.
-        
+
         Args:
             obj: Обект за връщане
         """
@@ -68,6 +68,7 @@ class MemoryPool:
 @dataclass
 class MemoryStats:
     """Статистика за използване на памет."""
+
     stack_size: int = 0
     locals_count: int = 0
     globals_count: int = 0
@@ -82,7 +83,7 @@ class OptimizedStack:
 
     def __init__(self, use_pool: bool = True):
         """Инициализира оптимизиран стек.
-        
+
         Args:
             use_pool: Използвай memory pool за преизползване
         """
@@ -155,11 +156,11 @@ class StringOperations:
     @staticmethod
     def fast_concat(a: str, b: str) -> str:
         """Бързо конкатениране на низове.
-        
+
         Args:
             a: Първи низ
             b: Втори низ
-            
+
         Returns:
             Конкатениран низ
         """
@@ -173,11 +174,11 @@ class StringOperations:
     @staticmethod
     def fast_repeat(s: str, n: int) -> str:
         """Бързо повторение на низ.
-        
+
         Args:
             s: Низ за повторение
             n: Брой повторения
-            
+
         Returns:
             Повторен низ
         """
@@ -200,15 +201,17 @@ class StringOperations:
         return "".join(result)
 
     @staticmethod
-    def fast_slice(s: str, start: Optional[int], end: Optional[int], step: Optional[int] = None) -> str:
+    def fast_slice(
+        s: str, start: Optional[int], end: Optional[int], step: Optional[int] = None
+    ) -> str:
         """Бързо изрязване на низ.
-        
+
         Args:
             s: Низ
             start: Начален индекс
             end: Краен индекс
             step: Стъпка
-            
+
         Returns:
             Изрязан низ
         """
@@ -243,11 +246,11 @@ class NumericOperations:
     @staticmethod
     def fast_power(a: float, b: float) -> float:
         """Бързо степенуване.
-        
+
         Args:
             a: Основа
             b: Степен
-            
+
         Returns:
             Резултат от степенуването
         """
@@ -261,10 +264,11 @@ class NumericOperations:
         if b == 0.5:
             # Квадратен корен
             import math
+
             return math.sqrt(a)
 
         # Общ случай
-        return a ** b
+        return a**b
 
 
 class LogicalOperations:
@@ -288,10 +292,10 @@ class LogicalOperations:
     @staticmethod
     def is_truthy(value: Any) -> bool:
         """Проверява дали стойност е truthy.
-        
+
         Args:
             value: Стойност за проверка
-            
+
         Returns:
             True ако стойността е truthy
         """
@@ -306,4 +310,3 @@ class LogicalOperations:
         if isinstance(value, (list, dict)):
             return len(value) > 0
         return True
-

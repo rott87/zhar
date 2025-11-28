@@ -34,4 +34,3 @@ def test_reference_runtime_no_hang():
     # run_module връща globals dict
     assert isinstance(result["result"], dict)
     assert result["result"].get("x") == 42
-

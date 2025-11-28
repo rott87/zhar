@@ -12,7 +12,11 @@ from typing import List, Optional
 from .syntax.parser import Parser
 from .syntax.ast import Program
 from .semantic_analyzer import SemanticAnalyzer, SemanticResult
-from .semantic import get_semantic_errors, has_semantic_errors, get_semantic_error_messages
+from .semantic import (
+    get_semantic_errors,
+    has_semantic_errors,
+    get_semantic_error_messages,
+)
 from .syntax.error_handler import ErrorHandler
 from .diagnostics import Diagnostic, convert_to_diagnostics
 from .compiler import compile_to_vm
@@ -20,17 +24,15 @@ from .bytecode import Code
 
 
 def compile_mvp_0_1(
-    source: str,
-    run_semantic_analysis: bool = True,
-    strict_types: bool = True
+    source: str, run_semantic_analysis: bool = True, strict_types: bool = True
 ) -> tuple[Code, Optional[SemanticResult]]:
     """Компилира ЖАР 0.1 MVP код с пълна semantic проверка.
-    
+
     Args:
         source: Изходният код
         run_semantic_analysis: Изпълнявай semantic анализ
         strict_types: Строг режим на типизация
-        
+
     Returns:
         Tuple от (компилиран код, semantic анализ резултат)
     """
@@ -41,7 +43,9 @@ def compile_mvp_0_1(
     # Проверка за грешки при парсиране
     if parser.error_handler and parser.error_handler.has_errors():
         diagnostics = parser.error_handler.get_diagnostics()
-        error_messages = [d.format() for d in diagnostics if d.severity.value == "error"]
+        error_messages = [
+            d.format() for d in diagnostics if d.severity.value == "error"
+        ]
         raise SyntaxError(f"Парсиране грешки:\n" + "\n".join(error_messages))
 
     # Semantic анализ
@@ -69,7 +73,7 @@ def compile_mvp_0_1(
     compiled_code = compile_to_vm(
         tuple_ast,
         strict_types=strict_types,
-        run_semantic_analysis=False  # Вече сме го направили
+        run_semantic_analysis=False,  # Вече сме го направили
     )
 
     return compiled_code, semantic_result
@@ -77,10 +81,10 @@ def compile_mvp_0_1(
 
 def _program_to_tuple_ast(program: Program) -> List[tuple]:
     """Конвертира Program AST към tuple-AST формат.
-    
+
     Args:
         program: Program AST node
-        
+
     Returns:
         Tuple-AST формат
     """
@@ -91,10 +95,10 @@ def _program_to_tuple_ast(program: Program) -> List[tuple]:
 
 def validate_mvp_0_1(source: str) -> dict:
     """Валидира ЖАР 0.1 MVP код.
-    
+
     Args:
         source: Изходният код
-        
+
     Returns:
         Резултат от валидацията (за обратна съвместимост с dict)
     """
@@ -113,9 +117,20 @@ def validate_mvp_0_1(source: str) -> dict:
         "valid": not has_semantic_errors(semantic_result),
         "parse_errors": len(parser.error_handler.errors) if parser.error_handler else 0,
         "semantic_errors": len(errors),
-        "warnings": len(semantic_result.warnings) if isinstance(semantic_result, SemanticResult) else len(semantic_result.get("warnings", [])),
-        "symbols": semantic_result.symbols if isinstance(semantic_result, SemanticResult) else semantic_result.get("symbols", []),  # За обратна съвместимост
+        "warnings": (
+            len(semantic_result.warnings)
+            if isinstance(semantic_result, SemanticResult)
+            else len(semantic_result.get("warnings", []))
+        ),
+        "symbols": (
+            semantic_result.symbols
+            if isinstance(semantic_result, SemanticResult)
+            else semantic_result.get("symbols", [])
+        ),  # За обратна съвместимост
         "errors": error_messages,  # За обратна съвместимост
-        "warnings": semantic_result.warnings if isinstance(semantic_result, SemanticResult) else semantic_result.get("warnings", [])  # За обратна съвместимост
+        "warnings": (
+            semantic_result.warnings
+            if isinstance(semantic_result, SemanticResult)
+            else semantic_result.get("warnings", [])
+        ),  # За обратна съвместимост
     }
-

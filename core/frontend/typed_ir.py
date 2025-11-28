@@ -4,6 +4,7 @@
 Типизираният IR съдържа типова информация за всички изрази и statements,
 което позволява на бекенда да генерира оптимизиран код.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -16,6 +17,7 @@ if TYPE_CHECKING:
 
 class IRType(Enum):
     """Тип на IR инструкция."""
+
     # Stack operations
     PUSH_NUMBER = "PUSH_NUMBER"
     PUSH_STRING = "PUSH_STRING"
@@ -75,6 +77,7 @@ class IRType(Enum):
 @dataclass
 class TypeAnnotation:
     """Типова анотация за IR инструкция."""
+
     type_name: str  # "число", "низ", "булев", "списък<число>", и т.н.
     is_const: bool = False  # Дали е compile-time константа
     is_generic: bool = False  # Дали е generic тип
@@ -84,6 +87,7 @@ class TypeAnnotation:
 @dataclass
 class TypedIRInstruction:
     """Типизирана IR инструкция."""
+
     op: IRType
     arg: Optional[Any] = None
     type_info: Optional[TypeAnnotation] = None  # Типова информация за резултата
@@ -93,18 +97,24 @@ class TypedIRInstruction:
 @dataclass
 class TypedIRFunction:
     """Типизирана IR функция."""
+
     name: str
     params: List[tuple[str, TypeAnnotation]]  # (name, type)
     return_type: TypeAnnotation
     instructions: List[TypedIRInstruction]
-    locals: Dict[str, TypeAnnotation] = field(default_factory=dict)  # Локални променливи
-    constants: List[Any] = field(default_factory=list)  # Constants използвани в функцията
+    locals: Dict[str, TypeAnnotation] = field(
+        default_factory=dict
+    )  # Локални променливи
+    constants: List[Any] = field(
+        default_factory=list
+    )  # Constants използвани в функцията
     names: List[str] = field(default_factory=list)  # Names използвани в функцията
 
 
 @dataclass
 class TypedIRProgram:
     """Типизирана IR програма."""
+
     main_chunk: List[TypedIRInstruction]
     functions: Dict[str, TypedIRFunction] = field(default_factory=dict)
     constants: List[Any] = field(default_factory=list)
@@ -133,7 +143,9 @@ class TypedIRProgram:
                         {
                             "op": instr.op.value,
                             "arg": instr.arg,
-                            "type": instr.type_info.type_name if instr.type_info else None,
+                            "type": (
+                                instr.type_info.type_name if instr.type_info else None
+                            ),
                             "line": instr.source_line,
                         }
                         for instr in func.instructions
@@ -152,6 +164,7 @@ class TypedIRProgram:
 @dataclass
 class TypedIR:
     """Типизиран IR - основен клас."""
+
     program: TypedIRProgram
 
     def to_bytecode(self) -> "Code":  # type: ignore
@@ -168,7 +181,7 @@ class TypedIR:
 
             # Мапване на индекси от глобалните constants/names към локалните
             const_map = {}  # глобален индекс -> локален индекс
-            name_map = {}   # глобален индекс -> локален индекс
+            name_map = {}  # глобален индекс -> локален индекс
 
             for ir_instr in func.instructions:
                 op_map = {
@@ -257,9 +270,11 @@ class TypedIR:
             ir_instr = self.program.main_chunk[i]
 
             # Проверяваме дали е функция placeholder (LOAD_CONST __FUNCTION__name)
-            if (ir_instr.op == IRType.LOAD_CONST and
-                isinstance(ir_instr.arg, str) and
-                ir_instr.arg.startswith("__FUNCTION__")):
+            if (
+                ir_instr.op == IRType.LOAD_CONST
+                and isinstance(ir_instr.arg, str)
+                and ir_instr.arg.startswith("__FUNCTION__")
+            ):
                 # Това е функция - генерирай MAKE_FUNCTION
                 func_name = ir_instr.arg.replace("__FUNCTION__", "")
                 if func_name in function_codes:
@@ -271,8 +286,10 @@ class TypedIR:
                     instructions.append(Instruction("MAKE_FUNCTION", func_const_idx))
 
                     # Проверяваме дали следващата инструкция е STORE_VAR за същата функция
-                    if (i + 1 < len(self.program.main_chunk) and
-                        self.program.main_chunk[i + 1].op == IRType.STORE_VAR):
+                    if (
+                        i + 1 < len(self.program.main_chunk)
+                        and self.program.main_chunk[i + 1].op == IRType.STORE_VAR
+                    ):
                         # Следващата инструкция е STORE_VAR - използваме нейния аргумент
                         store_instr = self.program.main_chunk[i + 1]
                         name_idx = store_instr.arg
@@ -326,14 +343,13 @@ class TypedIR:
     def to_native_code(self, target: str = "native") -> bytes:
         """
         Конвертира типизирания IR към native код (AOT компилация).
-        
+
         Args:
             target: Целева платформа ("native", "exe", "so", "dll")
-            
+
         Returns:
             Native код като bytes (за сега placeholder)
         """
         # TODO: Имплементирай AOT компилация чрез Rust ядро
         # За сега връщаме placeholder
         return b""
-

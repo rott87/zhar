@@ -41,33 +41,41 @@ def parse_code(code: str):
         try:
             parser.parse()
         except ParseError as e:
-            errors.append({
-                "code": "PARSE_ERROR",
+            errors.append(
+                {
+                    "code": "PARSE_ERROR",
+                    "message": str(e),
+                    "line": getattr(e, 'line', 1),
+                    "column": getattr(e, 'col', 1),
+                }
+            )
+        except Exception as e:
+            errors.append(
+                {
+                    "code": "UNKNOWN_ERROR",
+                    "message": str(e),
+                    "line": 1,
+                    "column": 1,
+                }
+            )
+    except LexError as e:
+        errors.append(
+            {
+                "code": "LEX_ERROR",
                 "message": str(e),
                 "line": getattr(e, 'line', 1),
                 "column": getattr(e, 'col', 1),
-            })
-        except Exception as e:
-            errors.append({
+            }
+        )
+    except Exception as e:
+        errors.append(
+            {
                 "code": "UNKNOWN_ERROR",
                 "message": str(e),
                 "line": 1,
                 "column": 1,
-            })
-    except LexError as e:
-        errors.append({
-            "code": "LEX_ERROR",
-            "message": str(e),
-            "line": getattr(e, 'line', 1),
-            "column": getattr(e, 'col', 1),
-        })
-    except Exception as e:
-        errors.append({
-            "code": "UNKNOWN_ERROR",
-            "message": str(e),
-            "line": 1,
-            "column": 1,
-        })
+            }
+        )
 
     return errors
 
@@ -142,13 +150,17 @@ def test_known_constructs():
             has_unknown = has_unknown_construct_errors(errors)
 
             if has_unknown:
-                failed_tests.append({
-                    "construct": construct,
-                    "code": test_code,
-                    "errors": errors,
-                })
+                failed_tests.append(
+                    {
+                        "construct": construct,
+                        "code": test_code,
+                        "errors": errors,
+                    }
+                )
 
-    assert len(failed_tests) == 0, f"Failed constructs: {[f['construct'] for f in failed_tests]}"
+    assert (
+        len(failed_tests) == 0
+    ), f"Failed constructs: {[f['construct'] for f in failed_tests]}"
 
 
 def test_real_examples():
@@ -175,10 +187,12 @@ def test_real_examples():
             has_unknown = has_unknown_construct_errors(errors)
 
             if has_unknown:
-                failed_files.append({
-                    "file": str(zhar_file),
-                    "errors": errors,
-                })
+                failed_files.append(
+                    {
+                        "file": str(zhar_file),
+                        "errors": errors,
+                    }
+                )
         except Exception as e:
             # Пропускаме файлове с IO грешки
             pass
@@ -189,7 +203,9 @@ def test_real_examples():
     if failed_files:
         # Показваме само първите 5 за да не е прекалено дълго съобщението
         failed_msg = "\n".join([f"  - {f['file']}" for f in failed_files[:5]])
-        assert False, f"Found unknown construct errors in {len(failed_files)} files:\n{failed_msg}"
+        assert (
+            False
+        ), f"Found unknown construct errors in {len(failed_files)} files:\n{failed_msg}"
 
 
 def main():
@@ -244,4 +260,3 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
-

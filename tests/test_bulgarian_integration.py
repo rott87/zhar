@@ -21,8 +21,17 @@ class TestBulgarianKeywords(unittest.TestCase):
     def test_basic_keywords_recognized(self):
         """Тест: Основни ключови думи се разпознават"""
         keywords_to_test = [
-            "ако", "иначе", "докато", "за", "в", "функция",
-            "връщай", "край", "и", "или", "не"
+            "ако",
+            "иначе",
+            "докато",
+            "за",
+            "в",
+            "функция",
+            "връщай",
+            "край",
+            "и",
+            "или",
+            "не",
         ]
 
         for keyword in keywords_to_test:
@@ -35,8 +44,16 @@ class TestBulgarianKeywords(unittest.TestCase):
     def test_extended_keywords_recognized(self):
         """Тест: Разширени ключови думи се разпознават"""
         extended_keywords = [
-            "нека", "истина", "лъжа", "импортирай", "като",
-            "прекъсни", "продължи", "опитай", "хвани", "накрая"
+            "нека",
+            "истина",
+            "лъжа",
+            "импортирай",
+            "като",
+            "прекъсни",
+            "продължи",
+            "опитай",
+            "хвани",
+            "накрая",
         ]
 
         for keyword in extended_keywords:
@@ -48,8 +65,14 @@ class TestBulgarianKeywords(unittest.TestCase):
     def test_type_keywords_recognized(self):
         """Тест: Ключови думи за типове се разпознават"""
         type_keywords = [
-            "цяло", "реално", "низ", "булев", "списък",
-            "речник", "множество", "кортеж"
+            "цяло",
+            "реално",
+            "низ",
+            "булев",
+            "списък",
+            "речник",
+            "множество",
+            "кортеж",
         ]
 
         for keyword in type_keywords:
@@ -60,8 +83,7 @@ class TestBulgarianKeywords(unittest.TestCase):
 
     def test_keywords_count(self):
         """Тест: Броят на ключовите думи е достатъчен"""
-        self.assertGreater(len(KEYWORDS), 50,
-                          "Трябва да има поне 50 ключови думи")
+        self.assertGreater(len(KEYWORDS), 50, "Трябва да има поне 50 ключови думи")
 
     def test_bulgarian_identifiers(self):
         """Тест: Български идентификатори се разпознават"""
@@ -245,11 +267,15 @@ class TestRustBulgarianSupport(unittest.TestCase):
         try:
             import sys
             import os
+
             # Добавяне на пътя към Rust модула
-            rust_path = os.path.join(os.path.dirname(__file__), '..', 'rust_core', 'target', 'debug')
+            rust_path = os.path.join(
+                os.path.dirname(__file__), '..', 'rust_core', 'target', 'debug'
+            )
             if os.path.exists(rust_path):
                 sys.path.insert(0, rust_path)
             import zhar_core
+
             self.assertTrue(hasattr(zhar_core, 'create_bulgarian_keywords'))
         except ImportError:
             # Rust модулът може да не е компилиран/инсталиран
@@ -260,11 +286,15 @@ class TestRustBulgarianSupport(unittest.TestCase):
         try:
             import sys
             import os
+
             # Добавяне на пътя към Rust модула
-            rust_path = os.path.join(os.path.dirname(__file__), '..', 'rust_core', 'target', 'debug')
+            rust_path = os.path.join(
+                os.path.dirname(__file__), '..', 'rust_core', 'target', 'debug'
+            )
             if os.path.exists(rust_path):
                 sys.path.insert(0, rust_path)
             import zhar_core
+
             bg = zhar_core.create_bulgarian_keywords()
 
             # Тестваме основни ключови думи
@@ -287,20 +317,24 @@ class TestRustBulgarianSupport(unittest.TestCase):
         try:
             import sys
             import os
+
             # Добавяне на пътя към Rust модула
-            rust_path = os.path.join(os.path.dirname(__file__), '..', 'rust_core', 'target', 'debug')
+            rust_path = os.path.join(
+                os.path.dirname(__file__), '..', 'rust_core', 'target', 'debug'
+            )
             if os.path.exists(rust_path):
                 sys.path.insert(0, rust_path)
             import zhar_core
+
             bg = zhar_core.create_bulgarian_keywords()
 
             keywords_count = bg.get_keywords_count()
             word_ops_count = bg.get_word_operators_count()
 
-            self.assertGreater(keywords_count, 30,
-                            "Трябва да има поне 30 ключови думи")
-            self.assertGreater(word_ops_count, 10,
-                            "Трябва да има поне 10 словни оператора")
+            self.assertGreater(keywords_count, 30, "Трябва да има поне 30 ключови думи")
+            self.assertGreater(
+                word_ops_count, 10, "Трябва да има поне 10 словни оператора"
+            )
 
         except ImportError:
             self.skipTest("Rust модулът не е наличен")
@@ -340,4 +374,3 @@ class TestIntegration(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
-

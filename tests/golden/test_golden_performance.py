@@ -23,8 +23,8 @@ GOLDEN_FILES = list(GOLDEN_DIR.glob("*.zhar")) if GOLDEN_DIR.exists() else []
 
 # Performance thresholds
 MAX_EXECUTION_TIME = 1.0  # seconds
-MAX_PARSE_TIME = 0.1      # seconds
-MAX_LEX_TIME = 0.05       # seconds
+MAX_PARSE_TIME = 0.1  # seconds
+MAX_LEX_TIME = 0.05  # seconds
 
 
 @pytest.mark.golden
@@ -42,9 +42,9 @@ class TestGoldenPerformance:
         tokens = lexer.tokenize()
         elapsed = time.perf_counter() - start
 
-        assert elapsed < MAX_LEX_TIME, (
-            f"Lexing {golden_file.name} took {elapsed:.3f}s (max: {MAX_LEX_TIME}s)"
-        )
+        assert (
+            elapsed < MAX_LEX_TIME
+        ), f"Lexing {golden_file.name} took {elapsed:.3f}s (max: {MAX_LEX_TIME}s)"
 
     @pytest.mark.parametrize("golden_file", GOLDEN_FILES)
     def test_golden_file_parse_performance(self, golden_file):
@@ -59,9 +59,9 @@ class TestGoldenPerformance:
         ast = parser.parse()
         elapsed = time.perf_counter() - start
 
-        assert elapsed < MAX_PARSE_TIME, (
-            f"Parsing {golden_file.name} took {elapsed:.3f}s (max: {MAX_PARSE_TIME}s)"
-        )
+        assert (
+            elapsed < MAX_PARSE_TIME
+        ), f"Parsing {golden_file.name} took {elapsed:.3f}s (max: {MAX_PARSE_TIME}s)"
 
     @pytest.mark.parametrize("golden_file", GOLDEN_FILES)
     def test_golden_file_execution_performance(self, golden_file):
@@ -149,18 +149,20 @@ class TestGoldenPerformance:
 
         # Assertions
         if results["lex"]:
-            assert all(t < MAX_LEX_TIME for _, t in results["lex"]), \
-                "Some files exceed MAX_LEX_TIME"
+            assert all(
+                t < MAX_LEX_TIME for _, t in results["lex"]
+            ), "Some files exceed MAX_LEX_TIME"
 
         if results["parse"]:
-            assert all(t < MAX_PARSE_TIME for _, t in results["parse"]), \
-                "Some files exceed MAX_PARSE_TIME"
+            assert all(
+                t < MAX_PARSE_TIME for _, t in results["parse"]
+            ), "Some files exceed MAX_PARSE_TIME"
 
         if results["execute"]:
-            assert all(t < MAX_EXECUTION_TIME for _, t in results["execute"]), \
-                "Some files exceed MAX_EXECUTION_TIME"
+            assert all(
+                t < MAX_EXECUTION_TIME for _, t in results["execute"]
+            ), "Some files exceed MAX_EXECUTION_TIME"
 
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v", "-m", "golden and performance"])
-

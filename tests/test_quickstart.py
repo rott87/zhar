@@ -4,6 +4,7 @@ Test QUICKSTART examples pass cleanly.
 Tests ensure that QUICKSTART examples work correctly.
 All examples are now in examples/quickstart/ directory.
 """
+
 import pytest
 from pathlib import Path
 from core.lexer import Lexer
@@ -47,7 +48,9 @@ class TestQuickstart:
                 # Example should execute without errors
                 assert result is not None, f"Failed to execute {example_file.name}"
             except Exception as e:
-                pytest.fail(f"QUICKSTART example failed: {example_file.name}\nError: {e}")
+                pytest.fail(
+                    f"QUICKSTART example failed: {example_file.name}\nError: {e}"
+                )
 
     def test_quickstart_import_example(self):
         """Test QUICKSTART import example from examples/quickstart/import_example.zhar."""

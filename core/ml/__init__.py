@@ -72,12 +72,16 @@ class Dense(Layer):
             # Използваме native matmul ако е наличен
             result = K.matmul(x, self.weights)
             if result is None:
-                raise RuntimeError("matmul върна None - възможен проблем с native backend")
+                raise RuntimeError(
+                    "matmul върна None - възможен проблем с native backend"
+                )
             return result + self.bias
         except Exception as e:
             # Fallback към стандартното NumPy
             if np is None:
-                raise RuntimeError(f"NumPy не е наличен и native backend също не работи: {e}")
+                raise RuntimeError(
+                    f"NumPy не е наличен и native backend също не работи: {e}"
+                )
             return x @ self.weights + self.bias
 
     def backward(self, grad):

@@ -50,10 +50,14 @@ class BytecodeOptimizer:
         if self.optimizations_enabled["dead_code_elimination"]:
             optimized_code = self._eliminate_dead_code(optimized_code)
 
-        if self.optimizations_enabled["function_inlining"] and hasattr(self, '_inline_functions'):
+        if self.optimizations_enabled["function_inlining"] and hasattr(
+            self, '_inline_functions'
+        ):
             optimized_code = self._inline_functions(optimized_code)
 
-        if self.optimizations_enabled["remove_runtime_checks"] and hasattr(self, '_remove_runtime_checks'):
+        if self.optimizations_enabled["remove_runtime_checks"] and hasattr(
+            self, '_remove_runtime_checks'
+        ):
             optimized_code = self._remove_runtime_checks(optimized_code)
 
         return optimized_code

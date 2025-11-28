@@ -34,6 +34,7 @@ try:
         relu_inplace_f32,
         softmax_f32,
     )
+
     HAS_FFI = True
 except ImportError:
     HAS_FFI = False
@@ -115,7 +116,9 @@ class TestMLSmoke:
             # Проверяваме че по-големите входни стойности дават по-големи изходи
             assert result[2] > result[1] > result[0], "Softmax не запазва ordering"
 
-            print("✅ Softmax smoke test passed: {X} -> {result} (sum={sum_result:.6f})")
+            print(
+                "✅ Softmax smoke test passed: {X} -> {result} (sum={sum_result:.6f})"
+            )
 
         except ZharFFIException as e:
             if "UNSUPPORTED_OPERATION" in str(e) or "BACKEND_NOT_AVAILABLE" in str(e):
@@ -127,15 +130,13 @@ class TestMLSmoke:
     def test_batch_matmul_smoke(self):
         """Smoke test за batch матрично умножение"""
         # Batch от 2 матрици 2x2
-        A = np.array([
-            [[1.0, 2.0], [3.0, 4.0]],
-            [[2.0, 1.0], [1.0, 2.0]]
-        ], dtype=np.float32)
+        A = np.array(
+            [[[1.0, 2.0], [3.0, 4.0]], [[2.0, 1.0], [1.0, 2.0]]], dtype=np.float32
+        )
 
-        B = np.array([
-            [[2.0, 0.0], [1.0, 1.0]],
-            [[1.0, 1.0], [2.0, 0.0]]
-        ], dtype=np.float32)
+        B = np.array(
+            [[[2.0, 0.0], [1.0, 1.0]], [[1.0, 1.0], [2.0, 0.0]]], dtype=np.float32
+        )
 
         try:
             C = batch_matmul_f32(A, B)
@@ -150,7 +151,9 @@ class TestMLSmoke:
             np.testing.assert_allclose(C[0], expected_0, rtol=1e-5)
             np.testing.assert_allclose(C[1], expected_1, rtol=1e-5)
 
-            print("✅ Batch MatMul smoke test passed: {A.shape} @ {B.shape} = {C.shape}")
+            print(
+                "✅ Batch MatMul smoke test passed: {A.shape} @ {B.shape} = {C.shape}"
+            )
 
         except ZharFFIException as e:
             if "UNSUPPORTED_OPERATION" in str(e) or "BACKEND_NOT_AVAILABLE" in str(e):

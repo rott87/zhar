@@ -134,7 +134,9 @@ class TestBreakingChangeDetector:
         changes = detector.detect_breaking_changes(old_code, new_code)
 
         assert len(changes) > 0
-        assert any(c.change_type == BreakingChangeType.FUNCTION_REMOVED for c in changes)
+        assert any(
+            c.change_type == BreakingChangeType.FUNCTION_REMOVED for c in changes
+        )
 
     def test_detect_signature_change(self, detector):
         """Тест за откриване на променена сигнатура."""
@@ -151,7 +153,10 @@ class TestBreakingChangeDetector:
         changes = detector.detect_breaking_changes(old_code, new_code)
 
         assert len(changes) > 0
-        assert any(c.change_type == BreakingChangeType.FUNCTION_SIGNATURE_CHANGED for c in changes)
+        assert any(
+            c.change_type == BreakingChangeType.FUNCTION_SIGNATURE_CHANGED
+            for c in changes
+        )
 
     def test_no_breaking_changes(self, detector):
         """Тест за код без breaking changes."""
@@ -172,7 +177,9 @@ class TestBreakingChangeDetector:
         changes = detector.detect_breaking_changes(old_code, new_code)
 
         # Добавяне на нова функция не е breaking change
-        assert not any(c.change_type == BreakingChangeType.FUNCTION_REMOVED for c in changes)
+        assert not any(
+            c.change_type == BreakingChangeType.FUNCTION_REMOVED for c in changes
+        )
 
 
 class TestVersionBumpAdvisor:
@@ -322,4 +329,3 @@ class TestConvenienceFunctions:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
-

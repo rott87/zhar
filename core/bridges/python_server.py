@@ -25,16 +25,42 @@ from typing import Any
 import os
 
 _DEFAULT_ALLOW = {
-    "math", "json", "datetime", "random", "time", "statistics",
-    "hashlib", "hmac", "base64", "uuid", "re", "itertools",
-    "functools", "operator", "collections", "decimal", "fractions",
-    "typing", "dataclasses",
+    "math",
+    "json",
+    "datetime",
+    "random",
+    "time",
+    "statistics",
+    "hashlib",
+    "hmac",
+    "base64",
+    "uuid",
+    "re",
+    "itertools",
+    "functools",
+    "operator",
+    "collections",
+    "decimal",
+    "fractions",
+    "typing",
+    "dataclasses",
 }
 
 _DEFAULT_DENY = {
-    "subprocess", "os", "sys", "pathlib", "shutil", "socket",
-    "ssl", "http", "urllib", "builtins", "importlib", "ctypes",
+    "subprocess",
+    "os",
+    "sys",
+    "pathlib",
+    "shutil",
+    "socket",
+    "ssl",
+    "http",
+    "urllib",
+    "builtins",
+    "importlib",
+    "ctypes",
 }
+
 
 def _parse_csv(env_name: str) -> set[str]:
     v = os.getenv(env_name, "").strip()
@@ -42,9 +68,11 @@ def _parse_csv(env_name: str) -> set[str]:
         return set()
     return {x.strip() for x in v.split(",") if x.strip()}
 
+
 ALLOW = _DEFAULT_ALLOW | _parse_csv("ZHAR_PY_ALLOW")
 DENY = _DEFAULT_DENY | _parse_csv("ZHAR_PY_DENY")
 SAFE_MODE = os.getenv("ZHAR_PY_SAFE", "1") != "0"
+
 
 def _assert_allowed_module(name: str) -> str:
     """Проверява дали модулът е позволен."""
@@ -57,6 +85,7 @@ def _assert_allowed_module(name: str) -> str:
     if ALLOW and mod0 not in ALLOW:
         raise RuntimeError(f"PY safe-mode: модул '{mod0}' не е в allowlist")
     return mod0
+
 
 def _guard_value(v: Any) -> Any:
     """Проверява дали стойността е безопасна за сериализация."""
@@ -75,6 +104,7 @@ def _guard_value(v: Any) -> Any:
 
     return v
 
+
 def _resolve_function(dotted: str):
     """Разрешава функция по dotted path."""
     if "#" in dotted:
@@ -90,6 +120,7 @@ def _resolve_function(dotted: str):
     for p in parts[1:]:
         obj = getattr(obj, p)
     return obj
+
 
 def _call_function(name: str, args: list[Any]) -> Any:
     """Извиква функция с аргументи."""
@@ -111,6 +142,7 @@ def _call_function(name: str, args: list[Any]) -> Any:
 
     return _guard_value(res)
 
+
 def _import_module(name: str) -> Any:
     """Импортира модул."""
     _assert_allowed_module(name)
@@ -120,6 +152,7 @@ def _import_module(name: str) -> Any:
         "name": mod.__name__,
         "file": getattr(mod, "__file__", None),
     }
+
 
 def handle_request(payload: dict) -> dict:
     """Обработва заявка и връща отговор."""
@@ -151,6 +184,7 @@ def handle_request(payload: dict) -> dict:
     except Exception as e:
         return {"ok": False, "error": str(e)}
 
+
 def main():
     """Главен цикъл на сървъра."""
     # Четем от stdin, пишем в stdout
@@ -169,6 +203,6 @@ def main():
             print(json.dumps(error_response, ensure_ascii=False))
             sys.stdout.flush()
 
+
 if __name__ == "__main__":
     main()
-

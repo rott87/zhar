@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 # Безопасен импорт
 try:
     from ffi import LIB
+
     HAS_FFI = True
 except ImportError:
     HAS_FFI = False
@@ -45,7 +46,7 @@ def test_batch_matmul() -> bool:
             ctypes.c_int(batch_size),
             ctypes.c_int(m),
             ctypes.c_int(k),
-            ctypes.c_int(n)
+            ctypes.c_int(n),
         )
 
         if ret_code == 0:
@@ -77,7 +78,7 @@ def main() -> bool:
 
     success = test_batch_matmul()
 
-    print("\n" + "="*40)
+    print("\n" + "=" * 40)
     if success:
         print("✅ Основният тест премина успешно!")
     else:

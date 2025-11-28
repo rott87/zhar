@@ -3,6 +3,7 @@ API contracts for std/math module (doc-tests).
 
 Tests API contracts for std/math module to ensure compatibility.
 """
+
 import pytest
 from typing import Any, Dict
 
@@ -14,7 +15,7 @@ class TestStdMathAPI:
     def test_sqrt_api(self):
         """
         Test sqrt API contract.
-        
+
         API: sqrt(x: float) -> float
         - Input: non-negative float
         - Output: square root of input
@@ -22,6 +23,7 @@ class TestStdMathAPI:
         """
         try:
             import zhar_core
+
             math = zhar_core.MathBuiltins()
 
             # Test valid input
@@ -40,7 +42,7 @@ class TestStdMathAPI:
     def test_sqrt_vector_api(self):
         """
         Test sqrt_vector API contract.
-        
+
         API: sqrt_vector(values: List[float]) -> List[float]
         - Input: list of non-negative floats
         - Output: list of square roots
@@ -48,6 +50,7 @@ class TestStdMathAPI:
         """
         try:
             import zhar_core
+
             math = zhar_core.MathBuiltins()
 
             # Test valid input
@@ -66,13 +69,14 @@ class TestStdMathAPI:
     def test_sin_api(self):
         """
         Test sin API contract.
-        
+
         API: sin(x: float) -> float
         - Input: float (angle in radians)
         - Output: sine of input
         """
         try:
             import zhar_core
+
             math = zhar_core.MathBuiltins()
 
             # Test valid input
@@ -87,13 +91,14 @@ class TestStdMathAPI:
     def test_cos_api(self):
         """
         Test cos API contract.
-        
+
         API: cos(x: float) -> float
         - Input: float (angle in radians)
         - Output: cosine of input
         """
         try:
             import zhar_core
+
             math = zhar_core.MathBuiltins()
 
             # Test valid input
@@ -108,13 +113,14 @@ class TestStdMathAPI:
     def test_tan_api(self):
         """
         Test tan API contract.
-        
+
         API: tan(x: float) -> float
         - Input: float (angle in radians)
         - Output: tangent of input
         """
         try:
             import zhar_core
+
             math = zhar_core.MathBuiltins()
 
             # Test valid input
@@ -126,13 +132,14 @@ class TestStdMathAPI:
     def test_sum_api(self):
         """
         Test sum API contract.
-        
+
         API: sum(values: List[float]) -> float
         - Input: list of floats
         - Output: sum of all values
         """
         try:
             import zhar_core
+
             math = zhar_core.MathBuiltins()
 
             # Test valid input
@@ -144,13 +151,14 @@ class TestStdMathAPI:
     def test_min_api(self):
         """
         Test min API contract.
-        
+
         API: min(values: List[float]) -> Optional[float]
         - Input: list of floats
         - Output: minimum value or None if empty
         """
         try:
             import zhar_core
+
             math = zhar_core.MathBuiltins()
 
             # Test valid input
@@ -166,13 +174,14 @@ class TestStdMathAPI:
     def test_max_api(self):
         """
         Test max API contract.
-        
+
         API: max(values: List[float]) -> Optional[float]
         - Input: list of floats
         - Output: maximum value or None if empty
         """
         try:
             import zhar_core
+
             math = zhar_core.MathBuiltins()
 
             # Test valid input
@@ -193,7 +202,7 @@ class TestStdMathAPIDocTests:
     def test_sqrt_doc_example(self):
         """
         Doc-test example for sqrt.
-        
+
         Example:
             >>> import zhar_core
             >>> math = zhar_core.MathBuiltins()
@@ -202,6 +211,7 @@ class TestStdMathAPIDocTests:
         """
         try:
             import zhar_core
+
             math = zhar_core.MathBuiltins()
             result = math.sqrt(16.0)
             assert result == 4.0
@@ -211,7 +221,7 @@ class TestStdMathAPIDocTests:
     def test_sum_doc_example(self):
         """
         Doc-test example for sum.
-        
+
         Example:
             >>> import zhar_core
             >>> math = zhar_core.MathBuiltins()
@@ -220,9 +230,9 @@ class TestStdMathAPIDocTests:
         """
         try:
             import zhar_core
+
             math = zhar_core.MathBuiltins()
             result = math.sum([1.0, 2.0, 3.0])
             assert result == 6.0
         except ImportError:
             pytest.skip("zhar_core not available")
-

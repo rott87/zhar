@@ -8,6 +8,7 @@ import sys
 from typing import Any, Optional, Dict, List
 import importlib
 
+
 class PythonBridge:
     """Bridge за интеграция с Python библиотеки"""
 
@@ -55,7 +56,9 @@ class PythonBridge:
         except AttributeError:
             return None
 
-    def извикай(self, function: Any, args: List[Any] = None, kwargs: Dict[str, Any] = None) -> Optional[Any]:
+    def извикай(
+        self, function: Any, args: Optional[List[Any]] = None, kwargs: Optional[Dict[str, Any]] = None
+    ) -> Optional[Any]:
         """Извиква Python функция"""
         if args is None:
             args = []
@@ -87,8 +90,10 @@ class PythonBridge:
         self.modules.clear()
         self.initialized = False
 
+
 # Глобален Python bridge
 _global_bridge: Optional[PythonBridge] = None
+
 
 def инициализирай() -> bool:
     """Инициализира глобален Python bridge"""
@@ -97,26 +102,35 @@ def инициализирай() -> bool:
         _global_bridge = PythonBridge()
     return _global_bridge.инициализирай()
 
+
 def импортирай(module_name: str) -> Optional[Any]:
     """Импортира Python модул"""
     global _global_bridge
     if _global_bridge is None:
         инициализирай()
+    assert _global_bridge is not None
     return _global_bridge.импортирай(module_name)
+
 
 def взимай_атрибут(module: Any, attr_name: str) -> Optional[Any]:
     """Взима атрибут от Python модул"""
     global _global_bridge
     if _global_bridge is None:
         инициализирай()
+    assert _global_bridge is not None
     return _global_bridge.взимай_атрибут(module, attr_name)
 
-def извикай(function: Any, args: List[Any] = None, kwargs: Dict[str, Any] = None) -> Optional[Any]:
+
+def извикай(
+    function: Any, args: Optional[List[Any]] = None, kwargs: Optional[Dict[str, Any]] = None
+) -> Optional[Any]:
     """Извиква Python функция"""
     global _global_bridge
     if _global_bridge is None:
         инициализирай()
-    return _global_bridge.извикай(function, args, kwargs)
+    assert _global_bridge is not None
+    return _global_bridge.извикай(function, args or [], kwargs or {})
+
 
 # Примери за използване
 def пример_numpy():
@@ -130,6 +144,7 @@ def пример_numpy():
             return result
     return None
 
+
 def пример_pandas():
     """Пример за използване на pandas"""
     pandas = импортирай("pandas")
@@ -141,4 +156,3 @@ def пример_pandas():
             print(f"DataFrame: {df}")
             return df
     return None
-

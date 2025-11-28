@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 try:
     from ffi import LIB, BACKEND, ZharStatus, ZharFFIException
+
     HAS_FFI = True
 except ImportError:
     HAS_FFI = False
@@ -25,8 +26,7 @@ except ImportError:
 
 # Skip всички тестове ако Go backend не е наличен
 pytestmark = pytest.mark.skipif(
-    not HAS_FFI or BACKEND != "go",
-    reason="Go backend не е наличен или не е избран"
+    not HAS_FFI or BACKEND != "go", reason="Go backend не е наличен или не е избран"
 )
 
 
@@ -43,9 +43,7 @@ class TestGoCoreBasic:
         patch = ctypes.c_int()
 
         LIB.ZharGetVersion(
-            ctypes.byref(major),
-            ctypes.byref(minor),
-            ctypes.byref(patch)
+            ctypes.byref(major), ctypes.byref(minor), ctypes.byref(patch)
         )
 
         assert major.value == 2
@@ -78,7 +76,9 @@ class TestGoCoreBasic:
             message = ctypes.string_at(result).decode('utf-8')
             assert len(message) > 0
             # Проверка че съобщението е на български
-            assert any(ord(c) >= 0x0400 and ord(c) <= 0x04FF for c in message) or code == 0
+            assert (
+                any(ord(c) >= 0x0400 and ord(c) <= 0x04FF for c in message) or code == 0
+            )
 
 
 class TestMatrixOperations:
@@ -99,7 +99,9 @@ class TestMatrixOperations:
             A.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
             B.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
             C.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
-            M, K, N
+            M,
+            K,
+            N,
         )
 
         assert result == 0  # ZHAR_SUCCESS
@@ -120,7 +122,9 @@ class TestMatrixOperations:
             A.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
             B.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
             C.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
-            M, K, N
+            M,
+            K,
+            N,
         )
 
         assert result == 0
@@ -141,7 +145,9 @@ class TestMatrixOperations:
             A.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
             B.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
             C.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
-            1, 1, 1
+            1,
+            1,
+            1,
         )
 
         assert result == 0
@@ -161,7 +167,10 @@ class TestMatrixOperations:
             A.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
             B.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
             C.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
-            batch_size, M, K, N
+            batch_size,
+            M,
+            K,
+            N,
         )
 
         assert result == 0
@@ -181,8 +190,7 @@ class TestActivationFunctions:
         X_copy = X.copy()
 
         result = LIB.ZharReluInplaceF32(
-            X_copy.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
-            len(X_copy)
+            X_copy.ctypes.data_as(ctypes.POINTER(ctypes.c_float)), len(X_copy)
         )
 
         assert result == 0
@@ -199,8 +207,7 @@ class TestActivationFunctions:
         X_copy = X.copy()
 
         result = LIB.ZharReluInplaceF32(
-            X_copy.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
-            size
+            X_copy.ctypes.data_as(ctypes.POINTER(ctypes.c_float)), size
         )
 
         assert result == 0
@@ -216,8 +223,7 @@ class TestActivationFunctions:
         X_copy = X.copy()
 
         result = LIB.ZharReluInplaceF32(
-            X_copy.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
-            len(X_copy)
+            X_copy.ctypes.data_as(ctypes.POINTER(ctypes.c_float)), len(X_copy)
         )
 
         assert result == 0
@@ -232,8 +238,7 @@ class TestActivationFunctions:
         X_copy = X.copy()
 
         result = LIB.ZharReluInplaceF32(
-            X_copy.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
-            len(X_copy)
+            X_copy.ctypes.data_as(ctypes.POINTER(ctypes.c_float)), len(X_copy)
         )
 
         assert result == 0
@@ -255,7 +260,8 @@ class TestMLFunctions:
         result = LIB.ZharSoftmaxF32(
             X.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
             Y.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
-            batch_size, features
+            batch_size,
+            features,
         )
 
         assert result == 0
@@ -279,7 +285,8 @@ class TestMLFunctions:
         result = LIB.ZharSoftmaxF32(
             X.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
             Y.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
-            1, 3
+            1,
+            3,
         )
 
         assert result == 0
@@ -303,7 +310,9 @@ class TestMLFunctions:
             gamma.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
             beta.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
             Y.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
-            batch_size, features, eps
+            batch_size,
+            features,
+            eps,
         )
 
         assert result == 0
@@ -330,7 +339,9 @@ class TestMLFunctions:
             None,  # gamma
             None,  # beta
             Y.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
-            batch_size, features, eps
+            batch_size,
+            features,
+            eps,
         )
 
         assert result == 0
@@ -353,7 +364,9 @@ class TestMLFunctions:
             gamma.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
             beta.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
             Y.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
-            batch_size, channels, eps
+            batch_size,
+            channels,
+            eps,
         )
 
         assert result == 0
@@ -374,7 +387,8 @@ class TestMLFunctions:
             X.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
             Y.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
             mask.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
-            length, dropout_rate
+            length,
+            dropout_rate,
         )
 
         assert result == 0
@@ -402,7 +416,7 @@ class TestUtilityFunctions:
         ret_code = LIB.ZharProcessNumberArray(
             ctypes.c_void_p(numbers.ctypes.data),
             ctypes.c_int(len(numbers)),
-            ctypes.c_void_p(result.ctypes.data)
+            ctypes.c_void_p(result.ctypes.data),
         )
 
         assert ret_code == 0
@@ -422,7 +436,7 @@ class TestUtilityFunctions:
             ctypes.c_char_p(input_bytes),
             ctypes.c_int(len(input_bytes)),
             output_buffer,
-            ctypes.c_int(1024)
+            ctypes.c_int(1024),
         )
 
         if ret_code == 0:
@@ -442,11 +456,14 @@ class TestUtilityFunctions:
             ctypes.c_char_p(input_bytes),
             ctypes.c_int(len(input_bytes)),
             output_buffer,
-            ctypes.c_int(1024)
+            ctypes.c_int(1024),
         )
 
         # Трябва да работи без грешки
-        assert ret_code in [0, 4]  # 0 = success, 4 = memory error (може да е buffer size)
+        assert ret_code in [
+            0,
+            4,
+        ]  # 0 = success, 4 = memory error (може да е buffer size)
 
 
 class TestErrorHandling:
@@ -458,12 +475,7 @@ class TestErrorHandling:
             pytest.skip("ZharMatmulF32 не е наличен")
 
         # Тест с null pointer
-        result = LIB.ZharMatmulF32(
-            None,
-            None,
-            None,
-            4, 3, 5
-        )
+        result = LIB.ZharMatmulF32(None, None, None, 4, 3, 5)
 
         assert result != 0  # Трябва да върне грешка
 
@@ -481,7 +493,9 @@ class TestErrorHandling:
             A.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
             B.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
             C.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
-            0, 0, 0  # Невалидни размери
+            0,
+            0,
+            0,  # Невалидни размери
         )
 
         assert result != 0  # Трябва да върне грешка
@@ -511,7 +525,9 @@ class TestPerformance:
                 A.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
                 B.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
                 C.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
-                M, K, N
+                M,
+                K,
+                N,
             )
             elapsed = time.time() - start
 
@@ -533,8 +549,7 @@ class TestPerformance:
 
             start = time.time()
             result = LIB.ZharReluInplaceF32(
-                X.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
-                size
+                X.ctypes.data_as(ctypes.POINTER(ctypes.c_float)), size
             )
             elapsed = time.time() - start
 
@@ -545,4 +560,3 @@ class TestPerformance:
 if __name__ == "__main__":
     # Run tests with pytest
     pytest.main([__file__, "-v", "--tb=short"])
-

@@ -179,6 +179,7 @@ def convert_stmt(stmt):
             Function as FunctionType,
             Assignment as AssignmentType,
         )
+
         if isinstance(stmt, LetType):
             return ("ASSIGN", stmt.name, convert_expr(stmt.value))
         if isinstance(stmt, AssignmentType):
@@ -227,6 +228,7 @@ def convert_expr(expr):
             Index as ZharIndex,
             Slice as ZharSlice,
         )
+
         if isinstance(expr, ZharNumber):
             return ("NUM", expr.value)
         if isinstance(expr, ZharString):
@@ -301,8 +303,15 @@ def convert_expr(expr):
         ):
             # Тернарен оператор: условие ? истина : лъжа
             if len(expr.args) != 3:
-                raise ValueError(f"__ternary__ очаква 3 аргумента, получи {len(expr.args)}")
-            return ("TERNARY", convert_expr(expr.args[0]), convert_expr(expr.args[1]), convert_expr(expr.args[2]))
+                raise ValueError(
+                    f"__ternary__ очаква 3 аргумента, получи {len(expr.args)}"
+                )
+            return (
+                "TERNARY",
+                convert_expr(expr.args[0]),
+                convert_expr(expr.args[1]),
+                convert_expr(expr.args[2]),
+            )
         # Обикновен CALL: конвертираме func като expression и args
         return ("CALL", func_expr, [convert_expr(arg) for arg in expr.args])
     if isinstance(expr, ListExpr):

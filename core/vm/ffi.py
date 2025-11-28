@@ -141,7 +141,9 @@ class FFI:
     def register(self, name: str, func: Callable) -> None:
         """Регистрира FFI функция."""
         if name in self.blacklist:
-            raise ValueError(f"Функцията '{name}' е в черния списък и не може да бъде регистрирана")
+            raise ValueError(
+                f"Функцията '{name}' е в черния списък и не може да бъде регистрирана"
+            )
 
         self._registered_functions[name] = func
 
@@ -149,9 +151,7 @@ class FFI:
         """Извиква FFI функция с проверки."""
         # Проверка за черен списък
         if name in self.blacklist:
-            raise ZharSecurityError(
-                f"Функцията '{name}' е забранена (черен списък)"
-            )
+            raise ZharSecurityError(f"Функцията '{name}' е забранена (черен списък)")
 
         # Проверка за бял списък или регистрирана функция
         if name not in self.whitelist and name not in self._registered_functions:
@@ -202,7 +202,10 @@ class FFI:
 
         # Проверка за размер
         if self.sandbox_config.max_file_size:
-            if path_obj.exists() and path_obj.stat().st_size > self.sandbox_config.max_file_size:
+            if (
+                path_obj.exists()
+                and path_obj.stat().st_size > self.sandbox_config.max_file_size
+            ):
                 raise ZharVmError(
                     f"Файлът '{path}' е твърде голям "
                     f"(>{self.sandbox_config.max_file_size} bytes)"
@@ -256,7 +259,9 @@ class FFI:
         try:
             return [str(p) for p in Path(path).iterdir()]
         except Exception as e:
-            raise ZharVmError(f"Грешка при изброяване на директория '{path}': {e}") from e
+            raise ZharVmError(
+                f"Грешка при изброяване на директория '{path}': {e}"
+            ) from e
 
     # Мрежови операции
 
@@ -271,6 +276,7 @@ class FFI:
 
         try:
             import urllib.request
+
             with urllib.request.urlopen(url, timeout=timeout) as response:
                 return response.read().decode("utf-8")
         except Exception as e:
@@ -288,10 +294,10 @@ class FFI:
         try:
             import urllib.request
             import urllib.parse
+
             data_bytes = data.encode("utf-8")
             req = urllib.request.Request(url, data=data_bytes)
             with urllib.request.urlopen(req, timeout=timeout) as response:
                 return response.read().decode("utf-8")
         except Exception as e:
             raise ZharVmError(f"Грешка при HTTP POST '{url}': {e}") from e
-

@@ -59,7 +59,10 @@ if not _CPP_CORE_V3_AVAILABLE:
 
             _CPP_CORE_V3_LIB.zhar_v3_compiler_destroy.argtypes = [ctypes.c_void_p]
 
-            _CPP_CORE_V3_LIB.zhar_v3_compile_to_zir.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+            _CPP_CORE_V3_LIB.zhar_v3_compile_to_zir.argtypes = [
+                ctypes.c_void_p,
+                ctypes.c_char_p,
+            ]
             _CPP_CORE_V3_LIB.zhar_v3_compile_to_zir.restype = ctypes.c_void_p
 
             _CPP_CORE_V3_LIB.zhar_v3_result_destroy.argtypes = [ctypes.c_void_p]
@@ -107,7 +110,7 @@ if not _CPP_CORE_V3_AVAILABLE:
 def is_v3_available() -> bool:
     """
     Проверява дали v3 engine е наличен.
-    
+
     За сега винаги връща True, тъй като използваме Python fallback.
     """
     # Винаги наличен чрез Python fallback
@@ -117,12 +120,12 @@ def is_v3_available() -> bool:
 def run_v3(source: str, verbose: bool = False, filename: Optional[str] = None) -> int:
     """
     Изпълнява ЖАР код чрез v3 engine (C++ Core)
-    
+
     Args:
         source: ЖАР source code
         verbose: Покажи допълнителна информация
         filename: Име на файла (за error reporting)
-    
+
     Returns:
         Exit code (0 = success, non-zero = error)
     """
@@ -147,8 +150,7 @@ def run_v3(source: str, verbose: bool = False, filename: Optional[str] = None) -
                 # Compile to ZIR
                 source_bytes = source.encode('utf-8')
                 result_handle = _CPP_CORE_V3_LIB.zhar_v3_compile_to_zir(
-                    compiler,
-                    source_bytes
+                    compiler, source_bytes
                 )
 
                 if not result_handle:
@@ -162,7 +164,9 @@ def run_v3(source: str, verbose: bool = False, filename: Optional[str] = None) -
                         # Execute ZIR
                         if verbose:
                             print("v3: Изпълнение на ZIR...")
-                        exec_result = _CPP_CORE_V3_LIB.zhar_v3_zir_execute(result.zir_program)
+                        exec_result = _CPP_CORE_V3_LIB.zhar_v3_zir_execute(
+                            result.zir_program
+                        )
                         if exec_result == 0:
                             return 0
                         else:
@@ -171,9 +175,15 @@ def run_v3(source: str, verbose: bool = False, filename: Optional[str] = None) -
                     else:
                         # Error
                         error = result.error
-                        error_msg = error.message.decode('utf-8') if error.message else "Неизвестна грешка"
+                        error_msg = (
+                            error.message.decode('utf-8')
+                            if error.message
+                            else "Неизвестна грешка"
+                        )
                         if filename:
-                            print(f"{filename}:{error.start_line}:{error.start_col}: {error_msg}")
+                            print(
+                                f"{filename}:{error.start_line}:{error.start_col}: {error_msg}"
+                            )
                         else:
                             print(f"Грешка при компилация: {error_msg}")
                         return 1
@@ -196,7 +206,9 @@ def run_v3(source: str, verbose: bool = False, filename: Optional[str] = None) -
             # Fallback към VM
             if verbose:
                 print("v3: Fallback към VM engine (v3 C ABI не е наличен)")
-            raise RuntimeError("v3 engine не е напълно готов - използва се fallback към VM")
+            raise RuntimeError(
+                "v3 engine не е напълно готов - използва се fallback към VM"
+            )
 
     except RuntimeError:
         # Re-raise RuntimeError (fallback signal)
@@ -204,6 +216,7 @@ def run_v3(source: str, verbose: bool = False, filename: Optional[str] = None) -
     except Exception as e:
         if verbose:
             import traceback
+
             traceback.print_exc()
         print(f"Грешка в v3 engine: {e}")
         # Fallback към VM
@@ -213,7 +226,7 @@ def run_v3(source: str, verbose: bool = False, filename: Optional[str] = None) -
 def compile_v3(source: str) -> Optional[object]:
     """
     Компилира ЖАР код до ZIR чрез v3 engine
-    
+
     Returns:
         ZirProgram handle (opaque) или None при грешка
     """
@@ -229,8 +242,7 @@ def compile_v3(source: str) -> Optional[object]:
             try:
                 source_bytes = source.encode('utf-8')
                 result_handle = _CPP_CORE_V3_LIB.zhar_v3_compile_to_zir(
-                    compiler,
-                    source_bytes
+                    compiler, source_bytes
                 )
 
                 if not result_handle:
@@ -258,7 +270,7 @@ def compile_v3(source: str) -> Optional[object]:
 def lex_v3(source: str) -> Optional[object]:
     """
     Лексира ЖАР код чрез v3 lexer
-    
+
     Returns:
         TokenArray handle или None при грешка
     """
@@ -284,9 +296,9 @@ def lex_v3(source: str) -> Optional[object]:
 def parse_v3(source: str) -> Optional[object]:
     """
     Парсира ЖАР код чрез v3 parser (C++ Core v3)
-    
+
     За сега използва Python fallback, докато C++ библиотеката не е напълно конфигурирана.
-    
+
     Returns:
         AST handle или None при грешка
     """
@@ -311,4 +323,3 @@ def parse_v3(source: str) -> Optional[object]:
         return ast
     except Exception:
         return None
-

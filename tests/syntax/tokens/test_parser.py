@@ -112,7 +112,9 @@ def test_unclosed_list():
         pytest.skip("Parser does not raise error for unclosed list")
     except ParseError as e:
         # Ако хвърля грешка, проверяваме дали е за незатворен списък
-        assert "]" in str(e.value) or "EOF" in str(e.value) or "Неочакван" in str(e.value)
+        assert (
+            "]" in str(e.value) or "EOF" in str(e.value) or "Неочакван" in str(e.value)
+        )
 
 
 def test_unclosed_dict():

@@ -58,12 +58,15 @@ def get_type_tag(value: Any) -> str:
 # Stack Инварианти
 # ============================================================================
 
+
 def assert_stack_non_negative(stack: list[Any], context: str = "") -> None:
     """Проверява че дължината на стека не е отрицателна (винаги трябва да е вярно)."""
     assert len(stack) >= 0, f"Stack length is negative! {context}"
 
 
-def assert_stack_size_limit(stack: list[Any], max_size: int = MAX_STACK_SIZE, context: str = "") -> None:
+def assert_stack_size_limit(
+    stack: list[Any], max_size: int = MAX_STACK_SIZE, context: str = ""
+) -> None:
     """Проверява че стека не надвишава максималния размер."""
     if len(stack) > max_size:
         raise RuntimeError(
@@ -73,10 +76,7 @@ def assert_stack_size_limit(stack: list[Any], max_size: int = MAX_STACK_SIZE, co
 
 
 def assert_stack_has_enough_elements(
-    stack: list[Any],
-    required_count: int,
-    operation: str = "",
-    context: str = ""
+    stack: list[Any], required_count: int, operation: str = "", context: str = ""
 ) -> None:
     """Проверява че стека има достатъчно елементи за операция."""
     if len(stack) < required_count:
@@ -86,12 +86,16 @@ def assert_stack_has_enough_elements(
         )
 
 
-def assert_stack_can_pop(stack: list[Any], count: int = 1, operation: str = "", context: str = "") -> None:
+def assert_stack_can_pop(
+    stack: list[Any], count: int = 1, operation: str = "", context: str = ""
+) -> None:
     """Проверява че може да се извадят N елемента от стека."""
     assert_stack_has_enough_elements(stack, count, operation or "POP", context)
 
 
-def assert_stack_can_peek(stack: list[Any], offset: int, operation: str = "", context: str = "") -> None:
+def assert_stack_can_peek(
+    stack: list[Any], offset: int, operation: str = "", context: str = ""
+) -> None:
     """Проверява че може да се прочете елемент на даден offset от стека."""
     if offset >= len(stack):
         raise IndexError(
@@ -104,10 +108,9 @@ def assert_stack_can_peek(stack: list[Any], offset: int, operation: str = "", co
 # Call Stack Инварианти
 # ============================================================================
 
+
 def assert_call_stack_depth_limit(
-    frames: list[Any],
-    max_depth: int = MAX_CALL_STACK_DEPTH,
-    context: str = ""
+    frames: list[Any], max_depth: int = MAX_CALL_STACK_DEPTH, context: str = ""
 ) -> None:
     """Проверява че call stack не надвишава максималната дълбочина."""
     if len(frames) > max_depth:
@@ -121,12 +124,13 @@ def assert_call_stack_depth_limit(
 # Locals/Registers Инварианти
 # ============================================================================
 
+
 def assert_local_index_valid(
     index: int,
     locals_dict: dict[str, Any] | None = None,
     code_varnames: list[str] | None = None,
     operation: str = "",
-    context: str = ""
+    context: str = "",
 ) -> None:
     """Проверява че индексът за локална променлива е валиден."""
     if code_varnames is not None:
@@ -142,14 +146,12 @@ def assert_local_index_valid(
 
 
 def assert_local_exists(
-    name: str,
-    locals_dict: dict[str, Any],
-    operation: str = "",
-    context: str = ""
+    name: str, locals_dict: dict[str, Any], operation: str = "", context: str = ""
 ) -> None:
     """Проверява че локална променлива съществува."""
     if name not in locals_dict:
         from ..exceptions import ZharRuntimeError
+
         raise ZharRuntimeError(
             f"Неопределена локална променлива '{name}' при операция '{operation}'. {context}"
         )
@@ -159,11 +161,12 @@ def assert_local_exists(
 # Type Инварианти
 # ============================================================================
 
+
 def assert_type_match(
     value: Any,
     expected_types: tuple[type, ...] | type,
     operation: str = "",
-    context: str = ""
+    context: str = "",
 ) -> None:
     """Проверява че стойността е от очаквания тип."""
     if isinstance(expected_types, tuple):
@@ -171,6 +174,7 @@ def assert_type_match(
             expected_names = [t.__name__ for t in expected_types]
             got_name = get_type_tag(value)
             from ..exceptions import ZharTypeError
+
             raise ZharTypeError(
                 f"Очакван тип {expected_names} при операция '{operation}', "
                 f"получен '{got_name}'. {context}"
@@ -178,6 +182,7 @@ def assert_type_match(
     else:
         if not isinstance(value, expected_types):
             from ..exceptions import ZharTypeError
+
             raise ZharTypeError(
                 f"Очакван тип '{expected_types.__name__}' при операция '{operation}', "
                 f"получен '{get_type_tag(value)}'. {context}"
@@ -189,7 +194,7 @@ def assert_types_match_binary(
     right: Any,
     allowed_combinations: list[tuple[str, str]],
     operation: str = "",
-    context: str = ""
+    context: str = "",
 ) -> None:
     """Проверява че двата операнда имат валидна комбинация от типове."""
     left_tag = get_type_tag(left)
@@ -197,12 +202,14 @@ def assert_types_match_binary(
 
     # Проверяваме дали комбинацията е позволена
     for allowed_left, allowed_right in allowed_combinations:
-        if (left_tag == allowed_left or allowed_left == "*") and \
-           (right_tag == allowed_right or allowed_right == "*"):
+        if (left_tag == allowed_left or allowed_left == "*") and (
+            right_tag == allowed_right or allowed_right == "*"
+        ):
             return
 
     # Ако не сме намерили валидна комбинация
     from ..exceptions import ZharTypeError
+
     allowed_str = ", ".join([f"({l}, {r})" for l, r in allowed_combinations])
     raise ZharTypeError(
         f"Невалидна комбинация от типове при операция '{operation}': "
@@ -214,6 +221,7 @@ def assert_callable(value: Any, operation: str = "", context: str = "") -> None:
     """Проверява че стойността е callable (функция, метод, builtin)."""
     if not callable(value):
         from ..exceptions import ZharTypeError
+
         raise ZharTypeError(
             f"Очаквана callable стойност при операция '{operation}', "
             f"получен тип '{get_type_tag(value)}'. {context}"
@@ -224,6 +232,7 @@ def assert_callable(value: Any, operation: str = "", context: str = "") -> None:
 # Instruction Pointer Инварианти
 # ============================================================================
 
+
 def assert_ip_in_bounds(ip: int, code_length: int, context: str = "") -> None:
     """Проверява че instruction pointer е в границите на кода."""
     if not (0 <= ip < code_length):
@@ -233,7 +242,9 @@ def assert_ip_in_bounds(ip: int, code_length: int, context: str = "") -> None:
         )
 
 
-def assert_valid_opcode(opcode: int, valid_opcodes: set[int] | dict[int, str], context: str = "") -> None:
+def assert_valid_opcode(
+    opcode: int, valid_opcodes: set[int] | dict[int, str], context: str = ""
+) -> None:
     """Проверява че opcode е валиден."""
     if isinstance(valid_opcodes, dict):
         valid_set = set(valid_opcodes.keys())
@@ -249,6 +260,7 @@ def assert_valid_opcode(opcode: int, valid_opcodes: set[int] | dict[int, str], c
 # ============================================================================
 # Conditional Assertions (Debug vs Release)
 # ============================================================================
+
 
 def debug_assert(condition: bool, message: str, context: str = "") -> None:
     """Assert само в debug режим."""
@@ -266,7 +278,10 @@ def critical_assert(condition: bool, message: str, context: str = "") -> None:
 # Helper функции за контекст
 # ============================================================================
 
-def format_context(frame: Any = None, ip: int | None = None, operation: str = "") -> str:
+
+def format_context(
+    frame: Any = None, ip: int | None = None, operation: str = ""
+) -> str:
     """Форматира контекстна информация за грешки."""
     parts = []
     if operation:
@@ -281,4 +296,3 @@ def format_context(frame: Any = None, ip: int | None = None, operation: str = ""
     if ip is not None:
         parts.append(f"IP: {ip}")
     return " | ".join(parts) if parts else ""
-

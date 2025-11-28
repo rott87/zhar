@@ -25,13 +25,15 @@ from .memory_optimizer import get_memory_optimizer
 class OptimizedRuntime:
     """Оптимизиран runtime с всички оптимизации."""
 
-    def __init__(self,
-                 use_cache: bool = True,
-                 use_profiling: bool = True,
-                 use_jit: bool = True,
-                 use_memory_optimization: bool = True):
+    def __init__(
+        self,
+        use_cache: bool = True,
+        use_profiling: bool = True,
+        use_jit: bool = True,
+        use_memory_optimization: bool = True,
+    ):
         """Инициализира оптимизиран runtime.
-        
+
         Args:
             use_cache: Използвай кеширане
             use_profiling: Използвай профилиране
@@ -49,6 +51,7 @@ class OptimizedRuntime:
             self.vm.enable_profiling()
         else:
             from .vm import VM
+
             self.vm = VM()
 
         if use_memory_optimization:
@@ -63,16 +66,18 @@ class OptimizedRuntime:
             "total_compile_time": 0.0,
             "total_execution_time": 0.0,
             "cache_hits": 0,
-            "cache_misses": 0
+            "cache_misses": 0,
         }
 
-    def compile(self, source: str, filename: Optional[str] = None) -> Tuple[Code, Dict[str, Any]]:
+    def compile(
+        self, source: str, filename: Optional[str] = None
+    ) -> Tuple[Code, Dict[str, Any]]:
         """Компилира код с всички оптимизации.
-        
+
         Args:
             source: Изходният код
             filename: Име на файла
-            
+
         Returns:
             Tuple от (компилиран код, статистики)
         """
@@ -95,7 +100,7 @@ class OptimizedRuntime:
                 filename=filename,
                 strict_types=True,
                 use_frontend_backend=True,
-                optimize=True
+                optimize=True,
             )
             compile_time = time.time() - start_time
             compile_stats["compile_time"] = compile_time
@@ -107,11 +112,11 @@ class OptimizedRuntime:
 
     def run(self, code: Code, globals: Optional[Dict[str, Any]] = None) -> Any:
         """Изпълнява код с всички оптимизации.
-        
+
         Args:
             code: Компилиран код
             globals: Глобални променливи
-            
+
         Returns:
             Резултат от изпълнението
         """
@@ -126,15 +131,19 @@ class OptimizedRuntime:
 
         return result
 
-    def compile_and_run(self, source: str, filename: Optional[str] = None,
-                       globals: Optional[Dict[str, Any]] = None) -> Tuple[Any, Dict[str, Any]]:
+    def compile_and_run(
+        self,
+        source: str,
+        filename: Optional[str] = None,
+        globals: Optional[Dict[str, Any]] = None,
+    ) -> Tuple[Any, Dict[str, Any]]:
         """Компилира и изпълнява код с всички оптимизации.
-        
+
         Args:
             source: Изходният код
             filename: Име на файла
             globals: Глобални променливи
-            
+
         Returns:
             Tuple от (резултат, статистики)
         """
@@ -147,8 +156,10 @@ class OptimizedRuntime:
         # Събираме статистики
         stats = {
             "compile": compile_stats,
-            "execution_time": self.stats["total_execution_time"] / max(self.stats["executions"], 1),
-            "compile_time": self.stats["total_compile_time"] / max(self.stats["compilations"], 1)
+            "execution_time": self.stats["total_execution_time"]
+            / max(self.stats["executions"], 1),
+            "compile_time": self.stats["total_compile_time"]
+            / max(self.stats["compilations"], 1),
         }
 
         # Добавяме профилни статистики ако са налични
@@ -167,7 +178,7 @@ class OptimizedRuntime:
 
     def get_stats(self) -> Dict[str, Any]:
         """Връща статистики за runtime.
-        
+
         Returns:
             Статистики
         """
@@ -176,11 +187,14 @@ class OptimizedRuntime:
             "executions": self.stats["executions"],
             "total_compile_time": self.stats["total_compile_time"],
             "total_execution_time": self.stats["total_execution_time"],
-            "average_compile_time": self.stats["total_compile_time"] / max(self.stats["compilations"], 1),
-            "average_execution_time": self.stats["total_execution_time"] / max(self.stats["executions"], 1),
+            "average_compile_time": self.stats["total_compile_time"]
+            / max(self.stats["compilations"], 1),
+            "average_execution_time": self.stats["total_execution_time"]
+            / max(self.stats["executions"], 1),
             "cache_hits": self.stats["cache_hits"],
             "cache_misses": self.stats["cache_misses"],
-            "cache_hit_rate": self.stats["cache_hits"] / max(self.stats["cache_hits"] + self.stats["cache_misses"], 1)
+            "cache_hit_rate": self.stats["cache_hits"]
+            / max(self.stats["cache_hits"] + self.stats["cache_misses"], 1),
         }
 
         # Добавяме допълнителни статистики
@@ -203,7 +217,7 @@ class OptimizedRuntime:
             "total_compile_time": 0.0,
             "total_execution_time": 0.0,
             "cache_hits": 0,
-            "cache_misses": 0
+            "cache_misses": 0,
         }
 
         if self.use_profiling and hasattr(self.vm, 'clear_profile'):
@@ -214,18 +228,20 @@ class OptimizedRuntime:
 _optimized_runtime: Optional[OptimizedRuntime] = None
 
 
-def get_optimized_runtime(use_cache: bool = True,
-                         use_profiling: bool = True,
-                         use_jit: bool = True,
-                         use_memory_optimization: bool = True) -> OptimizedRuntime:
+def get_optimized_runtime(
+    use_cache: bool = True,
+    use_profiling: bool = True,
+    use_jit: bool = True,
+    use_memory_optimization: bool = True,
+) -> OptimizedRuntime:
     """Връща глобален оптимизиран runtime.
-    
+
     Args:
         use_cache: Използвай кеширане
         use_profiling: Използвай профилиране
         use_jit: Използвай JIT компилация
         use_memory_optimization: Използвай memory оптимизации
-        
+
     Returns:
         OptimizedRuntime инстанс
     """
@@ -235,20 +251,23 @@ def get_optimized_runtime(use_cache: bool = True,
             use_cache=use_cache,
             use_profiling=use_profiling,
             use_jit=use_jit,
-            use_memory_optimization=use_memory_optimization
+            use_memory_optimization=use_memory_optimization,
         )
     return _optimized_runtime
 
 
-def run_optimized(source: str, filename: Optional[str] = None,
-                 globals: Optional[Dict[str, Any]] = None) -> Tuple[Any, Dict[str, Any]]:
+def run_optimized(
+    source: str,
+    filename: Optional[str] = None,
+    globals: Optional[Dict[str, Any]] = None,
+) -> Tuple[Any, Dict[str, Any]]:
     """Компилира и изпълнява код с всички оптимизации (удобна функция).
-    
+
     Args:
         source: Изходният код
         filename: Име на файла
         globals: Глобални променливи
-        
+
     Returns:
         Tuple от (резултат, статистики)
     """
@@ -264,13 +283,13 @@ def compile_and_run(
     features: Optional[Sequence[str]] = None,
 ) -> Dict[str, Any]:
     """Компилира и изпълнява код с оптимизации (съвместим API с reference_runtime).
-    
+
     Args:
         source: Изходният код
         module_name: Име на модула
         execution_mode: Режим на изпълнение ("safe", "performance", "hot-path")
         features: Списък от features (не се използва за сега)
-        
+
     Returns:
         Dict с резултат и статистики (съвместим формат с reference_runtime)
     """
@@ -278,7 +297,7 @@ def compile_and_run(
         use_cache=True,
         use_profiling=(execution_mode == "performance"),
         use_jit=(execution_mode != "safe"),
-        use_memory_optimization=(execution_mode != "safe")
+        use_memory_optimization=(execution_mode != "safe"),
     )
 
     result, stats = runtime.compile_and_run(source, filename=module_name)
@@ -291,13 +310,13 @@ def compile_and_run(
         "version": "optimized-runtime/3.0.0",
         "core_api": 3,
         "engine": "optimized-runtime",
-        "stats": stats
+        "stats": stats,
     }
 
 
 def get_core_capabilities() -> Dict[str, Any]:
     """Връща capabilities на optimized runtime (съвместим API с reference_runtime).
-    
+
     Returns:
         Dict с engine информация
     """
@@ -310,7 +329,6 @@ def get_core_capabilities() -> Dict[str, Any]:
             "cache": True,
             "profiling": True,
             "jit": True,
-            "memory_optimization": True
-        }
+            "memory_optimization": True,
+        },
     }
-

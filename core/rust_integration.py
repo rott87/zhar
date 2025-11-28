@@ -25,7 +25,7 @@ class RustIntegrationStub:
             "version": "2.1.0",
             "optimization": "development",
             "simd": "none",
-            "status": "Rust core в процес на разработка"
+            "status": "Rust core в процес на разработка",
         }
 
         logger.info("� ЖАР работи с Python backend (Rust в процес на разработка)")
@@ -55,7 +55,7 @@ class RustIntegrationStub:
             'speedup': 1.0,
             'iterations': iterations,
             'rust_faster': False,
-            'note': 'Rust backend не е наличен - само Python benchmark'
+            'note': 'Rust backend не е наличен - само Python benchmark',
         }
 
     def create_optimized_vm(self, config: dict | None = None) -> dict | None:
@@ -65,7 +65,7 @@ class RustIntegrationStub:
             "status": "Python VM (fallback)",
             "backend": "python",
             "rust_available": False,
-            "note": "Rust интеграция в процес на разработка"
+            "note": "Rust интеграция в процес на разработка",
         }
 
     def get_memory_usage(self) -> dict[str, Any]:
@@ -74,7 +74,7 @@ class RustIntegrationStub:
             "backend": "python",
             "status": "active",
             "rust_optimized": False,
-            "note": "Python memory management"
+            "note": "Python memory management",
         }
 
     def get_optimization_info(self) -> dict[str, Any]:
@@ -84,12 +84,12 @@ class RustIntegrationStub:
                 "Python bytecode optimization",
                 "Instruction caching",
                 "Profile-guided optimization",
-                "Native kernels (Go/Python)"
+                "Native kernels (Go/Python)",
             ],
             "status": "python_only",
             "backend": "python",
             "rust_status": "Планиран за v2.2.0",
-            "info": self._rust_info
+            "info": self._rust_info,
         }
 
 
@@ -130,15 +130,15 @@ def compile_aot(
 ) -> bytes | None:
     """
     Компилира типизиран IR до native код (AOT).
-    
+
     ЗАБЕЛЕЖКА: Това е legacy API. За нови проекти използвайте compile_aot_v2().
-    
+
     Args:
         ir_data: Сериализиран IR (JSON bytes)
         target: Целева платформа ("exe", "so", "dll", "dylib", "native")
         optimize: Оптимизации включени
         output_path: Път за изходния файл
-        
+
     Returns:
         Native код като bytes или None при грешка
     """
@@ -157,13 +157,18 @@ def compile_aot(
             if result and len(result) > 0:
                 return result
             else:
-                logger.debug("Rust AOT компилация върна празен резултат (вероятно Rust модулът не е компилиран)")
+                logger.debug(
+                    "Rust AOT компилация върна празен резултат (вероятно Rust модулът не е компилиран)"
+                )
                 return None
     except ImportError:
-        logger.debug("zhar_core модулът не е наличен (Rust не е компилиран като Python extension)")
+        logger.debug(
+            "zhar_core модулът не е наличен (Rust не е компилиран като Python extension)"
+        )
     except Exception as e:
         logger.warning(f"Rust AOT компилация не успее: {e}")
         import traceback
+
         logger.debug(traceback.format_exc())
 
     # Fallback: връщаме None (не е наличен)
@@ -172,7 +177,7 @@ def compile_aot(
 
 class CompileError(Exception):
     """Грешка при компилация."""
-    
+
     def __init__(self, message: str, code: str = "unknown"):
         super().__init__(message)
         self.message = message
@@ -187,49 +192,49 @@ def compile_aot_v2(
 ) -> bytes:
     """
     Компилира типизиран IR до native код (AOT) - v2 API.
-    
+
     Това е новият API с по-строга проверка на грешки.
     Валидира IR версията и връща ясни грешки.
-    
+
     Args:
         ir_data: Сериализиран IR (JSON bytes) с ir_version поле
         target: Целева платформа ("exe", "so", "dll", "dylib", "native")
         optimize: Оптимизации включени
         output_path: Път за изходния файл
-        
+
     Returns:
         Native код като bytes
-        
+
     Raises:
         CompileError: При грешка в компилацията
         ValueError: При невалидни аргументи
     """
     import json
-    
+
     # Валидирай IR версията
     try:
         ir_dict = json.loads(ir_data.decode("utf-8"))
         ir_version = ir_dict.get("ir_version", "0")
-        
+
         if ir_version == "0":
             logger.warning("IR без версия - приемам legacy формат")
         elif ir_version != "1":
             raise CompileError(
                 f"Неподдържана IR версия: {ir_version}. Очаквана: 1",
-                code="ir_version_mismatch"
+                code="ir_version_mismatch",
             )
     except json.JSONDecodeError as e:
         raise ValueError(f"Невалиден JSON формат на IR: {e}") from e
-    
+
     # Валидирай target
     valid_targets = {"exe", "so", "dll", "dylib", "native"}
     if target not in valid_targets:
         raise ValueError(f"Невалиден target: {target}. Валидни: {valid_targets}")
-    
+
     try:
         # Опитвай се да използваш Rust AOT компилатор v2
         import zhar_core
-        
+
         # Първо пробвай v2 API
         if hasattr(zhar_core, 'compile_aot_v2'):
             result = zhar_core.compile_aot_v2(
@@ -249,48 +254,50 @@ def compile_aot_v2(
         else:
             raise CompileError(
                 "Rust AOT компилатор не е наличен в zhar_core модула",
-                code="rust_backend_unavailable"
+                code="rust_backend_unavailable",
             )
-        
+
         # Провери резултата
         if result is None:
             raise CompileError(
-                "AOT компилацията върна None",
-                code="aot_compilation_failed"
+                "AOT компилацията върна None", code="aot_compilation_failed"
             )
-        
+
         if len(result) == 0:
             raise CompileError(
-                "AOT компилацията върна празен резултат",
-                code="aot_compilation_failed"
+                "AOT компилацията върна празен резултат", code="aot_compilation_failed"
             )
-        
+
         return bytes(result) if not isinstance(result, bytes) else result
-        
+
     except ImportError:
         raise CompileError(
             "zhar_core модулът не е наличен. Инсталирайте Rust backend: "
             "cd rust_core && maturin develop",
-            code="rust_backend_unavailable"
+            code="rust_backend_unavailable",
         )
     except CompileError:
         raise
     except Exception as e:
         logger.error(f"Rust AOT v2 компилация не успее: {e}")
         import traceback
+
         logger.debug(traceback.format_exc())
-        raise CompileError(f"Грешка при AOT компилация: {e}", code="internal_error") from e
+        raise CompileError(
+            f"Грешка при AOT компилация: {e}", code="internal_error"
+        ) from e
 
 
 def is_aot_v2_available() -> bool:
     """
     Проверява дали v2 AOT API е наличен.
-    
+
     Returns:
         True ако compile_aot_v2 може да се използва
     """
     try:
         import zhar_core
+
         return hasattr(zhar_core, 'compile_aot_v2') or hasattr(zhar_core, 'compile_aot')
     except ImportError:
         return False
@@ -308,7 +315,9 @@ def log_performance_info():
     # Quick Python benchmark
     bench = rust_integration.benchmark_performance(1000)
     if 'python_time' in bench:
-        logger.info(f"   Python performance: {bench['python_time']:.6f}s за 1000 итерации")
+        logger.info(
+            f"   Python performance: {bench['python_time']:.6f}s за 1000 итерации"
+        )
 
 
 # Инициализиране при импортиране

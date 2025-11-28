@@ -3,6 +3,7 @@ Property-based and fuzz tests for parser.
 
 Extends existing property tests with fuzz testing capabilities.
 """
+
 import pytest
 from hypothesis import given, strategies as st
 from core.lexer import Lexer
@@ -97,4 +98,3 @@ class TestParserEdgeCases:
             pass
         except Exception as e:
             pytest.fail(f"Parser crashed on large input. Error: {e}")
-

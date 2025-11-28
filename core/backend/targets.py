@@ -8,6 +8,7 @@ from typing import Optional
 
 class TargetPlatform(Enum):
     """Целева платформа за компилация."""
+
     # VM targets
     VM_BYTECODE = "vm_bytecode"  # Байткод за ЖАР-VM
 
@@ -33,7 +34,7 @@ class CompilationTarget:
     ):
         """
         Инициализира целева конфигурация.
-        
+
         Args:
             platform: Целева платформа
             optimize: Оптимизации включени
@@ -51,17 +52,26 @@ class CompilationTarget:
         return cls(TargetPlatform.VM_BYTECODE, optimize=optimize)
 
     @classmethod
-    def native_exe(cls, output_path: Optional[str] = None, optimize: bool = True) -> "CompilationTarget":
+    def native_exe(
+        cls, output_path: Optional[str] = None, optimize: bool = True
+    ) -> "CompilationTarget":
         """Създава цел за native .exe файл."""
-        return cls(TargetPlatform.NATIVE_EXE, optimize=optimize, output_path=output_path)
+        return cls(
+            TargetPlatform.NATIVE_EXE, optimize=optimize, output_path=output_path
+        )
 
     @classmethod
-    def native_so(cls, output_path: Optional[str] = None, optimize: bool = True) -> "CompilationTarget":
+    def native_so(
+        cls, output_path: Optional[str] = None, optimize: bool = True
+    ) -> "CompilationTarget":
         """Създава цел за native .so файл."""
         return cls(TargetPlatform.NATIVE_SO, optimize=optimize, output_path=output_path)
 
     @classmethod
-    def native_dll(cls, output_path: Optional[str] = None, optimize: bool = True) -> "CompilationTarget":
+    def native_dll(
+        cls, output_path: Optional[str] = None, optimize: bool = True
+    ) -> "CompilationTarget":
         """Създава цел за native .dll файл."""
-        return cls(TargetPlatform.NATIVE_DLL, optimize=optimize, output_path=output_path)
-
+        return cls(
+            TargetPlatform.NATIVE_DLL, optimize=optimize, output_path=output_path
+        )

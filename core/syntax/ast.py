@@ -43,6 +43,7 @@ class Assign(Stmt):
 @dataclass
 class IndexAssign(Stmt):
     """Indexed assignment: obj[index] = value"""
+
     obj: "Expr"
     index: "Expr"
     value: "Expr"
@@ -51,6 +52,7 @@ class IndexAssign(Stmt):
 @dataclass
 class AttributeAssign(Stmt):
     """Attribute assignment: obj.attr = value"""
+
     obj: "Expr"
     attr: str
     value: "Expr"
@@ -59,6 +61,7 @@ class AttributeAssign(Stmt):
 @dataclass
 class Import(Stmt):
     """Import statement: импортирай "module" [като alias]"""
+
     module: str
     alias: Optional[str] = None
 
@@ -70,6 +73,7 @@ class Expr(Node):
 @dataclass
 class UnaryOp(Expr):
     """Unary operator: не expr, -expr, и т.н."""
+
     op: str  # "не", "-", "!", и т.н.
     operand: Expr
 
@@ -130,12 +134,14 @@ class While(Stmt):
 @dataclass
 class Block(Stmt):
     """Block statement: { statements }"""
+
     body: List[Stmt]
 
 
 @dataclass
 class ObservedBlock(Stmt):
     """наблюдавай ["tag"] [с контекст expr] { ... }"""
+
     tag: Optional[str]
     context_expr: Optional[Expr]
     body: List[Stmt]
@@ -144,12 +150,14 @@ class ObservedBlock(Stmt):
 @dataclass
 class Continue(Stmt):
     """Continue statement: продължи"""
+
     pass
 
 
 @dataclass
 class Break(Stmt):
     """Break statement: прекъсни"""
+
     pass
 
 
@@ -194,7 +202,9 @@ class TypeAnnotation(Node):
     """Type annotation: цяло, низ, списък<цяло>, и т.н."""
 
     type_name: str  # Име на типа (например "цяло", "низ")
-    generic_args: Optional[List["TypeAnnotation"]] = None  # За generic типове (списък<цяло>)
+    generic_args: Optional[List["TypeAnnotation"]] = (
+        None  # За generic типове (списък<цяло>)
+    )
     is_dict: bool = False  # За речник<K, V>
     key_type: Optional["TypeAnnotation"] = None  # За речник<K, V>
     value_type: Optional["TypeAnnotation"] = None  # За речник<K, V>
@@ -203,6 +213,7 @@ class TypeAnnotation(Node):
 @dataclass
 class Parameter(Node):
     """Параметър на функция с опционална type annotation"""
+
     name: str
     type_annotation: Optional[TypeAnnotation] = None
 
@@ -210,6 +221,7 @@ class Parameter(Node):
 @dataclass
 class Function(Stmt):
     """Дефиниция на функция: функция име(параметри) [-> тип] { тело }"""
+
     name: str
     params: List[Parameter]  # Списък от параметри с type annotations
     body: List[Stmt]
@@ -220,12 +232,14 @@ class Function(Stmt):
 @dataclass
 class Return(Stmt):
     """Return statement: връщай [expression]"""
+
     value: Optional[Expr] = None
 
 
 @dataclass
 class Field(Node):
     """Поле на клас: име: тип [= стойност]"""
+
     name: str
     type_annotation: Optional[TypeAnnotation] = None
     default_value: Optional[Expr] = None
@@ -234,6 +248,7 @@ class Field(Node):
 @dataclass
 class Class(Stmt):
     """Дефиниция на клас: клас Име [наследи БазовКлас] { полета и методи }"""
+
     name: str
     fields: List[Field]  # Полета на класа
     methods: List[Function]  # Методи на класа

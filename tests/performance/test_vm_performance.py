@@ -6,6 +6,7 @@ Tests critical paths:
 - Parser throughput
 - FFI latency
 """
+
 import pytest
 import time
 from core.vm import VM
@@ -30,16 +31,21 @@ class TestVMPerformance:
         result = benchmark(run_vm)
 
         # Baseline: > 1000 steps/s
-        assert result.stats.mean < 1.0, f"VM too slow: {result.stats.mean:.3f}s for {len(bytecode)} steps"
+        assert (
+            result.stats.mean < 1.0
+        ), f"VM too slow: {result.stats.mean:.3f}s for {len(bytecode)} steps"
 
     def test_parser_throughput(self, benchmark):
         """Benchmark parser throughput."""
-        code = """
+        code = (
+            """
         нека x = 10
         нека y = 20
         нека сума = x + y
         печат "Сумата е:", сума
-        """ * 100
+        """
+            * 100
+        )
 
         def parse_code():
             lexer = Lexer(code)
@@ -57,6 +63,7 @@ class TestVMPerformance:
         """Benchmark FFI call latency."""
         try:
             from core.bridges.python_bridge import PythonBridge
+
             bridge = PythonBridge()
 
             def call_ffi():
@@ -65,7 +72,9 @@ class TestVMPerformance:
             result = benchmark(call_ffi)
 
             # Baseline: < 1ms per call
-            assert result.stats.mean < 0.001, f"FFI too slow: {result.stats.mean*1000:.2f}ms"
+            assert (
+                result.stats.mean < 0.001
+            ), f"FFI too slow: {result.stats.mean*1000:.2f}ms"
         except ImportError:
             pytest.skip("FFI bridge not available")
 
@@ -105,12 +114,15 @@ class TestCriticalPaths:
         # Critical path: < 1ms per statement
         statements = code.count('\n')
         avg_time = result.stats.mean / statements
-        assert avg_time < 0.001, f"Parser hot path too slow: {avg_time*1000:.2f}ms per statement"
+        assert (
+            avg_time < 0.001
+        ), f"Parser hot path too slow: {avg_time*1000:.2f}ms per statement"
 
     def test_ffi_hot_path(self, benchmark):
         """Benchmark FFI hot path (frequent calls)."""
         try:
             from core.bridges.python_bridge import PythonBridge
+
             bridge = PythonBridge()
 
             def call_ffi_hot_path():
@@ -121,7 +133,9 @@ class TestCriticalPaths:
 
             # Critical path: < 0.01ms per call
             avg_time = result.stats.mean / 100
-            assert avg_time < 0.00001, f"FFI hot path too slow: {avg_time*1000:.3f}ms per call"
+            assert (
+                avg_time < 0.00001
+            ), f"FFI hot path too slow: {avg_time*1000:.3f}ms per call"
         except ImportError:
             pytest.skip("FFI bridge not available")
 
@@ -146,8 +160,9 @@ class TestPerformanceRegression:
         baseline = 0.5  # seconds for 5000 steps
         regression_threshold = baseline * 1.2
 
-        assert result.stats.mean < regression_threshold, \
-            f"VM regression detected: {result.stats.mean:.3f}s > {regression_threshold:.3f}s"
+        assert (
+            result.stats.mean < regression_threshold
+        ), f"VM regression detected: {result.stats.mean:.3f}s > {regression_threshold:.3f}s"
 
     def test_parser_regression(self, benchmark):
         """Detect parser performance regressions."""
@@ -164,13 +179,15 @@ class TestPerformanceRegression:
         baseline = 0.1  # seconds for 1000 statements
         regression_threshold = baseline * 1.2
 
-        assert result.stats.mean < regression_threshold, \
-            f"Parser regression detected: {result.stats.mean:.3f}s > {regression_threshold:.3f}s"
+        assert (
+            result.stats.mean < regression_threshold
+        ), f"Parser regression detected: {result.stats.mean:.3f}s > {regression_threshold:.3f}s"
 
     def test_ffi_regression(self, benchmark):
         """Detect FFI performance regressions."""
         try:
             from core.bridges.python_bridge import PythonBridge
+
             bridge = PythonBridge()
 
             def call_ffi():
@@ -182,8 +199,8 @@ class TestPerformanceRegression:
             baseline = 0.001  # seconds per call
             regression_threshold = baseline * 1.2
 
-            assert result.stats.mean < regression_threshold, \
-                f"FFI regression detected: {result.stats.mean*1000:.3f}ms > {regression_threshold*1000:.3f}ms"
+            assert (
+                result.stats.mean < regression_threshold
+            ), f"FFI regression detected: {result.stats.mean*1000:.3f}ms > {regression_threshold*1000:.3f}ms"
         except ImportError:
             pytest.skip("FFI bridge not available")
-

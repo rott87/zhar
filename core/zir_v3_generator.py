@@ -10,8 +10,21 @@ from __future__ import annotations
 from typing import Any, Optional
 
 from .syntax.ast import (
-    Program, Stmt, Expr, ExprStmt, Function, Call, Name, String, Number,
-    If, While, For, Assign, Return as ASTReturn, UnaryOp
+    Program,
+    Stmt,
+    Expr,
+    ExprStmt,
+    Function,
+    Call,
+    Name,
+    String,
+    Number,
+    If,
+    While,
+    For,
+    Assign,
+    Return as ASTReturn,
+    UnaryOp,
 )
 from .zir_v3_builder import IRBuilder
 from .zir_v3 import IRType, IRTypeKind, IROpcode, IROperand, ProgramIR
@@ -21,10 +34,13 @@ from .semantic_analyzer import SemanticResult
 class IRGeneratorV3:
     """Генератор за конвертиране на AST към IR v3."""
 
-    def __init__(self, builder: Optional[IRBuilder] = None,
-                 semantic_result: Optional[SemanticResult] = None):
+    def __init__(
+        self,
+        builder: Optional[IRBuilder] = None,
+        semantic_result: Optional[SemanticResult] = None,
+    ):
         """Инициализира IR генератор.
-        
+
         Args:
             builder: IRBuilder (ако None, създава нов)
             semantic_result: Резултат от semantic анализ (опционално)
@@ -34,10 +50,10 @@ class IRGeneratorV3:
 
     def generate(self, ast: Program) -> ProgramIR:
         """Генерира IR v3 от AST програма.
-        
+
         Args:
             ast: AST програма
-            
+
         Returns:
             ProgramIR с генерирания IR
         """
@@ -75,7 +91,7 @@ class IRGeneratorV3:
 
     def visit_expr(self, expr: Expr) -> Optional[IROperand]:
         """Посещава expression и генерира IR.
-        
+
         Returns:
             IROperand с резултата от израза (ако има)
         """
@@ -319,7 +335,9 @@ class IRGeneratorV3:
 
         func_name = self.builder.current_function.name
 
-        loop_header = self.builder.current_function.new_block(f"{func_name}_while_header")
+        loop_header = self.builder.current_function.new_block(
+            f"{func_name}_while_header"
+        )
         loop_body = self.builder.current_function.new_block(f"{func_name}_while_body")
         loop_exit = self.builder.current_function.new_block(f"{func_name}_while_exit")
 
@@ -348,7 +366,11 @@ class IRGeneratorV3:
         if iterable_op is None:
             iterable_op = self.builder.new_temp()
 
-        var_name = stmt.variable if isinstance(stmt.variable, str) else getattr(stmt.variable, 'id', 'i')
+        var_name = (
+            stmt.variable
+            if isinstance(stmt.variable, str)
+            else getattr(stmt.variable, 'id', 'i')
+        )
         var_op = self.builder.local_operand(var_name)
 
         for body_stmt in stmt.body:

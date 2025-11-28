@@ -14,7 +14,7 @@ from core.type_integration import (
     system_type_to_ast_annotation,
     register_record_from_ast,
     resolve_type_alias,
-    validate_type_compatibility
+    validate_type_compatibility,
 )
 from core.syntax.ast import TypeAnnotation
 
@@ -50,10 +50,7 @@ class TestTypeSystem(unittest.TestCase):
 
     def test_define_record(self):
         """Тест за дефиниране на записи."""
-        success = self.ts.define_record("Точка", {
-            "x": "реално",
-            "y": "реално"
-        })
+        success = self.ts.define_record("Точка", {"x": "реално", "y": "реално"})
         self.assertTrue(success)
 
         # Проверка за регистрация
@@ -146,9 +143,9 @@ class TestTypeIntegration(unittest.TestCase):
         self.assertEqual(system_type, "цяло")
 
         # Generic тип (списък)
-        list_ast = TypeAnnotation(0, 0, "списък", generic_args=[
-            TypeAnnotation(0, 0, "цяло")
-        ])
+        list_ast = TypeAnnotation(
+            0, 0, "списък", generic_args=[TypeAnnotation(0, 0, "цяло")]
+        )
         list_type = ast_type_to_system_type(list_ast)
         self.assertIsInstance(list_type, GenericType)
         self.assertEqual(list_type.base, "списък")
@@ -173,7 +170,7 @@ class TestTypeIntegration(unittest.TestCase):
         """Тест за регистрация на запис от AST."""
         fields = {
             "x": TypeAnnotation(0, 0, "реално"),
-            "y": TypeAnnotation(0, 0, "реално")
+            "y": TypeAnnotation(0, 0, "реално"),
         }
         success = register_record_from_ast(self.ts, "Точка", fields)
         self.assertTrue(success)
@@ -205,4 +202,3 @@ class TestTypeIntegration(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

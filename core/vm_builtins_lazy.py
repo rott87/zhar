@@ -95,10 +95,25 @@ class LazyBuiltinsDict(dict):
 
         # Lazy функции - зареждат се при първо използване
         self._add_lazy("Случайно", lambda: random.random)
-        self._add_lazy("СлучайноЦяло", lambda: lambda a, b: int(random.randint(int(a), int(b))))
-        self._add_lazy("Дължина", lambda: lambda s: (len(s) if hasattr(s, "__len__") else len(str(s))))
-        self._add_lazy("Подниз", lambda: lambda s, a, b=None: str(s)[int(a) : int(a) + int(b) if b is not None else None])
-        self._add_lazy("Индекс", lambda: lambda s, x: (str(s).find(str(x)) if isinstance(x, str) else str(s)[int(x)]))
+        self._add_lazy(
+            "СлучайноЦяло", lambda: lambda a, b: int(random.randint(int(a), int(b)))
+        )
+        self._add_lazy(
+            "Дължина",
+            lambda: lambda s: (len(s) if hasattr(s, "__len__") else len(str(s))),
+        )
+        self._add_lazy(
+            "Подниз",
+            lambda: lambda s, a, b=None: str(s)[
+                int(a) : int(a) + int(b) if b is not None else None
+            ],
+        )
+        self._add_lazy(
+            "Индекс",
+            lambda: lambda s, x: (
+                str(s).find(str(x)) if isinstance(x, str) else str(s)[int(x)]
+            ),
+        )
         self._add_lazy("Диапазон", lambda: self._vm._range_like)
         self._add_lazy("Сега", lambda: lambda: int(time.time() * 1000))
         self._add_lazy("Спи", lambda: lambda ms: time.sleep(float(ms) / 1000.0))
@@ -196,7 +211,9 @@ class LazyBuiltinsDict(dict):
         self._add_immediate("СтатистикиКеш", self._vm.get_cache_stats)
         self._add_immediate("ИзчистиКешове", self._vm.clear_caches)
         self._add_immediate("ВключиПрофилиранеПамет", self._vm.enable_memory_profiling)
-        self._add_immediate("ИзключиПрофилиранеПамет", self._vm.disable_memory_profiling)
+        self._add_immediate(
+            "ИзключиПрофилиранеПамет", self._vm.disable_memory_profiling
+        )
         self._add_immediate("СнимкаПамет", self._vm.take_memory_snapshot)
         self._add_immediate("ДокладПамет", self._vm.get_memory_report)
 
@@ -228,37 +245,63 @@ class LazyBuiltinsDict(dict):
     # Factory функции за lazy зареждане
     def _create_rust_info(self):
         from .rust_integration import get_optimization_status
-        return lambda: get_optimization_status() if self._vm.rust_enabled else {"error": "Rust не е наличен"}
+
+        return lambda: (
+            get_optimization_status()
+            if self._vm.rust_enabled
+            else {"error": "Rust не е наличен"}
+        )
 
     def _create_rust_benchmark(self):
         from .rust_integration import benchmark_rust_performance
-        return lambda iters=10000: benchmark_rust_performance(int(iters)) if self._vm.rust_enabled else {"error": "Rust не е наличен"}
+
+        return lambda iters=10000: (
+            benchmark_rust_performance(int(iters))
+            if self._vm.rust_enabled
+            else {"error": "Rust не е наличен"}
+        )
 
     def _create_kernels(self):
         try:
             from core.rt.kernels import KERNELS_INSTANCE
+
             return KERNELS_INSTANCE
         except ImportError:
+
             class FallbackKernels:
                 backend = "python"
+
                 def matmul(self, A, B):
                     import numpy as np
-                    return np.asarray(A, dtype=np.float32) @ np.asarray(B, dtype=np.float32)
+
+                    return np.asarray(A, dtype=np.float32) @ np.asarray(
+                        B, dtype=np.float32
+                    )
+
                 def relu(self, X):
                     import numpy as np
+
                     X = np.asarray(X, dtype=np.float32)
                     X[X < 0] = 0
                     return X
+
                 def info(self):
                     return {"backend": "python", "native_available": False}
+
             return FallbackKernels()
 
     def _create_string_functions(self):
         # Връща речник с всички string функции
         return {
-            "Съедини": lambda xs, sep="": str(sep).join([str(x) for x in (xs if isinstance(xs, (list, tuple)) else [xs])]),
+            "Съедини": lambda xs, sep="": str(sep).join(
+                [str(x) for x in (xs if isinstance(xs, (list, tuple)) else [xs])]
+            ),
             "Раздели": lambda s, sep=None: str(s).split(sep),
-            "Замени": lambda s, old, new, count=None: (str(s).replace(str(old), str(new), int(count)) if count is not None else str(s).replace(str(old), str(new))),
+            "Замени": lambda s, old, new, count=None: (
+                str(s).replace(str(old), str(new), int(count))
+                if count is not None
+                else str(s).replace(str(old), str(new))
+            ),
             "КъмНиз": str,
             "Подстрижи": lambda s: str(s).strip(),
             "ЗапочваС": lambda s, pref: str(s).startswith(str(pref)),
@@ -267,7 +310,9 @@ class LazyBuiltinsDict(dict):
             "ДолниБукви": lambda s: str(s).lower(),
             "Заглавни": lambda s: str(s).title(),
             "Брой": lambda s, sub: str(s).count(str(sub)),
-            "Обръщане": lambda s: (str(s)[::-1] if isinstance(s, str) else list(reversed(list(s)))),
+            "Обръщане": lambda s: (
+                str(s)[::-1] if isinstance(s, str) else list(reversed(list(s)))
+            ),
         }
 
     def _create_list_functions(self):
@@ -281,9 +326,17 @@ class LazyBuiltinsDict(dict):
             "Клонирай": list,
             "Сортирай": lambda xs: sorted(xs),
             "Уникални": lambda xs: list(dict.fromkeys(list(xs))),
-            "Реверсирай": lambda xs: (list(reversed(list(xs))) if not isinstance(xs, str) else str(xs)[::-1]),
-            "Сума": lambda xs: (sum(xs) if not any(isinstance(x, (str, bytes)) for x in xs) else 0),
-            "Средно": lambda xs: ((sum(xs) / len(xs)) if (len(xs) > 0 and not any(isinstance(x, (str, bytes)) for x in xs)) else 0),
+            "Реверсирай": lambda xs: (
+                list(reversed(list(xs))) if not isinstance(xs, str) else str(xs)[::-1]
+            ),
+            "Сума": lambda xs: (
+                sum(xs) if not any(isinstance(x, (str, bytes)) for x in xs) else 0
+            ),
+            "Средно": lambda xs: (
+                (sum(xs) / len(xs))
+                if (len(xs) > 0 and not any(isinstance(x, (str, bytes)) for x in xs))
+                else 0
+            ),
         }
 
     def _create_fs_functions(self):
@@ -294,7 +347,9 @@ class LazyBuiltinsDict(dict):
             root = _fs_root()
             p = os.path.abspath(path)
             if os.path.commonpath([p, root]) != root:
-                raise RuntimeError(f"FS sandbox: излизане извън разрешения корен {root}")
+                raise RuntimeError(
+                    f"FS sandbox: излизане извън разрешения корен {root}"
+                )
             return p
 
         def _read_text(path: str, max_kb: int = 256):
@@ -375,15 +430,23 @@ class LazyBuiltinsDict(dict):
         return {
             "СегаТочно": lambda: int(time.time() * 1000),
             "УниксВреме": lambda: int(time.time()),
-            "ФорматирайВреме": lambda timestamp, fmt="%Y-%m-%d %H:%M:%S": datetime.datetime.fromtimestamp(float(timestamp) / 1000 if timestamp > 1e10 else float(timestamp)).strftime(str(fmt)),
-            "ПарсирайВреме": lambda time_str, fmt="%Y-%m-%d %H:%M:%S": int(datetime.datetime.strptime(str(time_str), str(fmt)).timestamp() * 1000),
+            "ФорматирайВреме": lambda timestamp, fmt="%Y-%m-%d %H:%M:%S": datetime.datetime.fromtimestamp(
+                float(timestamp) / 1000 if timestamp > 1e10 else float(timestamp)
+            ).strftime(
+                str(fmt)
+            ),
+            "ПарсирайВреме": lambda time_str, fmt="%Y-%m-%d %H:%M:%S": int(
+                datetime.datetime.strptime(str(time_str), str(fmt)).timestamp() * 1000
+            ),
             "СпиМилисекунди": lambda ms: time.sleep(float(ms) / 1000.0),
             "СпиСекунди": lambda s: time.sleep(float(s)),
             "МилисекундиВСекунди": lambda ms: float(ms) / 1000.0,
             "СекундиВМилисекунди": lambda s: int(float(s) * 1000),
             "НовХронометър": lambda: {"начало": int(time.time() * 1000)},
             "ИзмериХронометър": lambda хр: int(time.time() * 1000) - хр["начало"],
-            "РестартирайХронометър": lambda хр: (хр.update({"начало": int(time.time() * 1000)}) or хр),
+            "РестартирайХронометър": lambda хр: (
+                хр.update({"начало": int(time.time() * 1000)}) or хр
+            ),
         }
 
     def _create_crypto_functions(self):
@@ -435,17 +498,29 @@ class LazyBuiltinsDict(dict):
 
     def _create_error_functions(self):
         from .vm import create_zhar_exception
+
         return {
             "Грешка": lambda msg="": create_zhar_exception("Грешка", str(msg)),
-            "ГрешкаТип": lambda msg="", expected="", got="": create_zhar_exception("ГрешкаТип", str(msg), expected_type=str(expected), got_type=str(got)),
-            "ГрешкаСтойност": lambda msg="", value=None: create_zhar_exception("ГрешкаСтойност", str(msg), value=value),
-            "ГрешкаИндекс": lambda msg="", index=None, bounds=None: create_zhar_exception("ГрешкаИндекс", str(msg), index=index, bounds=bounds),
-            "ГрешкаКлюч": lambda msg="", key=None: create_zhar_exception("ГрешкаКлюч", str(msg), key=key),
-            "ГрешкаФайл": lambda msg="", path="", op="": create_zhar_exception("ГрешкаФайл", str(msg), path=str(path), operation=str(op)),
+            "ГрешкаТип": lambda msg="", expected="", got="": create_zhar_exception(
+                "ГрешкаТип", str(msg), expected_type=str(expected), got_type=str(got)
+            ),
+            "ГрешкаСтойност": lambda msg="", value=None: create_zhar_exception(
+                "ГрешкаСтойност", str(msg), value=value
+            ),
+            "ГрешкаИндекс": lambda msg="", index=None, bounds=None: create_zhar_exception(
+                "ГрешкаИндекс", str(msg), index=index, bounds=bounds
+            ),
+            "ГрешкаКлюч": lambda msg="", key=None: create_zhar_exception(
+                "ГрешкаКлюч", str(msg), key=key
+            ),
+            "ГрешкаФайл": lambda msg="", path="", op="": create_zhar_exception(
+                "ГрешкаФайл", str(msg), path=str(path), operation=str(op)
+            ),
         }
 
     def _create_module_functions(self):
         from .modules import импортирай, инфо_модул, модули, презареди
+
         return {
             "импортирай": lambda name: импортирай(name, self._vm),
             "презареди": lambda name: презареди(name, self._vm),
@@ -456,7 +531,12 @@ class LazyBuiltinsDict(dict):
     def _create_ml_modules(self):
         try:
             from .ml import SGD as MLSGD, Activation as MLActivation, Dense as MLDense
-            from .ml import MSELoss as MLMSELoss, Sequential as MLSequential, Tensor as MLTensor
+            from .ml import (
+                MSELoss as MLMSELoss,
+                Sequential as MLSequential,
+                Tensor as MLTensor,
+            )
+
             return {
                 "Тензор": MLTensor,
                 "Плътен": MLDense,
@@ -464,8 +544,12 @@ class LazyBuiltinsDict(dict):
                 "Последователен": MLSequential,
                 "МСЕЗагуба": MLMSELoss,
                 "СГД": MLSGD,
-                "покажи": lambda tensor: __import__("core.ml", fromlist=["покажи"]).покажи(tensor),
-                "прогноза": lambda model, inputs: __import__("core.ml", fromlist=["прогноза"]).прогноза(model, inputs),
+                "покажи": lambda tensor: __import__(
+                    "core.ml", fromlist=["покажи"]
+                ).покажи(tensor),
+                "прогноза": lambda model, inputs: __import__(
+                    "core.ml", fromlist=["прогноза"]
+                ).прогноза(model, inputs),
             }
         except ImportError:
             return {
@@ -476,9 +560,17 @@ class LazyBuiltinsDict(dict):
     def _create_mlx_modules(self):
         try:
             from .mlx import Axiom as MLXAxiom, ProofSketch as MLXProofSketch
-            from .mlx import SemanticLoss as MLXSemanticLoss, TrainerWithAxioms as MLXTrainer
-            from .mlx import Аксиома_Линейност, Аксиома_Монотонност, Аксиома_Ограниченост
+            from .mlx import (
+                SemanticLoss as MLXSemanticLoss,
+                TrainerWithAxioms as MLXTrainer,
+            )
+            from .mlx import (
+                Аксиома_Линейност,
+                Аксиома_Монотонност,
+                Аксиома_Ограниченост,
+            )
             from .mlx import Аксиома_Паритет, Аксиома_Положителност
+
             return {
                 "Аксиома": MLXAxiom,
                 "Доказателствен_Скица": MLXProofSketch,
@@ -509,6 +601,7 @@ class LazyBuiltinsDict(dict):
             "total_keys": total_keys,
             "loaded_keys": loaded_keys,
             "lazy_keys": lazy_keys,
-            "load_percentage": (loaded_keys / total_keys * 100) if total_keys > 0 else 0,
+            "load_percentage": (
+                (loaded_keys / total_keys * 100) if total_keys > 0 else 0
+            ),
         }
-

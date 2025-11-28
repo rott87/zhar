@@ -27,7 +27,7 @@ class ParseCache:
 
     def __init__(self, max_size: int = 100):
         """Инициализира кеш за парсиране.
-        
+
         Args:
             max_size: Максимален размер на кеша
         """
@@ -37,10 +37,10 @@ class ParseCache:
 
     def get(self, source: str) -> Optional[Program]:
         """Връща парсиран резултат от кеша.
-        
+
         Args:
             source: Изходният код
-            
+
         Returns:
             Парсиран Program или None
         """
@@ -56,7 +56,7 @@ class ParseCache:
 
     def put(self, source: str, program: Program) -> None:
         """Добавя парсиран резултат в кеша.
-        
+
         Args:
             source: Изходният код
             program: Парсиран Program
@@ -73,10 +73,10 @@ class ParseCache:
 
     def _hash_source(self, source: str) -> str:
         """Хешира изходния код.
-        
+
         Args:
             source: Изходният код
-            
+
         Returns:
             Хеш на кода
         """
@@ -93,7 +93,7 @@ class CompileCache:
 
     def __init__(self, max_size: int = 50):
         """Инициализира кеш за компилация.
-        
+
         Args:
             max_size: Максимален размер на кеша
         """
@@ -103,10 +103,10 @@ class CompileCache:
 
     def get(self, source: str) -> Optional[Code]:
         """Връща компилиран код от кеша.
-        
+
         Args:
             source: Изходният код
-            
+
         Returns:
             Компилиран Code или None
         """
@@ -122,7 +122,7 @@ class CompileCache:
 
     def put(self, source: str, code: Code) -> None:
         """Добавя компилиран код в кеша.
-        
+
         Args:
             source: Изходният код
             code: Компилиран Code
@@ -139,10 +139,10 @@ class CompileCache:
 
     def _hash_source(self, source: str) -> str:
         """Хешира изходния код.
-        
+
         Args:
             source: Изходният код
-            
+
         Returns:
             Хеш на кода
         """
@@ -162,15 +162,16 @@ class OptimizedCompiler:
         self.parse_cache = ParseCache(max_size=100)
         self.compile_cache = CompileCache(max_size=50)
 
-    def compile(self, source: str, filename: Optional[str] = None,
-                use_cache: bool = True) -> Tuple[Code, Dict[str, Any]]:
+    def compile(
+        self, source: str, filename: Optional[str] = None, use_cache: bool = True
+    ) -> Tuple[Code, Dict[str, Any]]:
         """Компилира код с кеширане.
-        
+
         Args:
             source: Изходният код
             filename: Име на файла
             use_cache: Използвай кеш
-            
+
         Returns:
             Tuple от (компилиран код, статистика)
         """
@@ -178,7 +179,7 @@ class OptimizedCompiler:
             "parse_cache_hit": False,
             "compile_cache_hit": False,
             "parse_time": 0,
-            "compile_time": 0
+            "compile_time": 0,
         }
 
         import time
@@ -217,7 +218,7 @@ class OptimizedCompiler:
             filename=filename,
             strict_types=True,
             use_frontend_backend=True,
-            optimize=True
+            optimize=True,
         )
         compile_time = time.time() - start_time
         stats["compile_time"] = compile_time
@@ -240,7 +241,7 @@ _optimized_compiler: Optional[OptimizedCompiler] = None
 
 def get_optimized_compiler() -> OptimizedCompiler:
     """Връща глобален инстанс на оптимизиран компилатор.
-    
+
     Returns:
         OptimizedCompiler инстанс
     """
@@ -250,18 +251,18 @@ def get_optimized_compiler() -> OptimizedCompiler:
     return _optimized_compiler
 
 
-def compile_with_cache(source: str, filename: Optional[str] = None,
-                       use_cache: bool = True) -> Tuple[Code, Dict[str, Any]]:
+def compile_with_cache(
+    source: str, filename: Optional[str] = None, use_cache: bool = True
+) -> Tuple[Code, Dict[str, Any]]:
     """Компилира код с кеширане (удобна функция).
-    
+
     Args:
         source: Изходният код
         filename: Име на файла
         use_cache: Използвай кеш
-        
+
     Returns:
         Tuple от (компилиран код, статистика)
     """
     compiler = get_optimized_compiler()
     return compiler.compile(source, filename, use_cache)
-

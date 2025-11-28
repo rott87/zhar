@@ -3,6 +3,7 @@ Canary gates for EDA test stand.
 
 Tests EDA pipeline with canary gates for regression detection.
 """
+
 import pytest
 import json
 from pathlib import Path
@@ -66,8 +67,9 @@ class TestEDACanary:
         current_queue_size = 500
 
         # Canary gate: queue size should be below threshold
-        assert current_queue_size < max_queue_size * 0.9, \
-            "Canary gate failed: queue size too high"
+        assert (
+            current_queue_size < max_queue_size * 0.9
+        ), "Canary gate failed: queue size too high"
 
     def test_eda_circuit_breaker_canary(self):
         """Canary test for EDA circuit breaker."""
@@ -82,8 +84,7 @@ class TestEDACanary:
         error_threshold = 5
 
         # Canary gate: circuit breaker should be closed
-        assert circuit_breaker_state == "closed", \
-            "Canary gate failed: circuit breaker is open"
-        assert error_count < error_threshold, \
-            "Canary gate failed: error count too high"
-
+        assert (
+            circuit_breaker_state == "closed"
+        ), "Canary gate failed: circuit breaker is open"
+        assert error_count < error_threshold, "Canary gate failed: error count too high"

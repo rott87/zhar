@@ -127,7 +127,9 @@ class BaseBridge(ABC):
 
         self.call_count += 1
 
-    def _check_security(self, module_name: str | None = None, function_name: str | None = None):
+    def _check_security(
+        self, module_name: str | None = None, function_name: str | None = None
+    ):
         """Проверява сигурносни ограничения."""
         if not self.config.safe_mode:
             return

@@ -20,6 +20,7 @@ from .type_unification import GenericType, TypeVar, Type as TypeUnion
 
 class TypeCategory(Enum):
     """Категория на тип."""
+
     PRIMITIVE = "primitive"  # Основни типове (число, низ, булев)
     COLLECTION = "collection"  # Колекции (списък, речник)
     RECORD = "record"  # Записи (структури с именувани полета)
@@ -31,6 +32,7 @@ class TypeCategory(Enum):
 @dataclass
 class TypeDefinition:
     """Дефиниция на тип."""
+
     name: str
     category: TypeCategory
     # За generic типове
@@ -82,14 +84,14 @@ class TypeSystem:
             self.types[bg_name] = TypeDefinition(
                 name=bg_name,
                 category=TypeCategory.PRIMITIVE,
-                documentation=f"Основен тип: {internal_name}"
+                documentation=f"Основен тип: {internal_name}",
             )
             # Също регистрирай вътрешното име
             if bg_name != internal_name.lower():
                 self.types[internal_name.lower()] = TypeDefinition(
                     name=internal_name.lower(),
                     category=TypeCategory.PRIMITIVE,
-                    documentation=f"Основен тип: {internal_name}"
+                    documentation=f"Основен тип: {internal_name}",
                 )
 
     def _initialize_collection_types(self):
@@ -99,7 +101,7 @@ class TypeSystem:
             name="списък",
             category=TypeCategory.COLLECTION,
             generic_params=["T"],
-            documentation="Списък с елементи от тип T"
+            documentation="Списък с елементи от тип T",
         )
 
         # Речник<K, V>
@@ -107,7 +109,7 @@ class TypeSystem:
             name="речник",
             category=TypeCategory.COLLECTION,
             generic_params=["K", "V"],
-            documentation="Речник с ключове от тип K и стойности от тип V"
+            documentation="Речник с ключове от тип K и стойности от тип V",
         )
 
         # Множество<T>
@@ -115,15 +117,15 @@ class TypeSystem:
             name="множество",
             category=TypeCategory.COLLECTION,
             generic_params=["T"],
-            documentation="Множество с елементи от тип T (без дубликати)"
+            documentation="Множество с елементи от тип T (без дубликати)",
         )
 
     def register_type(self, definition: TypeDefinition) -> bool:
         """Регистрира нов тип.
-        
+
         Args:
             definition: Дефиниция на типа
-            
+
         Returns:
             True ако регистрацията е успешна, False ако типът вече съществува
         """
@@ -133,17 +135,22 @@ class TypeSystem:
         self.types[definition.name] = definition
         return True
 
-    def define_record(self, name: str, fields: Dict[str, TypeUnion], documentation: Optional[str] = None) -> bool:
+    def define_record(
+        self,
+        name: str,
+        fields: Dict[str, TypeUnion],
+        documentation: Optional[str] = None,
+    ) -> bool:
         """Дефинира запис (структура с именувани полета).
-        
+
         Args:
             name: Име на записа
             fields: Полета на записа (име -> тип)
             documentation: Документация за записа
-            
+
         Returns:
             True ако дефиницията е успешна
-            
+
         Example:
             >>> ts = TypeSystem()
             >>> ts.define_record("Точка", {"x": "реално", "y": "реално"})
@@ -153,21 +160,23 @@ class TypeSystem:
             name=name,
             category=TypeCategory.RECORD,
             fields=fields,
-            documentation=documentation
+            documentation=documentation,
         )
         return self.register_type(definition)
 
-    def define_alias(self, name: str, aliased_type: TypeUnion, documentation: Optional[str] = None) -> bool:
+    def define_alias(
+        self, name: str, aliased_type: TypeUnion, documentation: Optional[str] = None
+    ) -> bool:
         """Дефинира типови alias.
-        
+
         Args:
             name: Име на alias-а
             aliased_type: Тип, който се алиасира
             documentation: Документация за alias-а
-            
+
         Returns:
             True ако дефиницията е успешна
-            
+
         Example:
             >>> ts = TypeSystem()
             >>> ts.define_alias("ID", "цяло")
@@ -182,7 +191,7 @@ class TypeSystem:
             name=name,
             category=TypeCategory.ALIAS,
             aliased_type=aliased_type,
-            documentation=documentation
+            documentation=documentation,
         )
         self.types[name] = definition
         self.type_aliases[name] = aliased_type
@@ -190,10 +199,10 @@ class TypeSystem:
 
     def get_type(self, name: str) -> Optional[TypeDefinition]:
         """Връща дефиниция на тип.
-        
+
         Args:
             name: Име на типа
-            
+
         Returns:
             Дефиниция на типа или None ако не съществува
         """
@@ -201,10 +210,10 @@ class TypeSystem:
 
     def resolve_alias(self, name: str) -> Optional[TypeUnion]:
         """Разрешава типови alias до базовия тип.
-        
+
         Args:
             name: Име на alias-а
-            
+
         Returns:
             Базовият тип или None ако alias-ът не съществува
         """
@@ -220,17 +229,21 @@ class TypeSystem:
         if name in self.types:
             definition = self.types[name]
             if definition.category == TypeCategory.ALIAS and definition.aliased_type:
-                return self.resolve_alias(str(definition.aliased_type)) if isinstance(definition.aliased_type, str) else definition.aliased_type
+                return (
+                    self.resolve_alias(str(definition.aliased_type))
+                    if isinstance(definition.aliased_type, str)
+                    else definition.aliased_type
+                )
 
         return None
 
     def is_subtype(self, subtype: TypeUnion, supertype: TypeUnion) -> bool:
         """Проверява дали един тип е подтип на друг.
-        
+
         Args:
             subtype: Потенциален подтип
             supertype: Потенциален супертип
-            
+
         Returns:
             True ако subtype е подтип на supertype
         """
@@ -267,11 +280,11 @@ class TypeSystem:
 
     def can_assign(self, target_type: TypeUnion, source_type: TypeUnion) -> bool:
         """Проверява дали може да се присвои source_type към target_type.
-        
+
         Args:
             target_type: Целеви тип
             source_type: Източник тип
-            
+
         Returns:
             True ако присвояването е валидно
         """
@@ -296,16 +309,18 @@ class TypeSystem:
 
         return False
 
-    def instantiate_generic(self, generic_type: GenericType, type_args: List[TypeUnion]) -> Optional[TypeUnion]:
+    def instantiate_generic(
+        self, generic_type: GenericType, type_args: List[TypeUnion]
+    ) -> Optional[TypeUnion]:
         """Инстанцира generic тип с конкретни типове.
-        
+
         Args:
             generic_type: Generic тип (например Списък<T>)
             type_args: Конкретни типове за параметрите
-            
+
         Returns:
             Инстанциран тип или None ако инстанцирането не е валидно
-            
+
         Example:
             >>> ts = TypeSystem()
             >>> list_type = GenericType("списък", ["T"])
@@ -324,7 +339,7 @@ class TypeSystem:
 
     def get_all_types(self) -> List[TypeDefinition]:
         """Връща всички регистрирани типове.
-        
+
         Returns:
             Списък от дефиниции на типове
         """
@@ -332,10 +347,10 @@ class TypeSystem:
 
     def get_types_by_category(self, category: TypeCategory) -> List[TypeDefinition]:
         """Връща типове по категория.
-        
+
         Args:
             category: Категория на типовете
-            
+
         Returns:
             Списък от дефиниции на типове
         """
@@ -348,7 +363,7 @@ _global_type_system: Optional[TypeSystem] = None
 
 def get_type_system() -> TypeSystem:
     """Връща глобалната типова система.
-    
+
     Returns:
         Глобална инстанция на TypeSystem
     """
@@ -362,4 +377,3 @@ def reset_type_system():
     """Ресетва глобалната типова система (за тестове)."""
     global _global_type_system
     _global_type_system = None
-

@@ -16,9 +16,22 @@ from typing import Dict, List, Optional, Set, Any
 from enum import Enum
 
 from .syntax.ast import (
-    Program, Stmt, Expr, Assign, Function, If, While, For,
-    Return, Call, Name, Number, String, ListExpr, DictExpr,
-    TypeAnnotation
+    Program,
+    Stmt,
+    Expr,
+    Assign,
+    Function,
+    If,
+    While,
+    For,
+    Return,
+    Call,
+    Name,
+    Number,
+    String,
+    ListExpr,
+    DictExpr,
+    TypeAnnotation,
 )
 from .syntax.error_handler import ErrorHandler, ParseErrorCode, Span
 from .diagnostics import Diagnostic, DiagnosticCategory, DiagnosticSeverity
@@ -27,10 +40,11 @@ from .diagnostics import Diagnostic, DiagnosticCategory, DiagnosticSeverity
 @dataclass
 class SemanticError:
     """Структурирана грешка от semantic анализа.
-    
+
     Този клас предоставя стабилен тип за грешки, който може да се разширява
     в бъдеще без да нарушава съществуващия код.
     """
+
     message: str
     file_path: Optional[str] = None
     line: Optional[int] = None
@@ -61,14 +75,14 @@ class SemanticError:
 
 class SymbolTable:
     """Symbol table wrapper около Scope.
-    
+
     Този клас предоставя стабилен интерфейс за достъп до символи,
     който може да се разширява в бъдеще без да нарушава съществуващия код.
     """
 
     def __init__(self, root_scope: "Scope"):
         """Инициализира symbol table.
-        
+
         Args:
             root_scope: Коренният scope (глобален обхват)
         """
@@ -76,10 +90,10 @@ class SymbolTable:
 
     def get_symbol(self, name: str) -> Optional["Symbol"]:
         """Връща символ по име.
-        
+
         Args:
             name: Име на символа
-            
+
         Returns:
             Symbol обект или None ако не е намерен
         """
@@ -87,10 +101,10 @@ class SymbolTable:
 
     def has_symbol(self, name: str) -> bool:
         """Проверява дали символът съществува.
-        
+
         Args:
             name: Име на символа
-            
+
         Returns:
             True ако символът съществува, False иначе
         """
@@ -98,7 +112,7 @@ class SymbolTable:
 
     def get_all_symbols(self) -> List["Symbol"]:
         """Връща всички символи от всички обхвати.
-        
+
         Returns:
             Списък от всички символи
         """
@@ -114,7 +128,7 @@ class SymbolTable:
 
 class TypeEnvironment:
     """Type environment за съхранение на типова информация.
-    
+
     Този клас предоставя стабилен интерфейс за достъп до типова информация,
     който може да се разширява в бъдеще без да нарушава съществуващия код.
     """
@@ -125,10 +139,10 @@ class TypeEnvironment:
 
     def get_type(self, name: str) -> Optional[str]:
         """Връща тип на променлива.
-        
+
         Args:
             name: Име на променливата
-            
+
         Returns:
             Тип на променливата или None
         """
@@ -136,7 +150,7 @@ class TypeEnvironment:
 
     def set_type(self, name: str, type_name: str) -> None:
         """Задава тип на променлива.
-        
+
         Args:
             name: Име на променливата
             type_name: Тип на променливата
@@ -145,10 +159,10 @@ class TypeEnvironment:
 
     def has_type(self, name: str) -> bool:
         """Проверява дали има типова информация за променлива.
-        
+
         Args:
             name: Име на променливата
-            
+
         Returns:
             True ако има типова информация, False иначе
         """
@@ -156,7 +170,7 @@ class TypeEnvironment:
 
     def get_all_types(self) -> Dict[str, str]:
         """Връща всички типове.
-        
+
         Returns:
             Dictionary от име -> тип
         """
@@ -166,10 +180,10 @@ class TypeEnvironment:
 @dataclass
 class SemanticResult:
     """Стабилен тип за резултат от semantic анализа.
-    
+
     Този dataclass предоставя структуриран резултат вместо "гол dict",
     което прави кода по-типобезопасен и лесен за разширяване.
-    
+
     Атрибути:
         diagnostics: Списък от диагностики (Diagnostic обекти) - основен формат
         errors: Списък от semantic грешки (SemanticError) - за обратна съвместимост
@@ -179,6 +193,7 @@ class SemanticResult:
         symbols: Списък от символи като dict (за обратна съвместимост)
         scope_count: Брой обхвати (за обратна съвместимост)
     """
+
     diagnostics: List[Diagnostic] = field(default_factory=list)
     errors: List[SemanticError] = field(default_factory=list)  # За обратна съвместимост
     symbol_table: Optional[SymbolTable] = None
@@ -189,7 +204,7 @@ class SemanticResult:
 
     def has_errors(self) -> bool:
         """Проверява дали има грешки.
-        
+
         Returns:
             True ако има грешки, False иначе
         """
@@ -197,7 +212,7 @@ class SemanticResult:
 
     def get_error_messages(self) -> List[str]:
         """Връща списък от съобщения за грешки.
-        
+
         Returns:
             Списък от съобщения за грешки (за обратна съвместимост)
         """
@@ -208,7 +223,7 @@ class SemanticResult:
 
     def format_errors(self) -> str:
         """Форматира всички грешки за изход.
-        
+
         Returns:
             Форматиран низ с всички грешки
         """
@@ -269,7 +284,7 @@ class SemanticAnalyzer:
 
     def __init__(self, error_handler: Optional[ErrorHandler] = None):
         """Инициализира semantic analyzer.
-        
+
         Args:
             error_handler: Error handler за грешки
         """
@@ -283,10 +298,10 @@ class SemanticAnalyzer:
 
     def analyze(self, ast: Program) -> SemanticResult:
         """Анализира AST програма.
-        
+
         Args:
             ast: Program AST node
-            
+
         Returns:
             SemanticResult с резултатите от анализа
         """
@@ -318,12 +333,12 @@ class SemanticAnalyzer:
             type_env=self.type_env,
             warnings=self.warnings.copy(),
             symbols=symbols_dict,
-            scope_count=len(self.scope_stack)
+            scope_count=len(self.scope_stack),
         )
 
     def _analyze_statement(self, stmt: Stmt) -> None:
         """Анализира statement.
-        
+
         Args:
             stmt: Statement AST node
         """
@@ -345,7 +360,7 @@ class SemanticAnalyzer:
 
     def _analyze_assign(self, assign: Assign) -> None:
         """Анализира присвояване.
-        
+
         Args:
             assign: Assign AST node
         """
@@ -359,7 +374,7 @@ class SemanticAnalyzer:
                 name=assign.name,
                 kind=SymbolKind.VARIABLE,
                 type=expr_type,
-                defined_at=assign.get_span() if hasattr(assign, 'get_span') else None
+                defined_at=assign.get_span() if hasattr(assign, 'get_span') else None,
             )
             self.current_scope.add_symbol(symbol)
         else:
@@ -369,12 +384,12 @@ class SemanticAnalyzer:
                 self._add_error(
                     f"Типова несъвместимост: променливата '{assign.name}' е от тип '{symbol.type}', "
                     f"но се опитва да се присвои стойност от тип '{expr_type}'",
-                    assign.get_span() if hasattr(assign, 'get_span') else None
+                    assign.get_span() if hasattr(assign, 'get_span') else None,
                 )
 
     def _analyze_function(self, func: Function) -> None:
         """Анализира функция.
-        
+
         Args:
             func: Function AST node
         """
@@ -383,12 +398,14 @@ class SemanticAnalyzer:
             name=func.name,
             kind=SymbolKind.FUNCTION,
             type=func.return_type.type_name if func.return_type else None,
-            defined_at=func.get_span() if hasattr(func, 'get_span') else None
+            defined_at=func.get_span() if hasattr(func, 'get_span') else None,
         )
         self.current_scope.add_symbol(symbol)
 
         # Създаваме нов обхват за функцията
-        function_scope = Scope(level=self.current_scope.level + 1, parent=self.current_scope)
+        function_scope = Scope(
+            level=self.current_scope.level + 1, parent=self.current_scope
+        )
         self.scope_stack.append(function_scope)
         old_scope = self.current_scope
         self.current_scope = function_scope
@@ -407,7 +424,7 @@ class SemanticAnalyzer:
                 name=param.name,
                 kind=SymbolKind.PARAMETER,
                 type=param_type,
-                defined_at=param.get_span() if hasattr(param, 'get_span') else None
+                defined_at=param.get_span() if hasattr(param, 'get_span') else None,
             )
             function_scope.add_symbol(param_symbol)
 
@@ -421,7 +438,7 @@ class SemanticAnalyzer:
 
     def _analyze_if(self, if_stmt: If) -> None:
         """Анализира if statement.
-        
+
         Args:
             if_stmt: If AST node
         """
@@ -432,7 +449,7 @@ class SemanticAnalyzer:
         if condition_type and condition_type != "булев":
             self._add_warning(
                 f"Условието в 'ако' не е булево, а '{condition_type}'",
-                if_stmt.get_span() if hasattr(if_stmt, 'get_span') else None
+                if_stmt.get_span() if hasattr(if_stmt, 'get_span') else None,
             )
 
         # Анализираме then body
@@ -445,7 +462,7 @@ class SemanticAnalyzer:
 
     def _analyze_while(self, while_stmt: While) -> None:
         """Анализира while statement.
-        
+
         Args:
             while_stmt: While AST node
         """
@@ -456,7 +473,7 @@ class SemanticAnalyzer:
         if condition_type and condition_type != "булев":
             self._add_warning(
                 f"Условието в 'докато' не е булево, а '{condition_type}'",
-                while_stmt.get_span() if hasattr(while_stmt, 'get_span') else None
+                while_stmt.get_span() if hasattr(while_stmt, 'get_span') else None,
             )
 
         # Анализираме тялото
@@ -465,7 +482,7 @@ class SemanticAnalyzer:
 
     def _analyze_for(self, for_stmt: For) -> None:
         """Анализира for statement.
-        
+
         Args:
             for_stmt: For AST node
         """
@@ -476,11 +493,13 @@ class SemanticAnalyzer:
         if iterable_type and iterable_type not in ("списък", "речник", "низ"):
             self._add_error(
                 f"Обектът '{iterable_type}' не е итерируем (очаква се списък, речник или низ)",
-                for_stmt.get_span() if hasattr(for_stmt, 'get_span') else None
+                for_stmt.get_span() if hasattr(for_stmt, 'get_span') else None,
             )
 
         # Създаваме нов обхват за цикъла
-        loop_scope = Scope(level=self.current_scope.level + 1, parent=self.current_scope)
+        loop_scope = Scope(
+            level=self.current_scope.level + 1, parent=self.current_scope
+        )
         self.scope_stack.append(loop_scope)
         old_scope = self.current_scope
         self.current_scope = loop_scope
@@ -492,7 +511,7 @@ class SemanticAnalyzer:
             name=for_stmt.variable,
             kind=SymbolKind.VARIABLE,
             type=element_type,
-            defined_at=for_stmt.get_span() if hasattr(for_stmt, 'get_span') else None
+            defined_at=for_stmt.get_span() if hasattr(for_stmt, 'get_span') else None,
         )
         loop_scope.add_symbol(var_symbol)
 
@@ -506,7 +525,7 @@ class SemanticAnalyzer:
 
     def _analyze_return(self, return_stmt: Return) -> None:
         """Анализира return statement.
-        
+
         Args:
             return_stmt: Return AST node
         """
@@ -515,10 +534,10 @@ class SemanticAnalyzer:
 
     def _analyze_expression(self, expr: Expr) -> Optional[str]:
         """Анализира expression и връща типа му.
-        
+
         Args:
             expr: Expression AST node
-            
+
         Returns:
             Тип на expression-а или None
         """
@@ -539,7 +558,7 @@ class SemanticAnalyzer:
             if not symbol:
                 self._add_error(
                     f"Недефинирана променлива: '{expr.id}'",
-                    expr.get_span() if hasattr(expr, 'get_span') else None
+                    expr.get_span() if hasattr(expr, 'get_span') else None,
                 )
                 return None
             return symbol.type
@@ -571,7 +590,9 @@ class SemanticAnalyzer:
 
             # Ако всички ключове и стойности са от един тип
             if key_types and value_types:
-                if all(t == key_types[0] for t in key_types) and all(t == value_types[0] for t in value_types):
+                if all(t == key_types[0] for t in key_types) and all(
+                    t == value_types[0] for t in value_types
+                ):
                     return f"речник<{key_types[0]}, {value_types[0]}>"
             return "речник"
 
@@ -587,7 +608,10 @@ class SemanticAnalyzer:
                     return "низ"  # Конкатенация
                 elif left_type == "цяло" and right_type == "цяло":
                     return "цяло"
-                elif left_type in ("цяло", "реално") and right_type in ("цяло", "реално"):
+                elif left_type in ("цяло", "реално") and right_type in (
+                    "цяло",
+                    "реално",
+                ):
                     return "реално"
             elif expr.op in ("==", "!=", "<", "<=", ">", ">="):
                 # Сравнения - винаги връщат булев
@@ -612,7 +636,9 @@ class SemanticAnalyzer:
 
         elif isinstance(expr, Call):
             # Анализираме функцията
-            func_type = self._analyze_expression(expr.func) if hasattr(expr, 'func') else None
+            func_type = (
+                self._analyze_expression(expr.func) if hasattr(expr, 'func') else None
+            )
 
             # Анализираме аргументите
             for arg in expr.args:
@@ -625,10 +651,10 @@ class SemanticAnalyzer:
 
     def _get_element_type(self, iterable_type: Optional[str]) -> Optional[str]:
         """Връща типа на елементите на итерируем обект.
-        
+
         Args:
             iterable_type: Тип на итерируемия обект
-            
+
         Returns:
             Тип на елементите
         """
@@ -650,24 +676,26 @@ class SemanticAnalyzer:
 
     def _collect_symbols(self) -> List[Dict[str, Any]]:
         """Събира всички символи от всички обхвати.
-        
+
         Returns:
             Списък от символи
         """
         symbols = []
         for scope in self.scope_stack:
             for symbol in scope.symbols.values():
-                symbols.append({
-                    "name": symbol.name,
-                    "kind": symbol.kind.value,
-                    "type": symbol.type,
-                    "scope_level": symbol.scope_level
-                })
+                symbols.append(
+                    {
+                        "name": symbol.name,
+                        "kind": symbol.kind.value,
+                        "type": symbol.type,
+                        "scope_level": symbol.scope_level,
+                    }
+                )
         return symbols
 
     def _add_error(self, message: str, span: Optional[Span] = None) -> None:
         """Добавя грешка като Diagnostic обект.
-        
+
         Args:
             message: Съобщение за грешката
             span: Позиция на грешката
@@ -681,7 +709,7 @@ class SemanticAnalyzer:
             column=span.start_col if span else None,
             end_line=span.end_line if span else None,
             end_column=span.end_col if span else None,
-            code="SEMANTIC_ERROR"
+            code="SEMANTIC_ERROR",
         )
         self.diagnostics.append(diagnostic)
 
@@ -690,20 +718,18 @@ class SemanticAnalyzer:
             message=message,
             line=span.start_line if span else None,
             column=span.start_col if span else None,
-            error_type="SEMANTIC_ERROR"
+            error_type="SEMANTIC_ERROR",
         )
         self.errors.append(error)
 
         if self.error_handler and span:
             self.error_handler.add_error(
-                ParseErrorCode.INVALID_EXPRESSION,
-                span,
-                message
+                ParseErrorCode.INVALID_EXPRESSION, span, message
             )
 
     def _add_warning(self, message: str, span: Optional[Span] = None) -> None:
         """Добавя предупреждение.
-        
+
         Args:
             message: Съобщение за предупреждението
             span: Позиция на предупреждението
@@ -711,8 +737,5 @@ class SemanticAnalyzer:
         self.warnings.append(message)
         if self.error_handler and span:
             self.error_handler.add_warning(
-                ParseErrorCode.INVALID_EXPRESSION,
-                span,
-                message
+                ParseErrorCode.INVALID_EXPRESSION, span, message
             )
-

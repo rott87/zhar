@@ -17,6 +17,7 @@ V = TypeVar('V')
 ZharValue: TypeAlias = int | float | str | bool | list[Any] | dict[str, Any] | None
 ZharCallable: TypeAlias = "Function | BuiltinFunction"
 
+
 # Protocol for ЖАР objects
 @runtime_checkable
 class ZharObject(Protocol):
@@ -49,7 +50,7 @@ class TypedFrame:
         self,
         code: Code,
         vm_globals: dict[str, ZharValue],
-        vm_locals: dict[str, ZharValue] | None = None
+        vm_locals: dict[str, ZharValue] | None = None,
     ) -> None:
         self.code = code
         self.globals = vm_globals
@@ -100,7 +101,9 @@ class TypeSafeVM(ABC):
     """Abstract base for type-safe VM implementations."""
 
     @abstractmethod
-    def run(self, code: Code, globals_dict: dict[str, ZharValue] | None = None) -> ZharValue:
+    def run(
+        self, code: Code, globals_dict: dict[str, ZharValue] | None = None
+    ) -> ZharValue:
         """Execute code with type safety guarantees."""
         ...
 
@@ -126,7 +129,7 @@ class TypedZharError(Exception):
         error_type: str = "runtime",
         expected_type: str | None = None,
         actual_type: str | None = None,
-        context: dict[str, Any] | None = None
+        context: dict[str, Any] | None = None,
     ) -> None:
         super().__init__(message)
         self.error_type = error_type

@@ -184,6 +184,7 @@ class TestVMMemoryOptimizations:
 
         # VM все още няма __slots__ (ще го добавим)
         from core.vm import VM
+
         # Това ще fail докато не добавим __slots__ към VM
         # assert hasattr(VM, '__slots__')
 
@@ -196,6 +197,7 @@ class TestVMMemoryOptimizations:
         # Създаваме pool за frames
         def create_frame():
             from core.vm import Frame
+
             code = Code([], [], name="test")
             return Frame(code, {})
 
@@ -212,4 +214,3 @@ class TestVMMemoryOptimizations:
 
         stats = pool.get_stats()
         assert stats['pool_size'] > 0
-

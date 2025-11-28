@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 # Безопасен импорт на ffi
 try:
     from ffi import LIB
+
     HAS_FFI = True
 except ImportError:
     HAS_FFI = False
@@ -43,7 +44,7 @@ def test_batch_matmul() -> Tuple[bool, str]:
             ctypes.c_int(batch_size),
             ctypes.c_int(m),
             ctypes.c_int(k),
-            ctypes.c_int(n)
+            ctypes.c_int(n),
         )
 
         if result == 0:
@@ -74,7 +75,7 @@ def test_number_processing() -> Tuple[bool, str]:
         ret_code = LIB.ZharProcessNumberArray(
             ctypes.c_void_p(numbers.ctypes.data),
             ctypes.c_int(len(numbers)),
-            ctypes.c_void_p(result.ctypes.data)
+            ctypes.c_void_p(result.ctypes.data),
         )
 
         if ret_code == 0:
@@ -105,7 +106,7 @@ def test_string_operations() -> Tuple[bool, str]:
             ctypes.c_char_p(input_bytes),
             ctypes.c_int(len(input_bytes)),
             output_buffer,
-            ctypes.c_int(1024)  # output buffer size
+            ctypes.c_int(1024),  # output buffer size
         )
 
         if ret_code == 0:

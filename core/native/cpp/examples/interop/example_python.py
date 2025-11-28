@@ -31,5 +31,3 @@ except zhar_core.ZharError as e:
     print(f"Error: {e.message} at {e.start_line}:{e.start_col}")
 except Exception as e:
     print(f"Error: {e}")
-
-

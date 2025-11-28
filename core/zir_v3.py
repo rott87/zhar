@@ -26,16 +26,17 @@ from typing import Any, Dict, List, Optional, Tuple
 # 1.2. Типове за IR
 # ============================================================================
 
+
 class IRTypeKind(Enum):
     """Основни видове типове в IR."""
 
-    ANY = "any"           # Неизвестен/Any тип (lenient режим)
-    INT = "int"           # Цяло число
-    FLOAT = "float"       # Реално число
-    BOOL = "bool"         # Булева стойност
-    STRING = "string"     # Низ
-    VOID = "void"         # Липсваща стойност (за return без стойност)
-    FUNCTION = "function" # Функция
+    ANY = "any"  # Неизвестен/Any тип (lenient режим)
+    INT = "int"  # Цяло число
+    FLOAT = "float"  # Реално число
+    BOOL = "bool"  # Булева стойност
+    STRING = "string"  # Низ
+    VOID = "void"  # Липсваща стойност (за return без стойност)
+    FUNCTION = "function"  # Функция
 
 
 @dataclass
@@ -59,48 +60,49 @@ class IRType:
 # 1.3. Опкодове и операнди
 # ============================================================================
 
+
 class IROpcode(Enum):
     """Опкодове за IR инструкции."""
 
     # Зареждане и запазване
-    LOAD_CONST = "LOAD_CONST"           # Зарежда константа
-    LOAD_GLOBAL = "LOAD_GLOBAL"         # Зарежда глобална променлива
-    STORE_GLOBAL = "STORE_GLOBAL"       # Запазва глобална променлива
-    LOAD_LOCAL = "LOAD_LOCAL"           # Зарежда локална променлива
-    STORE_LOCAL = "STORE_LOCAL"         # Запазва локална променлива
+    LOAD_CONST = "LOAD_CONST"  # Зарежда константа
+    LOAD_GLOBAL = "LOAD_GLOBAL"  # Зарежда глобална променлива
+    STORE_GLOBAL = "STORE_GLOBAL"  # Запазва глобална променлива
+    LOAD_LOCAL = "LOAD_LOCAL"  # Зарежда локална променлива
+    STORE_LOCAL = "STORE_LOCAL"  # Запазва локална променлива
 
     # Функции
-    CALL = "CALL"                       # Извикване на функция
-    RETURN = "RETURN"                   # Връщане от функция
-    MAKE_FUNCTION = "MAKE_FUNCTION"     # Създаване на функция обект
+    CALL = "CALL"  # Извикване на функция
+    RETURN = "RETURN"  # Връщане от функция
+    MAKE_FUNCTION = "MAKE_FUNCTION"  # Създаване на функция обект
 
     # Контролен поток
-    JUMP = "JUMP"                       # Безусловен скок
-    JUMP_IF_FALSE = "JUMP_IF_FALSE"    # Скок ако false
-    JUMP_IF_TRUE = "JUMP_IF_TRUE"       # Скок ако true
+    JUMP = "JUMP"  # Безусловен скок
+    JUMP_IF_FALSE = "JUMP_IF_FALSE"  # Скок ако false
+    JUMP_IF_TRUE = "JUMP_IF_TRUE"  # Скок ако true
 
     # Бинарни операции
-    BINARY_ADD = "BINARY_ADD"           # Събиране
-    BINARY_SUB = "BINARY_SUB"           # Изваждане
-    BINARY_MUL = "BINARY_MUL"           # Умножение
-    BINARY_DIV = "BINARY_DIV"           # Деление
-    BINARY_MOD = "BINARY_MOD"           # Модуло
+    BINARY_ADD = "BINARY_ADD"  # Събиране
+    BINARY_SUB = "BINARY_SUB"  # Изваждане
+    BINARY_MUL = "BINARY_MUL"  # Умножение
+    BINARY_DIV = "BINARY_DIV"  # Деление
+    BINARY_MOD = "BINARY_MOD"  # Модуло
 
     # Сравнения
-    COMPARE_EQ = "COMPARE_EQ"           # Равно (==)
-    COMPARE_NE = "COMPARE_NE"           # Различно (!=)
-    COMPARE_LT = "COMPARE_LT"           # По-малко (<)
-    COMPARE_LE = "COMPARE_LE"           # По-малко или равно (<=)
-    COMPARE_GT = "COMPARE_GT"           # По-голямо (>)
-    COMPARE_GE = "COMPARE_GE"           # По-голямо или равно (>=)
+    COMPARE_EQ = "COMPARE_EQ"  # Равно (==)
+    COMPARE_NE = "COMPARE_NE"  # Различно (!=)
+    COMPARE_LT = "COMPARE_LT"  # По-малко (<)
+    COMPARE_LE = "COMPARE_LE"  # По-малко или равно (<=)
+    COMPARE_GT = "COMPARE_GT"  # По-голямо (>)
+    COMPARE_GE = "COMPARE_GE"  # По-голямо или равно (>=)
 
     # Унарни операции
-    UNARY_NOT = "UNARY_NOT"             # Логическо отрицание
-    UNARY_NEG = "UNARY_NEG"             # Аритметично отрицание
+    UNARY_NOT = "UNARY_NOT"  # Логическо отрицание
+    UNARY_NEG = "UNARY_NEG"  # Аритметично отрицание
 
     # Специални
-    PRINT = "PRINT"                     # Печат (built-in)
-    HALT = "HALT"                       # Край на изпълнение
+    PRINT = "PRINT"  # Печат (built-in)
+    HALT = "HALT"  # Край на изпълнение
 
 
 @dataclass
@@ -129,6 +131,7 @@ class IROperand:
 # 1.4. Инструкции, блокове, функции, програма
 # ============================================================================
 
+
 @dataclass
 class IRInstruction:
     """IR инструкция."""
@@ -136,7 +139,9 @@ class IRInstruction:
     opcode: IROpcode
     args: List[IROperand] = field(default_factory=list)
     result: Optional[IROperand] = None
-    debug_span: Optional[Tuple[int, int, int, int]] = None  # (start_line, start_col, end_line, end_col)
+    debug_span: Optional[Tuple[int, int, int, int]] = (
+        None  # (start_line, start_col, end_line, end_col)
+    )
 
     def __repr__(self) -> str:
         args_str = ", ".join(str(arg) for arg in self.args)
@@ -230,4 +235,6 @@ class ProgramIR:
     metadata: Dict[str, Any] = field(default_factory=dict)
 
     def __repr__(self) -> str:
-        return f"ProgramIR({len(self.functions)} functions, {len(self.globals)} globals)"
+        return (
+            f"ProgramIR({len(self.functions)} functions, {len(self.globals)} globals)"
+        )

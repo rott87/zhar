@@ -162,8 +162,9 @@ def run_program(ast_root) -> Env:
         body = ast_root if isinstance(ast_root, (list, tuple)) else [ast_root]
 
     # глобална среда + родител с вградените
-    env = Env({}, Env({}, None))
-    env.parent.values.update(_builtins())
+    parent_env = Env({}, None)
+    env = Env({}, parent_env)
+    parent_env.values.update(_builtins())
 
     for node in body:
         exec_stmt(node, env)

@@ -70,4 +70,3 @@ def test_zpm_lock_and_vendor_smoke(tmp_path):
     # Metadata should include hash/signature entries
     assert "demo-lib" in vendor_cache.metadata.packages
     assert "demo-lib" in vendor_cache.metadata.hashes
-

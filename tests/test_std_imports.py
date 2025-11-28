@@ -3,6 +3,7 @@ Test std/... imports work without workarounds.
 
 Tests ensure that importing std/... modules works correctly.
 """
+
 import pytest
 from core.lexer import Lexer
 from core.parser import Parser
@@ -98,4 +99,3 @@ class TestStdImports:
             # For now, we allow import errors if module doesn't exist
             # But the import statement should parse correctly
             assert "импортирай" in code
-

@@ -29,10 +29,12 @@ class BenchmarkResult:
     memory_usage: Optional[float] = None
 
     def __repr__(self) -> str:
-        return (f"BenchmarkResult(name='{self.name}', "
-                f"iterations={self.iterations}, "
-                f"avg_time={self.average_time:.6f}s, "
-                f"ops/sec={self.operations_per_second:.2f})")
+        return (
+            f"BenchmarkResult(name='{self.name}', "
+            f"iterations={self.iterations}, "
+            f"avg_time={self.average_time:.6f}s, "
+            f"ops/sec={self.operations_per_second:.2f})"
+        )
 
 
 class Benchmark:
@@ -42,19 +44,21 @@ class Benchmark:
         """Инициализира benchmark."""
         self.results: List[BenchmarkResult] = []
 
-    def run(self,
-            func: Callable[[], Any],
-            name: str,
-            iterations: int = 100,
-            warmup: int = 10) -> BenchmarkResult:
+    def run(
+        self,
+        func: Callable[[], Any],
+        name: str,
+        iterations: int = 100,
+        warmup: int = 10,
+    ) -> BenchmarkResult:
         """Изпълнява benchmark.
-        
+
         Args:
             func: Функция за тестване
             name: Име на benchmark-а
             iterations: Брой итерации
             warmup: Брой warmup итерации
-            
+
         Returns:
             BenchmarkResult
         """
@@ -88,7 +92,7 @@ class Benchmark:
             max_time=max_time,
             median_time=median_time,
             std_dev=std_dev,
-            operations_per_second=operations_per_second
+            operations_per_second=operations_per_second,
         )
 
         self.results.append(result)
@@ -96,10 +100,10 @@ class Benchmark:
 
     def compare(self, results: List[BenchmarkResult]) -> Dict[str, Any]:
         """Сравнява резултати от benchmark-и.
-        
+
         Args:
             results: Списък от резултати
-            
+
         Returns:
             Сравнителни статистики
         """
@@ -110,19 +114,27 @@ class Benchmark:
         comparisons = {}
 
         for result in results[1:]:
-            speedup = baseline.average_time / result.average_time if result.average_time > 0 else 0.0
+            speedup = (
+                baseline.average_time / result.average_time
+                if result.average_time > 0
+                else 0.0
+            )
             comparisons[result.name] = {
                 "speedup": speedup,
-                "improvement": (1.0 - result.average_time / baseline.average_time) * 100 if baseline.average_time > 0 else 0.0,
+                "improvement": (
+                    (1.0 - result.average_time / baseline.average_time) * 100
+                    if baseline.average_time > 0
+                    else 0.0
+                ),
                 "baseline_time": baseline.average_time,
-                "optimized_time": result.average_time
+                "optimized_time": result.average_time,
             }
 
         return comparisons
 
     def get_report(self) -> str:
         """Генерира отчет за всички benchmark-и.
-        
+
         Returns:
             Отчет като низ
         """
@@ -171,11 +183,11 @@ class Benchmark:
 
 def benchmark_compilation(source: str, iterations: int = 100) -> BenchmarkResult:
     """Benchmark на компилация.
-    
+
     Args:
         source: Изходният код
         iterations: Брой итерации
-        
+
     Returns:
         BenchmarkResult
     """
@@ -194,18 +206,20 @@ def benchmark_compilation(source: str, iterations: int = 100) -> BenchmarkResult
 
     # Benchmark-и
     result1 = bench.run(standard_compile, "Standard Compilation", iterations=iterations)
-    result2 = bench.run(optimized_compile, "Optimized Compilation (with cache)", iterations=iterations)
+    result2 = bench.run(
+        optimized_compile, "Optimized Compilation (with cache)", iterations=iterations
+    )
 
     return bench
 
 
 def benchmark_execution(code, iterations: int = 1000) -> BenchmarkResult:
     """Benchmark на изпълнение.
-    
+
     Args:
         code: Компилиран код
         iterations: Брой итерации
-        
+
     Returns:
         BenchmarkResult
     """
@@ -216,12 +230,14 @@ def benchmark_execution(code, iterations: int = 1000) -> BenchmarkResult:
 
     # Стандартен VM
     vm1 = VM()
+
     def standard_run():
         vm1.run(code, {})
 
     # Профилиран VM
     vm2 = ProfiledVM()
     vm2.enable_profiling()
+
     def profiled_run():
         vm2.run(code, {})
 
@@ -230,4 +246,3 @@ def benchmark_execution(code, iterations: int = 1000) -> BenchmarkResult:
     result2 = bench.run(profiled_run, "Profiled VM", iterations=iterations)
 
     return bench
-

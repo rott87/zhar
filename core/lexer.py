@@ -12,7 +12,12 @@ except ImportError:
     KEYWORDS = {}
 
 # Импорт на Unicode утилити
-from core.unicode_utils import normalize_to_nfc, is_unicode_identifier_start, is_unicode_identifier_continue
+from core.unicode_utils import (
+    normalize_to_nfc,
+    is_unicode_identifier_start,
+    is_unicode_identifier_continue,
+)
+
 # Импорт за фразови ключови думи (генериран или fallback)
 try:
     from core.phrasal_keywords_generated import check_phrasal_keyword
@@ -28,6 +33,7 @@ except ImportError:
 @dataclass
 class LexerConfig:
     """Конфигурация на лексера."""
+
     # Десетичен разделител: "." (по подразбиране) или "," (опционално)
     decimal_separator: str = "."
     allow_comma_decimal: bool = False
@@ -45,13 +51,13 @@ class Tok:
 def create_token_regex(config: LexerConfig) -> re.Pattern:
     """
     Създава regex pattern за токениране с поддръжка на десетичен разделител.
-    
+
     Не разчита на isalpha/isalnum - използва Unicode категории чрез \\w и explicit Unicode ranges.
     Използва собствени Unicode функции за валидация на идентификатори.
-    
+
     Args:
         config: Конфигурация на лексера
-        
+
     Returns:
         Компилиран regex pattern
     """
@@ -71,7 +77,9 @@ def create_token_regex(config: LexerConfig) -> re.Pattern:
     pattern = (
         r'(?P<WS>\s+)|'  # Whitespace (отделно за да можем да го обработим)
         r'(?P<STR>"[^"\n]*"|\'[^\'\n]*\')|'  # Strings
-        r'(?P<NUM>\d+(' + decimal_pattern + r'\d+)?)|'  # Numbers (с поддръжка на десетичен разделител)
+        r'(?P<NUM>\d+('
+        + decimal_pattern
+        + r'\d+)?)|'  # Numbers (с поддръжка на десетичен разделител)
         r'(?P<ID>[\wА-Яа-яЁёІіЇїЄєҐґ][\wА-Яа-яЁёІіЇїЄєҐґ_]*)|'  # Identifiers (Unicode-aware с \\w)
         r'(?P<OP>[+\-*/%=<>!]=?|&&|\|\|)|'  # Operators
         r'(?P<SYM>[(),;{}])'  # Symbols
@@ -90,17 +98,17 @@ _TOKEN_RE = create_token_regex(_DEFAULT_CONFIG)
 def lex(src: str, config: Optional[LexerConfig] = None) -> list[Tok]:
     """
     Токенизира изходен код на ЖАР.
-    
+
     Поддържа фразови ключови думи с интервали след NFC нормализация.
     Не разчита на isalpha/isalnum, използва собствени Unicode функции.
-    
+
     Args:
         src: Изходен код (UTF-8, ще се нормализира до NFC)
         config: Конфигурация на лексера (опционално)
-        
+
     Returns:
         Списък с токени
-        
+
     Raises:
         SyntaxError: Ако има непознат символ
     """
@@ -196,9 +204,10 @@ def lex(src: str, config: Optional[LexerConfig] = None) -> list[Tok]:
 class Lexer:
     """
     Wrapper клас за обратна съвместимост със стария API.
-    
+
     Осигурява същия интерфейс като стария Lexer клас, но използва новата lex() функция.
     """
+
     def __init__(self, source: str, config: Optional[LexerConfig] = None):
         self.source = source
         self.config = config or _DEFAULT_CONFIG
