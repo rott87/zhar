@@ -145,7 +145,7 @@ def emit_stmt(em: Emitter, s, loop_start=None, loop_end=None, break_positions=No
     if tag == "FOR":
         var, iterable, body = s[1], s[2], s[3]
         # Запазваме позициите на BREAK инструкциите за патчване
-        for_break_positions = []
+        for_break_positions: list[int] = []
         emit_expr(em, iterable)  # Стекът: iterable
         em.emit("GET_ITER")  # Стекът: iterator
         for_loop_start = len(em.code)

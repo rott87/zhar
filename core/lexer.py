@@ -211,8 +211,8 @@ class Lexer:
     def __init__(self, source: str, config: Optional[LexerConfig] = None):
         self.source = source
         self.config = config or _DEFAULT_CONFIG
-        self._tokens = None
-        self._errors = []
+        self._tokens: list[Tok] | None = None
+        self._errors: list[str] = []
 
     def tokenize(self) -> list[Tok]:
         """Токенизира изходния код и връща списък с токени."""

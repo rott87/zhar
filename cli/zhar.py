@@ -182,8 +182,8 @@ def run_source(
                 tuple_ast = convert_to_vm_tuple(prog)
                 quick_errs = typecheck_quick(tuple_ast)
                 if quick_errs:
-                    for e in quick_errs:
-                        print_warning(e)
+                    for err in quick_errs:
+                        print_warning(err)
                 bytecode = compile_to_vm(tuple_ast)
                 if verbose:
                     print_info("Стартиране на виртуалната машина...")
@@ -230,16 +230,16 @@ def run_source(
                     tuple_ast = convert_to_vm_tuple(prog)
                     quick_errs = typecheck_quick(tuple_ast)
                     if quick_errs:
-                        for e in quick_errs:
-                            print_warning(e)
+                        for err in quick_errs:
+                            print_warning(err)
                     bytecode = compile_to_vm(tuple_ast, use_frontend_backend=False)
             else:
                 # Използвай стария pipeline
                 tuple_ast = convert_to_vm_tuple(prog)
                 quick_errs = typecheck_quick(tuple_ast)
                 if quick_errs:
-                    for e in quick_errs:
-                        print_warning(e)
+                    for err in quick_errs:
+                        print_warning(err)
                 bytecode = compile_to_vm(tuple_ast, use_frontend_backend=False)
 
             if verbose:
