@@ -363,16 +363,17 @@ def batch_matmul_f32(A: np.ndarray, B: np.ndarray) -> np.ndarray:
     return C
 
 
-def get_backend_info() -> dict:
+def get_backend_info() -> dict[str, str | bool | list[str] | None]:
     """Информация за текущия backend.
 
     Returns:
         Dict със информация за backend
     """
-    info = {
+    functions_list: list[str] = []
+    info: dict[str, str | bool | list[str] | None] = {
         "backend": BACKEND or "python",
         "available": LIB is not None,
-        "functions": [],
+        "functions": functions_list,
         "version": None,
     }
 
@@ -383,7 +384,7 @@ def get_backend_info() -> dict:
 
         for func in basic_functions + ml_functions:
             if hasattr(LIB, func):
-                info["functions"].append(func)
+                functions_list.append(func)
 
         # Опит да получим версия
         if hasattr(LIB, "ZharGetVersion"):

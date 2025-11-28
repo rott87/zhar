@@ -40,7 +40,7 @@ class RustIntegrationStub:
         """Връща информация за Rust backend."""
         return self._rust_info
 
-    def benchmark_performance(self, iterations: int = 10000) -> dict[str, float]:
+    def benchmark_performance(self, iterations: int = 10000) -> dict[str, float | int | bool | str]:
         """Python benchmark (Rust не е наличен)."""
         start_time = time.time()
         python_sum = 0
@@ -107,7 +107,7 @@ def get_rust_info() -> dict[str, str]:
     return rust_integration.rust_info
 
 
-def benchmark_rust_performance(iterations: int = 10000) -> dict[str, float]:
+def benchmark_rust_performance(iterations: int = 10000) -> dict[str, float | int | bool | str]:
     """Прави benchmark на Python производителност."""
     return rust_integration.benchmark_performance(iterations)
 
