@@ -409,7 +409,7 @@ def compile_ir_to_native(
         raise RuntimeError("Неочаквана грешка при AOT компилация")
 
     # Уверявай се, че връщаме bytes, не list
-    if isinstance(native_code, list):
+    if isinstance(native_code, list):  # type: ignore[unreachable]
         native_code = bytes(native_code)
 
     if len(native_code) == 0:

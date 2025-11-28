@@ -175,11 +175,11 @@ class OptimizedCompiler:
         Returns:
             Tuple от (компилиран код, статистика)
         """
-        stats = {
+        stats: dict[str, bool | float] = {
             "parse_cache_hit": False,
             "compile_cache_hit": False,
-            "parse_time": 0,
-            "compile_time": 0,
+            "parse_time": 0.0,
+            "compile_time": 0.0,
         }
 
         import time
