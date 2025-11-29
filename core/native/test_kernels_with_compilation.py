@@ -118,8 +118,8 @@ def compile_kernels():
 
     if missing_files:
         print_error("Липсват необходими файлове за компилация:")
-        for f in missing_files:
-            print(f"  - {f}")
+        for mf in missing_files:
+            print(f"  - {mf}")
         return False
 
     # Компилация с Makefile
@@ -222,7 +222,7 @@ def test_version():
     print_header("🔢 Тест за Версия")
 
     try:
-        info = ffi.get_backend_info()
+        info = ffi.get_backend_info()  # type: ignore[union-attr]
         version = info.get("version")
 
         if version:
@@ -242,7 +242,7 @@ def test_thread_management():
     print_header("🧵 Тест за Thread Management")
 
     try:
-        result = ffi.configure_backend(num_threads=4)
+        result = ffi.configure_backend(num_threads=4)  # type: ignore[union-attr]
         if result:
             print_success("Thread management работи (зададени 4 threads)")
             return True
@@ -267,7 +267,7 @@ def test_matmul():
         A = np.array([[1.0, 2.0], [3.0, 4.0]], dtype=np.float32)
         B = np.array([[5.0, 6.0], [7.0, 8.0]], dtype=np.float32)
 
-        C = ffi.matmul_f32(A, B)
+        C = ffi.matmul_f32(A, B)  # type: ignore[union-attr]
         expected = A @ B
 
         max_diff = np.max(np.abs(C - expected))
@@ -307,7 +307,7 @@ def test_relu():
         x = np.array([-2.0, -1.0, 0.0, 1.0, 2.0], dtype=np.float32)
         x_original = x.copy()
 
-        result = ffi.relu_inplace_f32(x)
+        result = ffi.relu_inplace_f32(x)  # type: ignore[union-attr]
         expected = np.array([0.0, 0.0, 0.0, 1.0, 2.0], dtype=np.float32)
 
         max_diff = np.max(np.abs(result - expected))
@@ -343,7 +343,7 @@ def test_softmax():
     try:
         x = np.array([1.0, 2.0, 3.0], dtype=np.float32)
 
-        result = ffi.softmax_f32(x)
+        result = ffi.softmax_f32(x)  # type: ignore[union-attr]
 
         # Проверка дали вероятностите сумират до 1
         sum_prob = np.sum(result)
@@ -441,7 +441,7 @@ def test_performance():
 
         # Kernel backend
         start = time.time()
-        C_kernel = ffi.matmul_f32(A, B)
+        C_kernel = ffi.matmul_f32(A, B)  # type: ignore[union-attr]
         kernel_time = time.time() - start
 
         # NumPy reference
