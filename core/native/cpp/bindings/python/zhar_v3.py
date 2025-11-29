@@ -14,7 +14,7 @@ _lib_path = None
 for path in [
     Path(__file__).parent.parent / "build-debug" / "libzhar_core_v3.so",
     Path(__file__).parent.parent.parent / "build-debug" / "libzhar_core_v3.so",
-    "/usr/local/lib/libzhar_core_v3.so",
+    Path("/usr/local/lib/libzhar_core_v3.so"),
 ]:
     if path.exists():
         _lib_path = str(path)
@@ -153,7 +153,8 @@ class ZirProgram:
 
 def version() -> str:
     """Get the v3 core version"""
-    return _lib.zhar_v3_version().decode("utf-8")
+    result: bytes = _lib.zhar_v3_version()
+    return result.decode("utf-8")
 
 
 # Example usage

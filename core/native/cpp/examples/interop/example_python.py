@@ -17,7 +17,7 @@ try:
     печат x + y
     """
 
-    program = zhar_core.compile(source)
+    program = zhar_core.compile(source)  # type: ignore[attr-defined]
     program.execute()
 
     # Serialize
@@ -27,7 +27,7 @@ try:
     # Version
     print(f"Version: {zhar_core.version()}")
 
-except zhar_core.ZharError as e:
+except zhar_core.ZharError as e:  # type: ignore[attr-defined]
     print(f"Error: {e.message} at {e.start_line}:{e.start_col}")
 except Exception as e:
     print(f"Error: {e}")
