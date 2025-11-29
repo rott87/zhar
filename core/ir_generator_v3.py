@@ -297,7 +297,7 @@ class IRGeneratorV3:
                 if hasattr(self._symbol_table, 'get_symbol')
                 else None
             )
-            if symbol and hasattr(symbol, 'type'):
+            if symbol and hasattr(symbol, 'type') and symbol.type is not None:
                 # Конвертираме типа от semantic към IRType
                 ir_type = self._semantic_type_to_ir_type(symbol.type)
 
@@ -504,8 +504,8 @@ class IRGeneratorV3:
             return IRType(IRTypeKind.STRING)
         elif isinstance(expr, Name):
             # Опитваме се да вземем от semantic резултата
-            if self._type_env and expr.id in self._type_env:
-                type_name = self._type_env[expr.id]
+            if self._type_env and expr.id in self._type_env:  # type: ignore[operator]
+                type_name = self._type_env[expr.id]  # type: ignore[index]
                 return self._semantic_type_to_ir_type(type_name)
             return IRType(IRTypeKind.ANY)
         elif isinstance(expr, Call):

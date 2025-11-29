@@ -403,7 +403,7 @@ def set_num_threads(num_threads: int) -> bool:
     """Задава брой threads за parallel операции."""
     if LIB and hasattr(LIB, 'ZharSetNumThreads'):
         status = LIB.ZharSetNumThreads(num_threads)
-        return status == 0
+        return bool(status == 0)
     return False
 
 
@@ -530,7 +530,7 @@ class ZharProfiler:
 def get_performance_stats(operation_name: str) -> float:
     """Получава средно време за изпълнение на операция."""
     if LIB and hasattr(LIB, 'ZharGetPerfStats'):
-        return LIB.ZharGetPerfStats(operation_name.encode('utf-8'))
+        return float(LIB.ZharGetPerfStats(operation_name.encode('utf-8')))
     return -1.0
 
 
