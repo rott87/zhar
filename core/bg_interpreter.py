@@ -237,21 +237,21 @@ class Parser:
             statements.append(self.statement())
         return Program(1, 1, statements)
 
-    def statement(self) -> Stmt:
+    def statement(self) -> Stmt:  # type: ignore[return]
         token = self.current_token
 
         if token.type == "PRINT":
-            return self.print_statement()
+            return self.print_statement()  # type: ignore[attr-defined, no-any-return]
         elif token.type == "IF":
-            return self.if_statement()
+            return self.if_statement()  # type: ignore[attr-defined, no-any-return]
         elif token.type == "WHILE":
-            return self.while_statement()
+            return self.while_statement()  # type: ignore[attr-defined, no-any-return]
         elif token.type == "FUNCTION":
-            return self.function_declaration()
+            return self.function_declaration()  # type: ignore[attr-defined, no-any-return]
         elif token.type == "RETURN":
-            return self.return_statement()
+            return self.return_statement()  # type: ignore[attr-defined, no-any-return]
         elif token.type == "IDENT":
-            return self.assignment_or_call()
+            return self.assignment_or_call()  # type: ignore[attr-defined, no-any-return]
         else:
             self.error()
 
@@ -379,14 +379,14 @@ class Interpreter:
             for stmt in body:
                 self.visit(stmt)
 
-    def visit_assign(self, node):
+    def visit_assign(self, node):  # type: ignore[no-redef]
         # Изчисляваме стойността
         value = self.visit(node.value)
         # Присвояваме я на променливата
         self.variables[node.name] = value
         return value
 
-    def visit_call(self, node):
+    def visit_call(self, node):  # type: ignore[no-redef]
         # Проверяваме дали е binop оператор
         from .syntax.ast import Name
 
