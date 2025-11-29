@@ -6,7 +6,7 @@ Lazy Loading Builtins за VM
 което намалява началната памет на VM.
 """
 
-from typing import Any, Callable
+from typing import Any, Callable, Dict
 import math
 import time
 import random
@@ -28,11 +28,11 @@ class LazyBuiltin:
         self._value = None
         self._name = name
 
-    def __call__(self, *args, **kwargs):
+    def __call__(self, *args: Any, **kwargs: Any) -> Any:
         """Извиква функцията, като я зарежда при нужда."""
         if self._value is None:
             self._value = self._factory()
-        return self._value(*args, **kwargs)
+        return self._value(*args, **kwargs)  # type: ignore[misc]
 
     def get(self) -> Any:
         """Връща стойността, като я зарежда при нужда."""
@@ -496,8 +496,8 @@ class LazyBuiltinsDict(dict):
             "JSONСериализирай": _json_stringify,
         }
 
-    def _create_error_functions(self):
-        from .vm import create_zhar_exception
+    def _create_error_functions(self) -> Dict[str, Any]:
+        from .vm import create_zhar_exception  # type: ignore[attr-defined]
 
         return {
             "Грешка": lambda msg="": create_zhar_exception("Грешка", str(msg)),

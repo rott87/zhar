@@ -165,9 +165,10 @@ class FFI:
             func = self._registered_functions[name]
         else:
             # Вградена Python функция от whitelist
-            func = getattr(__builtins__, name, None)
-            if func is None:
+            builtin_func = getattr(__builtins__, name, None)
+            if builtin_func is None:
                 raise ZharVmError(f"Функцията '{name}' не е налична")
+            func = builtin_func
 
         # Извикване с error handling
         try:
@@ -278,7 +279,7 @@ class FFI:
             import urllib.request
 
             with urllib.request.urlopen(url, timeout=timeout) as response:
-                return response.read().decode("utf-8")
+                return str(response.read().decode("utf-8"))
         except Exception as e:
             raise ZharVmError(f"Грешка при HTTP GET '{url}': {e}") from e
 
@@ -298,6 +299,6 @@ class FFI:
             data_bytes = data.encode("utf-8")
             req = urllib.request.Request(url, data=data_bytes)
             with urllib.request.urlopen(req, timeout=timeout) as response:
-                return response.read().decode("utf-8")
+                return str(response.read().decode("utf-8"))
         except Exception as e:
             raise ZharVmError(f"Грешка при HTTP POST '{url}': {e}") from e
