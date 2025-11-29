@@ -30,7 +30,7 @@ def collect_context(source: Optional[str] = None, filename: Optional[str] = None
     return context
 
 
-def _serialize_ast(tree: Any) -> Dict[str, Any]:
+def _serialize_ast(tree: Any) -> Any:
     if hasattr(tree, "__dict__"):
         data = {k: _serialize_ast(v) for k, v in tree.__dict__.items()}
         data["__class__"] = tree.__class__.__name__

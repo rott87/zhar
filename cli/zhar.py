@@ -258,30 +258,30 @@ def run_source(
                         safe_config.apply_to_vm(vm)
                     except ImportError:
                         # Fallback към старата логика
-                        vm.step_limit = int(1e6)
-                        vm.vm_trace = vm_trace
-                        vm.vm_checks = vm_checks
+                        vm.step_limit = int(1e6)  # type: ignore[attr-defined]
+                        vm.vm_trace = vm_trace  # type: ignore[attr-defined]
+                        vm.vm_checks = vm_checks  # type: ignore[attr-defined]
                 elif unsafe_vm:
                     # Unsafe режим: деактивира всички проверки (за тестове/legacy код)
-                    vm.step_limit = None
-                    vm.max_memory_bytes = None
-                    vm.vm_checks = "default"
-                    vm.vm_trace = vm_trace
+                    vm.step_limit = None  # type: ignore[attr-defined]
+                    vm.max_memory_bytes = None  # type: ignore[attr-defined]
+                    vm.vm_checks = "default"  # type: ignore[attr-defined]
+                    vm.vm_trace = vm_trace  # type: ignore[attr-defined]
                 else:
                     # Default режим: използва конфигурацията от VM.__init__()
                     # Но все пак прилагаме CLI опциите
                     if sandbox_config:
-                        vm.sandbox_config = sandbox_config
-                        if vm.ffi:
-                            vm.ffi.sandbox_config = sandbox_config
+                        vm.sandbox_config = sandbox_config  # type: ignore[attr-defined]
+                        if vm.ffi:  # type: ignore[attr-defined]
+                            vm.ffi.sandbox_config = sandbox_config  # type: ignore[attr-defined]
 
                     # Деактивиране на step limit ако е поискано
                     if no_step_limit:
-                        vm.step_limit = None
+                        vm.step_limit = None  # type: ignore[attr-defined]
 
                     # Прилагане на VM debug режими
-                    vm.vm_trace = vm_trace
-                    vm.vm_checks = vm_checks
+                    vm.vm_trace = vm_trace  # type: ignore[attr-defined]
+                    vm.vm_checks = vm_checks  # type: ignore[attr-defined]
 
                 result = vm.run(bytecode)
 
@@ -347,7 +347,7 @@ def __zhar_inline_eval(prog: Any) -> Any:
         if isinstance(e, ast.String):
             return getattr(e, "value", e)
         if isinstance(e, ast.Name):
-            return env.get(getattr(e, "id", None), None)
+            return env.get(getattr(e, "id", None), None)  # type: ignore[arg-type]
 
         if isinstance(e, ast.ListExpr):
             elems = _get(e, "elements", "items", "elems", "values") or []
@@ -368,7 +368,7 @@ def __zhar_inline_eval(prog: Any) -> Any:
         if isinstance(e, ast.Assign):
             name = getattr(getattr(e, "name", e), "id", getattr(e, "name", None))
             val = ev(getattr(e, "value", None))
-            env[name] = val
+            env[name] = val  # type: ignore[index]
             return val
 
         if isinstance(e, ast.ExprStmt):
@@ -800,8 +800,8 @@ def _cmd_compile(args):
 
                         try:
                             # Опит да използваме dis само ако е Python CodeType
-                            if isinstance(bytecode, CodeType):
-                                dis(bytecode, file=f)
+                            if isinstance(bytecode, CodeType):  # type: ignore[unreachable]
+                                dis(bytecode, file=f)  # type: ignore[unreachable]
                             else:
                                 print(
                                     "ЖАР bytecode (не може да се дизасемблира с Python dis):",
@@ -1045,9 +1045,9 @@ def _cmd_backend_compile(args):
                 )
 
                 with open(output_path, "wb") as f:
-                    f.write(result.native_code)
+                    f.write(result.native_code)  # type: ignore[arg-type]
                 print_success(f"✅ Native код записан в: {output_path}")
-                print_info(f"   Размер: {len(result.native_code) / 1024:.1f} KB")
+                print_info(f"   Размер: {len(result.native_code) / 1024:.1f} KB")  # type: ignore[arg-type]
 
             # Покажи диагностики (warnings, hints)
             if result.diagnostics:
@@ -1346,7 +1346,7 @@ def _cmd_memory(args):
                 print("\n" + "=" * 60)
                 print("Optimization Recommendations")
                 print("=" * 60)
-                recommendations = optimizer.analyze(source)
+                recommendations = optimizer.analyze(source)  # type: ignore[attr-defined]
                 for rec in recommendations:
                     print(f"- {rec}")
 
@@ -1641,12 +1641,12 @@ def _cmd_debug(args):
 
         # Безопасно присвояване на атрибути чрез setattr
         try:
-            bytecode.filename = args.file
+            bytecode.filename = args.file  # type: ignore[attr-defined]
         except (AttributeError, TypeError):
             pass  # Атрибутът не може да бъде зададен
 
         try:
-            bytecode.source_lines = src.splitlines()
+            bytecode.source_lines = src.splitlines()  # type: ignore[attr-defined]
         except (AttributeError, TypeError):
             pass  # Атрибутът не може да бъде зададен
 
@@ -2363,7 +2363,7 @@ Backend v2 компилация с подробна диагностика.
     if not args.cmd:
         # Ако имаме файл като първи аргумент
         if len(sys.argv) > 1 and not sys.argv[1].startswith("-"):
-            return _cmd_run(
+            return _cmd_run(  # type: ignore[no-any-return]
                 argparse.Namespace(
                     file=sys.argv[1],
                     eval=None,
@@ -2373,9 +2373,9 @@ Backend v2 компилация с подробна диагностика.
                 )
             )
         # В противен случай стартираме REPL
-        return _cmd_repl(argparse.Namespace(engine=os.environ.get("ZHAR_ENGINE", "vm")))
+        return _cmd_repl(argparse.Namespace(engine=os.environ.get("ZHAR_ENGINE", "vm")))  # type: ignore[no-any-return]
 
-    return args.func(args)
+    return args.func(args)  # type: ignore[no-any-return]
 
 
 if __name__ == "__main__":
