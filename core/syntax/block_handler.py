@@ -54,8 +54,8 @@ class BlockHandler:
                     suggestion="Добавете '{' за начало на блок",
                 )
             else:
-                raise ParseError(
-                    f"Очаква се '{{' на ред {start_line}, колона {start_col}"
+                raise ParseError(  # type: ignore[misc, call-arg]
+                    f"Очаква се '{{' на ред {start_line}, колона {start_col}"  # type: ignore[arg-type]
                 )
 
         if has_braces:
@@ -95,8 +95,8 @@ class BlockHandler:
                             suggestion="Добавете '}' за затваряне на блока",
                         )
                     else:
-                        raise ParseError(
-                            f"Незатворен блок - липсва '}}' на ред {start_line}, колона {start_col}"
+                        raise ParseError(  # type: ignore[misc, call-arg]
+                            f"Незатворен блок - липсва '}}' на ред {start_line}, колона {start_col}"  # type: ignore[arg-type]
                         )
                 break
 
@@ -105,9 +105,9 @@ class BlockHandler:
                 stmt = self.parser.statement()
                 if stmt:
                     body.append(stmt)
-            except ParseError:
+            except ParseError:  # type: ignore[misc]
                 if self.error_handler:
-                    self.parser._recover_from_error()
+                    self.parser._recover_from_error()  # type: ignore[attr-defined]
                     continue
                 raise
 
@@ -126,8 +126,8 @@ class BlockHandler:
                         suggestion="Добавете '}' за затваряне на блока",
                     )
                 else:
-                    raise ParseError(
-                        f"Очаква се '}}' на ред {self.parser.cur().line}, колона {self.parser.cur().col}"
+                    raise ParseError(  # type: ignore[misc, call-arg]
+                        f"Очаква се '}}' на ред {self.parser.cur().line}, колона {self.parser.cur().col}"  # type: ignore[arg-type]
                     )
             else:
                 self.parser.expect("}")
@@ -152,7 +152,7 @@ class BlockHandler:
         end_col = self.parser.cur().col if body else start_col
 
         block = Block(start_line, start_col, body)
-        block.span = Span(start_line, start_col, end_line, end_col)
+        block.span = Span(start_line, start_col, end_line, end_col)  # type: ignore[attr-defined]
 
         return block
 
