@@ -203,7 +203,7 @@ class VM:
 
             self.observability = get_observability()
         except ImportError:
-            self.observability = None
+            self.observability = None  # type: ignore[assignment]
 
         # Register builtin функции за оптимизации и профилиране
         self._register_vm_builtins()
@@ -431,7 +431,7 @@ class VM:
                         fr.stack.append(a_val - b_val)
                     except (TypeError, ValueError):
                         # Ако не може да се конвертира, хвърляме грешка
-                        error = ZharTypeError(
+                        error = ZharTypeError(  # type: ignore[assignment]
                             f"Неподдържана операция '-' между {type(a).__name__} и {type(b).__name__}"
                         )
                         error.location = fr.get_location()
@@ -439,7 +439,7 @@ class VM:
                         raise error
                 else:
                     # И двата операнда не са числови - хвърляме грешка
-                    error = ZharTypeError(
+                    error = ZharTypeError(  # type: ignore[assignment]
                         f"Неподдържана операция '-' между {type(a).__name__} и {type(b).__name__}. "
                         f"Операндите трябва да са числа."
                     )
@@ -714,7 +714,7 @@ class VM:
                         fr.stack.append(obj[idx])
                     elif isinstance(obj, dict):
                         if index not in obj:
-                            key_error: ZharKeyError = ZharKeyError(
+                            key_error = ZharKeyError(
                                 f"Ключът '{index}' не е намерен в речника", key=index
                             )
                             key_error.location = fr.get_location()
@@ -754,14 +754,14 @@ class VM:
 
                 try:
                     if isinstance(obj, (list, tuple, str)):
-                        s = int(start) if start is not None else None
-                        e = int(end) if end is not None else None
+                        s_idx = int(start) if start is not None else None
+                        e_idx = int(end) if end is not None else None
                         st = int(step) if step is not None else 1
 
                         if st == 0:
                             raise ValueError("Стъпката за срез не може да бъде нула")
 
-                        slice_obj = slice(s, e, st)
+                        slice_obj = slice(s_idx, e_idx, st)
                         result = obj[slice_obj]
                         fr.stack.append(result)
                     else:
@@ -936,7 +936,7 @@ class VM:
 
     def cleanup_memory(self) -> dict[str, Any]:
         """Почиства паметта и връща статистики."""
-        stats = {}
+        stats: dict[str, Any] = {}
 
         # Почистваме iterators
         before_iterators = len(self.iterators)
