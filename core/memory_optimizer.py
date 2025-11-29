@@ -7,7 +7,7 @@ Memory Optimizer за ЖАР 0.1 MVP
 
 from __future__ import annotations
 
-from typing import Dict, List, Any, Optional
+from typing import Dict, List, Any, Optional, Callable
 from collections import deque
 import weakref
 import gc
@@ -17,7 +17,7 @@ class MemoryPool:
     """Memory pool за по-ефективно управление на памет."""
 
     def __init__(
-        self, item_factory: callable, initial_size: int = 100, max_size: int = 1000
+        self, item_factory: Callable[[], Any], initial_size: int = 100, max_size: int = 1000
     ):
         """Инициализира memory pool.
 
@@ -159,7 +159,7 @@ class MemoryOptimizer:
     def create_pool(
         self,
         name: str,
-        item_factory: callable,
+        item_factory: Callable[[], Any],
         initial_size: int = 100,
         max_size: int = 1000,
     ) -> MemoryPool:
@@ -195,15 +195,16 @@ class MemoryOptimizer:
         Returns:
             Статистики за оптимизацията
         """
-        stats = {
-            "pools": {},
+        pools_stats: Dict[str, Dict[str, Any]] = {}
+        stats: Dict[str, Any] = {
+            "pools": pools_stats,
             "cache_size": len(self.object_cache.cache),
             "gc_collections": 0,
         }
 
         # Събираме статистики от pools
         for name, pool in self.pools.items():
-            stats["pools"][name] = pool.get_stats()
+            pools_stats[name] = pool.get_stats()
 
         # Изпълняваме GC ако е необходимо
         if self.gc_enabled:

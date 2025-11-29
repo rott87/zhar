@@ -7,7 +7,7 @@
 
 from __future__ import annotations
 
-from typing import Dict, Any, Optional, Tuple, Sequence
+from typing import Dict, Any, Optional, Tuple, Sequence, Union
 import time
 
 from .syntax.parser import Parser
@@ -46,12 +46,13 @@ class OptimizedRuntime:
         self.use_memory_optimization = use_memory_optimization
 
         # Инициализиране на компоненти
+        from .vm import VM
+
+        self.vm: Union[VM, ProfiledVM]
         if use_profiling:
             self.vm = ProfiledVM()
             self.vm.enable_profiling()
         else:
-            from .vm import VM
-
             self.vm = VM()
 
         if use_memory_optimization:
@@ -123,7 +124,7 @@ class OptimizedRuntime:
         start_time = time.time()
 
         try:
-            result = self.vm.run(code, globals)
+            result = self.vm.run(code, globals)  # type: ignore[call-arg]
         finally:
             execution_time = time.time() - start_time
             self.stats["executions"] += 1
@@ -182,7 +183,7 @@ class OptimizedRuntime:
         Returns:
             Статистики
         """
-        stats = {
+        stats: Dict[str, Any] = {
             "compilations": self.stats["compilations"],
             "executions": self.stats["executions"],
             "total_compile_time": self.stats["total_compile_time"],

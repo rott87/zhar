@@ -252,7 +252,7 @@ def compile_v3(source: str) -> Optional[object]:
 
                 if result.success == 1:
                     # Return opaque handle (caller must not destroy, managed by result)
-                    return result.zir_program
+                    return result.zir_program  # type: ignore[no-any-return]
                 else:
                     _CPP_CORE_V3_LIB.zhar_v3_result_destroy(result_handle)
                     return None
@@ -261,7 +261,7 @@ def compile_v3(source: str) -> Optional[object]:
         elif _CPP_CORE_V3 and hasattr(_CPP_CORE_V3, 'compile'):
             result = _CPP_CORE_V3.compile(source)
             if result.has_value():
-                return result.value()
+                return result.value()  # type: ignore[no-any-return]
         return None
     except Exception:
         return None
@@ -284,7 +284,7 @@ def lex_v3(source: str) -> Optional[object]:
             result = _CPP_CORE_V3_LIB.zhar_lex(source_bytes)
 
             if result.success == 1:
-                return result.tokens
+                return result.tokens  # type: ignore[no-any-return]
             else:
                 # Error occurred
                 return None
