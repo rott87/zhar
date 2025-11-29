@@ -38,96 +38,96 @@ try:
     )
 except ImportError:
     # If zhar_ast is not available, create dummy classes
-    class Program:
+    class Program:  # type: ignore[no-redef]
         def __init__(self, statements):
             self.statements = statements
 
-    class Statement:
+    class Statement:  # type: ignore[no-redef]
         pass
 
     # Create dummy classes for all AST nodes
-    class Assignment(Statement):
+    class Assignment(Statement):  # type: ignore[no-redef]
         def __init__(self, name, value):
             self.name = name
             self.value = value
 
-    class BinaryOp(Statement):
+    class BinaryOp(Statement):  # type: ignore[no-redef]
         def __init__(self, left, op, right):
             self.left = left
             self.op = op
             self.right = right
 
-    class Call(Statement):
+    class Call(Statement):  # type: ignore[no-redef]
         def __init__(self, name, args):
             self.name = name
             self.args = args
 
-    class For(Statement):
+    class For(Statement):  # type: ignore[no-redef]
         def __init__(self, variable, iterable, body):
             self.variable = variable
             self.iterable = iterable
             self.body = body
 
-    class Function(Statement):
+    class Function(Statement):  # type: ignore[no-redef]
         def __init__(self, name, params, body):
             self.name = name
             self.params = params
             self.body = body
 
-    class If(Statement):
+    class If(Statement):  # type: ignore[no-redef]
         def __init__(self, condition, then_body, else_body):
             self.condition = condition
             self.then_body = then_body
             self.else_body = else_body
 
-    class Import(Statement):
+    class Import(Statement):  # type: ignore[no-redef]
         def __init__(self, module, alias):
             self.module = module
             self.alias = alias
 
-    class Index(Statement):
+    class Index(Statement):  # type: ignore[no-redef]
         def __init__(self, obj, index):
             self.obj = obj
             self.index = index
 
-    class Let(Statement):
+    class Let(Statement):  # type: ignore[no-redef]
         def __init__(self, name, value):
             self.name = name
             self.value = value
 
-    class Name(Statement):
+    class Name(Statement):  # type: ignore[no-redef]
         def __init__(self, value):
             self.value = value
 
-    class Number(Statement):
+    class Number(Statement):  # type: ignore[no-redef]
         def __init__(self, value):
             self.value = value
 
-    class Print(Statement):
+    class Print(Statement):  # type: ignore[no-redef]
         def __init__(self, expr):
             self.expr = expr
 
-    class Return(Statement):
+    class Return(Statement):  # type: ignore[no-redef]
         def __init__(self, value):
             self.value = value
 
-    class Slice(Statement):
+    class Slice(Statement):  # type: ignore[no-redef]
         def __init__(self, obj, start, end, step):
             self.obj = obj
             self.start = start
             self.end = end
             self.step = step
 
-    class String(Statement):
+    class String(Statement):  # type: ignore[no-redef]
         def __init__(self, value):
             self.value = value
 
-    class UnaryOp(Statement):
+    class UnaryOp(Statement):  # type: ignore[no-redef]
         def __init__(self, op, expr):
             self.op = op
             self.expr = expr
 
-    class While(Statement):
+    class While(Statement):  # type: ignore[no-redef]
         def __init__(self, condition, body):
             self.condition = condition
             self.body = body
@@ -170,7 +170,7 @@ class Parser:
             # Use new parser
             new_ast = self._parser.parse()
             # Convert new AST to old AST format (simplified)
-            return self._convert_new_to_old(new_ast)
+            return self._convert_new_to_old(new_ast)  # type: ignore[no-any-return]
         else:
             # Use old parser logic (simplified - just return empty program for now)
             # This is a stub - full implementation would require complete old parser
