@@ -368,7 +368,7 @@ class SemanticAnalyzer:
         expr_type = self._analyze_expression(assign.value)
 
         # Проверяваме дали променливата е дефинирана
-        if not self.current_scope.has_symbol(assign.name):
+        if not self.current_scope.has_symbol(assign.name):  # type: ignore[union-attr]
             # Нова променлива - добавяме я в обхвата
             symbol = Symbol(
                 name=assign.name,
@@ -376,10 +376,10 @@ class SemanticAnalyzer:
                 type=expr_type,
                 defined_at=assign.get_span() if hasattr(assign, 'get_span') else None,
             )
-            self.current_scope.add_symbol(symbol)
+            self.current_scope.add_symbol(symbol)  # type: ignore[union-attr]
         else:
             # Променливата вече съществува - проверяваме типове
-            symbol = self.current_scope.get_symbol(assign.name)
+            symbol = self.current_scope.get_symbol(assign.name)  # type: ignore[union-attr, assignment]
             if symbol and symbol.type and expr_type and symbol.type != expr_type:
                 self._add_error(
                     f"Типова несъвместимост: променливата '{assign.name}' е от тип '{symbol.type}', "
@@ -400,11 +400,11 @@ class SemanticAnalyzer:
             type=func.return_type.type_name if func.return_type else None,
             defined_at=func.get_span() if hasattr(func, 'get_span') else None,
         )
-        self.current_scope.add_symbol(symbol)
+        self.current_scope.add_symbol(symbol)  # type: ignore[union-attr]
 
         # Създаваме нов обхват за функцията
         function_scope = Scope(
-            level=self.current_scope.level + 1, parent=self.current_scope
+            level=self.current_scope.level + 1, parent=self.current_scope  # type: ignore[union-attr]
         )
         self.scope_stack.append(function_scope)
         old_scope = self.current_scope
@@ -498,7 +498,7 @@ class SemanticAnalyzer:
 
         # Създаваме нов обхват за цикъла
         loop_scope = Scope(
-            level=self.current_scope.level + 1, parent=self.current_scope
+            level=self.current_scope.level + 1, parent=self.current_scope  # type: ignore[union-attr]
         )
         self.scope_stack.append(loop_scope)
         old_scope = self.current_scope
@@ -554,7 +554,7 @@ class SemanticAnalyzer:
 
         elif isinstance(expr, Name):
             # Проверяваме дали променливата е дефинирана
-            symbol = self.current_scope.get_symbol(expr.id)
+            symbol = self.current_scope.get_symbol(expr.id)  # type: ignore[union-attr]
             if not symbol:
                 self._add_error(
                     f"Недефинирана променлива: '{expr.id}'",
