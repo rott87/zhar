@@ -160,7 +160,7 @@ class EnhancedParser(BaseParser):
                     if self.cur().kind == "}":
                         break
                     if self.error_handler:
-                        self._recover_from_error()
+                        self._recover_from_error()  # type: ignore[attr-defined]
                         continue
                     raise
                 # Опционален ; след statement
@@ -201,7 +201,7 @@ class EnhancedParser(BaseParser):
                     ):
                         break
                     if self.error_handler:
-                        self._recover_from_error()
+                        self._recover_from_error()  # type: ignore[attr-defined]
                         continue
                     raise
                 if self.accept(";", None):
@@ -223,7 +223,7 @@ class EnhancedParser(BaseParser):
         # Добавяме span
         if body:
             last_stmt = body[-1]
-            func.span = Span(
+            func.span = Span(  # type: ignore[attr-defined]
                 start_line=func_line,
                 start_col=func_col,
                 end_line=last_stmt.line,
