@@ -1,6 +1,7 @@
 from __future__ import annotations
 import sys
 import os
+from typing import Any, Callable
 
 # Добави пътя до живите обекти
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -102,16 +103,16 @@ def направи_жив_обект(обект):
     return обект
 
 
-def make_builtins():
+def make_builtins() -> dict[str, Callable[..., Any]]:
     """Вградени функции на ЖАР – с Живи Обекти иновация."""
-    базови_функции = {
+    базови_функции: dict[str, Callable[..., Any]] = {
         "печат": print,
         "покажи": print,
     }
 
     # Ако живите обекти са достъпни, добави ги
     if ЖИВИ_ОБЕКТИ_ДОСТЪПНИ:
-        жив_обекти_функции = {
+        жив_обекти_функции: dict[str, Callable[..., Any]] = {
             "създай_нов_свят": създай_нов_свят,
             "създай_жив_обект": създай_жив_обект,
             "създай_жив_робот": създай_жив_робот,

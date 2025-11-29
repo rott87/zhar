@@ -50,7 +50,7 @@ class ProfiledVM(VM):
         try:
             # VM.run() приема само code, globals се предават чрез run_module
             if globals:
-                result = super().run_module(optimized_code, globals)
+                result = super().run_module(optimized_code, globals)  # type: ignore[call-arg]
             else:
                 result = super().run(optimized_code)
         finally:

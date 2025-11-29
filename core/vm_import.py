@@ -11,7 +11,7 @@ from typing import Any, Dict
 try:
     from .std_loader_v1 import get_std_loader_v1 as get_std_loader
 except ImportError:
-    from .std_loader import get_std_loader
+    from .std_loader import get_std_loader  # type: ignore[assignment]
 from .vm import VM
 
 

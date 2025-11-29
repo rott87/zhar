@@ -14,5 +14,5 @@ def run_file(path: str) -> None:
 
 
 def run_source(src: str, filename: str = "<stdin>") -> None:
-    program = compile_source(src, filename)
+    program = compile_source(src, filename)  # type: ignore[misc]  # Legacy API
     program()

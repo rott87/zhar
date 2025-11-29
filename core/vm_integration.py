@@ -59,7 +59,7 @@ class UnifiedVM:
         Returns:
             Статистика
         """
-        stats = {
+        stats: dict[str, bool | dict[str, int]] = {
             "using_optimized": self.optimized_vm is not None and self.prefer_optimized,
         }
 
