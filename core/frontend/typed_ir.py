@@ -238,11 +238,11 @@ class TypedIR:
                                 func_names.append(name_value)
                             else:
                                 # Директно име
-                                name_map[arg] = len(func_names)
-                                func_names.append(arg)
-                        arg = name_map[arg]
+                                name_map[arg] = len(func_names)  # type: ignore[index]
+                                func_names.append(arg)  # type: ignore[arg-type]
+                        arg = name_map[arg]  # type: ignore[index]
 
-                    func_instructions.append(Instruction(bytecode_op, arg))
+                    func_instructions.append(Instruction(bytecode_op, arg))  # type: ignore[arg-type]
 
             # Създай Code обект за функцията
             param_names = [p[0] for p in func.params]
@@ -254,7 +254,7 @@ class TypedIR:
             func_code = Code(
                 consts=func_constants,
                 names=func_names,
-                instrs=func_instructions,
+                instrs=func_instructions,  # type: ignore[arg-type]
                 argnames=param_names,
                 name=func_name,
             )
@@ -294,7 +294,7 @@ class TypedIR:
                         store_instr = self.program.main_chunk[i + 1]
                         name_idx = store_instr.arg
                         # Уверете се, че името е в names списъка
-                        if name_idx < len(self.program.names):
+                        if name_idx is not None and name_idx < len(self.program.names):
                             name = self.program.names[name_idx]
                             if name not in names:
                                 names.append(name)

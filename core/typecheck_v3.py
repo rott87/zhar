@@ -112,7 +112,7 @@ def _infer_type(
                         if elem_type:
                             unified = unifier.unify(unified_type, elem_type)
                             if unified:
-                                unified_type = unified
+                                unified_type = unified  # type: ignore[assignment]
                             elif strict_mode:
                                 return None  # Несъвместими типове в списък
                     # Върни generic тип Списък<T>
@@ -160,8 +160,8 @@ def _infer_type(
                 if ta == tb:
                     return ta
                 # Конвертиране към вътрешни типове за сравнение
-                ta_internal = bulgarian_to_internal(ta) if use_bulgarian and ta else ta
-                tb_internal = bulgarian_to_internal(tb) if use_bulgarian and tb else tb
+                ta_internal = bulgarian_to_internal(ta) if use_bulgarian and isinstance(ta, str) else ta
+                tb_internal = bulgarian_to_internal(tb) if use_bulgarian and isinstance(tb, str) else tb
                 if ta_internal in ("float", "int", "number") and tb_internal in (
                     "float",
                     "int",

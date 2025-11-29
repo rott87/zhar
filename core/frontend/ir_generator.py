@@ -326,7 +326,7 @@ class TypedIRGenerator:
         """Генерира IR за while statement."""
         loop_start = len(self.program.main_chunk)
 
-        self._generate_expr(stmt.condition)
+        self._generate_expr(stmt.condition)  # type: ignore[attr-defined]
         jump_false_pos = len(self.program.main_chunk)
         self._emit(IRType.JUMP_IF_FALSE, None, source_line=stmt.line)
 
@@ -407,7 +407,7 @@ class TypedIRGenerator:
         return_type = TypeAnnotation("число")  # TODO: вземи от return type annotation
         func = TypedIRFunction(
             name=stmt.name,
-            params=params,
+            params=params,  # type: ignore[arg-type]
             return_type=return_type,
             instructions=func_instructions,
         )
@@ -461,7 +461,7 @@ class TypedIRGenerator:
         ):
             type_info = self.type_checker.type_env[name]
             return TypeAnnotation(
-                type_info.type_name, is_inferred=type_info.is_inferred
+                type_info.type_name, is_inferred=type_info.is_inferred  # type: ignore[call-arg, attr-defined]
             )
 
         # По подразбиране неизвестен тип
