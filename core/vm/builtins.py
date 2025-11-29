@@ -472,7 +472,6 @@ class BuiltinsRegistry:
 
     def _register_numpy(self) -> None:
         """Регистрира NumPy функции."""
-        _np = None
         try:
             import numpy as _np
 
