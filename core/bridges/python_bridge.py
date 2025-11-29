@@ -200,7 +200,7 @@ class PythonBridge(BaseBridge):
         return self._guard_value(res)
 
     # Задържаме стария call() метод за съвместимост
-    def call(self, name: str, args: list[Any] | None) -> Any:
+    def call(self, name: str, args: list[Any] | None = None) -> Any:
         """Публичен метод за извикване (съвместимост с BaseBridge)."""
         return super().call(name, args)
 
