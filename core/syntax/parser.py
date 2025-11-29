@@ -32,11 +32,11 @@ class Parser:
             self.error_handler = ErrorHandler(src)
 
     def cur(self) -> Tok:
-        return self.toks[self.i]
+        return self.toks[self.i]  # type: ignore[no-any-return]
 
-    def peek(self, k=1) -> Tok:
+    def peek(self, k: int = 1) -> Tok:
         j = self.i + k
-        return self.toks[j] if j < len(self.toks) else self.toks[-1]
+        return self.toks[j] if j < len(self.toks) else self.toks[-1]  # type: ignore[no-any-return]
 
     def accept(self, kind: str, val: str | None = None) -> bool:
         t = self.cur()
@@ -305,7 +305,7 @@ class Parser:
                 init_stmt = Assign(ft.line, ft.col, name, init_expr)
                 self.expect(";", None)
                 # Парсираме условието: i <= степен (може да е празно)
-                condition = None
+                condition: Expr | None = None  # type: ignore[no-redef]
                 if self.cur().kind != ";":
                     condition = self.expr_bp(0)
                 else:
@@ -315,7 +315,7 @@ class Parser:
                     condition = Number(ft.line, ft.col, True)
                 self.expect(";", None)
                 # Парсираме инкремента: i = i + 1 (може да е празно)
-                increment = None
+                increment: Stmt | None = None
                 if self.cur().kind not in ("{", "EOF") and not (
                     self.cur().kind == "IDENT" and self.cur().value == "end"
                 ):
@@ -378,7 +378,7 @@ class Parser:
                     body_with_increment.append(increment)
                 while_loop = While(ft.line, ft.col, condition, body_with_increment)
                 # Връщаме блок с init (ако има) и while цикъл
-                block_body = []
+                block_body: list[Stmt] = []
                 if init_stmt:
                     block_body.append(init_stmt)
                 block_body.append(while_loop)
@@ -428,7 +428,7 @@ class Parser:
             # Името може да е IDENT, LIST, DICT или друг тип токен
             # Проверяваме дали следва ":" - ако да, значи текущият токен е име на променлива
             name_tok = self.cur()
-            name = None
+            name: str | None = None  # type: ignore[no-redef]
 
             # Проверяваме какво следва след текущия токен
             peek_idx = self.i + 1
@@ -507,7 +507,7 @@ class Parser:
         if self.cur().kind == "SHOW":
             st = self.expect("SHOW")
             expr = self.expr_bp(0)
-            return ExprStmt(st.line, st.col, Call(st.line, st.col, "покажи", [expr]))
+            return ExprStmt(st.line, st.col, Call(st.line, st.col, Name(st.line, st.col, "покажи"), [expr]))
 
         # IMPORT statement: импортирай "модул" [като псевдоним]
         if self.cur().kind == "IMPORT":
@@ -596,7 +596,7 @@ class Parser:
         # Проверяваме дали е блок (отваряща скоба {)
         if self.cur().kind == "{":
             self.expect("{", None)
-            block_body = []
+            block_body: list[Stmt] = []  # type: ignore[no-redef]
             while self.cur().kind != "}" and self.cur().kind != "EOF":
                 block_body.append(self.statement())
                 # Опционален ; след statement
@@ -816,6 +816,7 @@ class Parser:
 
     def expr_bp(self, min_bp: int) -> Expr:
         t = self.cur()
+        node: Expr  # Type annotation for all possible expr types
         # prefix / primary
         if t.kind == "NUMBER":
             self.i += 1
@@ -869,17 +870,17 @@ class Parser:
                 )
             lpar = self.expect("(", None)
             # Парсираме аргументите
-            args = []
+            import_args: list[Expr] = []
             if self.cur().kind != ")":
                 while True:
-                    args.append(self.expr_bp(0))
+                    import_args.append(self.expr_bp(0))
                     if self.cur().kind == ",":
                         self.expect(",", None)
                     else:
                         break
             self.expect(")", None)
             # Създаваме Call expression с Name("импортирай") като func
-            node = Call(t.line, t.col, Name(t.line, t.col, "импортирай"), args)
+            node = Call(t.line, t.col, Name(t.line, t.col, "импортирай"), import_args)
         elif t.kind == "KW_SELF" or (
             t.kind.startswith("KW_") and t.value in ("себе_си", "нов", "наследи")
         ):
