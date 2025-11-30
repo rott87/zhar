@@ -1,18 +1,2 @@
-# Cargo конфигурация за оптимизация на build процеса
-
-[build]
-# Максимална оптимизация за текущата машина
-rustflags = [
-    "-C", "target-cpu=native",      # Използва всички инструкции на процесора (AVX2, SSE4.2 и т.н.)
-    "-C", "link-arg=-fuse-ld=lld"   # По-бърз linker (lld трябва да е инсталиран)
-]
-
-[target.x86_64-unknown-linux-gnu]
-rustflags = [
-    "-C", "target-cpu=native",      # Оптимизация за x86_64 Linux
-    "-C", "link-arg=-fuse-ld=lld"   # lld linker за по-бърза линковка
-]
-
-# Бележка: target-cpu=native прави бинарника специфичен за текущата машина
-# Ако искаш бинарник да върви и на по-стари машини, махни target-cpu=native
-# или създай отделен build профил без тази настройка
+[env]
+PYO3_USE_ABI3_FORWARD_COMPATIBILITY = "1"
