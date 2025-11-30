@@ -1,0 +1,19 @@
+[package]
+name = "zhar-http"
+version = "1.0.0"
+description = "HTTP клиент за ЖАР"
+authors = ["ЖАР Team"]
+license = "MIT"
+repository = "https://git.vi-lab.eu/zhar/std"
+keywords = ["http", "client", "network", "web"]
+zhar_version = ">=3.0.0"
+
+[dependencies]
+# Вградени зависимости
+
+[features]
+default = ["json"]
+json = []
+tls = []
+async = []
+

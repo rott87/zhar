@@ -1,0 +1,17 @@
+[package]
+name = "zhar-cli"
+version = "1.0.0"
+description = "CLI инструменти за ЖАР"
+authors = ["ЖАР Team"]
+license = "MIT"
+repository = "https://git.vi-lab.eu/zhar/std"
+keywords = ["cli", "command-line", "args", "terminal"]
+zhar_version = ">=3.0.0"
+
+[dependencies]
+
+[features]
+default = []
+colors = []
+progress = []
+

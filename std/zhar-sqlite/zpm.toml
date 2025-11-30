@@ -1,0 +1,17 @@
+[package]
+name = "zhar-sqlite"
+version = "1.0.0"
+description = "SQLite интеграция за ЖАР"
+authors = ["ЖАР Team"]
+license = "MIT"
+repository = "https://git.vi-lab.eu/zhar/std"
+keywords = ["database", "sqlite", "sql", "storage"]
+zhar_version = ">=3.0.0"
+
+[dependencies]
+
+[features]
+default = []
+fts5 = []
+json1 = []
+

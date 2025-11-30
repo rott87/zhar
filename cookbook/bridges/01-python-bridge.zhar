@@ -1,0 +1,129 @@
+# ====================
+# Python Bridge
+# ====================
+# Интеграция с Python библиотеки
+
+импортирай python
+
+# ====================
+# Основни операции
+# ====================
+
+функция демо_python_типове()
+    печат("🐍 Python Bridge Демонстрация")
+    печат("=" * 40)
+    
+    # Импортиране на Python модули
+    нека math = python.импортирай("math")
+    нека random = python.импортирай("random")
+    нека datetime = python.импортирай("datetime")
+    
+    # Използване на math
+    печат("\n📐 Math модул:")
+    печат("  pi = " + низ(math.pi))
+    печат("  sqrt(16) = " + низ(math.sqrt(16)))
+    печат("  sin(pi/2) = " + низ(math.sin(math.pi / 2)))
+    
+    # Използване на random
+    печат("\n🎲 Random модул:")
+    печат("  random() = " + низ(random.random()))
+    печат("  randint(1, 100) = " + низ(random.randint(1, 100)))
+    
+    # Използване на datetime
+    печат("\n📅 Datetime модул:")
+    нека сега = datetime.datetime.now()
+    печат("  Текуща дата: " + низ(сега.strftime("%Y-%m-%d %H:%M:%S")))
+край
+
+функция демо_collections()
+    печат("\n📦 Python Collections:")
+    
+    нека collections = python.импортирай("collections")
+    
+    # Counter
+    нека думи = ["ябълка", "банан", "ябълка", "круша", "банан", "ябълка"]
+    нека брояч = collections.Counter(думи)
+    печат("  Counter: " + низ(брояч.most_common(2)))
+    
+    # defaultdict
+    нека dd = collections.defaultdict(python.eval("list"))
+    dd["плодове"].append("ябълка")
+    dd["плодове"].append("банан")
+    dd["зеленчуци"].append("морков")
+    печат("  defaultdict: " + низ(dict(dd)))
+край
+
+функция демо_json_работа()
+    печат("\n📋 JSON обработка с Python:")
+    
+    нека json_py = python.импортирай("json")
+    
+    нека данни = {
+        "име": "Иван",
+        "възраст": 25,
+        "градове": ["София", "Пловдив", "Варна"]
+    }
+    
+    # Сериализация
+    нека json_текст = json_py.dumps(данни, ensure_ascii=лъжа, indent=2)
+    печат("JSON:")
+    печат(json_текст)
+    
+    # Десериализация
+    нека обратно = json_py.loads(json_текст)
+    печат("Парсирано име: " + обратно["име"])
+край
+
+# ====================
+# Работа с файлове чрез Python
+# ====================
+
+функция демо_pathlib()
+    печат("\n📁 Pathlib (файлова система):")
+    
+    нека pathlib = python.импортирай("pathlib")
+    нека Path = pathlib.Path
+    
+    нека cwd = Path.cwd()
+    печат("  Текуща директория: " + низ(cwd))
+    
+    # Списък на .zhar файлове
+    нека zhar_файлове = списък(cwd.glob("**/*.zhar"))
+    печат("  Намерени .zhar файлове: " + низ(дължина(zhar_файлове)))
+край
+
+# ====================
+# HTTP заявки с requests
+# ====================
+
+функция демо_requests()
+    печат("\n🌐 HTTP с Python requests:")
+    
+    опитай
+        нека requests = python.импортирай("requests")
+        
+        нека response = requests.get("https://httpbin.org/get")
+        печат("  Status: " + низ(response.status_code))
+        печат("  Content-Type: " + response.headers["Content-Type"])
+    хвани грешка
+        печат("  ⚠️ requests не е инсталиран")
+    край
+край
+
+# ====================
+# Главна програма
+# ====================
+
+функция главна()
+    демо_python_типове()
+    демо_collections()
+    демо_json_работа()
+    демо_pathlib()
+    демо_requests()
+    
+    печат("\n✅ Демонстрацията приключи!")
+край
+
+# Стартиране
+главна()
+

@@ -1,0 +1,17 @@
+[package]
+name = "zhar-json"
+version = "1.0.0"
+description = "JSON парсиране и сериализация за ЖАР"
+authors = ["ЖАР Team"]
+license = "MIT"
+repository = "https://git.vi-lab.eu/zhar/std"
+keywords = ["json", "data", "serialization"]
+zhar_version = ">=3.0.0"
+
+[dependencies]
+
+[features]
+default = []
+pretty = []
+strict = []
+

@@ -1,0 +1,18 @@
+[package]
+name = "zhar-crypto"
+version = "1.0.0"
+description = "Криптографски функции за ЖАР"
+authors = ["ЖАР Team"]
+license = "MIT"
+repository = "https://git.vi-lab.eu/zhar/std"
+keywords = ["crypto", "hash", "security", "encryption"]
+zhar_version = ">=3.0.0"
+
+[dependencies]
+
+[features]
+default = ["hash"]
+hash = []
+sign = []
+encrypt = []
+
