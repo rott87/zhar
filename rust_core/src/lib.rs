@@ -64,6 +64,9 @@ pub mod types;  // ZharValue и други типове
 pub mod bulgarian_support;
 pub mod unicode_utils;
 
+// Runtime metrics and performance counters
+pub mod runtime_metrics;
+
 // Memory management
 mod memory;
 pub use memory::*;
