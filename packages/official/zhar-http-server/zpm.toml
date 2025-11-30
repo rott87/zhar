@@ -1,0 +1,23 @@
+# zhar-http-server - Микро HTTP сървър за ЖАР
+[package]
+name = "zhar-http-server"
+version = "1.0.0"
+description = "Лек HTTP сървър за ЖАР - REST API, статични файлове, middleware"
+authors = ["ЖАР Team <zhar@zhar-lang.org>"]
+license = "MIT"
+repository = "https://github.com/zhar-lang/zhar-http-server"
+keywords = ["http", "server", "web", "api", "rest"]
+categories = ["network", "web"]
+
+[dependencies]
+zhar-json = "1.0.0"
+
+[features]
+default = []
+ssl = []          # HTTPS поддръжка
+websocket = []    # WebSocket поддръжка
+static = []       # Статични файлове
+
+[build]
+target = "any"
+

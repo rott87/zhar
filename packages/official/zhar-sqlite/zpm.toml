@@ -1,0 +1,21 @@
+# zhar-sqlite - SQLite модул за ЖАР
+[package]
+name = "zhar-sqlite"
+version = "1.0.0"
+description = "SQLite база данни за ЖАР - CRUD, транзакции, миграции"
+authors = ["ЖАР Team <zhar@zhar-lang.org>"]
+license = "MIT"
+repository = "https://github.com/zhar-lang/zhar-sqlite"
+keywords = ["sqlite", "database", "sql", "data"]
+categories = ["database"]
+
+[dependencies]
+
+[features]
+default = []
+migrations = []   # Миграции
+backup = []       # Backup/restore
+
+[build]
+target = "any"
+

@@ -1,0 +1,23 @@
+# zhar-crypto - Криптографски модул за ЖАР
+[package]
+name = "zhar-crypto"
+version = "1.0.0"
+description = "Криптографски функции - hash, sign, verify, encrypt"
+authors = ["ЖАР Team <zhar@zhar-lang.org>"]
+license = "MIT"
+repository = "https://github.com/zhar-lang/zhar-crypto"
+keywords = ["crypto", "hash", "sign", "encrypt", "security"]
+categories = ["crypto", "security"]
+
+[dependencies]
+
+[features]
+default = ["hash"]
+hash = []         # SHA256, SHA512, MD5
+sign = []         # Ed25519 подписване
+encrypt = []      # AES криптиране
+password = []     # Bcrypt, Argon2
+
+[build]
+target = "any"
+

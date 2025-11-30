@@ -1,0 +1,23 @@
+# zhar-logging - Logging модул за ЖАР
+[package]
+name = "zhar-logging"
+version = "1.0.0"
+description = "Структурирано логване - нива, формати, handlers"
+authors = ["ЖАР Team <zhar@zhar-lang.org>"]
+license = "MIT"
+repository = "https://github.com/zhar-lang/zhar-logging"
+keywords = ["logging", "log", "debug", "monitoring"]
+categories = ["logging", "debugging"]
+
+[dependencies]
+zhar-json = "1.0.0"
+
+[features]
+default = []
+json = []         # JSON формат
+file = []         # File handler
+syslog = []       # Syslog handler
+
+[build]
+target = "any"
+

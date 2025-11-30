@@ -1,0 +1,20 @@
+# zhar-yaml - YAML модул за ЖАР
+[package]
+name = "zhar-yaml"
+version = "1.0.0"
+description = "YAML парсване и генериране"
+authors = ["ЖАР Team <zhar@zhar-lang.org>"]
+license = "MIT"
+repository = "https://github.com/zhar-lang/zhar-yaml"
+keywords = ["yaml", "config", "data", "serialization"]
+categories = ["data", "config"]
+
+[dependencies]
+
+[features]
+default = []
+safe = []         # Безопасен режим (без arbitrary code)
+
+[build]
+target = "any"
+
