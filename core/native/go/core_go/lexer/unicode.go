@@ -188,6 +188,9 @@ type SecurityCheckResult struct {
 }
 
 // CheckIdentifierSecurity performs security checks on an identifier.
+// In strict mode, mixed script identifiers are rejected.
+// Pure Cyrillic or pure Latin identifiers are always allowed (confusables
+// are only a risk when scripts are mixed).
 func CheckIdentifierSecurity(s string, strict bool) SecurityCheckResult {
 	valid := IsValidIdentifier(s)
 	mixed := IsMixedScript(s)
@@ -199,7 +202,9 @@ func CheckIdentifierSecurity(s string, strict bool) SecurityCheckResult {
 	}
 
 	isValid := valid
-	if strict && (mixed || len(confusables) > 0) {
+	// In strict mode, only reject mixed script identifiers
+	// Pure Cyrillic with confusables is OK (e.g., "променлива" has 'р', 'о', 'е', 'а')
+	if strict && mixed {
 		isValid = false
 	}
 
