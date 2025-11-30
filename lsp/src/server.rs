@@ -52,7 +52,7 @@ impl LanguageServer for ZharLanguageServer {
         Ok(InitializeResult {
             server_info: Some(ServerInfo {
                 name: "ЖАР Language Server".to_string(),
-                version: Some("2.2.20".to_string()),
+                version: Some("2.3.0".to_string()),
             }),
             capabilities: ServerCapabilities {
                 text_document_sync: Some(TextDocumentSyncCapability::Kind(
@@ -90,6 +90,15 @@ impl LanguageServer for ZharLanguageServer {
                         },
                     ),
                 ),
+                // Rename symbol support
+                rename_provider: Some(OneOf::Right(RenameOptions {
+                    prepare_provider: Some(true),
+                    work_done_progress_options: Default::default(),
+                })),
+                // Document formatting support
+                document_formatting_provider: Some(OneOf::Left(true)),
+                // Workspace symbol support
+                workspace_symbol_provider: Some(OneOf::Left(true)),
                 ..Default::default()
             },
         })
@@ -406,6 +415,170 @@ impl LanguageServer for ZharLanguageServer {
             data: lsp_tokens,
         })))
     }
+    
+    async fn prepare_rename(
+        &self,
+        params: TextDocumentPositionParams,
+    ) -> Result<Option<PrepareRenameResponse>> {
+        // Подготовка за преименуване - проверява дали позицията е валиден идентификатор
+        let uri = params.text_document.uri.to_string();
+        let position = params.position;
+        
+        // Взимане на текст на документа
+        let documents = self.documents.lock().await;
+        let text = documents.get(&uri).cloned().unwrap_or_default();
+        drop(documents);
+        
+        // Намиране на идентификатор на позицията
+        if let Some(_identifier) = Self::find_identifier_at_position(&text, position.line, position.character) {
+            // Намиране на range на идентификатора
+            let lines: Vec<&str> = text.lines().collect();
+            if let Some(line_text) = lines.get(position.line as usize) {
+                let chars: Vec<char> = line_text.chars().collect();
+                let col = position.character as usize;
+                
+                // Търси началото и края на идентификатора
+                let mut start = col;
+                while start > 0 && (chars.get(start - 1).map(|c| c.is_alphanumeric() || *c == '_').unwrap_or(false)) {
+                    start -= 1;
+                }
+                let mut end = col;
+                while end < chars.len() && (chars.get(end).map(|c| c.is_alphanumeric() || *c == '_').unwrap_or(false)) {
+                    end += 1;
+                }
+                
+                return Ok(Some(PrepareRenameResponse::Range(Range {
+                    start: Position { line: position.line, character: start as u32 },
+                    end: Position { line: position.line, character: end as u32 },
+                })));
+            }
+        }
+        
+        Ok(None)
+    }
+    
+    async fn rename(&self, params: RenameParams) -> Result<Option<WorkspaceEdit>> {
+        // Преименуване на символ
+        let uri = params.text_document_position.text_document.uri.to_string();
+        let position = params.text_document_position.position;
+        let new_name = params.new_name;
+        
+        // Взимане на текст на документа
+        let documents = self.documents.lock().await;
+        let text = documents.get(&uri).cloned().unwrap_or_default();
+        drop(documents);
+        
+        // Намиране на идентификатор на позицията
+        let identifier = Self::find_identifier_at_position(&text, position.line, position.character);
+        
+        if let Some(old_name) = identifier {
+            let mut edits = Vec::new();
+            let lines: Vec<&str> = text.lines().collect();
+            
+            // Търсене на всички места където се използва идентификаторът
+            for (line_idx, line) in lines.iter().enumerate() {
+                let mut start = 0;
+                while let Some(pos) = line[start..].find(&old_name) {
+                    let char_pos = start + pos;
+                    // Проверка дали е валиден идентификатор (не част от друг)
+                    let is_valid_start = char_pos == 0 || !line.chars().nth(char_pos - 1).map(|c| c.is_alphanumeric() || c == '_').unwrap_or(false);
+                    let is_valid_end = char_pos + old_name.len() >= line.len() || !line.chars().nth(char_pos + old_name.len()).map(|c| c.is_alphanumeric() || c == '_').unwrap_or(false);
+                    
+                    if is_valid_start && is_valid_end {
+                        edits.push(TextEdit {
+                            range: Range {
+                                start: Position {
+                                    line: line_idx as u32,
+                                    character: char_pos as u32,
+                                },
+                                end: Position {
+                                    line: line_idx as u32,
+                                    character: (char_pos + old_name.len()) as u32,
+                                },
+                            },
+                            new_text: new_name.clone(),
+                        });
+                    }
+                    start = char_pos + old_name.len();
+                }
+            }
+            
+            if !edits.is_empty() {
+                let uri_parsed = uri.parse().unwrap_or_else(|_| tower_lsp::lsp_types::Url::parse("file:///").unwrap());
+                let mut changes = std::collections::HashMap::new();
+                changes.insert(uri_parsed, edits);
+                
+                return Ok(Some(WorkspaceEdit {
+                    changes: Some(changes),
+                    document_changes: None,
+                    change_annotations: None,
+                }));
+            }
+        }
+        
+        Ok(None)
+    }
+    
+    async fn formatting(&self, params: DocumentFormattingParams) -> Result<Option<Vec<TextEdit>>> {
+        // Форматиране на документ
+        let uri = params.text_document.uri.to_string();
+        let _options = params.options;
+        
+        // Взимане на текст на документа
+        let documents = self.documents.lock().await;
+        let text = documents.get(&uri).cloned().unwrap_or_default();
+        drop(documents);
+        
+        // Форматиране на кода
+        let formatted = Self::format_zhar_code(&text);
+        
+        if formatted != text {
+            // Връщане на edit който замества целия документ
+            let line_count = text.lines().count();
+            let last_line_len = text.lines().last().map(|l| l.len()).unwrap_or(0);
+            
+            Ok(Some(vec![TextEdit {
+                range: Range {
+                    start: Position { line: 0, character: 0 },
+                    end: Position {
+                        line: line_count.saturating_sub(1) as u32,
+                        character: last_line_len as u32,
+                    },
+                },
+                new_text: formatted,
+            }]))
+        } else {
+            Ok(None)
+        }
+    }
+    
+    async fn symbol(&self, params: WorkspaceSymbolParams) -> Result<Option<Vec<SymbolInformation>>> {
+        // Търсене на символи в workspace
+        let query = params.query.to_lowercase();
+        
+        // Връщане на символи от текущия документ, които съответстват на query
+        let symbols = self.symbols.lock().await;
+        let matching_symbols: Vec<SymbolInformation> = symbols.get_all_symbols()
+            .iter()
+            .filter(|s| s.name.to_lowercase().contains(&query))
+            .map(|symbol| SymbolInformation {
+                name: symbol.name.clone(),
+                kind: symbol.kind.into(),
+                location: symbol.definition.clone(),
+                tags: None,
+                container_name: None,
+                #[allow(deprecated)]
+                deprecated: None,
+            })
+            .collect();
+        drop(symbols);
+        
+        if matching_symbols.is_empty() {
+            Ok(None)
+        } else {
+            Ok(Some(matching_symbols))
+        }
+    }
 }
 
 impl ZharLanguageServer {
@@ -581,6 +754,132 @@ impl ZharLanguageServer {
         self.client
             .log_message(MessageType::INFO, message)
             .await;
+    }
+    
+    /// Форматира ЖАР код
+    fn format_zhar_code(code: &str) -> String {
+        let mut result = String::new();
+        let mut indent_level = 0;
+        let indent_str = "    "; // 4 spaces
+        
+        // Ключови думи които увеличават indent
+        let indent_increase = ["функция", "ако", "докато", "за", "клас", "опитай", "иначе"];
+        // Ключови думи които намаляват indent
+        let indent_decrease = ["край", "иначе"];
+        
+        for line in code.lines() {
+            let trimmed = line.trim();
+            
+            // Пропускане на празни редове
+            if trimmed.is_empty() {
+                result.push('\n');
+                continue;
+            }
+            
+            // Проверка дали редът започва с ключова дума за намаляване
+            let should_decrease_first = indent_decrease.iter().any(|kw| trimmed.starts_with(kw));
+            
+            // Временно намаляване на indent за край/иначе
+            if should_decrease_first && indent_level > 0 {
+                indent_level -= 1;
+            }
+            
+            // Добавяне на indent
+            for _ in 0..indent_level {
+                result.push_str(indent_str);
+            }
+            
+            // Добавяне на форматиран ред
+            let formatted_line = Self::format_line(trimmed);
+            result.push_str(&formatted_line);
+            result.push('\n');
+            
+            // Проверка дали редът завършва с ключова дума за увеличаване
+            let should_increase = indent_increase.iter().any(|kw| {
+                trimmed.starts_with(kw) || trimmed.contains(&format!(" {}", kw))
+            });
+            
+            // Ако е иначе, връщаме indent обратно (вече намалихме)
+            if trimmed.starts_with("иначе") {
+                indent_level += 1;
+            } else if should_increase && !should_decrease_first {
+                indent_level += 1;
+            }
+            
+            // Ако край, намаляваме (освен ако вече не сме)
+            if trimmed.starts_with("край") && !should_decrease_first {
+                // Вече е намален
+            }
+        }
+        
+        // Премахване на trailing newline ако оригиналът няма
+        if !code.ends_with('\n') && result.ends_with('\n') {
+            result.pop();
+        }
+        
+        result
+    }
+    
+    /// Форматира един ред
+    fn format_line(line: &str) -> String {
+        let mut result = String::new();
+        let mut chars = line.chars().peekable();
+        let mut in_string = false;
+        let mut string_char = '"';
+        
+        while let Some(c) = chars.next() {
+            // Обработка на низове
+            if (c == '"' || c == '\'') && !in_string {
+                in_string = true;
+                string_char = c;
+                result.push(c);
+                continue;
+            }
+            if c == string_char && in_string {
+                in_string = false;
+                result.push(c);
+                continue;
+            }
+            if in_string {
+                result.push(c);
+                continue;
+            }
+            
+            // Форматиране на оператори (добавяне на интервали)
+            match c {
+                '=' => {
+                    if chars.peek() == Some(&'=') {
+                        // ==
+                        if !result.ends_with(' ') { result.push(' '); }
+                        result.push_str("==");
+                        chars.next();
+                        if chars.peek() != Some(&' ') { result.push(' '); }
+                    } else {
+                        // =
+                        if !result.ends_with(' ') { result.push(' '); }
+                        result.push('=');
+                        if chars.peek() != Some(&' ') { result.push(' '); }
+                    }
+                }
+                '+' | '-' | '*' | '/' | '%' => {
+                    if !result.ends_with(' ') && !result.ends_with('(') { result.push(' '); }
+                    result.push(c);
+                    if chars.peek() != Some(&' ') && chars.peek() != Some(&')') { result.push(' '); }
+                }
+                ',' => {
+                    result.push(',');
+                    if chars.peek() != Some(&' ') { result.push(' '); }
+                }
+                ':' => {
+                    result.push(':');
+                    if chars.peek() != Some(&' ') && chars.peek() != Some(&':') { result.push(' '); }
+                }
+                _ => result.push(c),
+            }
+        }
+        
+        // Премахване на trailing whitespace
+        result.trim_end().to_string()
     }
 }
 

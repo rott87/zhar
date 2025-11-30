@@ -1,70 +1,164 @@
 # ЖАР Language Server - VS Code Extension
 
-VS Code extension for ЖАР programming language with full LSP support and Bulgarian autocomplete.
+<div align="center">
+  <h1>🔥 ЖАР</h1>
+  <p><strong>Българският език за програмиране</strong></p>
+</div>
 
-## Features
+## 📦 Инсталация
 
-- ✅ **Bulgarian Autocomplete** - Full autocomplete support for Bulgarian keywords and functions
-- ✅ **Syntax Highlighting** - Syntax highlighting for ЖАР code
-- ✅ **Error Diagnostics** - Real-time error detection and reporting
-- ✅ **Hover Information** - Hover to see documentation
-- ✅ **Go to Definition** - Navigate to symbol definitions
-- ✅ **Semantic Tokens** - Enhanced syntax highlighting
+### Предварителни изисквания
 
-## Installation
+1. **VS Code** версия 1.60.0 или по-нова
+2. **ЖАР Language Server** (`zhar_lsp`)
 
-1. Copy the extension to your VS Code extensions directory:
-   ```bash
-   cp -r releases/lsp/vscode ~/.vscode/extensions/zhar-language-server
-   ```
+### Стъпка 1: Инсталиране на LSP сървъра
 
-2. Copy the language server binary:
-   ```bash
-   cp releases/lsp/zhar_lsp ~/.local/bin/
-   chmod +x ~/.local/bin/zhar_lsp
-   ```
+```bash
+# От директорията на ЖАР проекта
+cd /path/to/zhar/lsp
 
-3. Restart VS Code
+# Компилиране
+cargo build --release
 
-## Configuration
+# Копиране в системния път
+sudo cp target/release/zhar_lsp /usr/local/bin/
 
-Set the language server path in VS Code settings:
-
-```json
-{
-  "zhar.languageServerPath": "zhar_lsp"
-}
+# Или добавете към PATH
+export PATH="$PATH:/path/to/zhar/lsp/target/release"
 ```
 
-Or use absolute path:
-```json
-{
-  "zhar.languageServerPath": "/path/to/zhar_lsp"
-}
+### Стъпка 2: Инсталиране на VS Code разширението
+
+```bash
+# От директорията на разширението
+cd /path/to/zhar/releases/lsp/vscode
+
+# Инсталиране на зависимости
+npm install
+
+# Компилиране
+npm run compile
+
+# Пакетиране
+npx vsce package
+
+# Инсталиране
+code --install-extension zhar-language-server-2.3.0.vsix
 ```
 
-## Usage
+## ✨ Функции
 
-Open any `.zhar` file and start coding! The language server will automatically provide:
+### Autocomplete
+- Български ключови думи (`ако`, `докато`, `функция`, и т.н.)
+- Вградени функции (`печат`, `дължина`, `тип`)
+- Символи от текущия документ
 
-- Autocomplete for Bulgarian keywords (`ако`, `функция`, `нека`, etc.)
-- Autocomplete for built-in functions (`печат`, `вход`, `дължина`, etc.)
-- Error diagnostics
-- Hover documentation
+### Diagnostics
+- Синтактични грешки с български съобщения
+- Типови грешки
+- Предупреждения за неизползвани променливи
 
-## Example
+### Hover Information
+- Документация за ключови думи
+- Типова информация за променливи
+- Описания на функции
+
+### Go to Definition
+- Навигация към дефиниции на функции
+- Навигация към дефиниции на променливи
+
+### Find References
+- Търсене на всички употреби на символ
+
+### Rename Symbol
+- Преименуване на променливи и функции
+- Автоматично обновяване на всички референции
+
+### Document Formatting
+- Автоматично форматиране на код
+- Правилно подравняване на блокове
+- Форматиране на оператори
+
+### Code Actions
+- Quick fixes за типови грешки
+- Добавяне на липсващи декларации
+- Добавяне на липсващ `край`
+
+### Snippets
+- `функция` - нова функция
+- `ако` - условен оператор
+- `докато` - цикъл
+- `за` - for цикъл
+- `клас` - нов клас
+- И много други!
+
+## ⌨️ Клавишни комбинации
+
+| Команда | Windows/Linux | macOS |
+|---------|---------------|-------|
+| Изпълни файл | `F5` | `F5` |
+| Форматирай | `Ctrl+Shift+F` | `Cmd+Shift+F` |
+
+## 🔧 Настройки
+
+| Настройка | Описание | По подразбиране |
+|-----------|----------|-----------------|
+| `zhar.languageServerPath` | Път до LSP сървъра | `zhar_lsp` |
+| `zhar.formatOnSave` | Форматиране при запазване | `false` |
+| `zhar.trace.server` | Ниво на логване | `off` |
+
+## 📝 Пример
 
 ```zhar
-// Type "не" and see autocomplete suggestions
-нека x = 10
-печат(x)
+# Здравей, ЖАР!
+
+функция здравей(име)
+    печат("Здравей, " + име + "!")
+край
+
+функция главна()
+    нека списък = ["Иван", "Мария", "Петър"]
+    
+    за име в списък
+        здравей(име)
+    край
+край
+
+главна()
 ```
 
-## Troubleshooting
+## 🐛 Отстраняване на проблеми
 
-If the language server doesn't start:
+### LSP сървърът не се стартира
 
-1. Check that `zhar_lsp` is in your PATH
-2. Check VS Code output panel for errors
-3. Restart the server: `Ctrl+Shift+P` → "ЖАР: Restart Server"
+1. Проверете дали `zhar_lsp` е в PATH:
+   ```bash
+   which zhar_lsp
+   ```
 
+2. Или задайте пълния път в настройките:
+   ```json
+   {
+     "zhar.languageServerPath": "/usr/local/bin/zhar_lsp"
+   }
+   ```
+
+### Показване на логове
+
+1. Отворете Command Palette (`Ctrl+Shift+P`)
+2. Изберете `ЖАР: Покажи изхода на сървъра`
+
+## 📄 Лиценз
+
+MIT License - вижте [LICENSE](../../../LICENSE)
+
+## 🤝 Принос
+
+Приемаме pull requests! Вижте [CONTRIBUTING.md](../../../CONTRIBUTING.md) за повече информация.
+
+---
+
+<div align="center">
+  <p>Направено с ❤️ за българската общност</p>
+</div>

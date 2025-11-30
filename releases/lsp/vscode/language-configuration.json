@@ -1,7 +1,7 @@
 {
   "comments": {
-    "lineComment": "//",
-    "blockComment": ["/*", "*/"]
+    "lineComment": "#",
+    "blockComment": ["(*", "*)"]
   },
   "brackets": [
     ["{", "}"],
@@ -24,9 +24,27 @@
   ],
   "folding": {
     "markers": {
-      "start": "^\\s*//\\s*#?region",
-      "end": "^\\s*//\\s*#?endregion"
+      "start": "^\\s*(функция|ако|докато|за|клас|опитай)\\b",
+      "end": "^\\s*край\\b"
     }
-  }
+  },
+  "indentationRules": {
+    "increaseIndentPattern": "^\\s*(функция|ако|иначе|докато|за|клас|опитай|хвани|накрая)\\b.*$",
+    "decreaseIndentPattern": "^\\s*(край|иначе|хвани|накрая)\\b.*$"
+  },
+  "wordPattern": "[а-яА-Яa-zA-Z_][а-яА-Яa-zA-Z0-9_]*",
+  "onEnterRules": [
+    {
+      "beforeText": "^\\s*(функция|ако|докато|за|клас|опитай)\\b.*$",
+      "action": {
+        "indent": "indent"
+      }
+    },
+    {
+      "beforeText": "^\\s*(край)\\b.*$",
+      "action": {
+        "indent": "outdent"
+      }
+    }
+  ]
 }
-

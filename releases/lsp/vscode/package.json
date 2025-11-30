@@ -1,18 +1,33 @@
 {
   "name": "zhar-language-server",
   "displayName": "ЖАР Language Server",
-  "description": "Language Server Protocol support for ЖАР programming language with Bulgarian autocomplete",
-    "version": "2.2.20",
+  "description": "Пълна IDE поддръжка за езика ЖАР - autocomplete, formatting, rename, diagnostics, и code actions",
+  "version": "2.3.0",
   "publisher": "zhar-lang",
+  "icon": "images/zhar-icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://git.vi-lab.eu/orion/zhar"
+  },
   "engines": {
     "vscode": "^1.60.0"
   },
   "categories": [
     "Programming Languages",
-    "Linters"
+    "Linters",
+    "Formatters",
+    "Snippets"
+  ],
+  "keywords": [
+    "zhar",
+    "жар",
+    "bulgarian",
+    "programming language",
+    "lsp"
   ],
   "activationEvents": [
-    "onLanguage:zhar"
+    "onLanguage:zhar",
+    "workspaceContains:**/*.zhar"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -21,12 +36,18 @@
         "id": "zhar",
         "aliases": [
           "ЖАР",
-          "zhar"
+          "zhar",
+          "Zhar"
         ],
         "extensions": [
-          ".zhar"
+          ".zhar",
+          ".жар"
         ],
-        "configuration": "./language-configuration.json"
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./images/zhar-icon.png",
+          "dark": "./images/zhar-icon.png"
+        }
       }
     ],
     "grammars": [
@@ -36,13 +57,107 @@
         "path": "./syntaxes/zhar.tmLanguage.json"
       }
     ],
+    "snippets": [
+      {
+        "language": "zhar",
+        "path": "./snippets/zhar.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "zhar.restartServer",
+        "title": "Рестартирай сървъра",
+        "category": "ЖАР"
+      },
+      {
+        "command": "zhar.stopServer",
+        "title": "Спри сървъра",
+        "category": "ЖАР"
+      },
+      {
+        "command": "zhar.showServerStatus",
+        "title": "Покажи статус на сървъра",
+        "category": "ЖАР"
+      },
+      {
+        "command": "zhar.formatDocument",
+        "title": "Форматирай документа",
+        "category": "ЖАР"
+      },
+      {
+        "command": "zhar.showOutput",
+        "title": "Покажи изхода на сървъра",
+        "category": "ЖАР"
+      },
+      {
+        "command": "zhar.runFile",
+        "title": "Изпълни текущия файл",
+        "category": "ЖАР",
+        "icon": "$(play)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "when": "resourceLangId == zhar",
+          "command": "zhar.runFile",
+          "group": "navigation"
+        }
+      ],
+      "editor/context": [
+        {
+          "when": "resourceLangId == zhar",
+          "command": "zhar.runFile",
+          "group": "navigation"
+        },
+        {
+          "when": "resourceLangId == zhar",
+          "command": "zhar.formatDocument",
+          "group": "1_modification"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "zhar.runFile",
+          "when": "resourceLangId == zhar"
+        },
+        {
+          "command": "zhar.formatDocument",
+          "when": "resourceLangId == zhar"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "zhar.runFile",
+        "key": "f5",
+        "when": "resourceLangId == zhar"
+      },
+      {
+        "command": "zhar.formatDocument",
+        "key": "ctrl+shift+f",
+        "mac": "cmd+shift+f",
+        "when": "resourceLangId == zhar"
+      }
+    ],
     "configuration": {
       "title": "ЖАР Language Server",
       "properties": {
         "zhar.languageServerPath": {
           "type": "string",
           "default": "zhar_lsp",
-          "description": "Path to ЖАР Language Server binary"
+          "description": "Път до ЖАР Language Server бинарника"
+        },
+        "zhar.formatOnSave": {
+          "type": "boolean",
+          "default": false,
+          "description": "Автоматично форматиране при запазване"
+        },
+        "zhar.trace.server": {
+          "type": "string",
+          "enum": ["off", "messages", "verbose"],
+          "default": "off",
+          "description": "Ниво на логване на комуникацията със сървъра"
         }
       }
     }
@@ -50,15 +165,17 @@
   "scripts": {
     "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./",
-    "watch": "tsc -watch -p ./"
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src --ext ts",
+    "package": "vsce package"
   },
   "devDependencies": {
     "@types/vscode": "^1.60.0",
     "@types/node": "^16.x",
-    "typescript": "^4.5.0"
+    "typescript": "^4.5.0",
+    "@vscode/vsce": "^2.0.0"
   },
   "dependencies": {
     "vscode-languageclient": "^8.0.0"
   }
 }
-
