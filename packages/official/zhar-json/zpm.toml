@@ -1,0 +1,21 @@
+# zhar-json - JSON модул за ЖАР
+[package]
+name = "zhar-json"
+version = "1.0.0"
+description = "Унифициран JSON модул - разбор, генериране, валидация"
+authors = ["ЖАР Team <zhar@zhar-lang.org>"]
+license = "MIT"
+repository = "https://github.com/zhar-lang/zhar-json"
+keywords = ["json", "данни", "сериализация"]
+categories = ["data"]
+
+[dependencies]
+
+[features]
+default = []
+pretty = []      # Pretty printing
+schema = []      # JSON Schema валидация
+
+[build]
+target = "any"
+

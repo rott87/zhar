@@ -1,0 +1,20 @@
+# zhar-cli - CLI инструменти за ЖАР
+[package]
+name = "zhar-cli"
+version = "1.0.0"
+description = "CLI помощни функции - флагове, команди, цветове"
+authors = ["ЖАР Team <zhar@zhar-lang.org>"]
+license = "MIT"
+repository = "https://github.com/zhar-lang/zhar-cli"
+keywords = ["cli", "команди", "терминал", "конзола"]
+categories = ["cli"]
+
+[dependencies]
+
+[features]
+default = []
+colors = []      # ANSI цветове
+
+[build]
+target = "any"
+

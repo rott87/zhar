@@ -1,0 +1,22 @@
+# zhar-http - HTTP клиент за ЖАР
+[package]
+name = "zhar-http"
+version = "1.0.0"
+description = "HTTP клиент за ЖАР - GET, POST, PUT, DELETE заявки"
+authors = ["ЖАР Team <zhar@zhar-lang.org>"]
+license = "MIT"
+repository = "https://github.com/zhar-lang/zhar-http"
+keywords = ["http", "client", "мрежа", "заявки"]
+categories = ["network"]
+
+[dependencies]
+# Няма външни зависимости - използва вградени модули
+
+[features]
+default = []
+async = []       # Асинхронни заявки
+ssl = []         # SSL/TLS поддръжка
+
+[build]
+target = "any"   # Cross-platform
+

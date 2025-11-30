@@ -1,57 +1,40 @@
-# 📖 ЖАР Cookbook
+# 📚 ЖАР Cookbook
 
-Практически примери за решаване на често срещани задачи с ЖАР.
+Колекция от практически примери и рецепти за ЖАР.
 
-## 📋 Съдържание
+## 🚀 Категории
 
-### 🌐 Web / HTTP
-1. [REST API клиент](web/01-rest-client.zhar)
-2. [Мини HTTP сървър](web/02-mini-server.zhar)
-3. [JSON API endpoint](web/03-json-api.zhar)
-4. [Web scraper](web/04-web-scraper.zhar)
+### Web & HTTP
+- [01-mini-web-api.md](01-web/01-mini-web-api.md) - Мини REST API сървър
+- [02-http-client.md](01-web/02-http-client.md) - HTTP клиент за API заявки
+- [03-web-scraper.md](01-web/03-web-scraper.md) - Уеб скрейпер
 
-### 💻 CLI инструменти
-5. [CLI task manager](cli/01-task-manager.zhar)
-6. [File processor](cli/02-file-processor.zhar)
-7. [Config reader](cli/03-config-reader.zhar)
+### CLI инструменти
+- [01-file-processor.md](02-cli/01-file-processor.md) - Обработка на файлове
+- [02-csv-tool.md](02-cli/02-csv-tool.md) - CSV инструмент
+- [03-todo-app.md](02-cli/03-todo-app.md) - TODO приложение
 
-### 📊 Данни
-8. [JSON парсиране](data/01-json-parsing.zhar)
-9. [CSV обработка](data/02-csv-processing.zhar)
-10. [SQLite CRUD](data/03-sqlite-crud.zhar)
+### Данни
+- [01-json-processing.md](03-data/01-json-processing.md) - JSON обработка
+- [02-sqlite-crud.md](03-data/02-sqlite-crud.md) - SQLite CRUD операции
+- [03-config-parser.md](03-data/03-config-parser.md) - Парсер за конфигурации
 
-### 🔐 Сигурност
-11. [Хеширане на пароли](security/01-password-hashing.zhar)
-12. [File checksum](security/02-file-checksum.zhar)
+### Алгоритми
+- [01-sorting.md](04-algorithms/01-sorting.md) - Сортиращи алгоритми
+- [02-searching.md](04-algorithms/02-searching.md) - Алгоритми за търсене
 
-### 🐍 Bridges
-13. [Python интеграция](bridges/01-python-bridge.zhar)
-14. [NumPy данни](bridges/02-numpy-data.zhar)
+### Unicode & Кирилица
+- [01-cyrillic-processing.md](05-unicode/01-cyrillic-processing.md) - Обработка на кирилица
+- [02-transliteration.md](05-unicode/02-transliteration.md) - Транслитерация
 
-### 🧮 Алгоритми
-15. [Сортиране](algorithms/01-sorting.zhar)
-16. [Търсене](algorithms/02-searching.zhar)
-17. [Рекурсия](algorithms/03-recursion.zhar)
+## 📖 Как да използвате
 
----
+Всяка рецепта съдържа:
+1. **Проблем** - Какво искаме да решим
+2. **Решение** - Пълен код на ЖАР
+3. **Обяснение** - Как работи кодът
+4. **Вариации** - Допълнителни подобрения
 
-## 🚀 Бързо начало
+## 🤝 Принос
 
-```zhar
-# Прочети всички примери в една директория
-импортирай файл
-
-за пример в файл.списък("cookbook/web")
-    ако пример.завършва_с(".zhar") тогава
-        печат("📄 " + пример)
-    край
-край
-```
-
-## 📝 Конвенции
-
-- Всеки пример е самостоятелен и може да се стартира директно
-- Коментарите обясняват всяка стъпка
-- Използваме български ключови думи и имена на променливи
-- Примерите са оптимизирани за четимост, не за производителност
-
+Приемаме нови рецепти! Вижте [CONTRIBUTING.md](../CONTRIBUTING.md) за повече информация.
