@@ -1,0 +1,210 @@
+# ЖАР Documentation Site Configuration
+# Build: mkdocs build
+# Serve: mkdocs serve
+# Deploy: mkdocs gh-deploy
+
+site_name: ЖАР Programming Language
+site_url: https://docs.zhar-lang.org
+site_description: Документация за ЖАР - модерен програмен език с българска синтактика
+site_author: ЖАР Team
+
+repo_name: zhar-lang/zhar
+repo_url: https://github.com/zhar-lang/zhar
+edit_uri: edit/main/docs/
+
+copyright: Copyright &copy; 2024 ЖАР Team
+
+theme:
+  name: material
+  language: bg
+  
+  palette:
+    # Light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: deep purple
+      accent: pink
+      toggle:
+        icon: material/brightness-7
+        name: Превключи на тъмен режим
+    
+    # Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: deep purple
+      accent: pink
+      toggle:
+        icon: material/brightness-4
+        name: Превключи на светъл режим
+  
+  font:
+    text: Roboto
+    code: JetBrains Mono
+  
+  logo: assets/logo.svg
+  favicon: assets/favicon.ico
+  
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - search.share
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+
+plugins:
+  - search:
+      lang:
+        - bg
+        - en
+  - tags
+  - git-revision-date-localized:
+      enable_creation_date: true
+      type: date
+  - minify:
+      minify_html: true
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - toc:
+      permalink: true
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.betterem:
+      smart_enable: all
+  - pymdownx.caret
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.magiclink:
+      repo_url_shorthand: true
+      user: zhar-lang
+      repo: zhar
+  - pymdownx.mark
+  - pymdownx.smartsymbols
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.tilde
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/zhar-lang/zhar
+    - icon: fontawesome/brands/discord
+      link: https://discord.gg/zhar-lang
+    - icon: fontawesome/brands/twitter
+      link: https://twitter.com/zhar_lang
+    - icon: fontawesome/brands/linkedin
+      link: https://linkedin.com/company/zhar-lang
+  
+  analytics:
+    provider: google
+    property: G-XXXXXXXXXX
+  
+  consent:
+    title: Cookie consent
+    description: >-
+      Използваме бисквитки за анализ на трафика и подобряване на документацията.
+  
+  generator: false
+
+extra_css:
+  - stylesheets/extra.css
+
+extra_javascript:
+  - javascripts/extra.js
+
+nav:
+  - Начало: index.md
+  
+  - Ръководство:
+    - getting-started/index.md
+    - Инсталация: getting-started/installation.md
+    - Първа програма: getting-started/hello-world.md
+    - Синтаксис: getting-started/syntax.md
+    - Типове данни: getting-started/types.md
+  
+  - Спецификация:
+    - spec/index.md
+    - Лексикален анализ: spec/lexical.md
+    - Типове: spec/types.md
+    - Изрази: spec/expressions.md
+    - Команди: spec/statements.md
+    - Функции: spec/functions.md
+    - Класове: spec/classes.md
+    - Модули: spec/modules.md
+    - Unicode: spec/unicode.md
+    - Грешки: spec/errors.md
+  
+  - Стандартна библиотека:
+    - stdlib/index.md
+    - математика: stdlib/math.md
+    - низове: stdlib/strings.md
+    - списъци: stdlib/lists.md
+    - файлове: stdlib/files.md
+    - мрежа: stdlib/network.md
+    - json: stdlib/json.md
+  
+  - ZPM:
+    - zpm/index.md
+    - Инсталация: zpm/installation.md
+    - Команди: zpm/commands.md
+    - Манифест: zpm/manifest.md
+    - Публикуване: zpm/publishing.md
+  
+  - Cookbook:
+    - cookbook/index.md
+    - Web: cookbook/web.md
+    - CLI: cookbook/cli.md
+    - Данни: cookbook/data.md
+    - Unicode: cookbook/unicode.md
+  
+  - Ядра:
+    - cores/index.md
+    - Rust Core: cores/rust.md
+    - Python Core: cores/python.md
+    - C++ Core: cores/cpp.md
+    - Go Core: cores/go.md
+  
+  - API:
+    - api/index.md
+    - LSP: api/lsp.md
+    - FFI: api/ffi.md
+    - Python Bridge: api/python-bridge.md
+    - Rust Bridge: api/rust-bridge.md
+  
+  - Принос:
+    - contributing/index.md
+    - Код на поведение: contributing/code-of-conduct.md
+    - Стил: contributing/style-guide.md
+    - Тестване: contributing/testing.md
+  
+  - Блог:
+    - blog/index.md
+
