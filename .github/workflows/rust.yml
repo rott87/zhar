@@ -1,5 +1,13 @@
 name: Rust CI
 
+# ✅ PRODUCTION BACKEND
+# Статус: Production (блокиращ)
+# Виж: docs/RUNTIME_POLICY.md
+#
+# Rust Core е официалното production runtime.
+# Всички тестове ТРЯБВА да минават.
+# Червен CI = блокиран merge/release.
+
 on:
   push:
     branches: [ main, develop ]

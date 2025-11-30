@@ -7,6 +7,12 @@
 ![Tests](https://img.shields.io/badge/tests-92%20passing-brightgreen)
 ![Unicode](https://img.shields.io/badge/unicode-UAX%2331%20%7C%20NFC-blue)
 
+**Runtime Status:**
+![Rust Core](https://img.shields.io/badge/Rust_Core-Production-brightgreen)
+![Python Core](https://img.shields.io/badge/Python_Core-Reference-blue)
+![C++ Core](https://img.shields.io/badge/C++_Core-Experimental-yellow)
+![Go Core](https://img.shields.io/badge/Go_Core-Experimental-yellow)
+
 **ЖАР** е модерен програмен език с българска синтактика. Подходящ за обучение, прототипиране и професионална разработка.
 
 ### ✨ Ново в 3.0.2: Cyrillic Core Hardening

@@ -1,5 +1,14 @@
 name: C++ Core v2 Build & Tests
 
+# ⚠️ EXPERIMENTAL BACKEND
+# Статус: Experimental (allow-fail)
+# Виж: docs/RUNTIME_POLICY.md
+#
+# Този workflow е маркиран като allow-fail защото:
+# - C++ Core е експериментален
+# - Не блокира releases
+# - Поправките са с по-нисък приоритет
+
 on:
   push:
     paths:
@@ -13,8 +22,9 @@ on:
 
 jobs:
   build-and-test:
-    name: Build & Test (Ubuntu ${{ matrix.os-version }})
+    name: Build & Test (Ubuntu ${{ matrix.os-version }}) [EXPERIMENTAL]
     runs-on: ${{ matrix.os }}
+    continue-on-error: true  # Allow-fail за experimental backend
     strategy:
       fail-fast: false
       matrix:
