@@ -140,6 +140,41 @@ services:
     networks:
       - zhar-network
 
+  # ─────────────────────────────────────────────────────────────────────────────
+  # 🖥️ Runner Dashboard
+  # http://localhost:9876
+  # ─────────────────────────────────────────────────────────────────────────────
+  zhar-dashboard:
+    build:
+      context: .
+      dockerfile: runners/dashboard/Dockerfile
+    container_name: zhar-dashboard
+    restart: always
+    ports:
+      - "9876:9000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:z
+      - ./:/app/project:ro,z
+      - ./test-results:/app/test-results:z
+    security_opt:
+      - label:disable
+    environment:
+      - FLASK_ENV=production
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/api/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    labels:
+      - "com.zhar.service=dashboard"
+      - "com.zhar.version=3.1.0"
+      - "com.zhar.build.date=01.12.2025"
+      - "com.zhar.build.year=2025"
+      - "com.zhar.build.month=12"
+      - "com.zhar.build.day=01"
+    networks:
+      - zhar-network
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # Networks
 # ═══════════════════════════════════════════════════════════════════════════════

@@ -1,0 +1,186 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# ЖАР Test Runners - Docker Compose
+# ═══════════════════════════════════════════════════════════════════════════════
+#
+# 🚀 Стартиране на всички runners:
+#    sudo docker compose -f runners/docker-compose.yml up --build
+#
+# 🐍 Само Python тестове:
+#    sudo docker compose -f runners/docker-compose.yml up zhar-runner-python --build
+#
+# 🦀 Само Rust тестове:
+#    sudo docker compose -f runners/docker-compose.yml up zhar-runner-rust --build
+#
+# 📅 Build: 01.12.2025
+# ═══════════════════════════════════════════════════════════════════════════════
+
+services:
+  # ─────────────────────────────────────────────────────────────────────────────
+  # 🐍 Python Test Runner
+  # ─────────────────────────────────────────────────────────────────────────────
+  zhar-runner-python:
+    build:
+      context: ..
+      dockerfile: runners/python/Dockerfile
+    container_name: zhar-runner-python
+    volumes:
+      - ../test-results/python:/app/test-results:z
+      - ../core:/app/core:ro,z
+      - ../tests:/app/tests:ro,z
+    environment:
+      - PYTHONPATH=/app
+      - PYTEST_TIMEOUT=120
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+    labels:
+      - "com.zhar.runner=python"
+      - "com.zhar.build.date=01.12.2025"
+    networks:
+      - runner-network
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # 🦀 Rust Test Runner
+  # ─────────────────────────────────────────────────────────────────────────────
+  zhar-runner-rust:
+    build:
+      context: ..
+      dockerfile: runners/rust/Dockerfile
+    container_name: zhar-runner-rust
+    volumes:
+      - ../test-results/rust:/app/test-results:z
+      - ../rust_core:/app/rust_core:ro,z
+      - ../lsp:/app/lsp:ro,z
+    environment:
+      - RUST_BACKTRACE=1
+      - CARGO_TERM_COLOR=always
+      - CARGO_BUILD_JOBS=1
+    deploy:
+      resources:
+        limits:
+          cpus: '1.5'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+    labels:
+      - "com.zhar.runner=rust"
+      - "com.zhar.build.date=01.12.2025"
+    networks:
+      - runner-network
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # 🔗 Integration Test Runner
+  # ─────────────────────────────────────────────────────────────────────────────
+  zhar-runner-integration:
+    build:
+      context: ..
+      dockerfile: runners/integration/Dockerfile
+    container_name: zhar-runner-integration
+    volumes:
+      - ../test-results/integration:/app/test-results:z
+      - ../:/app:ro,z
+    environment:
+      - PYTHONPATH=/app
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+    labels:
+      - "com.zhar.runner=integration"
+      - "com.zhar.build.date=01.12.2025"
+    networks:
+      - runner-network
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # 🏃 Self-Hosted CI Runner
+  # ─────────────────────────────────────────────────────────────────────────────
+  zhar-runner-ci:
+    build:
+      context: ..
+      dockerfile: runners/self-hosted/Dockerfile
+    container_name: zhar-runner-ci
+    volumes:
+      - ../:/runner/work
+      - ../test-results:/runner/results
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - RUNNER_WORK_DIR=/runner/work
+      - PYTHONPATH=/runner/work
+    privileged: true
+    labels:
+      - "com.zhar.runner=self-hosted-ci"
+      - "com.zhar.build.date=01.12.2025"
+    networks:
+      - runner-network
+    command: ["--help"]
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # 📊 Benchmark Runner
+  # ─────────────────────────────────────────────────────────────────────────────
+  zhar-runner-benchmark:
+    build:
+      context: ..
+      dockerfile: runners/python/Dockerfile
+    container_name: zhar-runner-benchmark
+    volumes:
+      - ../test-results/benchmarks:/app/test-results:z
+      - ../benchmarks:/app/benchmarks:ro,z
+      - ../core:/app/core:ro,z
+    environment:
+      - PYTHONPATH=/app
+    command: ["python", "benchmarks/run_all.py"]
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 1G
+        reservations:
+          cpus: '1.0'
+          memory: 512M
+    labels:
+      - "com.zhar.runner=benchmark"
+      - "com.zhar.build.date=01.12.2025"
+    networks:
+      - runner-network
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # 🖥️ Runner Dashboard (Web UI)
+  # http://localhost:9876
+  # ─────────────────────────────────────────────────────────────────────────────
+  zhar-runner-dashboard:
+    build:
+      context: ..
+      dockerfile: runners/dashboard/Dockerfile
+    container_name: zhar-runner-dashboard
+    restart: always
+    ports:
+      - "9876:9000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:z
+      - ../:/app/project:ro,z
+      - ../test-results:/app/test-results:z
+    security_opt:
+      - label:disable
+    environment:
+      - FLASK_ENV=production
+    labels:
+      - "com.zhar.service=dashboard"
+      - "com.zhar.build.date=01.12.2025"
+    networks:
+      - runner-network
+
+networks:
+  runner-network:
+    driver: bridge
+    name: zhar-runner-network
+

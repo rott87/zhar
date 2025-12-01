@@ -1,0 +1,6 @@
+# ЖАР Runner Dashboard Dependencies
+Flask>=3.0.0
+Flask-CORS>=4.0.0
+gunicorn>=21.0.0
+psutil>=5.9.0
+
