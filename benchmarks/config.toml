@@ -1,0 +1,49 @@
+# ЖАР Benchmark Configuration
+
+[general]
+warmup_iterations = 3
+benchmark_iterations = 10
+timeout_seconds = 60
+output_format = "table"  # table, json, csv
+
+[runtimes]
+default = "rust"
+available = ["rust", "python", "cpp", "go"]
+
+[categories]
+enabled = ["compute", "memory", "strings", "collections", "io", "unicode"]
+
+[compute]
+fibonacci_n = 35
+primes_limit = 10000
+sort_size = 100000
+
+[memory]
+allocation_count = 100000
+gc_cycles = 10
+
+[strings]
+concat_count = 100000
+search_text_size = 1000000
+replace_count = 100000
+
+[collections]
+list_size = 100000
+dict_size = 50000
+
+[io]
+file_size_mb = 10
+iterations = 100
+
+[unicode]
+text_size = 100000
+normalization_iterations = 1000
+
+[thresholds]
+# Максимално време в ms за да се счита за PASS
+fibonacci = 100
+primes = 200
+sort = 150
+concat = 50
+search = 20
+

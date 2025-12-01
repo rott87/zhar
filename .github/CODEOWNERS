@@ -1,32 +1,26 @@
-# CODEOWNERS for ЖАР project
-# See: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+# ЖАР Codeowners
+# Тези хора ще бъдат автоматично поканени за review
 
-# Core components (highest priority)
-/core/** @orion/zhar-core-team
-/core/bridges/** @orion/zhar-core-team @orion/zhar-bridges-team
+# Default owners
+* @orion
 
-# Rust core
-/rust_core/** @orion/zhar-rust-team
+# Core
+/core/ @orion
+/rust_core/ @orion
 
-# CLI and tooling
-/cli/** @orion/zhar-core-team
+# LSP
+/lsp/ @orion
 
-# Standard library
-/std/** @orion/zhar-stdlib-team
-
-# Tests
-/tests/** @orion/zhar-core-team
+# ZPM
+/zpm/ @orion
 
 # Documentation
-/docs/** @orion/zhar-docs-team
+/docs/ @orion
+*.md @orion
 
-# Examples
-/examples/** @orion/zhar-examples-team
+# CI/CD
+/.github/ @orion
 
-# CI/CD and workflows
-/.github/workflows/** @orion/zhar-devops-team
-
-# Configuration files
-/pyproject.toml @orion/zhar-core-team
-/Cargo.toml @orion/zhar-rust-team
-/.github/** @orion/zhar-devops-team
+# Tests
+/tests/ @orion
+/benchmarks/ @orion
