@@ -115,6 +115,67 @@
 
 </details>
 
+<details>
+<summary><b>📊 Benchmark Suite</b></summary>
+
+```bash
+# Изпълни всички benchmarks
+python benchmarks/run_all.py
+
+# JSON изход
+python benchmarks/run_all.py --json
+
+# Конкретна категория
+python benchmarks/run_all.py --category compute
+```
+
+| Категория | Тестове |
+|-----------|---------|
+| `compute` | fibonacci, primes, quicksort |
+| `strings` | concat, search, replace |
+| `collections` | list ops, dict ops |
+| `unicode` | NFC normalization |
+
+</details>
+
+<details>
+<summary><b>🔧 CI/CD Quality Gates</b></summary>
+
+| Job | Описание |
+|-----|----------|
+| `lint-python` | ruff, black, mypy |
+| `lint-rust` | rustfmt, clippy |
+| `test-python` | pytest + coverage |
+| `test-rust` | cargo test |
+| `benchmarks` | Performance tracking |
+| `security` | Trivy, Safety, Bandit |
+| `docs` | MkDocs build |
+
+</details>
+
+<details>
+<summary><b>📚 Docs Site (47 страници)</b></summary>
+
+```bash
+cd docs/site
+mkdocs serve -a 0.0.0.0:8001
+# http://localhost:8001
+```
+
+| Секция | Страници |
+|--------|----------|
+| Getting Started | 5 |
+| Spec | 10 |
+| Stdlib | 7 |
+| ZPM | 5 |
+| Cookbook | 5 |
+| Cores | 5 |
+| API | 5 |
+| Contributing | 4 |
+| Blog | 1 |
+
+</details>
+
 ---
 
 ## 📋 Съдържание
@@ -560,6 +621,9 @@ git push origin feature/my-feature
 | Официални модули | ✅ Stable | 1.0.0 |
 | Cookbook | ✅ Complete | 10 recipes |
 | Spec v1.0 | ✅ Complete | 10 docs |
+| Docs Site | ✅ Complete | 47 pages |
+| Benchmark Suite | ✅ Complete | 4 categories |
+| CI/CD | ✅ Complete | Quality Gates |
 | Playground | ⚠️ Beta | - |
 
 ### Производителност
@@ -569,6 +633,16 @@ git push origin feature/my-feature
 | Fibonacci(40) | 0.8s | 45.2s |
 | String 1M | 0.15s | 2.1s |
 | List 100K | 0.05s | 0.9s |
+
+### CI/CD
+
+```bash
+# Quality Gates на всеки PR
+- Lint (Python + Rust)
+- Tests (pytest + cargo test)
+- Security (trivy, safety)
+- Docs build
+```
 
 ---
 
