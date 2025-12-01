@@ -61,15 +61,8 @@ theme:
 
 plugins:
   - search:
-      lang:
-        - bg
-        - en
+      lang: en
   - tags
-  - git-revision-date-localized:
-      enable_creation_date: true
-      type: date
-  - minify:
-      minify_html: true
 
 markdown_extensions:
   - abbr
