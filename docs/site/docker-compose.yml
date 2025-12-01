@@ -1,0 +1,29 @@
+# ЖАР Documentation Site - Docker Compose
+# 
+# Стартиране:
+#   docker compose up -d
+#
+# Спиране:
+#   docker compose down
+#
+# Rebuild:
+#   docker compose up -d --build
+
+services:
+  zhar-docs:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: zhar-docs
+    restart: always  # Автоматично стартиране при boot
+    ports:
+      - "8001:80"    # http://localhost:8001
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    labels:
+      - "com.zhar.service=documentation"
+      - "com.zhar.version=3.1.0"
+

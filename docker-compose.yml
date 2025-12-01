@@ -1,54 +1,149 @@
-version: '3.8'
-
-# ЖАР Docker Compose - All Services
-# Стартиране: docker-compose up -d
+# ═══════════════════════════════════════════════════════════════════════════════
+# ЖАР (Zhar) - Complete Docker Compose
+# ═══════════════════════════════════════════════════════════════════════════════
+#
+# 🚀 Стартиране на всички услуги:
+#    sudo docker compose up -d --build
+#
+# 📋 Статус:
+#    sudo docker compose ps
+#
+# 📊 Логове:
+#    sudo docker compose logs -f
+#
+# 🛑 Спиране:
+#    sudo docker compose down
+#
+# 📅 Build дата: 01.12.2025
+# ⏰ Build час: ${BUILD_TIME}
+#
+# ═══════════════════════════════════════════════════════════════════════════════
 
 services:
-  playground:
+  # ─────────────────────────────────────────────────────────────────────────────
+  # 📚 Documentation Site (MkDocs Material)
+  # http://localhost:8001
+  # ─────────────────────────────────────────────────────────────────────────────
+  zhar-docs:
+    build:
+      context: ./docs/site
+      dockerfile: Dockerfile
+    container_name: zhar-docs
+    restart: always
+    ports:
+      - "8001:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    labels:
+      - "com.zhar.service=documentation"
+      - "com.zhar.version=3.1.0"
+      - "com.zhar.build.date=01.12.2025"
+      - "com.zhar.build.year=2025"
+      - "com.zhar.build.month=12"
+      - "com.zhar.build.day=01"
+    networks:
+      - zhar-network
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # 🎮 Interactive Playground
+  # http://localhost:8080
+  # ─────────────────────────────────────────────────────────────────────────────
+  zhar-playground:
     build:
       context: .
       dockerfile: playground_v3/Dockerfile
     container_name: zhar-playground
+    restart: always
     ports:
       - "8080:8080"
     environment:
       - FLASK_ENV=production
-      - PYTHONPATH=/app/..
-    volumes:
-      - ./core:/app/../core:ro
-    restart: unless-stopped
+      - PYTHONPATH=/app
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/api/status')"]
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 10s
+      start_period: 15s
+    labels:
+      - "com.zhar.service=playground"
+      - "com.zhar.version=3.1.0"
+      - "com.zhar.build.date=01.12.2025"
+      - "com.zhar.build.year=2025"
+      - "com.zhar.build.month=12"
+      - "com.zhar.build.day=01"
     networks:
       - zhar-network
 
-  web-calculator:
+  # ─────────────────────────────────────────────────────────────────────────────
+  # 🧮 Web Calculator Demo
+  # http://localhost:5000
+  # ─────────────────────────────────────────────────────────────────────────────
+  zhar-calculator:
     build:
       context: .
       dockerfile: hero_projects/web_calculator/Dockerfile
-    container_name: zhar-web-calculator
+    container_name: zhar-calculator
+    restart: always
     ports:
       - "5000:5000"
     environment:
       - FLASK_ENV=production
-      - PYTHONPATH=/app/../../..
-    volumes:
-      - ./core:/app/../../core:ro
-    restart: unless-stopped
+      - PYTHONPATH=/app
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/api/status')"]
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 10s
+      start_period: 15s
+    labels:
+      - "com.zhar.service=calculator"
+      - "com.zhar.version=3.1.0"
+      - "com.zhar.build.date=01.12.2025"
+      - "com.zhar.build.year=2025"
+      - "com.zhar.build.month=12"
+      - "com.zhar.build.day=01"
     networks:
       - zhar-network
 
+  # ─────────────────────────────────────────────────────────────────────────────
+  # 🌐 Web Interpreter
+  # http://localhost:5001
+  # ─────────────────────────────────────────────────────────────────────────────
+  zhar-web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    container_name: zhar-web
+    restart: always
+    ports:
+      - "5001:5000"
+    environment:
+      - FLASK_ENV=production
+      - FLASK_DEBUG=0
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    labels:
+      - "com.zhar.service=web-interpreter"
+      - "com.zhar.version=3.1.0"
+      - "com.zhar.build.date=01.12.2025"
+      - "com.zhar.build.year=2025"
+      - "com.zhar.build.month=12"
+      - "com.zhar.build.day=01"
+    networks:
+      - zhar-network
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# Networks
+# ═══════════════════════════════════════════════════════════════════════════════
 networks:
   zhar-network:
     driver: bridge
-
+    name: zhar-network

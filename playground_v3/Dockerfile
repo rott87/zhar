@@ -1,4 +1,17 @@
-FROM python:3.10-slim
+# ═══════════════════════════════════════════════════════════════════════════════
+# ЖАР Playground v3 - Docker Container
+# ═══════════════════════════════════════════════════════════════════════════════
+# Build: 01.12.2025 (Декември 2025)
+# ═══════════════════════════════════════════════════════════════════════════════
+FROM python:3.11-slim
+
+LABEL maintainer="ЖАР Team"
+LABEL description="ЖАР Interactive Playground"
+LABEL build.date="01.12.2025"
+LABEL build.year="2025"
+LABEL build.month="12"
+LABEL build.day="01"
+LABEL version="3.1.0"
 
 WORKDIR /app
 
@@ -25,7 +38,9 @@ COPY playground_v3/server.py ./server.py
 COPY playground_v3/formatter.py ./formatter.py
 COPY playground_v3/test_examples.py ./playground_v3/test_examples.py
 COPY playground_v3/static/ ./static/
-COPY playground_v3/templates/ ./templates/
+
+# Create templates directory (may not exist)
+RUN mkdir -p ./templates
 
 # Create non-root user for security
 RUN useradd -m -u 1000 zhar && chown -R zhar:zhar /app
@@ -35,7 +50,7 @@ USER zhar
 EXPOSE 8080
 
 # Health check
-HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8080/api/status')" || exit 1
 
 # Run server

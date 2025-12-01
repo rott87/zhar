@@ -1,4 +1,17 @@
-FROM python:3.10-slim
+# ═══════════════════════════════════════════════════════════════════════════════
+# ЖАР Web Calculator - Docker Container
+# ═══════════════════════════════════════════════════════════════════════════════
+# Build: 01.12.2025 (Декември 2025)
+# ═══════════════════════════════════════════════════════════════════════════════
+FROM python:3.11-slim
+
+LABEL maintainer="ЖАР Team"
+LABEL description="ЖАР Web Calculator Demo"
+LABEL build.date="01.12.2025"
+LABEL build.year="2025"
+LABEL build.month="12"
+LABEL build.day="01"
+LABEL version="3.1.0"
 
 WORKDIR /app
 
@@ -23,6 +36,7 @@ COPY examples/working/ ./examples/working/
 # Copy application files
 COPY hero_projects/web_calculator/server.py ./server.py
 COPY hero_projects/web_calculator/static/ ./static/
+
 # Templates directory may not exist, create it if needed
 RUN mkdir -p ./templates
 
@@ -34,7 +48,7 @@ USER zhar
 EXPOSE 5000
 
 # Health check
-HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:5000/api/status')" || exit 1
 
 # Run server
