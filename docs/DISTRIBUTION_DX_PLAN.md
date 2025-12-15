@@ -2,7 +2,7 @@
 
 ## Goals (v2.3.0)
 
-1. **One-command install** – `curl -sSL https://zhar-lang.org/install.sh | bash`
+1. **One-command install** – `curl -sSL https://git.vi-lab.eu/orion/zhar/raw/branch/main/scripts/install.sh | bash`
 2. **Prebuilt artifacts** – wheels + standalone binaries + distro packages
 3. **Zero-friction onboarding** – hello-world шаблони + devcontainer/codespace
 4. **Package repositories** – Fedora COPR, Debian repo, Arch AUR recipes
