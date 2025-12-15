@@ -13,6 +13,8 @@ license = { text = "MIT" }
 dependencies = [
     "babel>=2.12.0",  # За форматиране на дати и числа
     "regex>=2023.0.0",  # За графемни клъстери и по-силни Unicode операции
+    "tomli>=2.0.0",  # За ZPM - TOML parsing
+    "tomli-w>=1.0.0",  # За ZPM - TOML writing
 ]
 
 [project.optional-dependencies]
@@ -62,6 +64,7 @@ rust = [
 
 [project.scripts]
 zhar = "cli.zhar:main"
+zpm = "zpm.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["core*", "objects*", "std*", "tool*", "cli*", "zhar_core*"]

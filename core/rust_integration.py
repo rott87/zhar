@@ -7,33 +7,48 @@
 
 import logging
 import time
-from typing import Any
+from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
 
-# За сега Rust core не е наличен, но интеграцията е готова
-RUST_AVAILABLE = False
+# Try to import Rust core
+try:
+    import zhar_core
+    RUST_AVAILABLE = True
+except ImportError:
+    RUST_AVAILABLE = False
 
 
 class RustIntegrationStub:
     """Stub клас за Rust интеграция - готов за бъдещо развитие."""
 
     def __init__(self):
-        self.rust_available = False
-        self._rust_info = {
-            "backend": "python_fallback",
-            "version": "2.1.0",
-            "optimization": "development",
-            "simd": "none",
-            "status": "Rust core в процес на разработка",
-        }
-
-        logger.info("� ЖАР работи с Python backend (Rust в процес на разработка)")
-
+        # Try to import Rust core
+        try:
+            import zhar_core
+            self.rust_available = True
+            self._rust_info = {
+                "backend": "rust",
+                "version": getattr(zhar_core, "__version__", "3.0.0"),
+                "optimization": "release",
+                "simd": "available" if hasattr(zhar_core, "simd_enabled") else "unknown",
+                "status": "Rust core активен",
+            }
+            logger.info("🦀 ЖАР работи с Rust backend")
+        except ImportError:
+            self.rust_available = False
+            self._rust_info = {
+                "backend": "python_fallback",
+                "version": "2.1.0",
+                "optimization": "development",
+                "simd": "none",
+                "status": "Rust core не е наличен - използва се Python fallback",
+            }
+            logger.info("ℹ️ ЖАР работи с Python backend (Rust не е наличен)")
     @property
     def is_available(self) -> bool:
         """Проверява дали Rust backend е наличен."""
-        return False
+        return self.rust_available
 
     @property
     def rust_info(self) -> dict[str, str]:
@@ -93,33 +108,40 @@ class RustIntegrationStub:
         }
 
 
-# Global инстанция
-rust_integration = RustIntegrationStub()
+# Global инстанция - ще се създаде при първо използване
+rust_integration: Optional[RustIntegrationStub] = None
+
+def _get_rust_integration() -> RustIntegrationStub:
+    """Get or create Rust integration instance."""
+    global rust_integration
+    if rust_integration is None:
+        rust_integration = RustIntegrationStub()
+    return rust_integration
 
 
 def is_rust_available() -> bool:
     """Проверява дали Rust backend е наличен."""
-    return rust_integration.is_available
+    return _get_rust_integration().is_available
 
 
 def get_rust_info() -> dict[str, str]:
     """Връща информация за Rust backend."""
-    return rust_integration.rust_info
+    return _get_rust_integration().rust_info
 
 
 def benchmark_rust_performance(iterations: int = 10000) -> dict[str, float | int | bool | str]:
     """Прави benchmark на Python производителност."""
-    return rust_integration.benchmark_performance(iterations)
+    return _get_rust_integration().benchmark_performance(iterations)
 
 
 def create_rust_vm(config: dict | None = None) -> dict | None:
     """Създава Python-базирана VM (fallback)."""
-    return rust_integration.create_optimized_vm(config)
+    return _get_rust_integration().create_optimized_vm(config)
 
 
 def get_optimization_status() -> dict[str, Any]:
     """Връща статус на оптимизациите."""
-    return rust_integration.get_optimization_info()
+    return _get_rust_integration().get_optimization_info()
 
 
 def compile_aot(
@@ -306,14 +328,15 @@ def is_aot_v2_available() -> bool:
 # Utility функции за логиране на производителност
 def log_performance_info():
     """Логва информация за производителността."""
-    info = rust_integration.rust_info
+    integration = _get_rust_integration()
+    info = integration.rust_info
     logger.info("🐍 ЖАР Performance Status:")
     logger.info(f"   Backend: {info.get('backend', 'unknown')}")
     logger.info(f"   Version: {info.get('version', 'unknown')}")
     logger.info(f"   Status: {info.get('status', 'unknown')}")
 
     # Quick Python benchmark
-    bench = rust_integration.benchmark_performance(1000)
+    bench = integration.benchmark_performance(1000)
     if 'python_time' in bench:
         logger.info(
             f"   Python performance: {bench['python_time']:.6f}s за 1000 итерации"

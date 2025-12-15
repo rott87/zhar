@@ -29,6 +29,7 @@ except ImportError:
         import tomli as tomllib
         import tomli_w
     except ImportError:
+        import sys
         print("Error: tomli and tomli-w are required. Install with: pip install tomli tomli-w")
         sys.exit(1)
 

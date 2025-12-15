@@ -23,36 +23,61 @@ _CPP_CORE_LOADED = False
 
 def _find_library() -> Optional[Path]:
     """Find libzhar_cpp_core.so/dylib/dll"""
-    base_dir = Path(__file__).parent.parent.parent / "native" / "cpp"
+    # Get project root: core/bridges/cpp_bridge.py -> core/bridges -> core -> project root
+    current_file = Path(__file__).resolve()
+    # Go up: cpp_bridge.py -> bridges -> core -> project root
+    # But we need to find where 'zhar' directory is
+    current = current_file.parent  # bridges
+    while current.parent != current:  # Until we reach root
+        # Check if this looks like project root (has core/, zpm/, etc.)
+        if (current / "core" / "native" / "cpp").exists():
+            base_dir = current / "core" / "native" / "cpp"
+            break
+        current = current.parent
+    else:
+        # Fallback: try relative to current file
+        base_dir = current_file.parent.parent.parent / "native" / "cpp"
 
-    # Common library names
+    # Common library names (including versioned)
     lib_names = [
-        "libzhar_cpp_core.so",  # Linux
-        "libzhar_cpp_core.dylib",  # macOS
-        "zhar_cpp_core.dll",  # Windows
+        "libzhar_cpp_core.so.2.2.24",  # Latest versioned
+        "libzhar_cpp_core.so.2.2.2",   # Older versioned
+        "libzhar_cpp_core.so.2",       # Major version
+        "libzhar_cpp_core.so",         # Unversioned
+        "libzhar_cpp_core.dylib",      # macOS
+        "zhar_cpp_core.dll",           # Windows
     ]
 
     # Check build directories
     search_paths = [
-        base_dir,
         base_dir / "build",
         base_dir / "build" / "Release",
         base_dir / "build" / "Debug",
+        base_dir / "build-debug",
+        base_dir / "build-Release",
+        base_dir / "build-Debug",
+        base_dir,
     ]
 
     for search_path in search_paths:
         for lib_name in lib_names:
             lib_path = search_path / lib_name
-            if lib_path.exists():
-                return lib_path
+            if lib_path.exists() and lib_path.is_file():
+                # Verify it's a valid library by checking for zhar_version symbol
+                try:
+                    test_lib = ctypes.CDLL(str(lib_path))
+                    if hasattr(test_lib, 'zhar_version'):
+                        return lib_path
+                except (OSError, AttributeError):
+                    continue
 
     # Also check system paths
     for lib_name in lib_names:
         try:
             # Try loading directly (will search system paths)
             test_lib = ctypes.CDLL(lib_name)
-            test_lib.zhar_version()  # Test if it's our library
-            return Path(lib_name)
+            if hasattr(test_lib, 'zhar_version'):
+                return Path(lib_name)
         except (OSError, AttributeError):
             continue
 
