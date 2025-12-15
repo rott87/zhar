@@ -129,7 +129,7 @@
 |-------|------|
 | Discord | discord.gg/zhar-lang |
 | Telegram | @zhar_lang |
-| GitHub Discussions | Discussions |
+| Forgejo Issues | https://git.vi-lab.eu/orion/zhar/issues |
 | Twitter/X | @zhar_lang |
 | LinkedIn | ЖАР Programming Language |
 | Reddit | r/zhardev |
@@ -241,7 +241,8 @@ zhar --version
 ### Вариант 2: Бърза инсталация
 
 ```bash
-curl -sSL https://install.zhar-lang.org | sh
+# Forgejo-first: използва raw файл от Forgejo
+curl -sSL https://git.vi-lab.eu/orion/zhar/raw/branch/main/scripts/install.sh | sh
 ```
 
 ### Вариант 3: Docker
@@ -591,7 +592,7 @@ mkdocs serve
 |-------|----------|
 | **Discord** | Чат, помощ, идеи |
 | **Telegram** | @zhar_lang - новини |
-| **GitHub Discussions** | RFC, Q&A |
+| **Forgejo Issues** | RFC, Q&A, bug reports |
 | **Twitter/X** | @zhar_lang - releases |
 | **LinkedIn** | Професионална мрежа |
 | **Reddit** | r/zhardev |
@@ -612,7 +613,7 @@ mkdocs serve
 
 ```bash
 # 1. Fork и clone
-git clone https://github.com/YOUR_USER/zhar.git
+git clone https://git.vi-lab.eu/YOUR_USER/zhar.git
 
 # 2. Създай branch
 git checkout -b feature/my-feature

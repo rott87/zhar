@@ -4,8 +4,8 @@
 
 ## Как да помогна?
 
-- 🐛 [Докладване на бъгове](https://github.com/zhar-lang/zhar/issues)
-- 💡 [Предложения](https://github.com/zhar-lang/zhar/discussions)
+- 🐛 [Докладване на бъгове](https://git.vi-lab.eu/orion/zhar/issues)
+- 💡 [Предложения](https://git.vi-lab.eu/orion/zhar/issues/new)
 - 📝 [Документация](style-guide.md)
 - 💻 [Код](testing.md)
 

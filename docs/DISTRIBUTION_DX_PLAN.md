@@ -12,7 +12,8 @@
 ## 1. Install Script (`scripts/install.sh`)
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/vi-team-security-group/zhar/main/scripts/install.sh | bash
+# Forgejo-first: използва raw файл от Forgejo
+curl -sSL https://git.vi-lab.eu/orion/zhar/raw/branch/main/scripts/install.sh | bash
 ```
 
 - Създава `~/.zhar-cli` virtualenv, инсталира последния tag (или зададен `ZHAR_INSTALL_REF`).

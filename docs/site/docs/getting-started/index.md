@@ -110,5 +110,5 @@ zhar run hello.zhar
 
 - 💬 [Discord](https://discord.gg/zhar-lang) - Общност и помощ
 - 📚 [Cookbook](../cookbook/index.md) - Практически примери
-- 🐛 [GitHub Issues](https://github.com/zhar-lang/zhar/issues) - Докладване на бъгове
+- 🐛 [Forgejo Issues](https://git.vi-lab.eu/orion/zhar/issues) - Докладване на бъгове
 

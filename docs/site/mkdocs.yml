@@ -9,7 +9,7 @@ site_description: Документация за ЖАР - модерен прог
 site_author: ЖАР Team
 
 repo_name: zhar-lang/zhar
-repo_url: https://github.com/zhar-lang/zhar
+repo_url: https://git.vi-lab.eu/orion/zhar
 edit_uri: edit/main/docs/
 
 copyright: Copyright &copy; 2024 ЖАР Team
@@ -107,8 +107,8 @@ markdown_extensions:
 
 extra:
   social:
-    - icon: fontawesome/brands/github
-      link: https://github.com/zhar-lang/zhar
+    - icon: fontawesome/brands/git-alt
+      link: https://git.vi-lab.eu/orion/zhar
     - icon: fontawesome/brands/discord
       link: https://discord.gg/zhar-lang
     - icon: fontawesome/brands/twitter
