@@ -9,30 +9,41 @@ echo ""
 # Премахва build артефакти от git index (но запазва файловете локално)
 echo "📦 Removing build artifacts from git..."
 
-# CMake dependencies
-git rm -r --cached core/native/cpp/build*/_deps/ 2>/dev/null || true
-git rm -r --cached core/native/cpp/*/build*/_deps/ 2>/dev/null || true
+REMOVED=0
+
+# CMake dependencies - използваме git ls-files за да намерим всички
+echo "  - Removing CMake _deps directories..."
+while IFS= read -r file; do
+    git rm -r --cached "$file" 2>/dev/null && REMOVED=$((REMOVED + 1)) || true
+done < <(git ls-files | grep -E "(build.*_deps|_deps/)" | head -100)
 
 # Rust target directories
-git rm -r --cached core/native/cpp/bindings/rust/target/ 2>/dev/null || true
-git rm -r --cached **/target/ 2>/dev/null || true
+echo "  - Removing Rust target directories..."
+while IFS= read -r file; do
+    git rm -r --cached "$file" 2>/dev/null && REMOVED=$((REMOVED + 1)) || true
+done < <(git ls-files | grep -E "target/" | head -100)
 
 # Compiled binaries (.so files)
-git rm --cached core/native/cpp/build*/lib*.so* 2>/dev/null || true
-git rm --cached core/native/go/lib*.so 2>/dev/null || true
-git rm --cached lsp/target/**/*.so 2>/dev/null || true
+echo "  - Removing compiled binaries..."
+while IFS= read -r file; do
+    git rm --cached "$file" 2>/dev/null && REMOVED=$((REMOVED + 1)) || true
+done < <(git ls-files | grep -E '\.(so|dll|dylib)$' | head -50)
 
 # CMake build artifacts
-git rm -r --cached core/native/cpp/build*/CMakeFiles/ 2>/dev/null || true
-git rm --cached core/native/cpp/build*/CMakeCache.txt 2>/dev/null || true
-git rm --cached core/native/cpp/build*/cmake_install.cmake 2>/dev/null || true
-git rm --cached core/native/cpp/build*/Makefile 2>/dev/null || true
+echo "  - Removing CMake build artifacts..."
+while IFS= read -r file; do
+    git rm -r --cached "$file" 2>/dev/null && REMOVED=$((REMOVED + 1)) || true
+done < <(git ls-files | grep -E "(CMakeFiles|CMakeCache|cmake_install|Makefile)" | head -50)
 
-echo "✅ Build artifacts removed from git index"
+echo ""
+echo "✅ Removed $REMOVED files/directories from git index"
 echo ""
 echo "📊 Current repository size:"
 git count-objects -vH | grep "size-pack" || true
 echo ""
 echo "⚠️  Note: Files are still on disk but removed from git."
-echo "   Run 'git commit' to finalize the cleanup."
+echo "   Next steps:"
+echo "   1. Review changes: git status"
+echo "   2. Commit: git commit -m 'chore: Remove build artifacts from git'"
+echo "   3. Clean git history: git gc --prune=now --aggressive"
 
