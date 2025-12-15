@@ -121,10 +121,24 @@ def check_cpp_backend() -> Tuple[bool, str]:
 def check_go_backend() -> Tuple[bool, str]:
     """Проверява дали Go backend е наличен."""
     try:
-        from core.native.ffi import _load_backend
-        backend_name, lib = _load_backend()
-        available = backend_name == "go" and lib is not None
-        return available, f"Go backend: {backend_name}" if available else "Go backend не е наличен"
+        # Try new go_bridge module first
+        from core.bridges import go_bridge
+        if go_bridge.is_available():
+            version = go_bridge.version() or "unknown"
+            return True, f"Go backend активен (v{version})"
+    except (ImportError, AttributeError):
+        pass
+    
+    # Fallback to ffi module
+    try:
+        from core.native.ffi import BACKEND, LIB
+        available = BACKEND == "go" and LIB is not None
+        if available:
+            from core.native.ffi import get_backend_info
+            info = get_backend_info()
+            version = info.get("version", "unknown")
+            return True, f"Go backend активен (v{version})"
+        return False, "Go backend не е наличен"
     except (ImportError, AttributeError):
         return False, "Go backend не е наличен"
 

@@ -11,7 +11,7 @@
 ![Rust Core](https://img.shields.io/badge/Rust_Core-Production-brightgreen)
 ![Python Core](https://img.shields.io/badge/Python_Core-Reference-blue)
 ![C++ Core](https://img.shields.io/badge/C++_Core-Active-brightgreen)
-![Go Core](https://img.shields.io/badge/Go_Core-Experimental-yellow)
+![Go Core](https://img.shields.io/badge/Go_Core-Active-brightgreen)
 
 **ЖАР** е модерен програмен език с българска синтактика. Подходящ за обучение, прототипиране и професионална разработка.
 
@@ -26,6 +26,7 @@
 
 - ✅ **C++ Backend** - Поправено зареждане на библиотеката, поддръжка на версионирани библиотеки
 - ✅ **Rust Backend** - Компилиран и интегриран, lazy initialization
+- ✅ **Go Backend** - Интегриран като Python bridge, активен и работи
 - ✅ **ZPM (Package Manager)** - Интегриран като команда, добавени зависимости
 
 **Тестове:** 9/9 теста преминават успешно (100% успех)
@@ -34,8 +35,8 @@
 |---------|--------|--------|
 | Rust Core | ✅ Production | 3.1.0 |
 | C++ Core | ✅ Active | 2.2.24 |
+| Go Core | ✅ Active | 2.1.0 |
 | Python Core | ✅ Reference | 3.1.0 |
-| Go Core | 🟡 Experimental | - |
 
 </details>
 
@@ -545,8 +546,8 @@ Python   Rust/C++/Go
 |------|--------|-----------|
 | **Rust Core** | 🟢 Production | Blocking |
 | **C++ Core** | 🟢 Active | Blocking |
+| **Go Core** | 🟢 Active | Blocking |
 | Python Core | 🔵 Reference | Warning |
-| Go Core | 🟠 Experimental | Allow-fail |
 
 ### Unicode Support (3.1.0)
 
@@ -641,6 +642,7 @@ git push origin feature/my-feature
 | Език (Core) | ✅ Stable | 3.1.0 |
 | Rust Core | ✅ Production | 3.1.0 |
 | C++ Core | ✅ Active | 2.2.24 |
+| Go Core | ✅ Active | 2.1.0 |
 | ZPM | ✅ Stable | 2.0 |
 | LSP | ✅ Stable | 2.3.0 |
 | Официални модули | ✅ Stable | 1.0.0 |
