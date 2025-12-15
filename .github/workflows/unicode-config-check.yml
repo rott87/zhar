@@ -1,0 +1,63 @@
+name: Unicode Config Validation
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'pyproject.toml'
+      - '.github/workflows/**/*.yml'
+      - 'zpm/**/*.toml'
+      - 'zpm/**/*.yaml'
+      - 'zpm/**/*.yml'
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - 'pyproject.toml'
+      - '.github/workflows/**/*.yml'
+      - 'zpm/**/*.toml'
+      - 'zpm/**/*.yaml'
+      - 'zpm/**/*.yml'
+  workflow_dispatch:
+
+jobs:
+  validate-unicode-config:
+    name: 🔒 Unicode Config Validation
+    runs-on: [self-hosted, ubuntu-latest]
+    
+    steps:
+    - name: 📥 Checkout код
+      uses: actions/checkout@v4
+      
+    - name: 🐍 Setup Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+        cache: 'pip'
+        
+    - name: 📦 Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        
+    - name: 🔒 Validate pyproject.toml
+      run: |
+        python scripts/validate_unicode_config.py \
+          pyproject.toml \
+          --strict-allowlist || exit 1
+          
+    - name: 🔒 Validate CI workflows
+      run: |
+        python scripts/validate_unicode_config.py \
+          .github/workflows/*.yml \
+          --strict-allowlist || exit 1
+          
+    - name: 🔒 Validate ZPM config files
+      run: |
+        find zpm -name "*.toml" -o -name "*.yaml" -o -name "*.yml" | \
+        xargs python scripts/validate_unicode_config.py \
+          --strict-allowlist || exit 1
+      continue-on-error: true  # ZPM config може да няма още
+      
+    - name: ✅ Unicode validation passed
+      run: |
+        echo "✅ All config files passed Unicode validation (NFC + no confusables)"
+

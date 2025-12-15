@@ -710,7 +710,7 @@ def normalize_confusables_to_ascii(identifier: str) -> str:
 
 
 def check_identifier_security(
-    identifier: str, strict: bool = False
+    identifier: str, strict: bool = True  # Changed default: ambiguous Unicode now fails by default
 ) -> Tuple[bool, Optional[str]]:
     """
     Проверява идентификатор за сигурностни проблеми.

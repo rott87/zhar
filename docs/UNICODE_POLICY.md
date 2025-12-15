@@ -268,9 +268,11 @@ func isXIDContinue(r rune) bool {
 
 | Режим | Поведение |
 |-------|-----------|
-| `--strict-script` | Грешка при смесване на азбуки |
-| `--warn-script` (default) | Предупреждение при смесване |
+| `--strict-script` (default) | Грешка при смесване на азбуки |
+| `--warn-script` | Предупреждение при смесване (deprecated) |
 | `--allow-mixed-script` | Без проверка |
+
+**ВАЖНО:** По подразбиране ambiguous Unicode (confusables + mixed script) се третира като **грешка**, не като предупреждение. Това е променено в версия 3.1.0 за по-добра сигурност.
 
 ### Confusables (визуално подобни символи)
 
