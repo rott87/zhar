@@ -46,7 +46,7 @@ python server.py
 python server.py
 ```
 
-Server will start on `http://localhost:8080`.
+Server will start on `http://localhost:1001` (или порт зададен чрез environment variable).
 
 ### API Endpoints
 
@@ -278,6 +278,25 @@ Response:
 - VM execution
 - Bytecode compilation
 
+## 🧪 Smoke Tests
+
+Playground има smoke tests за валидация:
+
+```bash
+# Изпълнение на smoke tests (playground трябва да работи)
+pytest tests/playground/test_playground_smoke.py -v
+
+# Или ръчно
+python tests/playground/test_playground_smoke.py
+```
+
+**Тества:**
+- HTTP health check
+- Run API с sample код
+- Format API
+- Error handling
+- ZPM demo примери
+
 ## Development
 
 ### Run in Development Mode
@@ -286,12 +305,22 @@ Response:
 python server.py
 ```
 
-Server will start with debug mode enabled.
+Server will start with debug mode enabled on port 1001 (или порт зададен чрез environment variable).
 
 ### Run in Production Mode
 
 ```bash
-gunicorn -w 4 -b 0.0.0.0:8080 server:app
+gunicorn -w 4 -b 0.0.0.0:1001 server:app
+```
+
+### Docker
+
+```bash
+# Стартиране на контейнера
+docker compose up -d zhar-playground
+
+# Проверка на статус
+curl http://localhost:1001/api/status
 ```
 
 ## References

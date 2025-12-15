@@ -1,0 +1,56 @@
+name: Playground Smoke Tests
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'playground_v3/**'
+      - 'tests/playground/**'
+      - '.github/workflows/playground-smoke-tests.yml'
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - 'playground_v3/**'
+      - 'tests/playground/**'
+  workflow_dispatch:
+
+jobs:
+  playground-smoke-tests:
+    name: 🎮 Playground Smoke Tests
+    runs-on: [self-hosted, ubuntu-latest]
+    
+    steps:
+    - name: 📥 Checkout код
+      uses: actions/checkout@v4
+      
+    - name: 🐍 Setup Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+        cache: 'pip'
+        
+    - name: 📦 Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install pytest requests
+        
+    - name: 🐳 Start Playground container
+      run: |
+        docker compose up -d zhar-playground
+        echo "⏳ Waiting for playground to be ready..."
+        sleep 15
+        
+    - name: 🧪 Run smoke tests
+      run: |
+        pytest tests/playground/test_playground_smoke.py -v --tb=short
+        
+    - name: 🧹 Cleanup
+      if: always()
+      run: |
+        docker compose stop zhar-playground || true
+        
+    - name: ✅ Smoke tests passed
+      if: success()
+      run: |
+        echo "✅ All playground smoke tests passed!"
+
