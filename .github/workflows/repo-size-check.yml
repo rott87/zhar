@@ -1,0 +1,88 @@
+name: Repository Size Check
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+jobs:
+  check-repo-size:
+    name: 📊 Repository Size Guard
+    runs-on: [self-hosted, ubuntu-latest]
+    
+    steps:
+    - name: 📥 Checkout код
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0  # Full history needed for size calculation
+    
+    - name: 📏 Calculate repository size
+      id: repo-size
+      run: |
+        # Calculate .git directory size
+        GIT_SIZE=$(du -sm .git | cut -f1)
+        echo "Git directory size: ${GIT_SIZE}MB"
+        
+        # Calculate total repository size (including working directory)
+        TOTAL_SIZE=$(du -sm . | cut -f1)
+        echo "Total repository size: ${TOTAL_SIZE}MB"
+        
+        # Set output
+        echo "git_size=${GIT_SIZE}" >> $GITHUB_OUTPUT
+        echo "total_size=${TOTAL_SIZE}" >> $GITHUB_OUTPUT
+        
+        # Check against threshold (500MB)
+        MAX_SIZE=500
+        if [ "${GIT_SIZE}" -gt "${MAX_SIZE}" ]; then
+          echo "❌ Repository size (${GIT_SIZE}MB) exceeds maximum (${MAX_SIZE}MB)"
+          echo "::error::Repository size (${GIT_SIZE}MB) exceeds maximum (${MAX_SIZE}MB). Please clean up build artifacts and large files."
+          exit 1
+        else
+          echo "✅ Repository size (${GIT_SIZE}MB) is within limits (${MAX_SIZE}MB)"
+        fi
+    
+    - name: 🔍 Check for large files
+      run: |
+        echo "Checking for large files (>10MB) in repository..."
+        LARGE_FILES=$(find . -type f -size +10M -not -path './.git/*' 2>/dev/null | head -20 || true)
+        if [ -n "$LARGE_FILES" ]; then
+          echo "⚠️  Large files found (>10MB):"
+          echo "$LARGE_FILES"
+          echo ""
+          echo "Consider moving these to release assets or object storage."
+        else
+          echo "✅ No large files found"
+        fi
+    
+    - name: 🚫 Check for committed binaries
+      run: |
+        echo "Checking for committed .so/.dll/.dylib files..."
+        BINARIES=$(git ls-files | grep -E '\.(so|dll|dylib)$' || true)
+        if [ -n "$BINARIES" ]; then
+          echo "❌ Found committed binaries:"
+          echo "$BINARIES"
+          echo ""
+          echo "::error::Binaries (.so/.dll/.dylib) should not be committed to git."
+          echo "They should come from build pipeline or releases."
+          exit 1
+        else
+          echo "✅ No binaries found in git"
+        fi
+    
+    - name: 📊 Report repository statistics
+      if: always()
+      run: |
+        echo "## 📊 Repository Size Report" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "- **Git directory size:** ${{ steps.repo-size.outputs.git_size }}MB" >> $GITHUB_STEP_SUMMARY
+        echo "- **Total repository size:** ${{ steps.repo-size.outputs.total_size }}MB" >> $GITHUB_STEP_SUMMARY
+        echo "- **Maximum allowed:** 500MB" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        if [ "${{ steps.repo-size.outputs.git_size }}" -gt "500" ]; then
+          echo "❌ **Status:** Repository size exceeds limit" >> $GITHUB_STEP_SUMMARY
+        else
+          echo "✅ **Status:** Repository size is within limits" >> $GITHUB_STEP_SUMMARY
+        fi
+

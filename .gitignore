@@ -23,33 +23,54 @@ rust_core/target/
 rust_core/zhar_core.so
 lsp/target/
 std/target/
-Cargo.lock
+# Rust build artifacts in subdirectories
+**/target/
+**/Cargo.lock
 !rust_core/Cargo.lock
 !lsp/Cargo.lock
+!std/Cargo.lock
 
 # ----- C++/Native Build -----
+# All build directories
 build/
 build-*/
 build_*/
+build-*.*/
+build_*.*/
+# C++ specific build directories
 core/native/cpp/build/
 core/native/cpp/build-*/
 core/native/cpp/build_*/
-core/native/go/build/
+core/native/cpp/build-*.*/
+core/native/cpp/build_*.*/
+# CMake artifacts
 CMakeCache.txt
 CMakeFiles/
 cmake_install.cmake
 compile_commands.json
 Makefile
 *.cmake
+# CMake dependencies (downloaded by FetchContent)
+**/_deps/
+**/build/_deps/
+**/build-*/_deps/
+**/build_*/_deps/
+# Go build
+core/native/go/build/
 
-# ----- Compiled binaries -----
+# ----- Compiled binaries (Native Backends) -----
+# Standard: .so/.dll/.dylib не се комитват
+# Идват от build pipeline (maturin/cmake/go build) или от releases
 *.so
+*.so.*
 *.dll
 *.dylib
 *.a
+*.lib
 *.o
 *.obj
 *.exe
+# C++ specific binaries
 core/native/cpp/*_test
 core/native/cpp/*_test_*
 core/native/cpp/*_debug
@@ -59,6 +80,7 @@ core/native/cpp/enhanced_demo
 core/native/cpp/extended_examples
 core/native/cpp/final_test_*
 core/native/cpp/dict_test_*
+# LSP binaries
 releases/lsp/zhar_lsp
 
 # ----- Benchmarks & Perf Data -----
