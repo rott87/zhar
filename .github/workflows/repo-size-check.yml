@@ -51,10 +51,52 @@ jobs:
           echo "⚠️  Large files found (>10MB):"
           echo "$LARGE_FILES"
           echo ""
-          echo "Consider moving these to release assets or object storage."
+          echo "Consider moving these to release assets or object storage или отделен artifacts repo."
         else
           echo "✅ No large files found"
         fi
+
+    - name: 🚫 PR gate for new large files
+      if: github.event_name == 'pull_request'
+      run: |
+        echo "Checking PR for new large files (>10MB)..."
+        BASE_REF="${GITHUB_BASE_REF:-main}"
+        echo "Base ref: $BASE_REF"
+        # List added/modified files in this PR
+        CHANGED_FILES=$(git diff --name-only --diff-filter=AM origin/$BASE_REF...HEAD || true)
+        if [ -z "$CHANGED_FILES" ]; then
+          echo "No changed files detected."
+          exit 0
+        fi
+
+        echo "Changed files:"
+        echo "$CHANGED_FILES"
+
+        FAIL=0
+        THRESHOLD=10
+        while IFS= read -r file; do
+          if [ -f "$file" ]; then
+            SIZE_KB=$(du -k "$file" | cut -f1)
+            SIZE_MB=$(( (SIZE_KB + 1023) / 1024 ))
+            if [ "$SIZE_MB" -gt "$THRESHOLD" ]; then
+              echo "❌ File too large: $file (${SIZE_MB}MB > ${THRESHOLD}MB)"
+              FAIL=1
+            fi
+          fi
+        done << 'EOF_CHANGED_FILES'
+${CHANGED_FILES}
+EOF_CHANGED_FILES
+
+        if [ "$FAIL" -ne 0 ]; then
+          echo ""
+          echo "::error::This PR adds/updates files larger than ${THRESHOLD}MB."
+          echo "Build/perf artifacts and datasets should not be committed."
+          echo "Move them to release assets, object storage или отделно artifacts repo."
+          echo "Use scripts/clean_repo_size.sh и scripts/check_repo_hygiene.sh за почистване."
+          exit 1
+        fi
+
+        echo "✅ No new large files (>${THRESHOLD}MB) in this PR."
     
     - name: 🚫 Check for committed binaries
       run: |
