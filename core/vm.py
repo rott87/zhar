@@ -1966,6 +1966,13 @@ class VM:
                 elif callable(fn):
                     # Проверка дали функцията трябва да мине през FFI
                     fn_name = getattr(fn, '__name__', 'unknown')
+                    
+                    # Проверка дали е print функция (винаги връща None - това е нормално)
+                    if fn_name in ('print', 'Печат', 'Печати', 'печат', 'покажи', 'Print'):
+                        # Извикваме функцията и игнорираме None резултата
+                        fn(*args)
+                        fr.push(None)  # print винаги връща None
+                        continue
 
                     # Опасни функции трябва да минават през FFI
                     dangerous_functions = {'open', 'file', 'exec', 'eval', '__import__'}
@@ -1985,7 +1992,12 @@ class VM:
                     try:
                         result = fn(*args)
                         # Защита срещу None резултати от функции
+                        # ИЗКЛЮЧЕНИЕ: print функциите винаги връщат None - това е нормално
                         if result is None:
+                            # Проверка дали е print функция (винаги връща None)
+                            if fn_name in ('print', 'Печат', 'Печати', 'печат', 'покажи', 'Print'):
+                                fr.push(None)  # print винаги връща None
+                                continue
                             # Проверка дали очакваме numpy array
                             # Ако да, хвърляме по-ясна грешка
                             # Проверка дали е NumPy функция
