@@ -16,10 +16,10 @@
 ```bash
 cd playground_v3
 docker build -t zhar-playground -f Dockerfile ..
-docker run -p 8080:8080 zhar-playground
+docker run -p 1001:8080 zhar-playground
 ```
 
-Отворете: **http://localhost:8080**
+Отворете: **http://localhost:1001**
 
 ### С Docker Compose
 
@@ -48,10 +48,10 @@ docker build -t zhar-playground:latest -f Dockerfile ..
 ```bash
 cd hero_projects/web_calculator
 docker build -t zhar-calculator -f Dockerfile ../..
-docker run -p 5000:5000 zhar-calculator
+docker run -p 1002:5000 zhar-calculator
 ```
 
-Отворете: **http://localhost:5000**
+Отворете: **http://localhost:1002**
 
 ### С Docker Compose
 
@@ -69,9 +69,12 @@ docker-compose up -d
 docker-compose up -d
 ```
 
-Това стартира:
-- **Playground** на порт 8080
-- **Web Calculator** на порт 5000
+Това стартира всички услуги:
+- 📚 **Documentation** на порт 1000: http://localhost:1000
+- 🎮 **Playground** на порт 1001: http://localhost:1001
+- 🧮 **Web Calculator** на порт 1002: http://localhost:1002
+- 🌐 **Web Interpreter** на порт 1003: http://localhost:1003
+- 🖥️ **Dashboard** на порт 1004: http://localhost:1004
 
 ### Команди
 
@@ -104,7 +107,7 @@ docker build --target production -t zhar-playground:prod -f Dockerfile ..
 ### Environment variables
 
 ```bash
-docker run -p 8080:8080 \
+docker run -p 1001:8080 \
   -e FLASK_ENV=production \
   -e PYTHONPATH=/app/.. \
   zhar-playground
@@ -124,7 +127,7 @@ docker ps
 
 ```bash
 # Mount на ЖАР core за development
-docker run -p 8080:8080 \
+docker run -p 1001:8080 \
   -v $(pwd)/core:/app/../core:ro \
   zhar-playground
 ```
@@ -221,7 +224,7 @@ docker build -t zhar-playground:prod --target production -f Dockerfile ..
 # Run с production настройки
 docker run -d \
   --name zhar-playground \
-  -p 8080:8080 \
+  -p 1001:8080 \
   -e FLASK_ENV=production \
   --restart unless-stopped \
   zhar-playground:prod

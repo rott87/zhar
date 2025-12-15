@@ -245,7 +245,27 @@ zhar --version
 curl -sSL https://git.vi-lab.eu/orion/zhar/raw/branch/main/scripts/install.sh | sh
 ```
 
-### Вариант 3: Docker
+### Вариант 3: Docker Compose (Препоръчително)
+
+```bash
+# Стартиране на всички услуги
+docker compose up -d --build
+
+# Проверка на статус
+docker compose ps
+
+# Логове
+docker compose logs -f
+```
+
+**Достъпни услуги:**
+- 📚 **Documentation**: http://localhost:1000
+- 🎮 **Playground**: http://localhost:1001
+- 🧮 **Calculator**: http://localhost:1002
+- 🌐 **Web Interpreter**: http://localhost:1003
+- 🖥️ **Dashboard**: http://localhost:1004
+
+### Вариант 4: Docker (Standalone)
 
 ```bash
 docker pull zhar-lang/zhar:latest
