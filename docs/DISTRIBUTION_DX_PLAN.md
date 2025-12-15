@@ -28,7 +28,7 @@ curl -sSL https://git.vi-lab.eu/orion/zhar/raw/branch/main/scripts/install.sh | 
 ## 3. Dev Containers / Codespaces
 
 - `.devcontainer/devcontainer.json` + Dockerfile на базата на `mcr.microsoft.com/devcontainers/python:3.11`.
-- Installs build-essential, git, pip deps (`pip install -e ".[dev]"`), exposes port 8080 (playground).
+- Installs build-essential, git, pip deps (`pip install -e ".[dev]"`), exposes port 1001 (playground).
 - Codespaces/VS Code users получават готова среда за изучаване на езика или работа по core.
 
 ## 4. Prebuilt Binaries & Packages

@@ -179,8 +179,8 @@ python benchmarks/run_all.py --category compute
 
 ```bash
 cd docs/site
-mkdocs serve -a 0.0.0.0:8001
-# http://localhost:8001
+mkdocs serve -a 0.0.0.0:1000
+# http://localhost:1000
 ```
 
 | Секция | Страници |
