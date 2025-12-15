@@ -42,6 +42,8 @@ from .signing import SigningSystem, TrustStore, Signature
 from .semver import parse_version
 from .resolution import Package, Dependency
 from .semver_validation import SemverValidator, validate_version
+from .registry_auth import AuthManager, require_auth, AuthError
+from .registry_audit import AuditLogger, AuditEventType, AuditLogLevel
 
 
 # Protocol and server version
@@ -69,6 +71,14 @@ if FLASK_AVAILABLE:
     signing_system = SigningSystem()
     trust_store = TrustStore()
     semver_validator = SemverValidator()
+    
+    # Initialize auth and audit
+    auth_manager = AuthManager(auth_dir=REGISTRY_DIR / "auth")
+    audit_logger = AuditLogger(audit_dir=REGISTRY_DIR / "audit")
+    
+    # Store in app context
+    app.auth_manager = auth_manager
+    app.audit_logger = audit_logger
     
     
     def add_protocol_headers(response):
@@ -145,7 +155,73 @@ if FLASK_AVAILABLE:
             "version": ZPM_SERVER_VERSION,
             "protocol_version": ZPM_PROTOCOL_VERSION,
             "packages_count": len(index.get("packages", {})),
+            "auth_enabled": True,
+            "audit_enabled": True,
         })
+    
+    @app.route("/api/auth/login", methods=["POST"])
+    def login():
+        """Login endpoint - returns JWT token."""
+        data = request.json
+        username = data.get("username")
+        password = data.get("password")
+        
+        if not username or not password:
+            return jsonify({"success": False, "error": "Missing username or password"}), 400
+        
+        user = auth_manager.authenticate_password(username, password)
+        if not user:
+            audit_logger.log_unauthorized_access(
+                resource="login",
+                ip_address=request.remote_addr,
+            )
+            return jsonify({"success": False, "error": "Invalid credentials"}), 401
+        
+        token = auth_manager.generate_jwt_token(user)
+        audit_logger.log_user_login(username, method="password")
+        
+        return jsonify({
+            "success": True,
+            "token": token,
+            "user": {
+                "username": user.username,
+                "email": user.email,
+                "permissions": user.permissions,
+            },
+        })
+    
+    @app.route("/api/auth/register", methods=["POST"])
+    def register():
+        """Register new user."""
+        data = request.json
+        username = data.get("username")
+        email = data.get("email")
+        password = data.get("password")
+        public_key = data.get("public_key")
+        
+        if not username or not email or not password:
+            return jsonify({"success": False, "error": "Missing required fields"}), 400
+        
+        try:
+            user = auth_manager.create_user(
+                username=username,
+                email=email,
+                password=password,
+                public_key=public_key,
+            )
+            audit_logger.log(
+                event_type=AuditEventType.USER_CREATED,
+                level=AuditLogLevel.INFO,
+                message=f"User {username} created",
+                user=username,
+            )
+            return jsonify({
+                "success": True,
+                "message": "User created",
+                "api_key": user.api_key,
+            })
+        except AuthError as e:
+            return jsonify({"success": False, "error": str(e)}), 400
     
     
     @app.route("/api/compatibility", methods=["GET"])
@@ -260,6 +336,28 @@ if FLASK_AVAILABLE:
             index["statistics"]["total_downloads"] = index["statistics"].get("total_downloads", 0) + 1
             save_index(index)
         
+        # Log download (optional auth - get user from header if available)
+        user = None
+        auth_header = request.headers.get("Authorization", "")
+        if auth_header:
+            if auth_header.startswith("Bearer "):
+                try:
+                    user_obj = auth_manager.verify_jwt_token(auth_header[7:])
+                    if user_obj:
+                        user = user_obj.username
+                except:
+                    pass
+            elif auth_header.startswith("ApiKey "):
+                user_obj = auth_manager.authenticate_api_key(auth_header[7:])
+                if user_obj:
+                    user = user_obj.username
+        
+        audit_logger.log_package_downloaded(
+            package_name=name,
+            package_version=version,
+            user=user,
+        )
+        
         if prefer_tarball:
             # Return as tarball
             tarball_data = create_package_tarball(package_dir)
@@ -287,7 +385,8 @@ if FLASK_AVAILABLE:
     
     
     @app.route("/api/publish", methods=["POST"])
-    def publish_package():
+    @require_auth(permission="publish")
+    def publish_package(user):
         """Publish package to registry with signing and validation."""
         data = request.json
         name = data.get("name")
@@ -374,6 +473,12 @@ if FLASK_AVAILABLE:
                 if not signature_valid:
                     # Clean up and reject
                     shutil.rmtree(package_dir, ignore_errors=True)
+                    audit_logger.log_signature_failed(
+                        package_name=name,
+                        package_version=version,
+                        reason="Signature verification failed",
+                        user=user.username,
+                    )
                     return jsonify({
                         "success": False,
                         "error": "Signature verification failed"
@@ -383,7 +488,19 @@ if FLASK_AVAILABLE:
                 
                 if not key_trusted:
                     # Signature valid but key not in trust store - warn but allow
-                    pass
+                    audit_logger.log_untrusted_key(
+                        package_name=name,
+                        package_version=version,
+                        public_key=signature.public_key,
+                        user=user.username,
+                    )
+                else:
+                    audit_logger.log_signature_verified(
+                        package_name=name,
+                        package_version=version,
+                        public_key=signature.public_key,
+                        user=user.username,
+                    )
                     
             except Exception as e:
                 shutil.rmtree(package_dir, ignore_errors=True)
@@ -434,6 +551,15 @@ if FLASK_AVAILABLE:
         
         save_index(index)
         
+        # Log package publication
+        audit_logger.log_package_published(
+            package_name=name,
+            package_version=version,
+            user=user.username,
+            signature_verified=signature_verified,
+            metadata={"hash": package_hash},
+        )
+        
         # Return success with warnings if any
         response_data = {
             "success": True,
@@ -481,7 +607,8 @@ if FLASK_AVAILABLE:
     
     
     @app.route("/api/trust/keys", methods=["POST"])
-    def add_trusted_key():
+    @require_auth(permission="admin")
+    def add_trusted_key(user):
         """Add trusted key."""
         data = request.json
         key_id = data.get("key_id")
@@ -492,13 +619,28 @@ if FLASK_AVAILABLE:
             return jsonify({"success": False, "error": "Missing required fields"}), 400
         
         trust_store.add_trusted_key(key_id, public_key, source)
+        audit_logger.log(
+            event_type=AuditEventType.TRUST_KEY_ADDED,
+            level=AuditLogLevel.INFO,
+            message=f"Trust key {key_id} added by {user.username}",
+            user=user.username,
+            metadata={"key_id": key_id, "source": source},
+        )
         return jsonify({"success": True, "message": "Key added to trust store"})
     
     
     @app.route("/api/trust/keys/<key_id>", methods=["DELETE"])
-    def remove_trusted_key(key_id: str):
+    @require_auth(permission="admin")
+    def remove_trusted_key(key_id: str, user):
         """Remove trusted key."""
         trust_store.remove_trusted_key(key_id)
+        audit_logger.log(
+            event_type=AuditEventType.TRUST_KEY_REMOVED,
+            level=AuditLogLevel.INFO,
+            message=f"Trust key {key_id} removed by {user.username}",
+            user=user.username,
+            metadata={"key_id": key_id},
+        )
         return jsonify({"success": True, "message": "Key removed from trust store"})
     
     
