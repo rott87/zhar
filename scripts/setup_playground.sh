@@ -37,5 +37,5 @@ echo "  source venv/bin/activate  # Linux/Mac"
 echo "  # venv\\Scripts\\activate   # Windows"
 echo "  python server.py"
 echo ""
-echo "Then open: http://localhost:8080"
+echo "Then open: http://localhost:1001"
 
