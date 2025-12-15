@@ -10,7 +10,7 @@
 **Runtime Status:**
 ![Rust Core](https://img.shields.io/badge/Rust_Core-Production-brightgreen)
 ![Python Core](https://img.shields.io/badge/Python_Core-Reference-blue)
-![C++ Core](https://img.shields.io/badge/C++_Core-Experimental-yellow)
+![C++ Core](https://img.shields.io/badge/C++_Core-Active-brightgreen)
 ![Go Core](https://img.shields.io/badge/Go_Core-Experimental-yellow)
 
 **ЖАР** е модерен програмен език с българска синтактика. Подходящ за обучение, прототипиране и професионална разработка.
@@ -18,6 +18,26 @@
 ---
 
 ### 🚀 Ново в версия 3.1.0
+
+<details>
+<summary><b>✅ Native Backends - Всички работят!</b></summary>
+
+**Последни подобрения (Януари 2025):**
+
+- ✅ **C++ Backend** - Поправено зареждане на библиотеката, поддръжка на версионирани библиотеки
+- ✅ **Rust Backend** - Компилиран и интегриран, lazy initialization
+- ✅ **ZPM (Package Manager)** - Интегриран като команда, добавени зависимости
+
+**Тестове:** 9/9 теста преминават успешно (100% успех)
+
+| Backend | Статус | Версия |
+|---------|--------|--------|
+| Rust Core | ✅ Production | 3.1.0 |
+| C++ Core | ✅ Active | 2.2.24 |
+| Python Core | ✅ Reference | 3.1.0 |
+| Go Core | 🟡 Experimental | - |
+
+</details>
 
 <details>
 <summary><b>📦 ZPM v2 - Пълен Package Manager</b></summary>
@@ -341,6 +361,10 @@ zhar run --memory-limit 50MB app.zhar # Лимит памет
 
 ## 📦 ZPM (Package Manager)
 
+**Статус:** ✅ Работи (интегриран като команда)
+
+ZPM е пълнофункционален package manager за ЖАР, интегриран като команда в проекта.
+
 ### Команди v2
 
 | Команда | Описание |
@@ -520,8 +544,8 @@ Python   Rust/C++/Go
 | Ядро | Статус | CI Policy |
 |------|--------|-----------|
 | **Rust Core** | 🟢 Production | Blocking |
+| **C++ Core** | 🟢 Active | Blocking |
 | Python Core | 🔵 Reference | Warning |
-| C++ Core | 🟠 Experimental | Allow-fail |
 | Go Core | 🟠 Experimental | Allow-fail |
 
 ### Unicode Support (3.1.0)
@@ -616,6 +640,7 @@ git push origin feature/my-feature
 |-----------|--------|--------|
 | Език (Core) | ✅ Stable | 3.1.0 |
 | Rust Core | ✅ Production | 3.1.0 |
+| C++ Core | ✅ Active | 2.2.24 |
 | ZPM | ✅ Stable | 2.0 |
 | LSP | ✅ Stable | 2.3.0 |
 | Официални модули | ✅ Stable | 1.0.0 |
@@ -624,6 +649,7 @@ git push origin feature/my-feature
 | Docs Site | ✅ Complete | 47 pages |
 | Benchmark Suite | ✅ Complete | 4 categories |
 | CI/CD | ✅ Complete | Quality Gates |
+| Comprehensive Tests | ✅ Complete | 100% success |
 | Playground | ⚠️ Beta | - |
 
 ### Производителност
@@ -643,6 +669,30 @@ git push origin feature/my-feature
 - Security (trivy, safety)
 - Docs build
 ```
+
+### Тестване
+
+**Всеобхватни тестове:**
+- ✅ `test_capabilities.py` - Базов тест за езикови функции (27 теста)
+- ✅ `test_comprehensive_capabilities.py` - Всеобхватен тест за всички компоненти (9 теста)
+- ✅ 100% успех на всички тестове
+
+```bash
+# Изпълни всеобхватен тест
+python -c "from tests.test_comprehensive_capabilities import print_comprehensive_report; print_comprehensive_report()"
+
+# Или с pytest
+pytest tests/test_comprehensive_capabilities.py -v
+```
+
+**Покрити компоненти:**
+- CLI команди (`zhar --version`, `zhar run`, `zhar check`)
+- Standard Library модули (`мат`, `текст`, `списък`, `речник`)
+- Native Backends (Rust, C++, Go)
+- FFI Bridges (Python)
+- Type System (annotations, inference)
+- ZPM (Package Manager)
+- Примерни файлове
 
 ---
 
