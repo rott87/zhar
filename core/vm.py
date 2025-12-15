@@ -1626,8 +1626,12 @@ class VM:
                 if name in fr.globals:
                     fr.push(fr.globals[name])
                     continue
+                # Проверка в builtins (за функции като печат, Print, и др.)
+                if name in self.builtins:
+                    fr.push(self.builtins[name])
+                    continue
                 # Създай професионална грешка с context
-                available_names = list(fr.locals.keys()) + list(fr.globals.keys())
+                available_names = list(fr.locals.keys()) + list(fr.globals.keys()) + list(self.builtins.keys())
                 error = create_name_error(name, available_names)
                 error.location = fr.get_location()
                 self._add_stack_trace(error)
