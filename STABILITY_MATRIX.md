@@ -183,10 +183,28 @@ else:
 | Core Stable | Q4 2024 | ✅ Done |
 | ZPM Stable | Q1 2025 | ✅ Done |
 | LSP Stable | Q1 2025 | ✅ Done |
-| **v1.0.0 Release** | **Q2 2025** | 🎯 Target |
-| Beta features promotion | Q3 2025 | Planned |
+| **Language Spec v1.0** | **Декември 2025** | ✅ Complete |
+| **Runtime/Toolchain v3.1.0** | **Декември 2025** | ✅ Stable |
+| Beta features promotion | Q1 2026 | Planned |
+| Runtime v4.0.0 (breaking) | Q2 2026 | Planned |
 
 ---
 
-*Последна актуализация: Ноември 2025*
+## 📝 Терминология
+
+### Language Specification vs Runtime
+
+- **Language Spec v1.0**: Спецификация на езика (стабилна, дефинирана)
+- **Runtime v3.1.0**: Имплементация и tooling (еволюираща, подобряваща се)
+
+### Release Channels
+
+- **Stable**: Production-ready, препоръчително за всички
+- **RC (Release Candidate)**: Почти готово, финални тестове
+- **Beta**: Нови features, може да има бъгове
+- **Alpha**: Експериментално, не за production
+
+---
+
+*Последна актуализация: 15.12.2025*
 
