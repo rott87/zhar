@@ -7,7 +7,7 @@ services:
       dockerfile: hero_projects/web_calculator/Dockerfile
     container_name: zhar-web-calculator
     ports:
-      - "5000:5000"
+      - "1002:5000"
     environment:
       - FLASK_ENV=production
       - PYTHONPATH=/app/../../..

@@ -7,7 +7,7 @@ services:
       dockerfile: playground_v3/Dockerfile
     container_name: zhar-playground
     ports:
-      - "8080:8080"
+      - "1001:8080"
     environment:
       - FLASK_ENV=production
       - PYTHONPATH=/app/..
