@@ -68,15 +68,22 @@
 ./scripts/docker_start_all.sh
 
 # Или ръчно
-docker-compose up -d
+docker compose up -d --build
 ```
+
+**Достъпни услуги:**
+- 📚 Documentation: http://localhost:1000
+- 🎮 Playground: http://localhost:1001
+- 🧮 Calculator: http://localhost:1002
+- 🌐 Web Interpreter: http://localhost:1003
+- 🖥️ Dashboard: http://localhost:1004
 
 ### Отделни услуги
 
 ```bash
 # Playground
 cd playground_v3
-docker-compose up -d
+docker compose up -d
 
 # Web Calculator
 cd hero_projects/web_calculator
