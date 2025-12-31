@@ -76,7 +76,7 @@ wide = { version = "0.7", optional = true }
 
 # JIT компилация (опционално)
 cranelift-codegen = { version = "0.109", optional = true }
-cranelift-frontend = { version = "0.109", optional = true }
+cranelift-frontend = { version = "0.127", optional = true }
 cranelift-jit = { version = "0.109", optional = true }
 cranelift-native = { version = "0.109", optional = true }
 cranelift-module = { version = "0.109", optional = true }
