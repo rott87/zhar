@@ -6,7 +6,7 @@ Flask==2.3.3
 Flask-CORS==4.0.0
 
 # Optional: Development server improvements
-Werkzeug==2.3.7
+Werkzeug==3.1.4
 
 # Optional: Production WSGI server
 gunicorn==21.2.0
