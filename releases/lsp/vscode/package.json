@@ -176,6 +176,6 @@
     "@vscode/vsce": "^2.0.0"
   },
   "dependencies": {
-    "vscode-languageclient": "^8.0.0"
+    "vscode-languageclient": "^9.0.1"
   }
 }
