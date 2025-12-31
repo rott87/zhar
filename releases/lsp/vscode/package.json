@@ -172,7 +172,7 @@
   "devDependencies": {
     "@types/vscode": "^1.60.0",
     "@types/node": "^16.x",
-    "typescript": "^4.5.0",
+    "typescript": "^5.9.3",
     "@vscode/vsce": "^2.0.0"
   },
   "dependencies": {
